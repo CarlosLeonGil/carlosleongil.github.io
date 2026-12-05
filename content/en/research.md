@@ -3,7 +3,7 @@ title: "Research"
 description: "PhD thesis on the algebraic integrability of deformed Bogoyavlenskij-Itoh systems, publication on the KdV equation, talks and academic profiles of Carlos León."
 ---
 
-Can we understand the solutions of a problem coming from physics without knowing them explicitly? That is the essence of integrability, and the question behind my thesis.
+Can we understand the solutions of a problem coming from physics without knowing them explicitly, using only the elementary operations of algebra and analysis? That is the essence of integrability, and the question behind my thesis.
 {.lead}
 
 ## Research interests
