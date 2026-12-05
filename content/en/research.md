@@ -1,0 +1,55 @@
+---
+title: "Research"
+description: "PhD thesis on the algebraic integrability of deformed Bogoyavlenskij-Itoh systems, publication on the KdV equation, talks and academic profiles of Carlos León."
+---
+
+## Publication
+
+P. Isaza, C. León. *On optimal exponential decay properties of solutions to the Korteweg–de Vries equation.* Journal of Differential Equations, Volume 263, Issue 9, 5 November 2017, pages 5189–5215. [doi:10.1016/j.jde.2017.06.013](https://doi.org/10.1016/j.jde.2017.06.013)
+
+## Education
+
+### PhD in Mathematics
+
+University of Poitiers, Laboratoire de Mathématiques et Applications (LMA), Poitiers, France. October 2016 – December 2020.
+
+- **Thesis:** *Sur l'intégrabilité algébrique des systèmes de Bogoyavlenskij-Itoh déformés à 5 particules*
+- **Read the thesis:** [UP Thèses](https://theses.univ-poitiers.fr/notice/view/64388) · [Thèses.fr](https://theses.fr/2020POIT2280) · [HAL](https://tel.archives-ouvertes.fr/tel-03244938) · [Sudoc](https://www.sudoc.fr/25570433X) · [full text](https://theses.univ-poitiers.fr/64388/2020-Leon-Gil-Carlos-Augusto-These)
+- **Defense slides:** [PDF, 2.4 MB](/assets/docs/Soutenance_de_doctorat_CarlosLeon.pdf)
+- **Advisor:** Professor Pol Vanhaecke ([web page](http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/))
+
+### MSc in Mathematics
+
+National University of Colombia, Medellín, Colombia. February 2014 – August 2016.
+
+- **Thesis:** *Decay of solutions of dispersive equations and Poisson brackets in algebraic geometry* ([UNAL repository](https://repositorio.unal.edu.co/handle/unal/58837))
+- **Defense slides:** [PDF, 2.4 MB](/assets/docs/MasterThesisDefense_CarlosLeon.pdf)
+- **Advisor:** Professor Pedro Isaza ([CvLAC](https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753))
+- GPA 4.7/5.0, *Tesis Meritoria*
+
+### BSc in Mathematics
+
+National University of Colombia, Medellín, Colombia. February 2010 – December 2013.
+
+- GPA 4.5/5.0, *Grado de Honor*
+
+## Talks
+
+### Rencontre de Géométrie Différentielle et Mécanique (GDR-GDM)
+
+- *Décroissance exponentielle des solutions de l'équation KdV.* La Rochelle University, France, July 2021. [Congress website](https://gdr-gdm.univ-lr.fr/la-rochelle-2021/) · [Slides (PDF, 658 KB)](/assets/docs/Exposé%20GDR%20Jul21%20-%20Carlos%20LEÓN.pdf)
+- *Intégrabilité algébrique du dressing chain à 5 particules.* La Rochelle University, France, June 2019. [Congress website](https://gdr-gdm.univ-lr.fr/la-rochelle-2019/) · [Slides (PDF, 657 KB)](/assets/docs/Talk_GDR_CarlosLeon.pdf)
+
+### XX Colombian National Congress of Mathematics
+
+- *Decaimiento de soluciones de ecuaciones dispersivas.* National University of Colombia, Manizales, Colombia, July 2015. [Congress website](https://scm.org.co/eventos/ccm2015/) · [YouTube channel](https://www.youtube.com/channel/UC_tYVtrYg9von5kkQfiq_Pg/featured) · [Slides (PDF, 780 KB)](/assets/docs/Talk_CongColombiano_CarlosLeon.pdf)
+
+## Academic profiles
+
+- [ORCID](https://orcid.org/0000-0002-4244-9899)
+- [MathSciNet](https://mathscinet.ams.org/mathscinet/MRAuthorID/1228981) (AMS Mathematical Reviews)
+- [HAL](https://hal.archives-ouvertes.fr/tel-03244938) (archive ouverte)
+- [Thèses.fr](https://www.theses.fr/252794567)
+- [Mathematics Genealogy Project](https://www.genealogy.math.ndsu.nodak.edu/id.php?id=268753)
+- [ResearchGate](https://www.researchgate.net/profile/Carlos-Leon-Gil)
+- [CvLAC](https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001586785) (Minciencias, Colombia)

@@ -1,0 +1,12 @@
+{{/* Données structurées Schema.org : uniquement des informations publiques déjà présentes sur le site. */}}
+{{ $sameAs := slice }}{{ range site.Params.sameAs }}{{ $sameAs = $sameAs | append .url }}{{ end }}
+{{ $person := dict
+  "@type" "Person"
+  "name" site.Params.author
+  "url" site.Home.Permalink
+  "sameAs" $sameAs
+  "knowsAbout" (slice "Integrable systems" "Poisson geometry" "Mathematical physics" "Algebraic geometry" "Partial differential equations")
+  "alumniOf" (slice (dict "@type" "CollegeOrUniversity" "name" "Université de Poitiers") (dict "@type" "CollegeOrUniversity" "name" "Universidad Nacional de Colombia"))
+}}
+{{ $data := dict "@context" "https://schema.org" "@type" "ProfilePage" "mainEntity" $person }}
+<script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
