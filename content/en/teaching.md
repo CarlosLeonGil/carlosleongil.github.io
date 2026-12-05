@@ -7,15 +7,15 @@ description: "Carlos León teaches mathematics at the Collège privé de Chavagn
 
 ### Certified mathematics teacher (professeur certifié)
 
-Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers). Tenured position in secondary education.
+Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024. Tenured position in secondary education.
 
 ### Part-time lecturer (enseignant vacataire)
 
-University of Poitiers.
+University of Poitiers, since September 2021.
 
 ### Oral examiner (colleur) in MP\*
 
-Classes préparatoires aux grandes écoles (CPGE), Lycée Camille Guérin, Poitiers.
+Classes préparatoires aux grandes écoles (CPGE), Lycée Camille Guérin, Poitiers, since September 2021.
 
 ## Previous experience
 
