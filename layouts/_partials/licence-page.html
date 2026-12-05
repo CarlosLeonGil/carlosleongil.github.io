@@ -1,0 +1,15 @@
+{{- /* Licence d'une fiche et texte d'attribution prêt à copier (titre, auteur, année, licence, lien).
+       Une fiche peut remplacer la licence par défaut (« license ») et créditer ses sources (« credits »). */ -}}
+{{ $page := . }}
+{{ with .Params.license | default site.Params.license }}
+<section class="res-licence" aria-labelledby="licence-title">
+  <h2 id="licence-title">{{ i18n "licence" }}</h2>
+  <p>{{ i18n "license_page" }}&nbsp;<a class="cc-badge" href="{{ .deed | default .url }}" rel="license">{{ .name }}</a>.</p>
+  <p class="cite-label">{{ i18n "cite_as" }}</p>
+  <p class="cite">{{ i18n "quote_open" }}{{ $page.Title }}{{ i18n "quote_close" }}, {{ site.Params.author }}, {{ $page.Date.Year }}, {{ .name }}, {{ $page.Permalink }}</p>
+  {{ with $page.Params.credits }}
+  <p class="cite-label">{{ i18n "credits" }}</p>
+  <ul class="credits">{{ range . }}<li>{{ $page.RenderString . }}</li>{{ end }}</ul>
+  {{ end }}
+</section>
+{{ end }}

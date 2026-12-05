@@ -5,13 +5,16 @@
       <ul class="nav">
         {{ $current := . }}
         {{ range site.Menus.main }}
-        <li><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (and $current.IsHome (eq .URL site.Home.RelPermalink)) }} aria-current="page"{{ end }}>{{ .Name }}</a></li>
+        {{- /* « page » : la page elle-même ; « true » : une page de cette rubrique (une fiche de Ressources). */}}
+        <li><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (and $current.IsHome (eq .URL site.Home.RelPermalink)) }} aria-current="page"{{ else if and (ne .URL site.Home.RelPermalink) ($current.HasMenuCurrent "main" .) }} aria-current="true"{{ end }}>{{ .Name }}</a></li>
         {{ end }}
       </ul>
     </nav>
-    {{ if gt (len .AllTranslations) 1 }}
+    {{/* Sélecteur de langue : la traduction de la page si elle existe, sinon l'accueil de l'autre langue. */}}
+    {{ $page := . }}
+    {{ if gt (len hugo.Sites) 1 }}
     <nav class="lang" aria-label="{{ i18n "language" }}">
-      <ul>{{ range .AllTranslations }}<li><a href="{{ .RelPermalink }}" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}"{{ if eq .Language.Lang $.Language.Lang }} aria-current="true"{{ end }}>{{ .Language.Label }}</a></li>{{ end }}</ul>
+      <ul>{{ range hugo.Sites }}{{ $lang := .Language.Lang }}{{ $target := .Home }}{{ if eq $lang $page.Language.Lang }}{{ $target = $page }}{{ else }}{{ range $page.Translations }}{{ if eq .Language.Lang $lang }}{{ $target = . }}{{ end }}{{ end }}{{ end }}<li><a href="{{ $target.RelPermalink }}" hreflang="{{ $lang }}" lang="{{ $lang }}"{{ if eq $lang $page.Language.Lang }} aria-current="true"{{ end }}>{{ .Language.Label }}</a></li>{{ end }}</ul>
     </nav>
     {{ end }}
   </div>

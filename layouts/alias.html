@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+{{- /* Page de redirection (alias, par exemple /en/ vers l'accueil) : document HTML complet, sans script. */}}
+<html lang="{{ .Page.Language.Lang }}">
+<head>
+<meta charset="utf-8">
+<title>{{ .Page.Title }}</title>
+<link rel="canonical" href="{{ .Permalink }}">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url={{ .Permalink }}">
+</head>
+<body>
+<p><a href="{{ .Permalink }}">{{ .Permalink }}</a></p>
+</body>
+</html>

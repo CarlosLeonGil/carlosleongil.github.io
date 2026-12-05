@@ -6,7 +6,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 
 - Site **statique** : aucun code serveur, aucune base de données, aucun formulaire.
 - **Aucune ressource tierce** chargée par les pages (ni CDN, ni polices Google, ni mesure d'audience, ni cookies) : une Content Security Policy stricte est déclarée dans `<head>`.
-- Contenu en **Markdown**, trois langues prévues (EN à la racine, `/fr/`, `/es/`).
+- Contenu en **Markdown**, trois langues prévues : anglais à la racine et français sous `/fr/` (actifs), espagnol sous `/es/` (à activer dans `hugo.toml` quand son contenu existera).
 - Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Les originaux restent dans `assets/images/` et ne sont jamais publiés.
 
 ## Arborescence
@@ -14,7 +14,9 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | Dossier | Rôle |
 |---|---|
 | `content/en/`, `content/fr/`, `content/es/` | Pages en Markdown, une par fichier |
-| `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) |
+| `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) ; rubrique Ressources dans `layouts/ressources/` |
+| `archetypes/ressource/` | Modèle d'une fiche de ressource (`hugo new content --kind ressource …`) |
+| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu des ressources (`ressources/`) |
 | `assets/css/main.css` | Feuille de style unique, réglée par variables CSS |
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
 | `assets/images/` | Images originales (traitées par Hugo) |
@@ -33,7 +35,8 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 
 ## Accueil et postes actuels
 
-- L'accueil se règle dans l'en-tête de `content/en/_index.md` : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text`).
+- L'accueil se règle dans l'en-tête de `content/en/_index.md` (et `content/fr/_index.md` pour `/fr/`) : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text` ; pour une page d'une autre langue, `url` et `lang` à la place de `page`, et la fiche le signale).
+- Menus : un par langue dans `hugo.toml` (`languages.<langue>.menus`). Le sélecteur de langue de l'en-tête mène à la traduction de la page si elle existe, sinon à l'accueil de l'autre langue.
 - L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
 - Les formules du bandeau se règlent dans `formulas` (même en-tête) : `file` (nom du SVG dans `assets/formulas/`), `name` (légende), `spoken` (lecture pour les lecteurs d'écran).
 - Les postes actuels sont décrits une seule fois, dans l'en-tête de `content/en/teaching.md` (`positions` : `role`, `term`, `detail`, `place`, `since` au format AAAA-MM-JJ), et affichés par `{{< positions >}}`. Le mois s'écrit dans la langue de la page.
@@ -53,11 +56,33 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 ## Formules, image de partage, citations
 
 - **Formules** : rendues une fois pour toutes en SVG (MathJax 4, police STIX Two), sans JavaScript sur le site. Pour en ajouter ou en modifier une : éditer la liste dans `tools/formulas/render.mjs`, puis `cd tools/formulas && npm ci && npm run render`.
-- **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png`, dessinée par `tools/og-card/card.html` (commande de régénération en tête du fichier).
+- **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png` et `og-card-fr.png` (site `/fr/`), dessinées par `tools/og-card/card.html` (commandes de régénération en tête du fichier). Une fiche de ressource utilise le haut de sa première page.
 - **Citer** : un fichier BibTeX par publication ou thèse dans `static/assets/cite/`, lié depuis la page Research.
 - **Page 404** : `layouts/404.html` (textes dans `i18n/`).
 - **Texte avec lexique en marge** (page Research) : paramètre `brief` de l'en-tête (`text` : paragraphes ; `glossary` : `term`, `text`), affiché par `{{< brief >}}`. Sur grand écran (75 rem et plus), le lexique occupe la marge de droite ; sinon il suit le texte, sur deux colonnes sur tablette.
 - **Colonne de texte** : alignée à gauche sur le nom du site, pour libérer la marge de droite.
+
+## Ressources (rubrique en français, `/fr/ressources/`)
+
+Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `index.md` (la fiche), les fichiers à télécharger (PDF, sources `.tex`…) et, de préférence, `apercu.jpg`.
+
+1. Créer la fiche : `hugo new content --kind ressource content/fr/ressources/<nom>` (le nom du dossier devient l'adresse : choisir des minuscules sans accents, avec des tirets, par exemple `fonctions-affines-3e`).
+2. Déposer les fichiers dans ce dossier, puis remplir l'en-tête de `index.md` :
+   - `title`, `description` (une ou deux phrases) ;
+   - `level` (6e, 5e, 4e, 3e, Cycle 4, 2de, 1re, Tle : l'ordre des groupes est la liste `levels` de `content/fr/ressources/_index.md`), `topic` (thème), `resourceType` (activité, cours, exercices…) ;
+   - `files` : un élément par fichier (`file`, `label`), dans l'ordre d'affichage ; le format et le poids sont calculés à la construction.
+3. Produire l'aperçu : `tools/ressources/apercu.sh content/fr/ressources/<nom>` (poppler requis). Le script affiche aussi les métadonnées du PDF : vérifier qu'aucune information personnelle n'y figure.
+4. Passer `draft: false`, vérifier avec `hugo server`, puis publier.
+
+**Licence.** Par défaut : CC BY-NC-SA 4.0 (`languages.fr.params.license` dans `hugo.toml`). Chaque fiche affiche la licence, avec `rel="license"`, et un texte d'attribution prêt à copier ; ses données structurées Schema.org (`LearningResource`) la reprennent. Une fiche qui reprend un contenu soumis à une autre licence la déclare dans son en-tête (`license` : `name`, `url`, `deed`) et cite ses sources (`credits`). Attention : un contenu adapté d'une source CC BY-SA (Wikipédia, par exemple) doit rester en CC BY-SA ; il ne peut pas passer en BY-NC-SA ([licences compatibles](https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses)).
+
+**Dans les documents LaTeX**, le paquet [`doclicense`](https://ctan.org/pkg/doclicense) imprime la mention de licence (en français avec `babel`) et, si `hyperxmp` est installé, l'inscrit dans les métadonnées du PDF :
+
+```latex
+\usepackage[type={CC}, modifier={by-nc-sa}, version={4.0}]{doclicense}
+% … puis, en pied de page ou en fin de document :
+\doclicenseThis
+```
 
 ## Travailler en local
 

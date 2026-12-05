@@ -1,0 +1,26 @@
+---
+title: "Mentions légales et confidentialité"
+slug: "mentions-legales"
+description: "Mentions légales, confidentialité et licence de ce site."
+sitemap: { disable: true }
+---
+
+<!-- Texte de travail, à relire par Carlos. Ce n’est pas un avis juridique. -->
+
+## Éditeur
+
+Ce site est un site personnel et non commercial, édité par Carlos León.
+
+## Hébergement
+
+GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.
+
+## Confidentialité
+
+Ce site n’utilise **ni cookies, ni outil de mesure d’audience, ni traceurs tiers**, et ne charge aucune ressource depuis d’autres domaines. Il ne collecte aucune donnée personnelle. Comme pour tout site, l’hébergeur peut traiter des données techniques de connexion (les adresses IP, par exemple) pour servir les pages et en assurer la sécurité ; voir la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (en anglais).
+
+## Droits d’auteur et licence
+
+Sauf mention contraire sur leur fiche, les documents de la rubrique [Ressources]({{< relref "/ressources" >}}) sont mis à disposition selon les termes de la licence [Creative Commons Attribution – Utilisation non commerciale – Partage dans les mêmes conditions 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr).
+
+Sauf mention contraire, les autres textes et les photos de ce site sont © Carlos León, tous droits réservés. Les photos sont publiées en résolution réduite.

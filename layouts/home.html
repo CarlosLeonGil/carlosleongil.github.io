@@ -42,11 +42,15 @@
 <div class="wrap">
   <ul class="cards">
     {{ range . }}
+      {{- /* page : une page de la même langue ; url + lang : une page d'une autre langue (signalée). */ -}}
       {{ $card := . }}
-      {{ with site.GetPage $card.page }}
+      {{ $href := "" }}{{ $title := $card.title }}
+      {{ with $card.url }}{{ $href = . | relURL }}{{ else }}{{ with site.GetPage $card.page }}{{ $href = .RelPermalink }}{{ $title = $title | default .LinkTitle }}{{ end }}{{ end }}
+      {{ with $href }}
       <li class="card">
-        <h2><a href="{{ .RelPermalink }}">{{ $card.title | default .LinkTitle }}<svg class="card-arrow" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h2>
+        <h2><a href="{{ . }}"{{ with $card.lang }} hreflang="{{ . }}"{{ end }}>{{ $title }}<svg class="card-arrow" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h2>
         <p>{{ $card.text }}</p>
+        {{ with $card.lang }}<p class="card-lang">{{ i18n (printf "in_%s" .) }}</p>{{ end }}
       </li>
       {{ end }}
     {{ end }}

@@ -5,6 +5,8 @@
     python3 -m http.server 8000
     google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
       --screenshot=assets/images/site/og-card.png http://localhost:8000/tools/og-card/card.html
+  Version française (site /fr/) : même commande avec card.html?lang=fr et
+      --screenshot=assets/images/site/og-card-fr.png
   Ce fichier n'est pas publié (hors de content/, static/ et assets/).
 -->
 <html lang="en">
@@ -41,13 +43,20 @@
     <img class="portrait" src="../../assets/images/site/profile-img.jpg" alt="">
     <div>
       <h1>Carlos León</h1>
-      <p class="tagline">Mathematics · Education</p>
-      <p class="intro">Mathematics teacher, from middle school to university.<br>PhD in mathematics, University of Poitiers (2020).</p>
+      <p class="tagline" id="tagline">Mathematics · Education</p>
+      <p class="intro" id="intro">Mathematics teacher, from middle school to university.<br>PhD in mathematics, University of Poitiers (2020).</p>
     </div>
     <div class="formulas" id="formulas"></div>
   </div>
   <p class="url">carlosleongil.github.io</p>
   <script>
+    // Texte en français avec card.html?lang=fr (mêmes phrases que content/fr/_index.md).
+    if (new URLSearchParams(location.search).get('lang') === 'fr') {
+      document.documentElement.lang = 'fr';
+      document.getElementById('tagline').textContent = 'Mathématiques · Enseignement';
+      document.getElementById('intro').innerHTML = 'Professeur de mathématiques, du collège à l’université.<br>Docteur en mathématiques, Université de Poitiers (2020).';
+      document.getElementById('intro').style.fontSize = '25px';  // phrases plus longues qu'en anglais : une ligne chacune
+    }
     // Insère les trois formules-signature (SVG produits par tools/formulas/).
     (async () => {
       const box = document.getElementById('formulas');
