@@ -1,0 +1,13 @@
+{
+  "name": "formules-signature",
+  "private": true,
+  "description": "Rendu hors ligne des formules du bandeau en SVG (MathJax 4, police STIX Two). Usage : npm ci && npm run render",
+  "type": "module",
+  "scripts": {
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@mathjax/mathjax-stix2-font": "4.1.3",
+    "mathjax": "4.1.3"
+  }
+}

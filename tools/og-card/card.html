@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--
+  Image de partage (Open Graph, 1200 × 630) au style « Carnet de mathématicien ».
+  Régénérer depuis la racine du dépôt :
+    python3 -m http.server 8000
+    google-chrome --headless=new --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+      --screenshot=assets/images/site/og-card.png http://localhost:8000/tools/og-card/card.html
+  Ce fichier n'est pas publié (hors de content/, static/ et assets/).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carte de partage</title>
+<style>
+  @font-face { font-family: "STIX Two Text"; font-weight: 400 700; src: url("../../static/fonts/stix-two-text-latin-wght-normal.woff2") format("woff2"); }
+  @font-face { font-family: "Atkinson Hyperlegible Next"; font-weight: 200 800; src: url("../../static/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2"); }
+  :root { --paper: #fbfaf6; --text: #1c2433; --muted: #4a5468; --ink: #1e3a6e; --line: #d8d3c4; --grid: rgb(30 58 110 / 0.09); --margin: rgb(179 38 30 / 0.55); }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background-color: var(--paper);
+    background-image: linear-gradient(to right, var(--grid) 1px, transparent 1px), linear-gradient(to bottom, var(--grid) 1px, transparent 1px);
+    background-size: 5mm 5mm;
+    font-family: "Atkinson Hyperlegible Next", sans-serif;
+    color: var(--text);
+  }
+  body::before { content: ""; position: absolute; top: 0; bottom: 0; left: 88px; width: 3px; background: var(--margin); }
+  .card { position: absolute; inset: 0; padding: 92px 90px 70px 150px; display: grid; grid-template-columns: 236px 1fr; column-gap: 64px; align-content: start; }
+  .portrait { width: 236px; height: 236px; border-radius: 50%; object-fit: cover; border: 6px solid var(--paper); box-shadow: 0 0 0 2.5px var(--ink); }
+  h1 { font-family: "STIX Two Text", serif; font-weight: 600; font-size: 96px; line-height: 1; margin: 22px 0 18px; }
+  .tagline { font-family: "STIX Two Text", serif; font-size: 46px; color: var(--ink); margin: 0; }
+  .intro { font-size: 27px; color: var(--muted); margin: 22px 0 0; line-height: 1.4; }
+  .formulas { grid-column: 1 / -1; display: flex; align-items: center; gap: 0 64px; margin-top: 56px; padding-top: 30px; border-top: 1.5px solid var(--line); color: var(--ink); font-family: "STIX Two Text", serif; font-size: 34px; }
+  .formulas svg { display: block; }
+  .url { position: absolute; right: 90px; bottom: 34px; font-size: 24px; color: var(--muted); letter-spacing: 0.02em; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <img class="portrait" src="../../assets/images/site/profile-img.jpg" alt="">
+    <div>
+      <h1>Carlos León</h1>
+      <p class="tagline">Mathematics · Education</p>
+      <p class="intro">Mathematics teacher, from middle school to university.<br>PhD in mathematics, University of Poitiers (2020).</p>
+    </div>
+    <div class="formulas" id="formulas"></div>
+  </div>
+  <p class="url">carlosleongil.github.io</p>
+  <script>
+    // Insère les trois formules-signature (SVG produits par tools/formulas/).
+    (async () => {
+      const box = document.getElementById('formulas');
+      for (const name of ['euler', 'hamilton', 'kdv']) {
+        const r = await fetch(`../../assets/formulas/${name}.svg`);
+        const span = document.createElement('span');
+        span.innerHTML = await r.text();
+        box.appendChild(span);
+      }
+    })();
+  </script>
+</body>
+</html>

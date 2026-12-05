@@ -16,7 +16,14 @@
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:locale" content="{{ site.Language.Lang }}">
-{{ with resources.Get "images/site/profile-img.jpg" }}{{ with .Fill "1200x630 Center jpg q80" }}<meta property="og:image" content="{{ .Permalink }}">{{ end }}{{ end }}
+{{/* Image de partage dessinée (source : tools/og-card/card.html). */}}
+{{ with resources.Get "images/site/og-card.png" }}{{ with .Resize "1200x630 jpg q85" }}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+<meta property="og:image:alt" content="{{ site.Params.ogImageAlt | default site.Title }}">
+{{ end }}{{ end }}
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preload" href="{{ "fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{{ "fonts/stix-two-text-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">

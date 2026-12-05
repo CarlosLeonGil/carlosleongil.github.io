@@ -35,6 +35,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 
 - L'accueil se règle dans l'en-tête de `content/en/_index.md` : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text`).
 - L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
+- Les formules du bandeau se règlent dans `formulas` (même en-tête) : `file` (nom du SVG dans `assets/formulas/`), `name` (légende), `spoken` (lecture pour les lecteurs d'écran).
 - Les postes actuels sont décrits une seule fois, dans l'en-tête de `content/en/teaching.md` (`positions` : `role`, `term`, `detail`, `place`, `since` au format AAAA-MM-JJ), et affichés par `{{< positions >}}`. Le mois s'écrit dans la langue de la page.
 
 ## Mise en forme dans le Markdown
@@ -47,6 +48,14 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | Idem en espagnol | `{{< es "Tesis Meritoria" >}}` | `<i lang="es">…</i>` |
 | Liste ou titre entièrement dans une autre langue | `{lang="fr"}` sous la liste, ou à la fin du titre | `<ul lang="fr">`, `<h3 lang="fr">` |
 | Titre contenant un raccourci `{{< fr … >}}` | ajouter un identifiant : `### Titre ({{< fr "…" >}}) {#mon-ancre}` | ancre propre |
+| Texte d'ouverture d'une page (chapeau) | une ligne `{.lead}` juste sous le paragraphe | grand texte en STIX, filet rouge de marge |
+
+## Formules, image de partage, citations
+
+- **Formules** : rendues une fois pour toutes en SVG (MathJax 4, police STIX Two), sans JavaScript sur le site. Pour en ajouter ou en modifier une : éditer la liste dans `tools/formulas/render.mjs`, puis `cd tools/formulas && npm ci && npm run render`.
+- **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png`, dessinée par `tools/og-card/card.html` (commande de régénération en tête du fichier).
+- **Citer** : un fichier BibTeX par publication ou thèse dans `static/assets/cite/`, lié depuis la page Research.
+- **Page 404** : `layouts/404.html` (textes dans `i18n/`).
 
 ## Travailler en local
 
