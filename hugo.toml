@@ -84,6 +84,9 @@ disableKinds = ["taxonomy", "term", "rss"]
 
 [markup.goldmark.renderer]
   unsafe = false
+[markup.goldmark.parser.attribute]
+  block = true   # permet {.box}, {.chips} ou {lang="fr"} sous un bloc
+  title = true
 
 [sitemap]
   changeFreq = "monthly"

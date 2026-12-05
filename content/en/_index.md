@@ -7,9 +7,10 @@ seoTitle: "Carlos León · Mathematician and mathematics teacher"
 
 ## Current positions
 
-- **Certified mathematics teacher** (*professeur certifié*), tenured, at the Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024
-- **Part-time lecturer** (*enseignant vacataire*) at the University of Poitiers, since September 2021
-- **Oral examiner** (*colleur*) in the MP\* preparatory class (CPGE) at the Lycée Camille Guérin, Poitiers, since September 2021
+- **Certified mathematics teacher** ({{< fr "professeur certifié" >}}), tenured, at the Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024
+- **Part-time lecturer** ({{< fr "enseignant vacataire" >}}) at the University of Poitiers, since September 2021
+- **Oral examiner** ({{< fr "colleur" >}}) in the MP\* preparatory class (CPGE) at the Lycée Camille Guérin, Poitiers, since September 2021
+{.box}
 
 ## About me
 
@@ -20,7 +21,13 @@ seoTitle: "Carlos León · Mathematician and mathematics teacher"
 
 ## Research interests
 
-Integrable systems · Poisson geometry · Mathematical physics · Algebraic geometry · Non-linear evolution equations · Partial differential equations
+- Integrable systems
+- Poisson geometry
+- Mathematical physics
+- Algebraic geometry
+- Non-linear evolution equations
+- Partial differential equations
+{.chips}
 
 ## Explore
 
