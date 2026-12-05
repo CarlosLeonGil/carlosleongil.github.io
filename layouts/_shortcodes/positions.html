@@ -1,16 +1,16 @@
-{{- /* Postes actuels, décrits dans le paramètre « positions » de la page.
-       Usage dans le Markdown : {{< positions >}}
-       Champs : role, term {lang, text} (terme d'origine), detail, place, since (date AAAA-MM-JJ). */ -}}
-{{- with .Page.Params.positions }}
+{{- /* Postes actuels (data/teaching.yaml, « positions »), dans la langue de la page.
+       Usage dans le Markdown : {{< positions >}} */ -}}
+{{- $lang := .Page.Language.Lang }}
+{{- with hugo.Data.teaching.positions }}
 <ul class="box positions">
   {{- range . }}
   <li>
-    <p class="pos-role"><strong>{{ .role }}</strong>{{ with .term }} (<i lang="{{ .lang }}">{{ .text }}</i>){{ end }}{{ with .detail }}, {{ . }}{{ end }}</p>
+    <p class="pos-role"><strong>{{ partial "tr.html" (dict "v" .role "lang" $lang) }}</strong>{{ with .term }}{{ if ne .lang $lang }} (<i lang="{{ .lang }}">{{ .text }}</i>){{ end }}{{ end }}{{ with .detail }}, {{ partial "tr.html" (dict "v" . "lang" $lang) }}{{ end }}</p>
     {{- with .place }}
-    <p class="pos-place">{{ . }}</p>
+    <p class="pos-place">{{ partial "tr.html" (dict "v" . "lang" $lang) }}</p>
     {{- end }}
     {{- with .since }}
-    <p class="pos-since">{{ i18n "since" }} <time datetime="{{ time.Format "2006-01" . }}">{{ time.Format "January 2006" . }}</time></p>
+    <p class="pos-since">{{ i18n "since" }} {{ partial "month-year.html" . }}</p>
     {{- end }}
   </li>
   {{- end }}

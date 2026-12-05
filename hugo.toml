@@ -31,6 +31,7 @@ disableKinds = ["taxonomy", "term", "rss"]
     label = "English"
     contentDir = "content/en"
     [languages.en.params]
+      ogLocale = "en_US"   # format Open Graph langue_TERRITOIRE
       description = "Carlos León, PhD in mathematics and mathematics teacher (secondary school, MP* preparatory class, University of Poitiers): research, talks, notes and outreach."
       ogImageAlt = "Carlos León, Mathematics · Education, with Euler’s identity, a Hamiltonian vector field and the Korteweg–de Vries equation"
       jobTitle = "Mathematics teacher"
@@ -49,21 +50,45 @@ disableKinds = ["taxonomy", "term", "rss"]
     [[languages.en.menus.main]]
       name = "Notes & outreach"
       pageRef = "/notes"
-      weight = 4
+      weight = 5
     [[languages.en.menus.main]]
       name = "Photos"
       pageRef = "/photos"
-      weight = 5
+      weight = 6
     [[languages.en.menus.main]]
       name = "Contact"
       pageRef = "/contact"
-      weight = 6
-  [languages.fr]
+      weight = 7
+  [languages.es]
     weight = 2
+    label = "Español"
+    contentDir = "content/es"
+    [languages.es.params]
+      ogLocale = "es_CO"   # format Open Graph langue_TERRITOIRE
+      description = "Carlos León, doctor en matemáticas y profesor de matemáticas (secundaria, clase preparatoria MP*, Universidad de Poitiers): investigación, docencia, ponencias y divulgación."
+      ogImage = "images/site/og-card-es.png"
+      ogImageAlt = "Carlos León, Matemáticas · Educación, con la identidad de Euler, un campo vectorial hamiltoniano y la ecuación de Korteweg–de Vries"
+      jobTitle = "Profesor de matemáticas"
+    [[languages.es.menus.main]]
+      name = "Inicio"
+      pageRef = "/"
+      weight = 1
+    [[languages.es.menus.main]]
+      name = "Docencia"
+      pageRef = "/teaching"
+      weight = 3
+    [[languages.es.menus.main]]
+      name = "Contacto"
+      pageRef = "/contact"
+      weight = 7
+
+  [languages.fr]
+    weight = 3
     label = "Français"
     contentDir = "content/fr"
     [languages.fr.params]
-      description = "Carlos León, docteur en mathématiques\u00A0: enseignement, ressources pour le secondaire, recherche."
+      ogLocale = "fr_FR"   # format Open Graph langue_TERRITOIRE
+      description = "Carlos León, docteur en mathématiques et professeur de mathématiques (collège, classe préparatoire MP*, Université de Poitiers)\u00A0: recherche, enseignement, ressources et vulgarisation."
       ogImage = "images/site/og-card-fr.png"
       ogImageAlt = "Carlos León, Mathématiques · Enseignement, avec l’identité d’Euler, un champ de vecteurs hamiltonien et l’équation de Korteweg–de Vries"
       jobTitle = "Professeur de mathématiques"
@@ -78,21 +103,17 @@ disableKinds = ["taxonomy", "term", "rss"]
       pageRef = "/"
       weight = 1
     [[languages.fr.menus.main]]
+      name = "Enseignement"
+      pageRef = "/teaching"
+      weight = 3
+    [[languages.fr.menus.main]]
       name = "Ressources"
       pageRef = "/ressources"
-      weight = 2
+      weight = 4
     [[languages.fr.menus.main]]
       name = "Contact"
       pageRef = "/contact"
-      weight = 3
-  [languages.es]
-    weight = 3
-    label = "Español"
-    disabled = true  # à activer quand le contenu ES existera
-    contentDir = "content/es"
-    [languages.es.params]
-      description = "Carlos León, doctor en matemáticas: formación, recursos y CV."
-
+      weight = 7
 [imaging]
   resampleFilter = "Lanczos"
   [imaging.webp]
