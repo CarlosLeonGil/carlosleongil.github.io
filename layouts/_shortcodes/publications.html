@@ -1,0 +1,5 @@
+{{- /* Publications (data/research.yaml, « publications »), dans la langue de la page. Usage : {{< publications >}} */ -}}
+{{- $page := .Page }}
+{{- range hugo.Data.research.publications }}
+<p>{{ .authors }}. {{ partial "txt.html" (dict "v" .title "page" $page "tag" "cite") }}. {{ .journal }}, {{ i18n "volume" }} {{ .volume }}, {{ i18n "issue" }} {{ .issue }}, <time datetime="{{ time.Format "2006-01-02" .date }}">{{ time.Format (i18n "date_day") .date }}</time>, {{ i18n "pages" }} {{ .pages }}. <a href="https://doi.org/{{ .doi }}">doi:{{ .doi }}</a>{{ with .bibtex }} · <a href="{{ . }}">BibTeX</a>{{ end }}</p>
+{{- end }}

@@ -1,0 +1,5 @@
+{{- /* Texte d'un champ multilingue des données : { en, es, fr } -> la langue de la page, sinon l'anglais.
+       Contexte : dict "v" <champ> "lang" <code>. */ -}}
+{{- $v := .v -}}
+{{- if reflect.IsMap $v }}{{ return (index $v .lang | default (index $v "en")) }}{{ end -}}
+{{- return $v -}}

@@ -31,49 +31,113 @@ disableKinds = ["taxonomy", "term", "rss"]
     label = "English"
     contentDir = "content/en"
     [languages.en.params]
+      ogLocale = "en_US"   # format Open Graph langue_TERRITOIRE
       description = "Carlos León, PhD in mathematics and mathematics teacher (secondary school, MP* preparatory class, University of Poitiers): research, talks, notes and outreach."
       ogImageAlt = "Carlos León, Mathematics · Education, with Euler’s identity, a Hamiltonian vector field and the Korteweg–de Vries equation"
-  [languages.fr]
-    weight = 2
-    label = "Français"
-    disabled = true  # à activer quand le contenu FR existera
-    contentDir = "content/fr"
-    [languages.fr.params]
-      description = "Carlos León, docteur en mathématiques : enseignement, ressources pour le secondaire, recherche."
+      jobTitle = "Mathematics teacher"
+    [[languages.en.menus.main]]
+      name = "Home"
+      pageRef = "/"
+      weight = 1
+    [[languages.en.menus.main]]
+      name = "Research"
+      pageRef = "/research"
+      weight = 2
+    [[languages.en.menus.main]]
+      name = "Teaching"
+      pageRef = "/teaching"
+      weight = 3
+    [[languages.en.menus.main]]
+      name = "Notes & outreach"
+      pageRef = "/notes"
+      weight = 5
+    [[languages.en.menus.main]]
+      name = "Photos"
+      pageRef = "/photos"
+      weight = 6
+    [[languages.en.menus.main]]
+      name = "Contact"
+      pageRef = "/contact"
+      weight = 7
   [languages.es]
-    weight = 3
+    weight = 2
     label = "Español"
-    disabled = true  # à activer quand le contenu ES existera
     contentDir = "content/es"
     [languages.es.params]
-      description = "Carlos León, doctor en matemáticas: formación, recursos y CV."
+      ogLocale = "es_CO"   # format Open Graph langue_TERRITOIRE
+      description = "Carlos León, doctor en matemáticas y profesor de matemáticas (secundaria, clase preparatoria MP*, Universidad de Poitiers): investigación, docencia, ponencias y divulgación."
+      ogImage = "images/site/og-card-es.png"
+      ogImageAlt = "Carlos León, Matemáticas · Educación, con la identidad de Euler, un campo vectorial hamiltoniano y la ecuación de Korteweg–de Vries"
+      jobTitle = "Profesor de matemáticas"
+    [[languages.es.menus.main]]
+      name = "Inicio"
+      pageRef = "/"
+      weight = 1
+    [[languages.es.menus.main]]
+      name = "Investigación"
+      pageRef = "/research"
+      weight = 2
+    [[languages.es.menus.main]]
+      name = "Docencia"
+      pageRef = "/teaching"
+      weight = 3
+    [[languages.es.menus.main]]
+      name = "Notas y divulgación"
+      pageRef = "/notes"
+      weight = 5
+    [[languages.es.menus.main]]
+      name = "Fotos"
+      pageRef = "/photos"
+      weight = 6
+    [[languages.es.menus.main]]
+      name = "Contacto"
+      pageRef = "/contact"
+      weight = 7
 
-[menus]
-  [[menus.main]]
-    name = "Home"
-    pageRef = "/"
-    weight = 1
-  [[menus.main]]
-    name = "Research"
-    pageRef = "/research"
-    weight = 2
-  [[menus.main]]
-    name = "Teaching"
-    pageRef = "/teaching"
+  [languages.fr]
     weight = 3
-  [[menus.main]]
-    name = "Notes & outreach"
-    pageRef = "/notes"
-    weight = 4
-  [[menus.main]]
-    name = "Photos"
-    pageRef = "/photos"
-    weight = 5
-  [[menus.main]]
-    name = "Contact"
-    pageRef = "/contact"
-    weight = 6
-
+    label = "Français"
+    contentDir = "content/fr"
+    [languages.fr.params]
+      ogLocale = "fr_FR"   # format Open Graph langue_TERRITOIRE
+      description = "Carlos León, docteur en mathématiques et professeur de mathématiques (collège, classe préparatoire MP*, Université de Poitiers)\u00A0: recherche, enseignement, ressources et vulgarisation."
+      ogImage = "images/site/og-card-fr.png"
+      ogImageAlt = "Carlos León, Mathématiques · Enseignement, avec l’identité d’Euler, un champ de vecteurs hamiltonien et l’équation de Korteweg–de Vries"
+      jobTitle = "Professeur de mathématiques"
+      # Licence par défaut de la rubrique Ressources. Une fiche peut la remplacer
+      # par un bloc « license » dans son front matter (voir archetypes/ressource/).
+      [languages.fr.params.license]
+        name = "CC BY-NC-SA 4.0"
+        url = "https://creativecommons.org/licenses/by-nc-sa/4.0/"
+        deed = "https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr"
+    [[languages.fr.menus.main]]
+      name = "Accueil"
+      pageRef = "/"
+      weight = 1
+    [[languages.fr.menus.main]]
+      name = "Recherche"
+      pageRef = "/research"
+      weight = 2
+    [[languages.fr.menus.main]]
+      name = "Enseignement"
+      pageRef = "/teaching"
+      weight = 3
+    [[languages.fr.menus.main]]
+      name = "Ressources"
+      pageRef = "/ressources"
+      weight = 4
+    [[languages.fr.menus.main]]
+      name = "Notes et vulgarisation"
+      pageRef = "/notes"
+      weight = 5
+    [[languages.fr.menus.main]]
+      name = "Photos"
+      pageRef = "/photos"
+      weight = 6
+    [[languages.fr.menus.main]]
+      name = "Contact"
+      pageRef = "/contact"
+      weight = 7
 [imaging]
   resampleFilter = "Lanczos"
   [imaging.webp]

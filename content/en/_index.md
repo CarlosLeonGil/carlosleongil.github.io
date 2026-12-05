@@ -18,9 +18,12 @@ formulas:
   - { file: "hamilton", name: "Hamiltonian vector field", spoken: "X sub H equals the Poisson bracket of dot and H" }
   - { file: "kdv", name: "Korteweg–de Vries equation", spoken: "partial t of u, plus partial x cubed of u, plus u times partial x of u, equals 0" }
 # Fiches d'entrée vers les rubriques (une phrase chacune).
+# page : une page en anglais ; url + lang : une page d’une autre langue (signalée sur la fiche).
 explore:
   - { title: "Research", page: "/research", text: "Integrable systems, Poisson geometry, non-linear evolution equations: theses, publication, talks." }
   - { title: "Teaching", page: "/teaching", text: "Current positions with their dates, previous experience in France and Colombia." }
+  - { title: "Resources", url: "/fr/ressources/", lang: "fr", text: "Documents for mathematics classes, reusable for non-commercial purposes." }
   - { title: "Notes & outreach", page: "/notes", text: "Lecture notes, popularization talks and outreach activities." }
   - { title: "Photos", page: "/photos", text: "Talks, thesis defenses and outreach events." }
+  - { title: "Contact", page: "/contact", text: "Email, LinkedIn and ORCID." }
 ---

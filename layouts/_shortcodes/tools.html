@@ -1,0 +1,8 @@
+{{- /* Outils (data/teaching.yaml, « tools »), en étiquettes. Usage : {{< tools >}} */ -}}
+{{- with hugo.Data.teaching.tools }}
+<ul class="chips">
+  {{- range . }}
+  <li>{{ . }}</li>
+  {{- end }}
+</ul>
+{{- end }}
