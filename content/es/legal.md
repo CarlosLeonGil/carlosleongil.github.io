@@ -1,0 +1,26 @@
+---
+title: "Aviso legal y privacidad"
+slug: "aviso-legal"
+description: "Aviso legal, privacidad y licencia de este sitio web."
+sitemap: { disable: true }
+---
+
+<!-- Texto de trabajo, a revisar por Carlos. No es un dictamen jurídico. -->
+
+## Editor
+
+Este sitio web es un sitio personal y sin fines comerciales, editado por Carlos León.
+
+## Alojamiento
+
+GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, Estados Unidos.
+
+## Privacidad
+
+Este sitio **no utiliza cookies, ni herramientas de medición de audiencia, ni rastreadores de terceros**, y no carga ningún recurso desde otros dominios. No recoge ningún dato personal. Como en cualquier sitio web, el proveedor de alojamiento puede tratar datos técnicos de conexión (por ejemplo, las direcciones IP) para servir las páginas y garantizar su seguridad; véase la [declaración de privacidad de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (en inglés).
+
+## Derechos de autor y licencia
+
+Salvo indicación contraria en su ficha, los documentos de la sección [Ressources]({{< relref path="/ressources" lang="fr" >}}) (en francés) se distribuyen bajo la licencia [Creative Commons Atribución/Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es).
+
+Salvo indicación contraria, los demás textos y las fotos de este sitio son © Carlos León, todos los derechos reservados. Las fotos se publican en resolución reducida.

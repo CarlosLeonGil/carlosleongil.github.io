@@ -6,7 +6,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 
 - Site **statique** : aucun code serveur, aucune base de données, aucun formulaire.
 - **Aucune ressource tierce** chargée par les pages (ni CDN, ni polices Google, ni mesure d'audience, ni cookies) : une Content Security Policy stricte est déclarée dans `<head>`.
-- Contenu en **Markdown**, trois langues prévues : anglais à la racine et français sous `/fr/` (actifs), espagnol sous `/es/` (à activer dans `hugo.toml` quand son contenu existera).
+- Contenu en **Markdown**, en trois langues : anglais à la racine (langue par défaut), espagnol sous `/es/`, français sous `/fr/`. Deux fichiers de même chemin dans `content/en/`, `content/es/` et `content/fr/` sont des traductions l'un de l'autre ; `slug` traduit l'adresse (`/es/docencia/`, `/fr/enseignement/`).
 - Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Les originaux restent dans `assets/images/` et ne sont jamais publiés.
 
 ## Arborescence
@@ -21,6 +21,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
 | `assets/images/` | Images originales (traitées par Hugo) |
 | `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), favicon, vérification Search Console |
+| `data/teaching.yaml` | Postes, expérience et outils de la page Teaching, saisis une seule fois pour les trois langues |
 | `i18n/` | Libellés de l'interface traduits |
 | `.github/workflows/deploy.yml` | Construction et publication automatiques |
 
@@ -35,11 +36,12 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 
 ## Accueil et postes actuels
 
-- L'accueil se règle dans l'en-tête de `content/en/_index.md` (et `content/fr/_index.md` pour `/fr/`) : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text` ; pour une page d'une autre langue, `url` et `lang` à la place de `page`, et la fiche le signale).
-- Menus : un par langue dans `hugo.toml` (`languages.<langue>.menus`). Le sélecteur de langue de l'en-tête mène à la traduction de la page si elle existe, sinon à l'accueil de l'autre langue.
+- L'accueil se règle dans l'en-tête de `content/en/_index.md` (et `content/es/_index.md`, `content/fr/_index.md`) : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text` ; pour une page d'une autre langue, `url` et `lang` à la place de `page`, et la fiche le signale).
+- Menus : un par langue dans `hugo.toml` (`languages.<langue>.menus`).
+- **Menu de langue** (en-tête, English · Español · Français, dans l'ordre `weight` des langues) : un élément `<details>` qui fonctionne sans JavaScript ; `main.js` le referme au clic extérieur et avec Échap. Il mène à la traduction de la page si elle existe, sinon à l'accueil de l'autre langue. Chaque page déclare ses traductions (`hreflang`, avec `x-default` vers l'anglais), aussi dans les plans du site.
 - L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
 - Les formules du bandeau se règlent dans `formulas` (même en-tête) : `file` (nom du SVG dans `assets/formulas/`), `name` (légende), `spoken` (lecture pour les lecteurs d'écran).
-- Les postes actuels sont décrits une seule fois, dans l'en-tête de `content/en/teaching.md` (`positions` : `role`, `term`, `detail`, `place`, `since` au format AAAA-MM-JJ), et affichés par `{{< positions >}}`. Le mois s'écrit dans la langue de la page.
+- **Page Teaching** (`/teaching/`, `/es/docencia/`, `/fr/enseignement/`) : postes actuels, expérience et outils sont saisis une seule fois dans `data/teaching.yaml`, puis affichés par `{{< positions >}}`, `{{< experience >}}` et `{{< tools >}}`. Un texte à traduire s'écrit `{en: …, es: …, fr: …}` ; un intitulé qu'on ne traduit pas (ATER, colleur…) s'écrit `{lang: fr, text: …}` et garde sa langue (attribut `lang`) sur les trois pages. Dates au format AAAA-MM-JJ ; le mois s'écrit dans la langue de la page.
 
 ## Mise en forme dans le Markdown
 
@@ -56,7 +58,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 ## Formules, image de partage, citations
 
 - **Formules** : rendues une fois pour toutes en SVG (MathJax 4, police STIX Two), sans JavaScript sur le site. Pour en ajouter ou en modifier une : éditer la liste dans `tools/formulas/render.mjs`, puis `cd tools/formulas && npm ci && npm run render`.
-- **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png` et `og-card-fr.png` (site `/fr/`), dessinées par `tools/og-card/card.html` (commandes de régénération en tête du fichier). Une fiche de ressource utilise le haut de sa première page.
+- **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png`, `og-card-es.png` et `og-card-fr.png` (une par langue), dessinées par `tools/og-card/card.html` (commandes de régénération en tête du fichier). Une fiche de ressource utilise le haut de sa première page.
 - **Citer** : un fichier BibTeX par publication ou thèse dans `static/assets/cite/`, lié depuis la page Research.
 - **Page 404** : `layouts/404.html` (textes dans `i18n/`).
 - **Texte avec lexique en marge** (page Research) : paramètre `brief` de l'en-tête (`text` : paragraphes ; `glossary` : `term`, `text`), affiché par `{{< brief >}}`. Sur grand écran (75 rem et plus), le lexique occupe la marge de droite ; sinon il suit le texte, sur deux colonnes sur tablette.

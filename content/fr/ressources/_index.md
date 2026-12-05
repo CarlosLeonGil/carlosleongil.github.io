@@ -1,6 +1,6 @@
 ---
 title: "Ressources"
-description: "Documents pour la classe de mathématiques, réutilisables dans un cadre non commercial (licence CC BY-NC-SA 4.0)."
+description: "Documents pour les classes de mathématiques, réutilisables dans un cadre non commercial (licence CC BY-NC-SA 4.0)."
 # Ordre d’affichage des niveaux. Une fiche dont le niveau n’est pas dans cette liste
 # apparaît sous « Autres niveaux ».
 levels: ["6e", "5e", "4e", "3e", "Cycle 4", "2de", "1re", "Tle"]

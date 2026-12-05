@@ -18,8 +18,10 @@ formulas:
   - { file: "kdv", name: "Équation de Korteweg–de Vries", spoken: "dérivée partielle de u par rapport à t, plus dérivée troisième de u par rapport à x, plus u fois dérivée partielle de u par rapport à x, égale 0" }
 # Fiches d’entrée. page : une page en français ; url + lang : une page en anglais (signalée).
 explore:
-  - { title: "Ressources", page: "/ressources", text: "Documents pour la classe de mathématiques, réutilisables dans un cadre non commercial." }
+  - { title: "Ressources", page: "/ressources", text: "Documents pour les classes de mathématiques, réutilisables dans un cadre non commercial." }
+  - { title: "Enseignement", page: "/teaching", text: "Postes actuels avec leurs dates, expérience antérieure en France et en Colombie." }
   - { title: "Recherche", url: "/research/", lang: "en", text: "Systèmes intégrables, géométrie de Poisson, équations d’évolution non linéaires : thèses, publication, exposés." }
-  - { title: "Enseignement", url: "/teaching/", lang: "en", text: "Postes actuels avec leurs dates, expérience antérieure en France et en Colombie." }
   - { title: "Notes et vulgarisation", url: "/notes/", lang: "en", text: "Notes de cours, exposés de vulgarisation et actions de médiation scientifique." }
+  - { title: "Photos", url: "/photos/", lang: "en", text: "Exposés, soutenances de thèse et événements de vulgarisation." }
+  - { title: "Contact", page: "/contact", text: "Courriel, LinkedIn et ORCID." }
 ---

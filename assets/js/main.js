@@ -38,4 +38,13 @@ if (viewer && typeof viewer.showModal === 'function') {
   viewer.addEventListener('close', () => { img.removeAttribute('src'); });
 }
 
+// Menu de langue (details/summary) : se ferme au clic à l'extérieur et avec la touche Échap
+const langMenu = document.querySelector('details.lang-menu');
+if (langMenu) {
+  document.addEventListener('click', (e) => { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
+  langMenu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && langMenu.open) { langMenu.open = false; langMenu.querySelector('summary').focus(); }
+  });
+}
+
 if (reduceMotion) document.documentElement.classList.add('reduce-motion');

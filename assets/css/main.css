@@ -130,13 +130,33 @@ main:focus { outline: none; }
 
 /* ---------- En-tête et navigation ---------- */
 .site-header { background: var(--c-surface); border-bottom: 1px solid var(--c-line); }
-.header-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1.5rem; padding-block: 0.8rem; }
-.site-name { font-family: var(--font-head); font-size: var(--step-1); font-weight: 600; color: var(--c-text); text-decoration: none; margin-right: auto; }
-@media (min-width: 64rem) { .lang { padding-left: 1.25rem; border-left: 1px solid var(--c-line); } }
-.nav, .lang ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
-.nav a, .lang a { text-decoration: none; padding: 0.3rem 0; display: inline-block; border-bottom: 2px solid transparent; }
-.nav a:hover, .lang a:hover { border-bottom-color: var(--c-line); }
-.nav a[aria-current], .lang a[aria-current="true"] { color: var(--c-text); font-weight: 700; border-bottom-color: var(--c-ink); }
+/* Petits et moyens écrans : nom et langue sur la première ligne, menu en dessous.
+   Grand écran : une seule ligne (nom, menu, langue). 75rem laisse la place au menu le plus long (FR). */
+.header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name lang" "nav nav"; align-items: center; gap: 0.35rem 1.5rem; padding-block: 0.8rem; }
+.site-name { grid-area: name; justify-self: start; font-family: var(--font-head); font-size: var(--step-1); font-weight: 600; color: var(--c-text); text-decoration: none; }
+.site-header nav { grid-area: nav; }
+@media (min-width: 75rem) {
+  .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "name nav lang"; }
+  .site-header nav { justify-self: end; }
+}
+
+.nav { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
+.nav a { text-decoration: none; padding: 0.3rem 0; display: inline-block; border-bottom: 2px solid transparent; }
+.nav a:hover { border-bottom-color: var(--c-line); }
+.nav a[aria-current] { color: var(--c-text); font-weight: 700; border-bottom-color: var(--c-ink); }
+
+/* Petit menu de langue : details/summary, utilisable sans JavaScript (main.js le ferme au clic extérieur et avec Échap) */
+.lang-menu { grid-area: lang; position: relative; }
+.lang-menu summary { display: flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.7rem; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-paper); color: var(--c-ink); font-size: 0.95em; cursor: pointer; list-style: none; }
+.lang-menu summary::-webkit-details-marker { display: none; }
+.lang-menu summary:hover, .lang-menu[open] summary { border-color: var(--c-ink); }
+.lang-chevron { transition: transform 0.15s ease; }
+.lang-menu[open] .lang-chevron { transform: rotate(180deg); }
+.lang-menu ul { position: absolute; right: 0; top: calc(100% + 0.4rem); z-index: 20; min-width: 9.5rem; margin: 0; padding: 0.3rem; list-style: none; background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--radius); box-shadow: 0 8px 24px rgb(28 36 51 / 0.12); }
+.lang-menu a { display: block; padding: 0.4rem 0.75rem; border-radius: 3px; color: var(--c-ink); text-decoration: none; }
+.lang-menu a:hover { background: var(--c-ink-light); }
+.lang-menu a[aria-current] { color: var(--c-text); font-weight: 700; box-shadow: inset 3px 0 0 var(--c-margin-soft); }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 /* ---------- Bandeau d'accueil : page de cahier quadrillée ---------- */
 .hero {
@@ -188,7 +208,7 @@ main:focus { outline: none; }
 /* Toute la fiche est cliquable : le lien du titre s'étend à la fiche (::after). */
 .cards { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
 @media (min-width: 40rem) { .cards { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 72rem) { .cards { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 64rem) { .cards { grid-template-columns: repeat(3, 1fr); } }
 .card { position: relative; background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--radius); padding: 1rem 1.25rem 1.2rem; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
 .card h2 { font-size: var(--step-1); margin: 0 0 0.6rem; padding-bottom: 0.4rem; border-bottom: 2px solid var(--c-margin-soft); }
 .card h2 a { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; color: var(--c-text); text-decoration: none; }
@@ -334,11 +354,11 @@ a.cc-badge:hover { background: var(--c-ink); color: #fff; }
 }
 @media (forced-colors: active) {
   .hero::before { display: none; }
-  .box, .chips li, .card, .licence-note, .cc-badge, .cite { border-color: CanvasText; }
+  .box, .chips li, .card, .licence-note, .cc-badge, .cite, .lang-menu summary, .lang-menu ul { border-color: CanvasText; }
   .lead, .glossary { border-left-color: CanvasText; }
 }
 @media print {
-  .site-header nav, .filters, .skip-link, .hero::before, .crumbs { display: none; }
+  .site-header nav, .lang-menu, .filters, .skip-link, .hero::before, .crumbs { display: none; }
   .res-card, .res-preview { break-inside: avoid; }
   .hero { background: none; }
   .card { break-inside: avoid; }

@@ -7,6 +7,7 @@
       --screenshot=assets/images/site/og-card.png http://localhost:8000/tools/og-card/card.html
   Version française (site /fr/) : même commande avec card.html?lang=fr et
       --screenshot=assets/images/site/og-card-fr.png
+  Version espagnole (site /es/) : card.html?lang=es et --screenshot=assets/images/site/og-card-es.png
   Ce fichier n'est pas publié (hors de content/, static/ et assets/).
 -->
 <html lang="en">
@@ -50,6 +51,13 @@
   </div>
   <p class="url">carlosleongil.github.io</p>
   <script>
+    // Texte en espagnol avec card.html?lang=es (mêmes phrases que content/es/_index.md).
+    if (new URLSearchParams(location.search).get('lang') === 'es') {
+      document.documentElement.lang = 'es';
+      document.getElementById('tagline').textContent = 'Matemáticas · Educación';
+      document.getElementById('intro').innerHTML = 'Profesor de matemáticas, de la secundaria a la universidad.<br>Doctor en matemáticas, Universidad de Poitiers (2020).';
+      document.getElementById('intro').style.fontSize = '25px';
+    }
     // Texte en français avec card.html?lang=fr (mêmes phrases que content/fr/_index.md).
     if (new URLSearchParams(location.search).get('lang') === 'fr') {
       document.documentElement.lang = 'fr';

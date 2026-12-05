@@ -1,0 +1,47 @@
+# Enseignement : une seule source pour les trois langues (pages Teaching, Docencia, Enseignement).
+# Champ traduit : { en, es, fr }. Intitulé d'origine : { lang, text } (affiché tel quel, avec sa langue).
+# term : intitulé officiel français, ajouté entre parenthèses dans les autres langues.
+positions:
+  - role: { en: "Certified mathematics teacher", es: "Profesor de matemáticas", fr: "Professeur certifié de mathématiques" }
+    term: { lang: "fr", text: "professeur certifié" }
+    detail: { en: "tenured, secondary education", es: "titular, educación secundaria", fr: "titulaire, enseignement secondaire" }
+    place: { en: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers)", es: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers, Francia)", fr: "Collège privé de Chavagnes Saint-Joseph, Loudun (académie de Poitiers)" }
+    since: 2024-09-01
+  - role: { en: "Part-time lecturer", es: "Profesor por horas", fr: "Enseignant vacataire" }
+    term: { lang: "fr", text: "enseignant vacataire" }
+    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
+    since: 2021-09-01
+  - role: { en: "Oral examiner", es: "Examinador oral", fr: "Colleur" }
+    term: { lang: "fr", text: "colleur" }
+    detail: { en: "MP* preparatory class (CPGE)", es: "clase preparatoria MP* (CPGE)", fr: "classe préparatoire MP* (CPGE)" }
+    place: { en: "Lycée Camille Guérin, Poitiers", es: "Lycée Camille Guérin, Poitiers", fr: "Lycée Camille Guérin, Poitiers" }
+    since: 2021-09-01
+
+experience:
+  - title: { lang: "fr", text: "Attaché temporaire d’enseignement et de recherche (ATER)" }
+    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
+    from: 2020-09-01
+    to: 2021-08-01
+    courses: { lang: "fr", items: ["Mathématiques générales", "Sciences de la Vie et de la Terre (SVT)", "Calcul matriciel", "Compléments mathématiques I"] }
+  - title: { lang: "fr", text: "Attaché temporaire d’enseignement et de recherche (ATER)" }
+    place: { en: "Institut Universitaire de Technologie (IUT), University of Poitiers", es: "Institut Universitaire de Technologie (IUT), Universidad de Poitiers", fr: "Institut universitaire de technologie (IUT), Université de Poitiers" }
+    from: 2019-09-01
+    to: 2020-08-01
+    courses: { lang: "fr", items: ["Mathématiques fondamentales", "Mathématiques appliquées"] }
+  - title: { lang: "fr", text: "Doctorant contractuel à activité complémentaire d’enseignement (DCACE)" }
+    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
+    from: 2018-09-01
+    to: 2019-08-01
+    courses: { lang: "fr", items: ["Sciences de la Vie et de la Terre (SVT)", "Calcul matriciel"] }
+  - title: { en: "Teaching assistant (ad honorem)", es: "Asistente docente (ad honorem)", fr: "Assistant d’enseignement (ad honorem)" }
+    place: { en: "National University of Colombia, Medellín", es: "Universidad Nacional de Colombia, Medellín", fr: "Université nationale de Colombie, Medellín" }
+    from: 2015-08-01
+    to: 2016-07-01
+    courses: { lang: "es", items: ["Cálculo en varias variables"] }
+  - title: { en: "Higher education monitor", es: "Monitor académico", fr: "Moniteur dans l’enseignement supérieur" }
+    place: { en: "National University of Colombia, Medellín", es: "Universidad Nacional de Colombia, Medellín", fr: "Université nationale de Colombie, Medellín" }
+    from: 2012-08-01
+    to: 2013-12-01
+    courses: { lang: "es", items: ["Ecuaciones diferenciales"] }
+
+tools: ["LaTeX", "Maple", "Python", "HTML", "CSS", "JavaScript"]
