@@ -7,6 +7,7 @@ disableKinds = ["taxonomy", "term", "rss"]
 
 [params]
   author = "Carlos León"
+  email = "caleong@unal.edu.co"
   # Identifiants académiques publics (repris du site actuel)
   orcid = "https://orcid.org/0000-0002-4244-9899"
   [[params.sameAs]]
@@ -84,6 +85,9 @@ disableKinds = ["taxonomy", "term", "rss"]
 
 [markup.goldmark.renderer]
   unsafe = false
+[markup.goldmark.parser.attribute]
+  block = true   # permet {.box}, {.chips} ou {lang="fr"} sous un bloc
+  title = true
 
 [sitemap]
   changeFreq = "monthly"
