@@ -6,7 +6,7 @@
         {{ $current := . }}
         {{ range site.Menus.main }}
         {{- /* « page » : la page elle-même ; « true » : une page de cette rubrique (une fiche de Ressources). */}}
-        <li><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (and $current.IsHome (eq .URL site.Home.RelPermalink)) }} aria-current="page"{{ else if and (ne .URL site.Home.RelPermalink) ($current.HasMenuCurrent "main" .) }} aria-current="true"{{ end }}>{{ .Name }}</a></li>
+        <li{{ if eq .URL site.Home.RelPermalink }} class="nav-home"{{ end }}><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (and $current.IsHome (eq .URL site.Home.RelPermalink)) }} aria-current="page"{{ else if and (ne .URL site.Home.RelPermalink) ($current.HasMenuCurrent "main" .) }} aria-current="true"{{ end }}>{{ .Name }}</a></li>
         {{ end }}
       </ul>
     </nav>

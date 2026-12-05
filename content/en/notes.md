@@ -5,14 +5,14 @@ description: "Lecture notes, popularization talks and outreach activities of Car
 
 ## Doctoriales at LMA
 
-- {{< fr "Vers une notion d'intégrabilité" >}} · [Slides (PDF, 2.4 MB)](/assets/docs/Doctoriale_Integrabilite_CarlosLeon.pdf)
-- {{< fr "Le rayonnement du corps noir" >}} · [Slides (PDF, 1.1 MB)](/assets/docs/Doctoriale_CorpsNoir_CarlosLeon.pdf)
+- {{< fr "Vers une notion d'intégrabilité" >}} · {{< doc "/assets/docs/Doctoriale_Integrabilite_CarlosLeon.pdf" "Slides" >}}
+- {{< fr "Le rayonnement du corps noir" >}} · {{< doc "/assets/docs/Doctoriale_CorpsNoir_CarlosLeon.pdf" "Slides" >}}
 
 ## Notes
 
-- Notes (in Spanish) on *black-body radiation* · [PDF, 1.4 MB](/assets/docs/NotesRadiation_CarlosLeon.pdf)
-- Notes on *Poisson structures*: brief notes of a specialized mini course given by Professor Pol Vanhaecke at the University of Poitiers · [PDF, 346 KB](/assets/docs/Poisson_Pol.pdf)
-- Notes for a *multivariable calculus* course, written with Aníbal Álvarez at the National University of Colombia · [PDF, 5.8 MB](/assets/docs/NotasCVV.pdf)
+- Notes (in Spanish) on *black-body radiation* · {{< doc "/assets/docs/NotesRadiation_CarlosLeon.pdf" >}}
+- Notes on *Poisson structures*: brief notes of a specialized mini course given by Professor Pol Vanhaecke at the University of Poitiers · {{< doc "/assets/docs/Poisson_Pol.pdf" >}}
+- Notes for a *multivariable calculus* course, written with Aníbal Álvarez at the National University of Colombia · {{< doc "/assets/docs/NotasCVV.pdf" >}}
 
 ## Outreach
 

@@ -1,0 +1,17 @@
+{{- /* Texte d'une liste de données (data/*.yaml), dans la langue de la page.
+       Valeurs : "chaîne" (même texte partout), { en, es, fr } (traduit), { lang, text } (garde sa langue).
+       Contexte : dict "v" <valeur> "page" <page> ["tag" "cite"].
+       Un texte d'une autre langue est balisé <i lang="…"> ; avec tag "cite" (titre d'une œuvre), <cite lang="…">. */ -}}
+{{- $lang := .page.Language.Lang -}}
+{{- $v := .v -}}
+{{- if and (reflect.IsMap $v) (not (isset $v "text")) }}{{ $v = index $v $lang | default (index $v "en") }}{{ end -}}
+{{- $text := $v -}}{{- $vlang := "" -}}
+{{- if reflect.IsMap $v }}{{ $text = $v.text }}{{ $vlang = $v.lang }}{{ end -}}
+{{- $foreign := and $vlang (ne $vlang $lang) -}}
+{{- if eq .tag "cite" -}}
+<cite{{ if $foreign }} lang="{{ $vlang }}"{{ end }}>{{ $text }}</cite>
+{{- else if $foreign -}}
+<i lang="{{ $vlang }}">{{ $text }}</i>
+{{- else -}}
+{{ $text }}
+{{- end -}}

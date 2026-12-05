@@ -1,0 +1,17 @@
+{{- /* Exposés (data/research.yaml, « talks »), regroupés par congrès, dans la langue de la page. Usage : {{< talks >}} */ -}}
+{{- $page := .Page }}
+{{- $lang := $page.Language.Lang }}
+{{- range hugo.Data.research.talks }}
+{{- $ev := .event }}
+{{- $evLang := "" }}{{ if and (reflect.IsMap $ev) (isset $ev "text") }}{{ $evLang = $ev.lang }}{{ end }}
+<h3{{ if and $evLang (ne $evLang $lang) }} lang="{{ $evLang }}"{{ end }}>{{ if $evLang }}{{ $ev.text }}{{ else }}{{ partial "tr.html" (dict "v" $ev "lang" $lang) }}{{ end }}</h3>
+<ul>
+  {{- range .items }}
+  {{- $sep := "" }}
+  <li>{{ partial "txt.html" (dict "v" .title "page" $page "tag" "cite") }} {{ partial "txt.html" (dict "v" .place "page" $page) }}, {{ partial "month-year.html" .date }}.
+    {{- with .website }} <a href="{{ . }}">{{ i18n "congress_website" }}</a>{{ $sep = " · " }}{{ end }}
+    {{- range .links }}{{ if $sep }}{{ $sep }}{{ else }} {{ end }}<a href="{{ .url }}">{{ partial "txt.html" (dict "v" .label "page" $page) }}</a>{{ $sep = " · " }}{{ end }}
+    {{- with .slides }}{{ if $sep }}{{ $sep }}{{ else }} {{ end }}{{ partial "doc-link.html" (dict "path" . "label" (i18n "slides") "page" $page) }}{{ end }}</li>
+  {{- end }}
+</ul>
+{{- end }}

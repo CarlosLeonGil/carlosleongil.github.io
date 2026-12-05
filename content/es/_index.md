@@ -18,10 +18,10 @@ formulas:
   - { file: "kdv", name: "Ecuación de Korteweg–de Vries", spoken: "derivada parcial de u respecto de t, más derivada tercera de u respecto de x, más u por la derivada parcial de u respecto de x, igual a 0" }
 # page: una página en español; url + lang: una página en otro idioma (señalada en la ficha).
 explore:
-  - { title: "Investigación", url: "/research/", lang: "en", text: "Sistemas integrables, geometría de Poisson, ecuaciones de evolución no lineales: tesis, publicación, ponencias." }
+  - { title: "Investigación", page: "/research", text: "Sistemas integrables, geometría de Poisson, ecuaciones de evolución no lineales: tesis, publicación, ponencias." }
   - { title: "Docencia", page: "/teaching", text: "Cargos actuales con sus fechas, experiencia anterior en Francia y en Colombia." }
   - { title: "Recursos", url: "/fr/ressources/", lang: "fr", text: "Documentos para las clases de matemáticas, reutilizables con fines no comerciales." }
-  - { title: "Notas y divulgación", url: "/notes/", lang: "en", text: "Notas de clase, charlas de divulgación y actividades de difusión de las matemáticas." }
-  - { title: "Fotos", url: "/photos/", lang: "en", text: "Ponencias, sustentaciones de tesis y eventos de divulgación." }
+  - { title: "Notas y divulgación", page: "/notes", text: "Notas de clase, charlas de divulgación y actividades de difusión de las matemáticas." }
+  - { title: "Fotos", page: "/photos", text: "Ponencias, sustentaciones de tesis y eventos de divulgación." }
   - { title: "Contacto", page: "/contact", text: "Correo electrónico, LinkedIn y ORCID." }
 ---

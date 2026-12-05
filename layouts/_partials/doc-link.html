@@ -1,0 +1,9 @@
+{{- /* Lien vers un document de static/ avec son format et son poids, calculés à la construction :
+       « Slides (PDF, 658 KB) », ou « PDF, 658 KB » sans libellé.
+       Contexte : dict "path" "/assets/docs/x.pdf" ["label" <texte>] "page" <page>. */ -}}
+{{- $file := printf "static%s" .path -}}
+{{- if not (os.FileExists $file) }}{{ errorf "Document introuvable : %s (page %s)" $file .page.Path }}{{ end -}}
+{{- $size := partial "filesize.html" (os.Stat $file).Size -}}
+{{- $ext := path.Ext .path | strings.TrimPrefix "." | strings.ToUpper -}}
+{{- $info := printf "%s, %s" $ext $size -}}
+<a href="{{ .path }}"{{ if eq $ext "PDF" }} type="application/pdf"{{ end }}>{{ with .label }}{{ partial "txt.html" (dict "v" . "page" $.page) }} ({{ $info }}){{ else }}{{ $info }}{{ end }}</a>

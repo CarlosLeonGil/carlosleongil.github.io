@@ -1,0 +1,89 @@
+# Recherche : listes saisies une seule fois pour les trois langues
+# (pages Research, Investigación, Recherche ; shortcodes publications, education, talks, profiles).
+# Texte traduit : { en, es, fr }. Texte qui garde sa langue (titre d'une thèse, d'un exposé) : { lang, text }.
+# Texte identique partout (nom propre) : une simple chaîne.
+# Documents locaux : chemin sous static/ (ex. /assets/docs/x.pdf) ; le format et le poids sont calculés.
+
+publications:
+  - authors: "P. Isaza, C. León"
+    title: { lang: "en", text: "On optimal exponential decay properties of solutions to the Korteweg–de Vries Equation" }
+    journal: "Journal of Differential Equations"
+    volume: 263
+    issue: 9
+    date: 2017-11-05
+    pages: "5189–5215"
+    doi: "10.1016/j.jde.2017.06.013"
+    bibtex: "/assets/cite/isaza-leon-2017.bib"
+
+education:
+  - id: "phd-in-mathematics"   # ancre (lien « texte intégral » du résumé de thèse)
+    level: "phd"
+    degree: { en: "PhD in Mathematics", es: "Doctorado en Matemáticas", fr: "Doctorat en mathématiques" }
+    place: { en: "University of Poitiers, Laboratoire de Mathématiques et Applications (LMA), Poitiers, France", es: "Universidad de Poitiers, Laboratoire de Mathématiques et Applications (LMA), Poitiers, Francia", fr: "Université de Poitiers, Laboratoire de Mathématiques et Applications (LMA), Poitiers" }
+    from: 2016-10-01
+    to: 2020-12-01
+    thesis: { lang: "fr", text: "Sur l’intégrabilité algébrique des systèmes de Bogoyavlenskij-Itoh déformés à 5 particules" }
+    links:
+      - { label: "UP Thèses", url: "https://theses.univ-poitiers.fr/notice/view/64388" }
+      - { label: "Thèses.fr", url: "https://theses.fr/2020POIT2280" }
+      - { label: "HAL", url: "https://tel.archives-ouvertes.fr/tel-03244938" }
+      - { label: "Sudoc", url: "https://www.sudoc.fr/25570433X" }
+      - { label: { en: "full text", es: "texto completo", fr: "texte intégral" }, url: "https://theses.univ-poitiers.fr/64388/2020-Leon-Gil-Carlos-Augusto-These" }
+      - { label: "BibTeX", url: "/assets/cite/leon-gil-2020-these.bib" }
+    slides: "/assets/docs/Soutenance_de_doctorat_CarlosLeon.pdf"
+    advisor: { name: "Pol Vanhaecke", link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
+  - id: "msc-in-mathematics"
+    level: "master"
+    degree: { en: "MSc in Mathematics", es: "Maestría en Ciencias – Matemáticas", fr: "Master de mathématiques" }
+    place: { en: "National University of Colombia, Medellín, Colombia", es: "Universidad Nacional de Colombia, Medellín, Colombia", fr: "Université nationale de Colombie, Medellín, Colombie" }
+    from: 2014-02-01
+    to: 2016-08-01
+    # Titre tel qu'il figure au dépôt de l'UNAL (en anglais, sans titre espagnol).
+    thesis: { lang: "en", text: "Decay of solutions of dispersive equations and Poisson brackets in algebraic geometry" }
+    links:
+      - { label: { en: "UNAL repository", es: "Repositorio UNAL", fr: "dépôt de l’UNAL" }, url: "https://repositorio.unal.edu.co/handle/unal/58837" }
+      - { label: "BibTeX", url: "/assets/cite/leon-gil-2016-msc.bib" }
+    slides: "/assets/docs/MasterThesisDefense_CarlosLeon.pdf"
+    advisor: { name: "Pedro Isaza", link: { label: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753" } }
+    grade: { value: 4.7, scale: 5 }
+    distinction: { lang: "es", text: "Tesis Meritoria" }
+  - id: "bsc-in-mathematics"
+    level: "bachelor"
+    degree: { en: "BSc in Mathematics", es: "Pregrado en Matemáticas", fr: "Licence de mathématiques" }
+    place: { en: "National University of Colombia, Medellín, Colombia", es: "Universidad Nacional de Colombia, Medellín, Colombia", fr: "Université nationale de Colombie, Medellín, Colombie" }
+    from: 2010-02-01
+    to: 2013-12-01
+    grade: { value: 4.5, scale: 5 }
+    distinction: { lang: "es", text: "Grado de Honor" }
+
+talks:
+  - event: { lang: "fr", text: "Rencontre de Géométrie Différentielle et Mécanique (GDR-GDM)" }
+    items:
+      - title: { lang: "fr", text: "Décroissance exponentielle des solutions de l’équation KdV." }
+        place: { en: "La Rochelle University, France", es: "Universidad de La Rochelle, Francia", fr: "La Rochelle Université" }
+        date: 2021-07-01
+        website: "https://gdr-gdm.univ-lr.fr/la-rochelle-2021/"
+        slides: "/assets/docs/Exposé GDR Jul21 - Carlos LEÓN.pdf"
+      - title: { lang: "fr", text: "Intégrabilité algébrique du dressing chain à 5 particules." }
+        place: { en: "La Rochelle University, France", es: "Universidad de La Rochelle, Francia", fr: "La Rochelle Université" }
+        date: 2019-06-01
+        website: "https://gdr-gdm.univ-lr.fr/la-rochelle-2019/"
+        slides: "/assets/docs/Talk_GDR_CarlosLeon.pdf"
+  - event: { en: "XX Colombian National Congress of Mathematics", es: "XX Congreso Colombiano de Matemáticas", fr: "XXe Congrès colombien de mathématiques" }
+    items:
+      - title: { lang: "es", text: "Decaimiento de soluciones de ecuaciones dispersivas." }
+        place: { en: "National University of Colombia, Manizales, Colombia", es: "Universidad Nacional de Colombia, Manizales, Colombia", fr: "Université nationale de Colombie, Manizales, Colombie" }
+        date: 2015-07-01
+        website: "https://scm.org.co/eventos/ccm2015/"
+        links:
+          - { label: { en: "YouTube channel", es: "Canal de YouTube", fr: "chaîne YouTube" }, url: "https://www.youtube.com/channel/UC_tYVtrYg9von5kkQfiq_Pg/featured" }
+        slides: "/assets/docs/Talk_CongColombiano_CarlosLeon.pdf"
+
+profiles:
+  - { name: "ORCID", url: "https://orcid.org/0000-0002-4244-9899" }
+  - { name: "MathSciNet", url: "https://mathscinet.ams.org/mathscinet/MRAuthorID/1228981", note: "AMS Mathematical Reviews" }
+  - { name: "HAL", url: "https://hal.archives-ouvertes.fr/tel-03244938", note: { en: { lang: "fr", text: "archive ouverte" }, es: "archivo abierto", fr: "archive ouverte" } }
+  - { name: "Thèses.fr", url: "https://www.theses.fr/252794567" }
+  - { name: "Mathematics Genealogy Project", url: "https://www.genealogy.math.ndsu.nodak.edu/id.php?id=268753" }
+  - { name: "ResearchGate", url: "https://www.researchgate.net/profile/Carlos-Leon-Gil" }
+  - { name: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001586785", note: { en: "Minciencias, Colombia", es: "Minciencias, Colombia", fr: "Minciencias, Colombie" } }

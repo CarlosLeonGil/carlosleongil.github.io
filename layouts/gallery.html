@@ -1,24 +1,30 @@
 {{ define "main" }}
+{{- /* Galerie : liste commune aux trois langues dans data/photos.yaml (légendes { en, es, fr }). */ -}}
+{{ $lang := .Language.Lang }}
+{{ $g := hugo.Data.photos }}
 <div class="wrap">
   <h1>{{ .Title }}</h1>
   {{ .Content }}
   <div class="filters" role="group" aria-label="{{ i18n "gallery_filter" }}" hidden>
     <button type="button" data-filter="*" aria-pressed="true">{{ i18n "gallery_all" }}</button>
-    {{ range .Params.filters }}<button type="button" data-filter="{{ .key }}" aria-pressed="false">{{ .label }}</button>{{ end }}
+    {{ range $g.filters }}<button type="button" data-filter="{{ .key }}" aria-pressed="false">{{ partial "tr.html" (dict "v" .label "lang" $lang) }}</button>{{ end }}
   </div>
   <ul class="gallery">
-    {{ range $p := .Params.photos }}
+    {{ range $i, $p := $g.photos }}
+      {{ $caption := partial "tr.html" (dict "v" $p.caption "lang" $lang) }}
       {{ with resources.Get (printf "images/gallery/%s" $p.file) }}
         {{ $thumb := .Fill "600x450 Center webp q75" }}
         {{ $big := .Fit "1600x1600 webp q78" }}
         <li data-cat="{{ $p.cat }}">
           <figure>
-            <a href="{{ $big.RelPermalink }}" class="lightbox" data-width="{{ $big.Width }}" data-height="{{ $big.Height }}" aria-label="{{ i18n "enlarge" }} : {{ $p.caption }}">
-              <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="" loading="lazy" decoding="async">
+            <a href="{{ $big.RelPermalink }}" class="lightbox" data-width="{{ $big.Width }}" data-height="{{ $big.Height }}" aria-label="{{ i18n "enlarge" }}{{ if eq $lang "fr" }} :{{ else }}:{{ end }} {{ $caption }}">
+              <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt=""{{ if eq $i 0 }} fetchpriority="high"{{ end }}{{ if ge $i 3 }} loading="lazy"{{ end }} decoding="async">
             </a>
-            <figcaption>{{ $p.caption }}</figcaption>
+            <figcaption>{{ $caption }}</figcaption>
           </figure>
         </li>
+      {{ else }}
+        {{ errorf "Photo introuvable : assets/images/gallery/%s (data/photos.yaml)" $p.file }}
       {{ end }}
     {{ end }}
   </ul>
