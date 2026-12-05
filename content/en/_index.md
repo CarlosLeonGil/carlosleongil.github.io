@@ -1,23 +1,21 @@
 ---
 title: "Carlos León"
-tagline: "Mathematician, researcher"
+tagline: "Mathematics · Education"
 portraitAlt: "Portrait of Carlos León"
-seoTitle: "Carlos León · Mathematician"
+seoTitle: "Carlos León · Mathematician and mathematics teacher"
 ---
 
-<!--
-À VALIDER PAR CARLOS (non publié, commentaire de travail) :
-- Phrase de présentation de la situation actuelle (professeur certifié de mathématiques,
-  colleur en CPGE, vacataire dans le supérieur) : texte et établissements à fournir.
-- Repris du site actuel mais retirés en attendant validation : « Age: 28 »,
-  téléphone (+33) 05 49 49 68 72, bloc « Current position » au LMA (ATER 2020-2021),
-  adresse postale du LMA.
--->
+## Current positions
+
+- **Certified mathematics teacher** (*professeur certifié*), tenured, at the Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024
+- **Part-time lecturer** (*enseignant vacataire*) at the University of Poitiers, since September 2021
+- **Oral examiner** (*colleur*) in the MP\* preparatory class (CPGE) at the Lycée Camille Guérin, Poitiers, since September 2021
 
 ## About me
 
 - **Degree:** PhD in Mathematics, University of Poitiers (2020)
 - **City:** Poitiers, France
+- **Email:** [caleong@unal.edu.co](mailto:caleong@unal.edu.co)
 - **Full CV:** [English](/assets/docs/CV_CarlosLeon_en.pdf) (PDF, 274 KB) · [Español](/assets/docs/CV_CarlosLeon_es.pdf) (PDF, 276 KB) · [Français](/assets/docs/CV_CarlosLeon_fr.pdf) (PDF, 268 KB)
 
 ## Research interests
@@ -27,6 +25,6 @@ Integrable systems · Poisson geometry · Mathematical physics · Algebraic geom
 ## Explore
 
 - [Research](/research/): theses, publication, talks and academic profiles
-- [Teaching](/teaching/): teaching experience
+- [Teaching](/teaching/): current positions and teaching experience
 - [Notes & outreach](/notes/): lecture notes, popularization talks and favourite resources
 - [Photos](/photos/): talks and events
