@@ -20,7 +20,7 @@ description: "Lecture notes, popularization talks and outreach activities of Car
 - Fête de la Science 2018: [article](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (archived copy)
 - MATh.en.JEANS 2018: [article](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (archived copy)
 - {{< es "Invitación al XI Concurso de Integrales" >}}: [video](https://www.youtube.com/watch?v=uSPdB2hYMAE)
-- {{< es "VI Concurso de Integrales: “Para perder el miedo a las matemáticas”" >}}: [article](http://agenciadenoticias.unal.edu.co/index.php?id=1937&L=2&tx_ttnews%5Btt_news%5D=57031&cHash=3ac86519e3e3c71d6b4f3e280e091f0b)
+- {{< es "VI Concurso de Integrales: “Para perder el miedo a las matemáticas”" >}}
 - {{< es "Testimonio de los V & VI Concursos de Integrales" >}}: [video](https://www.youtube.com/watch?v=lWjH6tICD1k)
 
 ## Favourite resources
