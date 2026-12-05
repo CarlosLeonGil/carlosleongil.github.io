@@ -1,0 +1,4 @@
+{{- /* Lien vers un document avec format et poids calculés. Usage :
+       {{< doc "/assets/docs/fichier.pdf" >}}             -> « PDF, 1.3 MB »
+       {{< doc "/assets/docs/fichier.pdf" "Diapositives" >}} -> « Diapositives (PDF, 1,3 Mo) » */ -}}
+{{- partial "doc-link.html" (dict "path" (.Get 0) "label" (.Get 1) "page" .Page) -}}

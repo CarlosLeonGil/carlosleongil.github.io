@@ -1,0 +1,3 @@
+{{- /* Mois et année dans la langue de la page (« September 2020 », « septembre 2020 », « septiembre de 2020 »). */ -}}
+<time datetime="{{ time.Format "2006-01" . }}">{{ time.Format (i18n "month_year") . }}</time>
+{{- /**/ -}}

@@ -2,9 +2,10 @@
 {{ $sameAs := slice }}{{ range site.Params.sameAs }}{{ $sameAs = $sameAs | append .url }}{{ end }}
 {{ $person := dict
   "@type" "Person"
+  "@id" (printf "%s#person" ("/" | absURL))
   "name" site.Params.author
   "url" site.Home.Permalink
-  "jobTitle" "Mathematics teacher"
+  "jobTitle" (site.Params.jobTitle | default "Mathematics teacher")
   "worksFor" (slice
     (dict "@type" "MiddleSchool" "name" "Collège privé de Chavagnes Saint-Joseph" "address" (dict "@type" "PostalAddress" "addressLocality" "Loudun" "addressCountry" "FR"))
     (dict "@type" "CollegeOrUniversity" "name" "Université de Poitiers")

@@ -1,0 +1,51 @@
+{{ define "main" }}
+{{- /* Fiche d'une ressource : un dossier content/<langue>/ressources/<nom>/ avec index.md,
+       les fichiers à télécharger et, si possible, apercu.jpg (tools/ressources/apercu.sh). */ -}}
+{{ $page := . }}
+{{ $section := .CurrentSection }}
+<div class="wrap res-page">
+  <nav class="crumbs" aria-label="{{ i18n "breadcrumb" }}">
+    <ol>
+      <li><a href="{{ $section.RelPermalink }}">{{ $section.Title }}</a></li>
+      {{ with .Params.level }}<li><a href="{{ $section.RelPermalink }}#level-{{ . | urlize }}">{{ . }}</a></li>{{ end }}
+    </ol>
+  </nav>
+  <div class="res-layout">
+    <div class="res-main prose">
+      <h1>{{ .Title }}</h1>
+      <dl class="res-facts">
+        {{ with .Params.level }}<div><dt>{{ i18n "level" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+        {{ with .Params.topic }}<div><dt>{{ i18n "topic" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+        {{ with .Params.resourceType }}<div><dt>{{ i18n "resource_type" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+        <div><dt>{{ i18n "updated" }}</dt><dd><time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod | time.Format ":date_long" }}</time></dd></div>
+      </dl>
+      {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+      {{ with .Params.files }}
+      <section class="box downloads" aria-labelledby="downloads-title">
+        <h2 id="downloads-title">{{ i18n "downloads" }}</h2>
+        <ul>
+          {{ range . }}
+          {{ $f := . }}
+          {{ with $page.Resources.Get $f.file }}
+            {{ $size := partial "filesize.html" (len .Content) }}
+            {{ $ext := path.Ext $f.file | strings.TrimPrefix "." | strings.ToUpper }}
+            <li><a href="{{ .RelPermalink }}"{{ if eq $ext "PDF" }} type="application/pdf"{{ end }}>{{ $f.label | default (path.Base $f.file) }}</a> <span class="dl-info">{{ cond (eq $ext "TEX") "LaTeX" $ext }}, {{ $size }}</span></li>
+          {{ else }}
+            {{ errorf "Ressource %q : le fichier %q est introuvable dans son dossier." $page.Path $f.file }}
+          {{ end }}
+          {{ end }}
+        </ul>
+      </section>
+      {{ end }}
+      {{ .Content }}
+      {{ partial "licence-page.html" . }}
+    </div>
+    {{ with .Resources.GetMatch "apercu.*" }}
+    {{ $s := .Resize "320x webp q80" }}{{ $l := .Resize "640x webp q80" }}
+    <div class="res-preview">
+      <img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 320w, {{ $l.RelPermalink }} 640w" sizes="(min-width: 64rem) 19rem, 80vw" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="{{ i18n "preview_alt" (dict "Title" $page.Title) }}">
+    </div>
+    {{ end }}
+  </div>
+</div>
+{{ end }}

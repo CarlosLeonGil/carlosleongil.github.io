@@ -1,0 +1,26 @@
+{{- /* Formation (data/research.yaml, « education »), dans la langue de la page. Usage : {{< education >}}
+       level : phd, master ou bachelor (en français, « mémoire » pour un master). */ -}}
+{{- $page := .Page }}
+{{- range hugo.Data.research.education }}
+{{- $e := . }}
+{{- $m := cond (eq .level "master") "_master" "" }}
+<h3 id="{{ .id }}">{{ partial "txt.html" (dict "v" .degree "page" $page) }}</h3>
+<p>{{ partial "txt.html" (dict "v" .place "page" $page) }}, {{ partial "month-year.html" .from }} – {{ partial "month-year.html" .to }}.</p>
+<ul>
+  {{- with .thesis }}
+  <li><strong>{{ i18n (printf "thesis%s" $m) }}</strong> {{ partial "txt.html" (dict "v" . "page" $page "tag" "cite") }}</li>
+  {{- end }}
+  {{- with .links }}
+  <li><strong>{{ i18n (printf "read_thesis%s" $m) }}</strong> {{ range $i, $l := . }}{{ if $i }} · {{ end }}<a href="{{ $l.url }}">{{ partial "txt.html" (dict "v" $l.label "page" $page) }}</a>{{ end }}</li>
+  {{- end }}
+  {{- with .slides }}
+  <li><strong>{{ i18n "defense_slides" }}</strong> {{ partial "doc-link.html" (dict "path" . "page" $page) }}</li>
+  {{- end }}
+  {{- with .advisor }}
+  <li><strong>{{ i18n "advisor" }}</strong> {{ i18n "professor" (dict "Name" .name) }}{{ with .link }} (<a href="{{ .url }}">{{ partial "txt.html" (dict "v" .label "page" $page) }}</a>){{ end }}</li>
+  {{- end }}
+  {{- with .grade }}
+  <li>{{ i18n "gpa" }} {{ lang.FormatNumber 1 .value }}/{{ lang.FormatNumber 1 .scale }}{{ with $e.distinction }}, {{ partial "txt.html" (dict "v" . "page" $page) }}{{ end }}</li>
+  {{- end }}
+</ul>
+{{- end }}

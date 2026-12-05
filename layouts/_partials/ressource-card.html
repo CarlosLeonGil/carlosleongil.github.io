@@ -1,0 +1,16 @@
+{{- /* Fiche bristol d'une ressource dans la liste : aperçu de la première page
+       (ou feuille quadrillée vierge), titre, thème et type, résumé. Toute la fiche est cliquable. */ -}}
+<li class="card res-card">
+  {{ with .Resources.GetMatch "apercu.*" }}
+  {{ $s := .Resize "360x webp q78" }}{{ $l := .Resize "720x webp q78" }}
+  <img class="res-thumb" src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 360w, {{ $l.RelPermalink }} 720w" sizes="(min-width: 72rem) 17rem, (min-width: 40rem) 45vw, 92vw" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="" loading="lazy" decoding="async">
+  {{ else }}
+  <div class="res-thumb res-thumb-blank" aria-hidden="true"><span>{{ .Params.topic | default .Title }}</span></div>
+  {{ end }}
+  <div class="res-card-body">
+    <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
+    {{ $meta := slice }}{{ with .Params.topic }}{{ $meta = $meta | append . }}{{ end }}{{ with .Params.resourceType }}{{ $meta = $meta | append . }}{{ end }}
+    {{ with $meta }}<p class="res-meta">{{ delimit . " · " }}</p>{{ end }}
+    {{ with .Description }}<p>{{ . }}</p>{{ end }}
+  </div>
+</li>
