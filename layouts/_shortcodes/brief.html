@@ -1,0 +1,26 @@
+{{- /* Texte court avec lexique en marge, décrits dans le paramètre « brief » de la page.
+       Usage dans le Markdown : {{< brief >}}
+       Champs : text (liste de paragraphes), glossary (liste de { term, text }).
+       Sur grand écran, le lexique occupe la marge de droite ; sinon il suit le texte. */ -}}
+{{- with .Page.Params.brief }}
+<div class="brief">
+  <div class="brief-text">
+    {{- range .text }}
+    <p>{{ . }}</p>
+    {{- end }}
+  </div>
+  {{- with .glossary }}
+  <div class="glossary">
+    <p class="glossary-title">{{ i18n "glossary" }}</p>
+    <dl>
+      {{- range . }}
+      <div>
+        <dt>{{ .term }}</dt>
+        <dd>{{ .text }}</dd>
+      </div>
+      {{- end }}
+    </dl>
+  </div>
+  {{- end }}
+</div>
+{{- end }}
