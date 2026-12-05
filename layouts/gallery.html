@@ -1,0 +1,30 @@
+{{ define "main" }}
+<div class="wrap">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+  <div class="filters" role="group" aria-label="{{ i18n "gallery_filter" }}" hidden>
+    <button type="button" data-filter="*" aria-pressed="true">{{ i18n "gallery_all" }}</button>
+    {{ range .Params.filters }}<button type="button" data-filter="{{ .key }}" aria-pressed="false">{{ .label }}</button>{{ end }}
+  </div>
+  <ul class="gallery">
+    {{ range $p := .Params.photos }}
+      {{ with resources.Get (printf "images/gallery/%s" $p.file) }}
+        {{ $thumb := .Fill "600x450 Center webp q75" }}
+        {{ $big := .Fit "1600x1600 webp q78" }}
+        <li data-cat="{{ $p.cat }}">
+          <figure>
+            <a href="{{ $big.RelPermalink }}" class="lightbox" data-width="{{ $big.Width }}" data-height="{{ $big.Height }}" aria-label="{{ i18n "enlarge" }} : {{ $p.caption }}">
+              <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="" loading="lazy" decoding="async">
+            </a>
+            <figcaption>{{ $p.caption }}</figcaption>
+          </figure>
+        </li>
+      {{ end }}
+    {{ end }}
+  </ul>
+  <dialog class="viewer" aria-label="{{ .Title }}">
+    <button type="button" class="viewer-close">{{ i18n "close" }}</button>
+    <p class="viewer-caption"></p>
+  </dialog>
+</div>
+{{ end }}

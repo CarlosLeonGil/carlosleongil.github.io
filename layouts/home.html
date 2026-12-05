@@ -1,0 +1,17 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="wrap hero-inner">
+    {{ with resources.Get "images/site/profile-img.jpg" }}
+      {{ $s := .Fill "240x240 Center webp q80" }}{{ $l := .Fill "480x480 Center webp q80" }}
+      <img class="portrait" src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 1x, {{ $l.RelPermalink }} 2x" width="240" height="240" alt="{{ $.Params.portraitAlt }}" fetchpriority="high">
+    {{ end }}
+    <div>
+      <h1>{{ .Title }}</h1>
+      {{ with .Params.tagline }}<p class="tagline">{{ . }}</p>{{ end }}
+    </div>
+  </div>
+</section>
+<div class="wrap prose">
+  {{ .Content }}
+</div>
+{{ end }}
