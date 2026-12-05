@@ -56,6 +56,8 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png`, dessinée par `tools/og-card/card.html` (commande de régénération en tête du fichier).
 - **Citer** : un fichier BibTeX par publication ou thèse dans `static/assets/cite/`, lié depuis la page Research.
 - **Page 404** : `layouts/404.html` (textes dans `i18n/`).
+- **Texte avec lexique en marge** (page Research) : paramètre `brief` de l'en-tête (`text` : paragraphes ; `glossary` : `term`, `text`), affiché par `{{< brief >}}`. Sur grand écran (75 rem et plus), le lexique occupe la marge de droite ; sinon il suit le texte, sur deux colonnes sur tablette.
+- **Colonne de texte** : alignée à gauche sur le nom du site, pour libérer la marge de droite.
 
 ## Travailler en local
 

@@ -117,6 +117,8 @@ strong { font-weight: 700; }
 
 .wrap { width: min(100% - 2.5rem, 72rem); margin-inline: auto; }
 .prose { max-width: var(--measure); }
+/* Colonne de texte alignée sur le nom du site ; la marge de droite reçoit les notes. */
+.wrap.prose { margin-left: max(1.25rem, calc((100% - 72rem) / 2)); margin-right: auto; }
 .prose li + li { margin-top: 0.4rem; }
 .prose ul { padding-left: 1.25rem; }
 .prose li::marker { color: var(--c-ink); }
@@ -200,6 +202,23 @@ main:focus { outline: none; }
 /* ---------- Chapeau d'une page (texte d'ouverture) : {.lead} ---------- */
 .lead, .prose .lead { font-family: var(--font-head); font-size: var(--step-1); line-height: 1.5; color: var(--c-text); margin: 1.25rem 0 2.25rem; padding-left: 1.1rem; border-left: 2px solid var(--c-margin-soft); }
 
+/* ---------- Texte avec lexique en marge (shortcode « brief ») ---------- */
+.brief { margin-top: 1rem; }
+.brief-text p:first-child { margin-top: 0; }
+.glossary { margin: 1.5rem 0 0; padding: 0.2rem 0 0.2rem 1rem; border-left: 2px solid var(--c-margin-soft); font-size: 0.9rem; line-height: 1.55; color: var(--c-muted); }
+.glossary-title { margin: 0 0 0.6rem; font-family: var(--font-head); font-size: 1.1rem; font-weight: 600; color: var(--c-ink); }
+.glossary dl { margin: 0; display: grid; gap: 0.9rem; }
+.glossary dt { font-weight: 700; color: var(--c-text); }
+.glossary dd { margin: 0.1rem 0 0; }
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+  .glossary dl { grid-template-columns: 1fr 1fr; column-gap: 2rem; }
+}
+/* Sur grand écran, le lexique sort dans la marge de droite, sans repousser le texte qui suit. */
+@media (min-width: 75rem) {
+  .brief { position: relative; }
+  .glossary { position: absolute; top: 0; left: calc(100% + 2.5rem); width: 17rem; margin: 0; }
+}
+
 /* ---------- Encadrés bleu encre ---------- */
 /* Dans le Markdown : ajouter {.box} sur la ligne qui suit une liste ou un paragraphe. */
 .box,
@@ -254,7 +273,7 @@ ul.box, ol.box,
 @media (forced-colors: active) {
   .hero::before { display: none; }
   .box, .chips li, .card { border-color: CanvasText; }
-  .lead { border-left-color: CanvasText; }
+  .lead, .glossary { border-left-color: CanvasText; }
 }
 @media print {
   .site-header nav, .filters, .skip-link, .hero::before { display: none; }
