@@ -17,6 +17,8 @@
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:locale" content="{{ site.Language.Lang }}">
 {{ with resources.Get "images/site/profile-img.jpg" }}{{ with .Fill "1200x630 Center jpg q80" }}<meta property="og:image" content="{{ .Permalink }}">{{ end }}{{ end }}
+<link rel="preload" href="{{ "fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "fonts/stix-two-text-latin-wght-normal.woff2" | relURL }}" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
 {{ with resources.Get "css/main.css" | minify | fingerprint }}

@@ -3,28 +3,18 @@ title: "Carlos León"
 tagline: "Mathematics · Education"
 portraitAlt: "Portrait of Carlos León"
 seoTitle: "Carlos León · Mathematician and mathematics teacher"
+# Accueil volontairement bref : le détail des postes est sur la page Teaching.
+intro:
+  - "Mathematics teacher, from middle school to university."
+  - "PhD in mathematics, University of Poitiers (2020)."
+cv:
+  - { label: "English", lang: "en", url: "/assets/docs/CV_CarlosLeon_en.pdf" }
+  - { label: "Español", lang: "es", url: "/assets/docs/CV_CarlosLeon_es.pdf" }
+  - { label: "Français", lang: "fr", url: "/assets/docs/CV_CarlosLeon_fr.pdf" }
+# Fiches d'entrée vers les rubriques (une phrase chacune).
+explore:
+  - { title: "Research", page: "/research", text: "Integrable systems, Poisson geometry, non-linear evolution equations: theses, publication, talks." }
+  - { title: "Teaching", page: "/teaching", text: "Current positions with their dates, previous experience in France and Colombia." }
+  - { title: "Notes & outreach", page: "/notes", text: "Lecture notes, popularization talks and outreach activities." }
+  - { title: "Photos", page: "/photos", text: "Talks, thesis defenses and outreach events." }
 ---
-
-## Current positions
-
-- **Certified mathematics teacher** (*professeur certifié*), tenured, at the Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024
-- **Part-time lecturer** (*enseignant vacataire*) at the University of Poitiers, since September 2021
-- **Oral examiner** (*colleur*) in the MP\* preparatory class (CPGE) at the Lycée Camille Guérin, Poitiers, since September 2021
-
-## About me
-
-- **Degree:** PhD in Mathematics, University of Poitiers (2020)
-- **City:** Poitiers, France
-- **Email:** [caleong@unal.edu.co](mailto:caleong@unal.edu.co)
-- **Full CV:** [English](/assets/docs/CV_CarlosLeon_en.pdf) (PDF, 274 KB) · [Español](/assets/docs/CV_CarlosLeon_es.pdf) (PDF, 276 KB) · [Français](/assets/docs/CV_CarlosLeon_fr.pdf) (PDF, 268 KB)
-
-## Research interests
-
-Integrable systems · Poisson geometry · Mathematical physics · Algebraic geometry · Non-linear evolution equations · Partial differential equations
-
-## Explore
-
-- [Research](/research/): theses, publication, talks and academic profiles
-- [Teaching](/teaching/): current positions and teaching experience
-- [Notes & outreach](/notes/): lecture notes, popularization talks and favourite resources
-- [Photos](/photos/): talks and events

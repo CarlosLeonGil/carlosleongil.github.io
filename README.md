@@ -22,6 +22,32 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `i18n/` | Libellés de l'interface traduits |
 | `.github/workflows/deploy.yml` | Construction et publication automatiques |
 
+## Identité visuelle « Carnet de mathématicien »
+
+- **Couleurs** : toutes définies en tête de `assets/css/main.css` (papier, encre noire, bleu encre, rouge de marge). Contrastes vérifiés (WCAG AA ; texte 14,9:1, liens 10,7:1).
+- **Polices** (licence SIL OFL 1.1, fichiers et licences dans `static/fonts/`) :
+  - *STIX Two Text* pour les titres, la typographie des publications scientifiques ;
+  - *Atkinson Hyperlegible Next* pour le texte, conçue pour la lisibilité (zéro barré, lettres bien différenciées).
+- **Bandeau d'accueil** : quadrillage de 5 mm et marge rouge, en CSS uniquement (aucune image).
+- **Accueil bref** : nom, sous-titre, deux lignes de situation, liens CV et courriel, puis une « fiche bristol » par rubrique (toute la fiche est cliquable). Le détail des postes est sur la page Teaching.
+
+## Accueil et postes actuels
+
+- L'accueil se règle dans l'en-tête de `content/en/_index.md` : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text`).
+- L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
+- Les postes actuels sont décrits une seule fois, dans l'en-tête de `content/en/teaching.md` (`positions` : `role`, `term`, `detail`, `place`, `since` au format AAAA-MM-JJ), et affichés par `{{< positions >}}`. Le mois s'écrit dans la langue de la page.
+
+## Mise en forme dans le Markdown
+
+| Besoin | Écriture | Résultat |
+|---|---|---|
+| Encadré bleu encre | une ligne `{.box}` juste sous une liste ou un paragraphe | `<ul class="box">` |
+| Étiquettes (centres d'intérêt, outils) | une ligne `{.chips}` juste sous une liste | liste en pastilles |
+| Mot ou titre en français dans une page anglaise | `{{< fr "professeur certifié" >}}` | `<i lang="fr">…</i>` (lecteurs d'écran) |
+| Idem en espagnol | `{{< es "Tesis Meritoria" >}}` | `<i lang="es">…</i>` |
+| Liste ou titre entièrement dans une autre langue | `{lang="fr"}` sous la liste, ou à la fin du titre | `<ul lang="fr">`, `<h3 lang="fr">` |
+| Titre contenant un raccourci `{{< fr … >}}` | ajouter un identifiant : `### Titre ({{< fr "…" >}}) {#mon-ancre}` | ancre propre |
+
 ## Travailler en local
 
 1. Installer Hugo 0.171.0 ou plus récent (un seul exécutable : <https://gohugo.io/installation/>).

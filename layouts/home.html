@@ -1,17 +1,44 @@
 {{ define "main" }}
+{{- /* Accueil bref : identité, une phrase de situation, CV et courriel, puis
+       une fiche par rubrique. Le détail des postes est sur la page Teaching. */ -}}
 <section class="hero">
   <div class="wrap hero-inner">
     {{ with resources.Get "images/site/profile-img.jpg" }}
       {{ $s := .Fill "240x240 Center webp q80" }}{{ $l := .Fill "480x480 Center webp q80" }}
       <img class="portrait" src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 1x, {{ $l.RelPermalink }} 2x" width="240" height="240" alt="{{ $.Params.portraitAlt }}" fetchpriority="high">
     {{ end }}
-    <div>
+    <div class="hero-text">
       <h1>{{ .Title }}</h1>
       {{ with .Params.tagline }}<p class="tagline">{{ . }}</p>{{ end }}
+      {{ with .Params.intro }}<p class="intro">{{ range $i, $line := . }}{{ if $i }}<br>{{ end }}{{ $line }}{{ end }}</p>{{ end }}
+      {{ if or .Params.cv site.Params.email }}
+      <ul class="quicklinks">
+        {{ with .Params.cv }}
+        <li><span class="ql-label">{{ i18n "cv" }}</span>
+          {{- range $i, $c := . }}{{ if $i }} <span class="ql-sep" aria-hidden="true">·</span>{{ end }} <a href="{{ $c.url }}" hreflang="{{ $c.lang }}"{{ if ne $c.lang site.Language.Lang }} lang="{{ $c.lang }}"{{ end }} type="application/pdf">{{ $c.label }}</a>{{ end }}</li>
+        {{ end }}
+        {{ with site.Params.email }}
+        <li><span class="ql-label">{{ i18n "email" }}</span> <a href="mailto:{{ . }}">{{ . }}</a></li>
+        {{ end }}
+      </ul>
+      {{ end }}
     </div>
   </div>
 </section>
-<div class="wrap prose">
-  {{ .Content }}
+{{ with .Params.explore }}
+<div class="wrap">
+  <ul class="cards">
+    {{ range . }}
+      {{ $card := . }}
+      {{ with site.GetPage $card.page }}
+      <li class="card">
+        <h2><a href="{{ .RelPermalink }}">{{ $card.title | default .LinkTitle }}<svg class="card-arrow" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h2>
+        <p>{{ $card.text }}</p>
+      </li>
+      {{ end }}
+    {{ end }}
+  </ul>
 </div>
+{{ end }}
+{{ with .Content }}<div class="wrap prose">{{ . }}</div>{{ end }}
 {{ end }}
