@@ -4,6 +4,11 @@
   "@type" "Person"
   "name" site.Params.author
   "url" site.Home.Permalink
+  "jobTitle" "Mathematics teacher"
+  "worksFor" (slice
+    (dict "@type" "MiddleSchool" "name" "Collège privé de Chavagnes Saint-Joseph" "address" (dict "@type" "PostalAddress" "addressLocality" "Loudun" "addressCountry" "FR"))
+    (dict "@type" "CollegeOrUniversity" "name" "Université de Poitiers")
+    (dict "@type" "HighSchool" "name" "Lycée Camille Guérin" "address" (dict "@type" "PostalAddress" "addressLocality" "Poitiers" "addressCountry" "FR")))
   "sameAs" $sameAs
   "knowsAbout" (slice "Integrable systems" "Poisson geometry" "Mathematical physics" "Algebraic geometry" "Partial differential equations")
   "alumniOf" (slice (dict "@type" "CollegeOrUniversity" "name" "Université de Poitiers") (dict "@type" "CollegeOrUniversity" "name" "Universidad Nacional de Colombia"))
