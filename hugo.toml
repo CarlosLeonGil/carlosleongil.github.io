@@ -32,7 +32,7 @@ disableKinds = ["taxonomy", "term", "rss"]
     contentDir = "content/en"
     [languages.en.params]
       description = "Carlos León, PhD in mathematics and mathematics teacher (secondary school, MP* preparatory class, University of Poitiers): research, talks, notes and outreach."
-      ogImageAlt = "Carlos León, Mathematics · Education, with Euler's identity, a Hamiltonian vector field and the Korteweg–de Vries equation"
+      ogImageAlt = "Carlos León, Mathematics · Education, with Euler’s identity, a Hamiltonian vector field and the Korteweg–de Vries equation"
   [languages.fr]
     weight = 2
     label = "Français"
