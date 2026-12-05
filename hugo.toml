@@ -74,9 +74,21 @@ disableKinds = ["taxonomy", "term", "rss"]
       pageRef = "/"
       weight = 1
     [[languages.es.menus.main]]
+      name = "Investigación"
+      pageRef = "/research"
+      weight = 2
+    [[languages.es.menus.main]]
       name = "Docencia"
       pageRef = "/teaching"
       weight = 3
+    [[languages.es.menus.main]]
+      name = "Notas y divulgación"
+      pageRef = "/notes"
+      weight = 5
+    [[languages.es.menus.main]]
+      name = "Fotos"
+      pageRef = "/photos"
+      weight = 6
     [[languages.es.menus.main]]
       name = "Contacto"
       pageRef = "/contact"
@@ -103,6 +115,10 @@ disableKinds = ["taxonomy", "term", "rss"]
       pageRef = "/"
       weight = 1
     [[languages.fr.menus.main]]
+      name = "Recherche"
+      pageRef = "/research"
+      weight = 2
+    [[languages.fr.menus.main]]
       name = "Enseignement"
       pageRef = "/teaching"
       weight = 3
@@ -110,6 +126,14 @@ disableKinds = ["taxonomy", "term", "rss"]
       name = "Ressources"
       pageRef = "/ressources"
       weight = 4
+    [[languages.fr.menus.main]]
+      name = "Notes et vulgarisation"
+      pageRef = "/notes"
+      weight = 5
+    [[languages.fr.menus.main]]
+      name = "Photos"
+      pageRef = "/photos"
+      weight = 6
     [[languages.fr.menus.main]]
       name = "Contact"
       pageRef = "/contact"

@@ -139,6 +139,8 @@ main:focus { outline: none; }
   .header-inner { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "name nav lang"; }
   .site-header nav { justify-self: end; }
 }
+/* Petit écran : le nom du site mène déjà à l'accueil ; masquer « Accueil » garde le menu sur deux lignes. */
+@media (max-width: 39.99rem) { .nav-home { display: none; } }
 
 .nav { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; }
 .nav a { text-decoration: none; padding: 0.3rem 0; display: inline-block; border-bottom: 2px solid transparent; }

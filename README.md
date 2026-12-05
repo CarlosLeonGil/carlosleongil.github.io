@@ -21,7 +21,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
 | `assets/images/` | Images originales (traitées par Hugo) |
 | `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), favicon, vérification Search Console |
-| `data/teaching.yaml` | Postes, expérience et outils de la page Teaching, saisis une seule fois pour les trois langues |
+| `data/` | Listes saisies une seule fois pour les trois langues : `teaching.yaml` (postes, expérience, outils), `research.yaml` (publication, formation, exposés, profils), `photos.yaml` (photos, légendes, filtres) |
 | `i18n/` | Libellés de l'interface traduits |
 | `.github/workflows/deploy.yml` | Construction et publication automatiques |
 
@@ -54,6 +54,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | Liste ou titre entièrement dans une autre langue | `{lang="fr"}` sous la liste, ou à la fin du titre | `<ul lang="fr">`, `<h3 lang="fr">` |
 | Titre contenant un raccourci `{{< fr … >}}` | ajouter un identifiant : `### Titre ({{< fr "…" >}}) {#mon-ancre}` | ancre propre |
 | Texte d'ouverture d'une page (chapeau) | une ligne `{.lead}` juste sous le paragraphe | grand texte en STIX, filet rouge de marge |
+| Lien vers un PDF de `static/` | `{{< doc "/assets/docs/nom.pdf" "Slides" >}}` (libellé facultatif) | « Slides (PDF, 2.4 MB) » : format et poids calculés, dans la langue de la page ; la construction échoue si le fichier manque |
 
 ## Formules, image de partage, citations
 
@@ -94,8 +95,10 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
 ## Ajouter ou modifier un contenu
 
 - Modifier un fichier `.md` dans `content/<langue>/`, ou en créer un avec un en-tête `title` et `description`.
-- Ajouter un PDF dans `static/assets/docs/` et le lier par `/assets/docs/nom.pdf` en indiquant son poids.
-- Ajouter une photo : déposer l'original dans `assets/images/gallery/` puis l'ajouter à la liste `photos` de `content/en/photos.md`.
+- Ajouter un PDF dans `static/assets/docs/` et le lier avec `{{< doc "/assets/docs/nom.pdf" >}}` (poids calculé automatiquement).
+- Ajouter une photo : déposer l'original dans `assets/images/gallery/` puis l'ajouter à la liste `photos` de `data/photos.yaml`, avec sa légende dans les trois langues.
+- Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour.
+- Une page traduite porte le même nom de fichier dans `content/en/`, `content/es/` et `content/fr/` ; son menu se règle dans `hugo.toml`.
 
 ## Publication
 

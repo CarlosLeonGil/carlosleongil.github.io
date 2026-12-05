@@ -1,0 +1,7 @@
+{{- /* Profils académiques (data/research.yaml, « profiles »). Usage : {{< profiles >}} */ -}}
+{{- $page := .Page }}
+<ul>
+  {{- range hugo.Data.research.profiles }}
+  <li><a href="{{ .url }}">{{ .name }}</a>{{ with .note }} ({{ partial "txt.html" (dict "v" . "page" $page) }}){{ end }}</li>
+  {{- end }}
+</ul>

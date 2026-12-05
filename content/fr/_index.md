@@ -20,8 +20,8 @@ formulas:
 explore:
   - { title: "Ressources", page: "/ressources", text: "Documents pour les classes de mathématiques, réutilisables dans un cadre non commercial." }
   - { title: "Enseignement", page: "/teaching", text: "Postes actuels avec leurs dates, expérience antérieure en France et en Colombie." }
-  - { title: "Recherche", url: "/research/", lang: "en", text: "Systèmes intégrables, géométrie de Poisson, équations d’évolution non linéaires : thèses, publication, exposés." }
-  - { title: "Notes et vulgarisation", url: "/notes/", lang: "en", text: "Notes de cours, exposés de vulgarisation et actions de médiation scientifique." }
-  - { title: "Photos", url: "/photos/", lang: "en", text: "Exposés, soutenances de thèse et événements de vulgarisation." }
+  - { title: "Recherche", page: "/research", text: "Systèmes intégrables, géométrie de Poisson, équations d’évolution non linéaires : thèse, publication, exposés." }
+  - { title: "Notes et vulgarisation", page: "/notes", text: "Notes de cours, exposés de vulgarisation et actions de médiation scientifique." }
+  - { title: "Photos", page: "/photos", text: "Exposés, soutenances de thèse et événements de vulgarisation." }
   - { title: "Contact", page: "/contact", text: "Courriel, LinkedIn et ORCID." }
 ---

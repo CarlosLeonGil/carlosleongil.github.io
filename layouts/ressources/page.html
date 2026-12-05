@@ -27,9 +27,7 @@
           {{ range . }}
           {{ $f := . }}
           {{ with $page.Resources.Get $f.file }}
-            {{ $kb := div (float (len .Content)) 1024 }}
-            {{ $size := printf "%s %s" (lang.FormatNumber 0 (math.Ceil $kb)) (i18n "unit_kb") }}
-            {{ if ge $kb 1000 }}{{ $size = printf "%s %s" (lang.FormatNumber 1 (div $kb 1024)) (i18n "unit_mb") }}{{ end }}
+            {{ $size := partial "filesize.html" (len .Content) }}
             {{ $ext := path.Ext $f.file | strings.TrimPrefix "." | strings.ToUpper }}
             <li><a href="{{ .RelPermalink }}"{{ if eq $ext "PDF" }} type="application/pdf"{{ end }}>{{ $f.label | default (path.Base $f.file) }}</a> <span class="dl-info">{{ cond (eq $ext "TEX") "LaTeX" $ext }}, {{ $size }}</span></li>
           {{ else }}

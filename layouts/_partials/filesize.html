@@ -1,0 +1,6 @@
+{{- /* Poids d'un fichier, en unités décimales (1 Ko = 1000 octets), dans la langue de la page :
+       « 658 KB », « 2.4 MB » ; « 658 Ko », « 2,4 Mo ». Contexte : le nombre d'octets. */ -}}
+{{- $kb := div (float .) 1000 -}}
+{{- $s := printf "%s %s" (lang.FormatNumber 0 (math.Max 1 (math.Round $kb))) (i18n "unit_kb") -}}
+{{- if ge $kb 999.5 }}{{ $s = printf "%s %s" (lang.FormatNumber 1 (div $kb 1000)) (i18n "unit_mb") }}{{ end -}}
+{{- return $s -}}

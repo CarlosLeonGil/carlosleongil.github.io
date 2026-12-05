@@ -1,0 +1,46 @@
+# Photos : une seule liste pour les trois langues (pages Photos, Fotos, Photos).
+# file : original dans assets/images/gallery/ ; cat : clé d'un filtre ; caption : légende { en, es, fr }.
+# Légendes anglaises reprises du site de 2021 ; espagnol et français traduits, à relire.
+# À VALIDER : droit à l'image des personnes reconnaissables (question D6 de l'audit).
+filters:
+  - { key: "talks", label: { en: "Talks", es: "Ponencias", fr: "Exposés" } }
+  - { key: "events", label: { en: "Events", es: "Eventos", fr: "Événements" } }
+  - { key: "others", label: { en: "Others", es: "Otras", fr: "Autres" } }
+
+photos:
+  - file: "Exp_Maniz.png"
+    cat: "talks"
+    caption: { en: "XX Colombian National Congress of Mathematics. Manizales, Colombia.", es: "XX Congreso Colombiano de Matemáticas. Manizales, Colombia.", fr: "XXe Congrès colombien de mathématiques. Manizales, Colombie." }
+  - file: "Fleurs.png"
+    cat: "others"
+    caption: { en: "Blooming of tulips at LMA. Poitiers, France.", es: "Floración de tulipanes en el LMA. Poitiers, Francia.", fr: "Floraison des tulipes au LMA. Poitiers, France." }
+  - file: "MSc_Sustent.png"
+    cat: "talks"
+    caption: { en: "Master thesis defense. National University of Colombia. Medellín, Colombia.", es: "Sustentación de la tesis de maestría. Universidad Nacional de Colombia. Medellín, Colombia.", fr: "Soutenance du mémoire de master. Université nationale de Colombie. Medellín, Colombie." }
+  - file: "BSc_Math.png"
+    cat: "others"
+    caption: { en: "Bachelor's degree dinner. Medellín, Colombia.", es: "Cena de grado del pregrado. Medellín, Colombia.", fr: "Dîner de remise du diplôme de licence. Medellín, Colombie." }
+  - file: "PhD_Sustent.jpg"
+    cat: "talks"
+    caption: { en: "PhD thesis defense. University of Poitiers, LMA. Poitiers, France.", es: "Sustentación de la tesis doctoral. Universidad de Poitiers, LMA. Poitiers, Francia.", fr: "Soutenance de la thèse de doctorat. Université de Poitiers, LMA. Poitiers, France." }
+  - file: "Sciences.jpg"
+    cat: "events"
+    caption: { en: "Scientific photography contest. LMA. Poitiers, France.", es: "Concurso de fotografía científica. LMA. Poitiers, Francia.", fr: "Concours de photographie scientifique. LMA. Poitiers, France." }
+  - file: "Fest_Event.jpg"
+    cat: "events"
+    caption: { en: "Encuentro con los Números y Festival de los Números. Envigado, Colombia.", es: "Encuentro con los Números y Festival de los Números. Envigado, Colombia.", fr: "Encuentro con los Números et Festival de los Números. Envigado, Colombie." }
+  - file: "Cours_IUT.jpg"
+    cat: "events"
+    caption: { en: "Board at the end of a math class. IUT. Poitiers, France.", es: "El tablero al final de una clase de matemáticas. IUT. Poitiers, Francia.", fr: "Le tableau à la fin d’un cours de mathématiques. IUT. Poitiers, France." }
+  - file: "MSc_Sustent2.png"
+    cat: "others"
+    caption: { en: "Master's thesis defense ceremony. National University of Colombia. Medellín, Colombia.", es: "Ceremonia de sustentación de la tesis de maestría. Universidad Nacional de Colombia. Medellín, Colombia.", fr: "Cérémonie de soutenance du mémoire de master. Université nationale de Colombie. Medellín, Colombie." }
+  - file: "Exp_LaRochelle.png"
+    cat: "talks"
+    caption: { en: "Talk at GDM. La Rochelle University. La Rochelle, France.", es: "Ponencia en el GDM. Universidad de La Rochelle. La Rochelle, Francia.", fr: "Exposé au GDM. La Rochelle Université. La Rochelle, France." }
+  - file: "VI_Concurso.jpg"
+    cat: "events"
+    caption: { en: "VI Concurso de Integrales. National University of Colombia. Medellín, Colombia.", es: "VI Concurso de Integrales. Universidad Nacional de Colombia. Medellín, Colombia.", fr: "VI Concurso de Integrales. Université nationale de Colombie. Medellín, Colombie." }
+  - file: "Fest_Event2.jpg"
+    cat: "events"
+    caption: { en: "Encuentro con los Números y Festival de los Números. Medellín, Colombia.", es: "Encuentro con los Números y Festival de los Números. Medellín, Colombia.", fr: "Encuentro con los Números et Festival de los Números. Medellín, Colombie." }
