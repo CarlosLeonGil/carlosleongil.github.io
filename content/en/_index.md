@@ -11,6 +11,12 @@ cv:
   - { label: "English", lang: "en", url: "/assets/docs/CV_CarlosLeon_en.pdf" }
   - { label: "Español", lang: "es", url: "/assets/docs/CV_CarlosLeon_es.pdf" }
   - { label: "Français", lang: "fr", url: "/assets/docs/CV_CarlosLeon_fr.pdf" }
+# Formules-signature (choisies par Carlos) : SVG dans assets/formulas/, produits par tools/formulas/.
+# spoken = lecture à voix haute pour les lecteurs d'écran.
+formulas:
+  - { file: "euler", name: "Euler's identity", spoken: "e to the i pi, plus 1, equals 0" }
+  - { file: "hamilton", name: "Hamiltonian vector field", spoken: "X sub H equals the Poisson bracket of dot and H" }
+  - { file: "kdv", name: "Korteweg–de Vries equation", spoken: "partial t of u, plus partial x cubed of u, plus u times partial x of u, equals 0" }
 # Fiches d'entrée vers les rubriques (une phrase chacune).
 explore:
   - { title: "Research", page: "/research", text: "Integrable systems, Poisson geometry, non-linear evolution equations: theses, publication, talks." }

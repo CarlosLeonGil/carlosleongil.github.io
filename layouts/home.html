@@ -23,6 +23,19 @@
       </ul>
       {{ end }}
     </div>
+    {{ with .Params.formulas }}
+    {{- /* Formules-signature : SVG en ligne (couleur héritée), lecture à voix haute via aria-label. */ -}}
+    <ul class="formulas">
+      {{ range $f := . }}
+      {{ with resources.Get (printf "formulas/%s.svg" $f.file) }}
+      <li>
+        <span class="formula" role="img" aria-label="{{ $f.spoken }}">{{ .Content | safeHTML }}</span>
+        <span class="formula-name">{{ $f.name }}</span>
+      </li>
+      {{ end }}
+      {{ end }}
+    </ul>
+    {{ end }}
   </div>
 </section>
 {{ with .Params.explore }}

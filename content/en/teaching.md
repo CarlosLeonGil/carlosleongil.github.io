@@ -19,6 +19,9 @@ positions:
     since: 2021-09-01
 ---
 
+I teach mathematics in the spirit of Richard Feynman: start from a question worth asking, draw it, connect it to something concrete. My model is the insatiable curiosity of Leonhard Euler, my favourite mathematician. Above all, I want to pass on the desire to understand natural phenomena through a mathematical lens, and with it, the beauty of mathematics.
+{.lead}
+
 ## Current positions
 
 {{< positions >}}

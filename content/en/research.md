@@ -3,6 +3,9 @@ title: "Research"
 description: "PhD thesis on the algebraic integrability of deformed Bogoyavlenskij-Itoh systems, publication on the KdV equation, talks and academic profiles of Carlos León."
 ---
 
+Can we understand the solutions of a problem coming from physics without knowing them explicitly, using only the elementary operations of algebra and analysis? That is the essence of integrability, and the question behind my thesis.
+{.lead}
+
 ## Research interests
 
 - Integrable systems
@@ -15,7 +18,7 @@ description: "PhD thesis on the algebraic integrability of deformed Bogoyavlensk
 
 ## Publication
 
-P. Isaza, C. León. *On optimal exponential decay properties of solutions to the Korteweg–de Vries equation.* Journal of Differential Equations, Volume 263, Issue 9, 5 November 2017, pages 5189–5215. [doi:10.1016/j.jde.2017.06.013](https://doi.org/10.1016/j.jde.2017.06.013)
+P. Isaza, C. León. *On optimal exponential decay properties of solutions to the Korteweg–de Vries Equation.* Journal of Differential Equations, Volume 263, Issue 9, 5 November 2017, pages 5189–5215. [doi:10.1016/j.jde.2017.06.013](https://doi.org/10.1016/j.jde.2017.06.013) · [BibTeX](/assets/cite/isaza-leon-2017.bib)
 
 ## Education
 
@@ -24,7 +27,7 @@ P. Isaza, C. León. *On optimal exponential decay properties of solutions to the
 University of Poitiers, Laboratoire de Mathématiques et Applications (LMA), Poitiers, France. October 2016 – December 2020.
 
 - **Thesis:** {{< fr "Sur l'intégrabilité algébrique des systèmes de Bogoyavlenskij-Itoh déformés à 5 particules" >}}
-- **Read the thesis:** [UP Thèses](https://theses.univ-poitiers.fr/notice/view/64388) · [Thèses.fr](https://theses.fr/2020POIT2280) · [HAL](https://tel.archives-ouvertes.fr/tel-03244938) · [Sudoc](https://www.sudoc.fr/25570433X) · [full text](https://theses.univ-poitiers.fr/64388/2020-Leon-Gil-Carlos-Augusto-These)
+- **Read the thesis:** [UP Thèses](https://theses.univ-poitiers.fr/notice/view/64388) · [Thèses.fr](https://theses.fr/2020POIT2280) · [HAL](https://tel.archives-ouvertes.fr/tel-03244938) · [Sudoc](https://www.sudoc.fr/25570433X) · [full text](https://theses.univ-poitiers.fr/64388/2020-Leon-Gil-Carlos-Augusto-These) · [BibTeX](/assets/cite/leon-gil-2020-these.bib)
 - **Defense slides:** [PDF, 2.4 MB](/assets/docs/Soutenance_de_doctorat_CarlosLeon.pdf)
 - **Advisor:** Professor Pol Vanhaecke ([web page](http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/))
 
@@ -32,7 +35,7 @@ University of Poitiers, Laboratoire de Mathématiques et Applications (LMA), Poi
 
 National University of Colombia, Medellín, Colombia. February 2014 – August 2016.
 
-- **Thesis:** *Decay of solutions of dispersive equations and Poisson brackets in algebraic geometry* ([UNAL repository](https://repositorio.unal.edu.co/handle/unal/58837))
+- **Thesis:** *Decay of solutions of dispersive equations and Poisson brackets in algebraic geometry* ([UNAL repository](https://repositorio.unal.edu.co/handle/unal/58837) · [BibTeX](/assets/cite/leon-gil-2016-msc.bib))
 - **Defense slides:** [PDF, 2.4 MB](/assets/docs/MasterThesisDefense_CarlosLeon.pdf)
 - **Advisor:** Professor Pedro Isaza ([CvLAC](https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753))
 - GPA 4.7/5.0, {{< es "Tesis Meritoria" >}}

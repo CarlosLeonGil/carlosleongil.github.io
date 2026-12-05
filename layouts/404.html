@@ -1,0 +1,14 @@
+{{ define "main" }}
+{{- /* Page 404 au style carnet. GitHub Pages sert /404.html pour toute adresse inconnue
+       (liens en chemins absolus : la page peut s'afficher à n'importe quelle adresse). */ -}}
+<section class="hero">
+  <div class="wrap hero-inner">
+    <div class="hero-text">
+      <p class="big-number" aria-hidden="true">404</p>
+      <h1>{{ i18n "notfound_title" }}</h1>
+      <p class="intro">{{ i18n "notfound_text" }}</p>
+      <p class="intro"><a href="{{ site.Home.RelPermalink }}">{{ i18n "notfound_home" }}</a></p>
+    </div>
+  </div>
+</section>
+{{ end }}
