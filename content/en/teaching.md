@@ -1,11 +1,23 @@
 ---
 title: "Teaching"
-description: "Teaching experience of Carlos León at the University of Poitiers and the National University of Colombia."
+description: "Carlos León teaches mathematics at the Collège privé de Chavagnes Saint-Joseph (Loudun), at the University of Poitiers and in the MP* class of the Lycée Camille Guérin (Poitiers)."
 ---
 
-<!-- À VALIDER : ajouter la situation actuelle (enseignement secondaire, colles en CPGE, vacations dans le supérieur) à partir des informations fournies par Carlos. -->
+## Current positions
 
-## Experience
+### Certified mathematics teacher (professeur certifié)
+
+Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024. Tenured position in secondary education.
+
+### Part-time lecturer (enseignant vacataire)
+
+University of Poitiers, since September 2021.
+
+### Oral examiner (colleur) in MP\*
+
+Classes préparatoires aux grandes écoles (CPGE), Lycée Camille Guérin, Poitiers, since September 2021.
+
+## Previous experience
 
 ### Attaché temporaire d'enseignement et de recherche (ATER)
 

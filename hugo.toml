@@ -30,7 +30,7 @@ disableKinds = ["taxonomy", "term", "rss"]
     label = "English"
     contentDir = "content/en"
     [languages.en.params]
-      description = "Carlos León, PhD in mathematics (University of Poitiers): research in integrable systems and Poisson geometry, teaching, notes and talks."
+      description = "Carlos León, PhD in mathematics and mathematics teacher (secondary school, MP* preparatory class, University of Poitiers): research, talks, notes and outreach."
   [languages.fr]
     weight = 2
     label = "Français"
