@@ -7,7 +7,7 @@ positions:
     detail: { en: "tenured, secondary education", es: "titular, educación secundaria", fr: "titulaire, enseignement secondaire" }
     place: { en: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers)", es: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers, Francia)", fr: "Collège privé de Chavagnes Saint-Joseph, Loudun (académie de Poitiers)" }
     since: 2024-09-01
-  - role: { en: "Part-time lecturer", es: "Profesor por horas", fr: "Enseignant vacataire" }
+  - role: { en: "Part-time lecturer", es: "Profesor de cátedra", fr: "Enseignant vacataire" }
     term: { lang: "fr", text: "enseignant vacataire" }
     place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
     since: 2021-09-01
