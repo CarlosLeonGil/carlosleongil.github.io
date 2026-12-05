@@ -1,0 +1,10 @@
+{{- /* Encadré de licence de la rubrique Ressources (à droite du chapeau sur grand écran).
+       Licence par défaut : params.license de la langue (hugo.toml) ; résumé : licenseSummary du _index.md. */ -}}
+{{ with site.Params.license }}
+<aside class="licence-note" aria-labelledby="licence-title">
+  <h2 id="licence-title">{{ i18n "licence" }}</h2>
+  <p>{{ i18n "license_section" }}&nbsp;<a class="cc-badge" href="{{ .deed | default .url }}" rel="license">{{ .name }}</a>.</p>
+  {{ with $.Params.licenseSummary }}<p>{{ . }}</p>{{ end }}
+  <p>{{ i18n "cite_hint" }}</p>
+</aside>
+{{ end }}

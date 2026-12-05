@@ -1,0 +1,31 @@
+{{ define "main" }}
+{{- /* Rubrique Ressources : chapeau et licence, puis les fiches groupées par niveau
+       (ordre fixé par « levels » dans le _index.md de la rubrique). */ -}}
+<div class="wrap res-section">
+  <div class="res-intro">
+    <div class="prose"><h1>{{ .Title }}</h1>{{ .Content }}</div>
+    {{ partial "licence-note.html" . }}
+  </div>
+  {{ $pages := .RegularPages }}
+  {{ $levels := .Params.levels | default slice }}
+  {{ if $pages }}
+    {{ range $levels }}
+      {{ $level := . }}
+      {{ with where $pages "Params.level" $level }}
+      <section class="res-group" aria-labelledby="level-{{ $level | urlize }}">
+        <h2 id="level-{{ $level | urlize }}">{{ $level }}</h2>
+        <ul class="res-cards">{{ range . }}{{ partial "ressource-card.html" . }}{{ end }}</ul>
+      </section>
+      {{ end }}
+    {{ end }}
+    {{ with where $pages "Params.level" "not in" $levels }}
+    <section class="res-group" aria-labelledby="level-other">
+      <h2 id="level-other">{{ i18n "other_levels" }}</h2>
+      <ul class="res-cards">{{ range . }}{{ partial "ressource-card.html" . }}{{ end }}</ul>
+    </section>
+    {{ end }}
+  {{ else }}
+    <p class="res-empty">{{ i18n "resources_empty" }}</p>
+  {{ end }}
+</div>
+{{ end }}

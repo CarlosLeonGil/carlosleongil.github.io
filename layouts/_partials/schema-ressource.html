@@ -1,0 +1,23 @@
+{{- /* Données structurées d'une ressource (Schema.org LearningResource) : uniquement ce que la fiche affiche. */ -}}
+{{ $page := . }}
+{{ $data := dict
+  "@context" "https://schema.org"
+  "@type" "LearningResource"
+  "name" .Title
+  "url" .Permalink
+  "inLanguage" site.Language.Lang
+  "isAccessibleForFree" true
+  "author" (dict "@type" "Person" "@id" (printf "%s#person" ("/" | absURL)) "name" site.Params.author "url" ("/" | absURL))
+  "datePublished" (.Date.Format "2006-01-02")
+  "dateModified" (.Lastmod.Format "2006-01-02")
+}}
+{{ with .Description }}{{ $data = merge $data (dict "description" .) }}{{ end }}
+{{ with .Params.level }}{{ $data = merge $data (dict "educationalLevel" .) }}{{ end }}
+{{ with .Params.topic }}{{ $data = merge $data (dict "about" .) }}{{ end }}
+{{ with .Params.resourceType }}{{ $data = merge $data (dict "learningResourceType" .) }}{{ end }}
+{{ with .Params.license | default site.Params.license }}{{ $data = merge $data (dict "license" .url) }}{{ end }}
+{{ with .Resources.GetMatch "apercu.*" }}{{ $data = merge $data (dict "image" .Permalink) }}{{ end }}
+{{ $files := slice }}
+{{ range .Params.files }}{{ with $page.Resources.Get .file }}{{ $files = $files | append (dict "@type" "MediaObject" "contentUrl" .Permalink "encodingFormat" .MediaType.Type) }}{{ end }}{{ end }}
+{{ with $files }}{{ $data = merge $data (dict "encoding" .) }}{{ end }}
+<script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
