@@ -9,7 +9,8 @@
 {{ $desc := .Description | default site.Params.description }}
 <meta name="description" content="{{ $desc }}">
 <link rel="canonical" href="{{ .Permalink }}">
-{{- /* Versions linguistiques de la page ; x-default = la version anglaise (langue par défaut). */}}
+{{ with .Params.robots }}<meta name="robots" content="{{ . }}">
+{{ end }}{{- /* Versions linguistiques de la page ; x-default = la version anglaise (langue par défaut). */}}
 {{ if gt (len .AllTranslations) 1 }}{{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
 {{ end }}{{ range .AllTranslations }}{{ if eq .Language.Lang (index hugo.Sites 0).Language.Lang }}<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
 {{ end }}{{ end }}{{ end }}

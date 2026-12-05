@@ -76,6 +76,7 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
    - `files` : un élément par fichier (`file`, `label`), dans l'ordre d'affichage ; le format et le poids sont calculés à la construction.
 3. Produire l'aperçu : `tools/ressources/apercu.sh content/fr/ressources/<nom>` (poppler requis). Le script affiche aussi les métadonnées du PDF : vérifier qu'aucune information personnelle n'y figure.
 4. Passer `draft: false`, vérifier avec `hugo server`, puis publier.
+5. Pour la toute première fiche : retirer `robots` et `sitemap` de `content/fr/ressources/_index.md`, qui tiennent la rubrique vide hors des moteurs de recherche.
 
 **Licence.** Par défaut : CC BY-NC-SA 4.0 (`languages.fr.params.license` dans `hugo.toml`). Chaque fiche affiche la licence, avec `rel="license"`, et un texte d'attribution prêt à copier ; ses données structurées Schema.org (`LearningResource`) la reprennent. Une fiche qui reprend un contenu soumis à une autre licence la déclare dans son en-tête (`license` : `name`, `url`, `deed`) et cite ses sources (`credits`). Attention : un contenu adapté d'une source CC BY-SA (Wikipédia, par exemple) doit rester en CC BY-SA ; il ne peut pas passer en BY-NC-SA ([licences compatibles](https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses)).
 
