@@ -1,21 +1,27 @@
 ---
 title: "Teaching"
 description: "Carlos León teaches mathematics at the Collège privé de Chavagnes Saint-Joseph (Loudun), at the University of Poitiers and in the MP* class of the Lycée Camille Guérin (Poitiers)."
+# Postes actuels : affichés par le shortcode « positions » (une seule source pour ces informations).
+positions:
+  - role: "Certified mathematics teacher"
+    term: { lang: "fr", text: "professeur certifié" }
+    detail: "tenured, secondary education"
+    place: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers)"
+    since: 2024-09-01
+  - role: "Part-time lecturer"
+    term: { lang: "fr", text: "enseignant vacataire" }
+    place: "University of Poitiers"
+    since: 2021-09-01
+  - role: "Oral examiner"
+    term: { lang: "fr", text: "colleur" }
+    detail: "MP* preparatory class (CPGE)"
+    place: "Lycée Camille Guérin, Poitiers"
+    since: 2021-09-01
 ---
 
 ## Current positions
 
-### Certified mathematics teacher ({{< fr "professeur certifié" >}}) {#certified-teacher}
-
-Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024. Tenured position in secondary education.
-
-### Part-time lecturer ({{< fr "enseignant vacataire" >}}) {#part-time-lecturer}
-
-University of Poitiers, since September 2021.
-
-### Oral examiner ({{< fr "colleur" >}}) in MP\* {#oral-examiner-mp}
-
-Classes préparatoires aux grandes écoles (CPGE), Lycée Camille Guérin, Poitiers, since September 2021.
+{{< positions >}}
 
 ## Previous experience
 

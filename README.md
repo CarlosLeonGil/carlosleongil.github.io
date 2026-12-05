@@ -29,6 +29,13 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
   - *STIX Two Text* pour les titres, la typographie des publications scientifiques ;
   - *Atkinson Hyperlegible Next* pour le texte, conçue pour la lisibilité (zéro barré, lettres bien différenciées).
 - **Bandeau d'accueil** : quadrillage de 5 mm et marge rouge, en CSS uniquement (aucune image).
+- **Accueil bref** : nom, sous-titre, deux lignes de situation, liens CV et courriel, puis une « fiche bristol » par rubrique (toute la fiche est cliquable). Le détail des postes est sur la page Teaching.
+
+## Accueil et postes actuels
+
+- L'accueil se règle dans l'en-tête de `content/en/_index.md` : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text`).
+- L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
+- Les postes actuels sont décrits une seule fois, dans l'en-tête de `content/en/teaching.md` (`positions` : `role`, `term`, `detail`, `place`, `since` au format AAAA-MM-JJ), et affichés par `{{< positions >}}`. Le mois s'écrit dans la langue de la page.
 
 ## Mise en forme dans le Markdown
 

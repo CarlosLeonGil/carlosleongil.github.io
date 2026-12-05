@@ -3,6 +3,16 @@ title: "Research"
 description: "PhD thesis on the algebraic integrability of deformed Bogoyavlenskij-Itoh systems, publication on the KdV equation, talks and academic profiles of Carlos León."
 ---
 
+## Research interests
+
+- Integrable systems
+- Poisson geometry
+- Mathematical physics
+- Algebraic geometry
+- Non-linear evolution equations
+- Partial differential equations
+{.chips}
+
 ## Publication
 
 P. Isaza, C. León. *On optimal exponential decay properties of solutions to the Korteweg–de Vries equation.* Journal of Differential Equations, Volume 263, Issue 9, 5 November 2017, pages 5189–5215. [doi:10.1016/j.jde.2017.06.013](https://doi.org/10.1016/j.jde.2017.06.013)

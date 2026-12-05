@@ -1,0 +1,18 @@
+{{- /* Postes actuels, décrits dans le paramètre « positions » de la page.
+       Usage dans le Markdown : {{< positions >}}
+       Champs : role, term {lang, text} (terme d'origine), detail, place, since (date AAAA-MM-JJ). */ -}}
+{{- with .Page.Params.positions }}
+<ul class="box positions">
+  {{- range . }}
+  <li>
+    <p class="pos-role"><strong>{{ .role }}</strong>{{ with .term }} (<i lang="{{ .lang }}">{{ .text }}</i>){{ end }}{{ with .detail }}, {{ . }}{{ end }}</p>
+    {{- with .place }}
+    <p class="pos-place">{{ . }}</p>
+    {{- end }}
+    {{- with .since }}
+    <p class="pos-since">{{ i18n "since" }} <time datetime="{{ time.Format "2006-01" . }}">{{ time.Format "January 2006" . }}</time></p>
+    {{- end }}
+  </li>
+  {{- end }}
+</ul>
+{{- end }}
