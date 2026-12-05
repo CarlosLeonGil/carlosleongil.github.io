@@ -1,15 +1,15 @@
 ---
 title: "Carlos León"
-tagline: "Mathematician · Mathematics teacher"
+tagline: "Mathematics · Education"
 portraitAlt: "Portrait of Carlos León"
 seoTitle: "Carlos León · Mathematician and mathematics teacher"
 ---
 
 ## Current positions
 
-- **Certified mathematics teacher** (*professeur certifié*), tenured, at the Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers)
-- **Part-time lecturer** (*enseignant vacataire*) at the University of Poitiers
-- **Oral examiner** (*colleur*) in the MP\* preparatory class (CPGE) at the Lycée Camille Guérin, Poitiers
+- **Certified mathematics teacher** (*professeur certifié*), tenured, at the Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers), since September 2024
+- **Part-time lecturer** (*enseignant vacataire*) at the University of Poitiers, since September 2021
+- **Oral examiner** (*colleur*) in the MP\* preparatory class (CPGE) at the Lycée Camille Guérin, Poitiers, since September 2021
 
 ## About me
 
