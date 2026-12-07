@@ -1,23 +1,26 @@
 # Photos : une seule liste pour les trois langues (pages Photos, Fotos, Photos).
-# file : original dans assets/images/gallery/ ; cat : clé d'un filtre ; caption : légende { en, es, fr }.
+# file : photo dans assets/images/gallery/ ; cat : clé d'un filtre ; caption : légende { en, es, fr }.
+# Les fichiers du dépôt sont les versions publiques, produites par tools/photos/ (réduites à 1600 px,
+# sans métadonnées, avec filigrane) ; les originaux restent hors du dépôt, qui est public.
 # Légendes anglaises reprises du site de 2021 ; espagnol et français traduits, à relire.
-# À VALIDER : droit à l'image des personnes reconnaissables (question D6 de l'audit).
+# Droit à l'image (décision de Carlos, 7 décembre 2026) : visages des jeunes participants floutés
+# (Festival de los Números, Concurso de Integrales) ; filigrane sur toutes les photos.
 filters:
   - { key: "talks", label: { en: "Talks", es: "Ponencias", fr: "Exposés" } }
   - { key: "events", label: { en: "Events", es: "Eventos", fr: "Événements" } }
   - { key: "others", label: { en: "Others", es: "Otras", fr: "Autres" } }
 
 photos:
-  - file: "Exp_Maniz.png"
+  - file: "Exp_Maniz.jpg"
     cat: "talks"
     caption: { en: "XX Colombian National Congress of Mathematics. Manizales, Colombia.", es: "XX Congreso Colombiano de Matemáticas. Manizales, Colombia.", fr: "XXe Congrès colombien de mathématiques. Manizales, Colombie." }
-  - file: "Fleurs.png"
+  - file: "Fleurs.jpg"
     cat: "others"
     caption: { en: "Blooming of tulips at LMA. Poitiers, France.", es: "Floración de tulipanes en el LMA. Poitiers, Francia.", fr: "Floraison des tulipes au LMA. Poitiers, France." }
-  - file: "MSc_Sustent.png"
+  - file: "MSc_Sustent.jpg"
     cat: "talks"
     caption: { en: "Master thesis defense. National University of Colombia. Medellín, Colombia.", es: "Sustentación de la tesis de maestría. Universidad Nacional de Colombia. Medellín, Colombia.", fr: "Soutenance du mémoire de master. Université nationale de Colombie. Medellín, Colombie." }
-  - file: "BSc_Math.png"
+  - file: "BSc_Math.jpg"
     cat: "others"
     caption: { en: "Bachelor's degree dinner. Medellín, Colombia.", es: "Cena de grado del pregrado. Medellín, Colombia.", fr: "Dîner de remise du diplôme de licence. Medellín, Colombie." }
   - file: "PhD_Sustent.jpg"
@@ -32,10 +35,10 @@ photos:
   - file: "Cours_IUT.jpg"
     cat: "events"
     caption: { en: "Board at the end of a math class. IUT. Poitiers, France.", es: "El tablero al final de una clase de matemáticas. IUT. Poitiers, Francia.", fr: "Le tableau à la fin d’un cours de mathématiques. IUT. Poitiers, France." }
-  - file: "MSc_Sustent2.png"
+  - file: "MSc_Sustent2.jpg"
     cat: "others"
     caption: { en: "Master's thesis defense ceremony. National University of Colombia. Medellín, Colombia.", es: "Ceremonia de sustentación de la tesis de maestría. Universidad Nacional de Colombia. Medellín, Colombia.", fr: "Cérémonie de soutenance du mémoire de master. Université nationale de Colombie. Medellín, Colombie." }
-  - file: "Exp_LaRochelle.png"
+  - file: "Exp_LaRochelle.jpg"
     cat: "talks"
     caption: { en: "Talk at GDM. La Rochelle University. La Rochelle, France.", es: "Ponencia en el GDM. Universidad de La Rochelle. La Rochelle, Francia.", fr: "Exposé au GDM. La Rochelle Université. La Rochelle, France." }
   - file: "VI_Concurso.jpg"
