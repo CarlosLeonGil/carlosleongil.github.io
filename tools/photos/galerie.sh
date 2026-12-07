@@ -29,8 +29,8 @@ $p "$src/portfolio/Fest_Event.jpg" $g/Fest_Event.jpg \
   --flou 0.8184,0.0393,0.0273,0.0419 \
   --flou 0.832,0.0681,0.0703,0.1126 \
   --flou 0.6523,0.2775,0.1211,0.2042
+# Au centre, en t-shirt blanc : Carlos, visage laissé visible avec son accord (7 décembre 2026).
 $p "$src/portfolio/Fest_Event2.jpg" $g/Fest_Event2.jpg \
-  --flou 0.3096,0.2213,0.1255,0.2031 \
   --flou 0.751,0,0.1172,0.1611 \
   --flou 0.4205,0.0448,0.0649,0.1064 \
   --flou 0.4791,0.0672,0.0669,0.1008 \
