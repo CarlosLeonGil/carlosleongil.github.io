@@ -1,5 +1,6 @@
 # Construit le site avec Hugo et le publie sur GitHub Pages.
 # Actions officielles uniquement, épinglées par empreinte de commit (mises à jour proposées par Dependabot).
+# Droits du jeton : aucun par défaut ; chaque tâche reçoit seulement ce dont elle a besoin.
 name: Deploy to GitHub Pages
 
 on:
@@ -7,10 +8,7 @@ on:
     branches: [main]
   workflow_dispatch:
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
+permissions: {}
 
 concurrency:
   group: pages
@@ -23,6 +21,10 @@ env:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read   # lire le dépôt
+      pages: read      # configure-pages lit la configuration de Pages (adresse du site)
     steps:
       - name: Install Hugo (version figée, somme de contrôle vérifiée)
         run: |
@@ -44,6 +46,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write      # publier sur GitHub Pages
+      id-token: write   # prouver que la publication vient bien de ce workflow
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
