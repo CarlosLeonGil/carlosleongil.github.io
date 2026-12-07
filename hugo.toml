@@ -23,7 +23,7 @@ disableKinds = ["taxonomy", "term", "rss"]
   [[params.sameAs]]
     url = "https://www.theses.fr/252794567"
   [[params.sameAs]]
-    url = "https://www.genealogy.math.ndsu.nodak.edu/id.php?id=268753"
+    url = "https://mathgenealogy.org/id.php?id=268753"
   [[params.sameAs]]
     url = "https://www.researchgate.net/profile/Carlos-Leon-Gil"
   [[params.sameAs]]

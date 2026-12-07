@@ -97,6 +97,6 @@ profiles:
   - { name: "MathSciNet", url: "https://mathscinet.ams.org/mathscinet/MRAuthorID/1228981", note: "AMS Mathematical Reviews" }
   - { name: "HAL", url: "https://theses.hal.science/tel-03244938", note: { en: { lang: "fr", text: "archive ouverte" }, es: "archivo abierto", fr: "archive ouverte" } }
   - { name: "Thèses.fr", url: "https://www.theses.fr/252794567" }
-  - { name: "Mathematics Genealogy Project", url: "https://www.genealogy.math.ndsu.nodak.edu/id.php?id=268753" }
+  - { name: "Mathematics Genealogy Project", url: "https://mathgenealogy.org/id.php?id=268753" }
   - { name: "ResearchGate", url: "https://www.researchgate.net/profile/Carlos-Leon-Gil" }
   - { name: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001586785", note: { en: "Minciencias, Colombia", es: "Minciencias, Colombia", fr: "Minciencias, Colombie" } }
