@@ -17,6 +17,7 @@ $p "$src/portfolio/BSc_Math.png" $g/BSc_Math.jpg
 $p "$src/portfolio/Cours_IUT.jpg" $g/Cours_IUT.jpg
 $p "$src/portfolio/Exp_LaRochelle.png" $g/Exp_LaRochelle.jpg
 $p "$src/portfolio/Exp_Maniz.png" $g/Exp_Maniz.jpg
+# Au premier plan, en t-shirt blanc face à la religieuse : Carlos, visage laissé visible avec son accord (7 décembre 2026).
 $p "$src/portfolio/Fest_Event.jpg" $g/Fest_Event.jpg \
   --flou 0.0879,0.0105,0.0449,0.0628 \
   --flou 0.1309,0,0.0371,0.0524 \
@@ -27,8 +28,7 @@ $p "$src/portfolio/Fest_Event.jpg" $g/Fest_Event.jpg \
   --flou 0.5957,0.0812,0.0508,0.0864 \
   --flou 0.6602,0,0.0469,0.0628 \
   --flou 0.8184,0.0393,0.0273,0.0419 \
-  --flou 0.832,0.0681,0.0703,0.1126 \
-  --flou 0.6523,0.2775,0.1211,0.2042
+  --flou 0.832,0.0681,0.0703,0.1126
 # Au centre, en t-shirt blanc : Carlos, visage laissé visible avec son accord (7 décembre 2026).
 $p "$src/portfolio/Fest_Event2.jpg" $g/Fest_Event2.jpg \
   --flou 0.751,0,0.1172,0.1611 \

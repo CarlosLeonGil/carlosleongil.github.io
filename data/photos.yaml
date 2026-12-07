@@ -4,8 +4,9 @@
 # sans métadonnées, avec filigrane) ; les originaux restent hors du dépôt, qui est public.
 # Légendes anglaises reprises du site de 2021 ; espagnol et français traduits, à relire.
 # Droit à l'image (décision de Carlos, 7 décembre 2026) : visages des jeunes participants floutés
-# (Festival de los Números, Concurso de Integrales) ; filigrane sur toutes les photos. Au centre de
-# Fest_Event2.jpg (Medellín), en t-shirt blanc : Carlos, visage visible avec son accord (7 décembre 2026).
+# (Festival de los Números, Concurso de Integrales) ; filigrane sur toutes les photos. Carlos, en t-shirt
+# blanc, visage visible avec son accord (7 décembre 2026) : Fest_Event.jpg (Envigado, face à la religieuse)
+# et Fest_Event2.jpg (Medellín, au centre).
 filters:
   - { key: "talks", label: { en: "Talks", es: "Ponencias", fr: "Exposés" } }
   - { key: "events", label: { en: "Events", es: "Eventos", fr: "Événements" } }
