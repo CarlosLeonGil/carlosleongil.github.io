@@ -9,8 +9,9 @@ positions:
     since: 2024-09-01
   - role: { en: "Part-time lecturer", es: "Profesor de cátedra", fr: "Enseignant vacataire" }
     term: { lang: "fr", text: "enseignant vacataire" }
-    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
-    since: 2021-09-01
+    detail: { en: "tutorials, lab sessions and oral examinations", es: "clases prácticas, laboratorios y exámenes orales", fr: "TD, TP et colles" }
+    place: { en: "Faculty of Fundamental and Applied Sciences (UFR SFA), University of Poitiers", es: "Facultad de Ciencias Fundamentales y Aplicadas (UFR SFA), Universidad de Poitiers", fr: "UFR Sciences fondamentales et appliquées, Université de Poitiers" }
+    since: 2024-09-01
   - role: { en: "Oral examiner", es: "Examinador oral", fr: "Colleur" }
     term: { lang: "fr", text: "colleur" }
     detail: { en: "mathematics, second-year MP* preparatory class (CPGE), 2 h a week", es: "matemáticas, segundo año de la clase preparatoria MP* (CPGE), 2 h semanales", fr: "mathématiques, classe préparatoire MP* (CPGE, 2e année), 2 h par semaine" }
@@ -23,6 +24,11 @@ experience:
     place: { en: "Lower secondary and vocational schools in Châtellerault, Poitiers and Buxerolles (Académie de Poitiers); in 2024, mathematics and physics–chemistry in vocational classes (CAP, bac pro)", es: "Colegios y liceos profesionales de Châtellerault, Poitiers y Buxerolles (Académie de Poitiers, Francia); en 2024, matemáticas y física-química en formación profesional (CAP, bac pro)", fr: "Collèges et lycées professionnels de Châtellerault, Poitiers et Buxerolles (académie de Poitiers) ; en 2024, mathématiques et physique-chimie en CAP et bac pro" }
     from: 2021-10-01
     to: 2024-07-01
+  - title: { lang: "fr", text: "Chargé d’enseignement vacataire" }
+    place: { en: "Faculty of Fundamental and Applied Sciences (UFR SFA), University of Poitiers, 20 h of tutorials", es: "Facultad de Ciencias Fundamentales y Aplicadas (UFR SFA), Universidad de Poitiers, 20 h de clases prácticas", fr: "UFR Sciences fondamentales et appliquées, Université de Poitiers, 20 h de TD" }
+    from: 2021-09-01
+    to: 2022-08-01
+    courses: { lang: "fr", items: ["Intégration 1 (L2)"] }
   # Fiches de service de l'Université de Poitiers : intitulés exacts, toutes heures en TD.
   - title: { lang: "fr", text: "Attaché temporaire d’enseignement et de recherche (ATER)" }
     place: { en: "Faculty of Fundamental and Applied Sciences (UFR SFA), University of Poitiers, 192 h of tutorials", es: "Facultad de Ciencias Fundamentales y Aplicadas (UFR SFA), Universidad de Poitiers, 192 h de clases prácticas", fr: "UFR Sciences fondamentales et appliquées, Université de Poitiers, 192 h de TD" }
