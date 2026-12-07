@@ -1,0 +1,3 @@
+{{- /* Les sous-rubriques d'un espace de classe (activités, cours, exercices), dans l'ordre de « step ».
+       Contexte : l'espace de classe. */ -}}
+{{- return sort (where .Sections "Params.espace" "etape") "Params.step" -}}

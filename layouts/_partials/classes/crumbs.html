@@ -1,0 +1,11 @@
+{{- /* Fil d'Ariane de la rubrique Classes : Ressources, puis les ancêtres (hors accueil), du plus haut au plus proche.
+       Un espace peut fixer son libellé court avec « crumb ». */ -}}
+{{ $items := slice }}
+{{- /* Les espaces de classe sont présentés dans Ressources : le fil part de cette rubrique. */ -}}
+{{ with site.GetPage "/ressources" }}{{ $items = $items | append . }}{{ end }}
+{{ range .Ancestors.Reverse }}{{ if not .IsHome }}{{ $items = $items | append . }}{{ end }}{{ end }}
+{{ with $items }}
+<nav class="crumbs" aria-label="{{ i18n "breadcrumb" }}">
+  <ol>{{ range . }}<li><a href="{{ .RelPermalink }}">{{ .Params.crumb | default .Title }}</a></li>{{ end }}</ol>
+</nav>
+{{ end }}

@@ -1,0 +1,28 @@
+{{- /* Rubrique d'un temps (activités d'introduction, cours ou exercices) : le parcours, le rôle de ce temps,
+       « Comment s'y prendre » (liste « tips »), puis les documents, dans l'ordre des chapitres de l'année. */ -}}
+{{ $page := . }}
+{{ $classe := partial "classes/espace-classe.html" . }}
+<div class="wrap cls-page">
+  {{ partial "classes/crumbs.html" . }}
+  {{ partial "classes/parcours.html" (dict "classe" $classe "current" .Params.step) }}
+  <div class="prose">
+    <p class="cls-eyebrow">{{ i18n "class_step" (dict "N" .Params.step) }} · {{ .Params.stepVerb }}</p>
+    <h1>{{ .Title }}</h1>
+    {{ .Content }}
+    {{ with .Params.tips }}
+    <h2>{{ i18n "class_how_to" }}</h2>
+    <ul class="box cls-tips">{{ range . }}<li>{{ $page.RenderString . }}</li>{{ end }}</ul>
+    {{ end }}
+  </div>
+  <section class="cls-section" aria-labelledby="documents">
+    <h2 id="documents">{{ i18n "class_documents" }}</h2>
+    {{ $fiches := slice }}
+    {{ with $classe }}{{ range .Params.chapters }}{{ with partial "classes/fiche-de.html" (dict "etape" $page "chapter" .id) }}{{ $fiches = $fiches | append . }}{{ end }}{{ end }}{{ end }}
+    {{ range $page.RegularPages }}{{ if not (in $fiches .) }}{{ $fiches = $fiches | append . }}{{ end }}{{ end }}
+    {{ with $fiches }}
+    <ul class="res-cards">{{ range . }}{{ partial "classes/carte.html" (dict "page" . "classe" $classe) }}{{ end }}</ul>
+    {{ else }}
+    <p class="res-empty">{{ i18n "class_empty" }}</p>
+    {{ end }}
+  </section>
+</div>

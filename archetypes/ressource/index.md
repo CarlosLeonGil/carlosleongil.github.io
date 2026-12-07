@@ -10,10 +10,10 @@ level: "3e"          # 6e, 5e, 4e, 3e, Cycle 4, 2de, 1re, Tle (voir « levels »
 topic: ""            # par exemple : Fonctions, Théorème de Thalès, Arithmétique
 resourceType: ""     # par exemple : Activité, Cours, Exercices, Évaluation, Révisions du brevet
 # Fichiers à télécharger, dans l’ordre d’affichage (fichiers de ce dossier).
+# Jamais publiés : corrigés, versions enseignant, sources .tex.
 files:
   - { file: "fiche.pdf", label: "Énoncé" }
-  # - { file: "corrige.pdf", label: "Corrigé" }
-  # - { file: "fiche.tex", label: "Source LaTeX" }
+  # - { file: "fiche_DYS.pdf", label: "Version aérée, pour les élèves dyslexiques" }
 # Uniquement si la fiche reprend un contenu soumis à une autre licence.
 # Exemple : un texte adapté de Wikipédia (CC BY-SA) doit rester en CC BY-SA.
 # license:

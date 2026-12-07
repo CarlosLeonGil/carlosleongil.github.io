@@ -1,0 +1,4 @@
+{{- /* Fiche d'un chapitre dans une étape, sinon false. Contexte : dict "etape" <rubrique> "chapter" <identifiant>. */ -}}
+{{- $p := false -}}
+{{- with .etape -}}{{- range first 1 (where .RegularPages "Params.chapter" $.chapter) -}}{{- $p = . -}}{{- end -}}{{- end -}}
+{{- return $p -}}

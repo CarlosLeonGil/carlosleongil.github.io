@@ -1,0 +1,5 @@
+{{- /* Données d'un chapitre (liste « chapters » de l'espace de classe) : id, title, question, story.
+       Contexte : dict "classe" <espace> "id" <identifiant>. Renvoie un dictionnaire vide si absent. */ -}}
+{{- $ch := dict -}}
+{{- with .classe -}}{{- range .Params.chapters -}}{{- if eq .id $.id -}}{{- $ch = . -}}{{- end -}}{{- end -}}{{- end -}}
+{{- return $ch -}}
