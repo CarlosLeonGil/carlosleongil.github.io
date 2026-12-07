@@ -1,0 +1,33 @@
+# Veille Hugo : Dependabot ne suit pas HUGO_VERSION. Chaque trimestre, ce contrôle compare la version
+# du site à la dernière version publiée de Hugo. S'il en existe une plus récente, il échoue et GitHub
+# prévient par courriel : mettre alors à jour HUGO_VERSION et HUGO_SHA256 dans deploy.yml et check.yml
+# (voir README, Maintenance). Lecture seule, sans jeton pour Hugo (git ls-remote sur un dépôt public).
+name: Veille Hugo
+
+on:
+  schedule:
+    - cron: "17 6 1 1,4,7,10 *"   # 1er janvier, avril, juillet et octobre, 6 h 17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hugo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Compare the site's Hugo with the latest release
+        run: |
+          site=$(sed -n 's/^  HUGO_VERSION: "\(.*\)"$/\1/p' .github/workflows/deploy.yml)
+          derniere=$(git ls-remote --tags --refs https://github.com/gohugoio/hugo.git 'v*' \
+            | sed 's|.*refs/tags/v||' | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          echo "Hugo du site : ${site} ; dernière version publiée : ${derniere}"
+          test -n "$site" && test -n "$derniere"
+          if [ "$site" != "$derniere" ] && [ "$(printf '%s\n%s\n' "$site" "$derniere" | sort -V | tail -n 1)" = "$derniere" ]; then
+            echo "::error title=Nouvelle version de Hugo::Hugo ${derniere} est disponible (site : ${site}). Mettre à jour HUGO_VERSION et HUGO_SHA256 dans deploy.yml et check.yml."
+            exit 1
+          fi

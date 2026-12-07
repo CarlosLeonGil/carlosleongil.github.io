@@ -9,3 +9,8 @@ updates:
     directory: "/tools/ci"
     schedule:
       interval: "monthly"
+  # Rendu des formules en SVG (tools/formulas/package-lock.json), lancé à la main.
+  - package-ecosystem: "npm"
+    directory: "/tools/formulas"
+    schedule:
+      interval: "monthly"
