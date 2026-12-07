@@ -1,0 +1,10 @@
+{{- /* Concours et qualifications (data/teaching.yaml, « exams »), dans la langue de la page, l'année à gauche
+       comme dans les CV. Texte en HTML simple (termes français balisés <i lang="fr">). Usage : {{< exams >}} */ -}}
+{{- $lang := .Page.Language.Lang }}
+{{- with hugo.Data.teaching.exams }}
+<ul class="exams">
+  {{- range . }}
+  <li><span class="exam-year">{{ .year }}</span> <span>{{ partial "tr.html" (dict "v" .text "lang" $lang) | safeHTML }}</span></li>
+  {{- end }}
+</ul>
+{{- end }}

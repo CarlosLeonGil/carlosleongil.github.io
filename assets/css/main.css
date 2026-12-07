@@ -274,6 +274,11 @@ ul.box, ol.box,
   .pos-since { grid-column: 1; grid-row: auto; text-align: left; }
 }
 
+/* Concours et qualifications (page Teaching) : l'année à gauche, comme dans les CV */
+.prose ul.exams { list-style: none; padding: 0; }
+.exams li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 0.75rem; }
+.exam-year { color: var(--c-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+
 /* Étiquettes (centres d'intérêt) : {.chips} sous une liste */
 .chips, .prose .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .chips li, .prose .chips li { margin: 0; padding: 0.2rem 0.75rem; border: 1px solid var(--c-ink); border-radius: 999px; background: var(--c-paper); color: var(--c-ink); font-size: 0.95em; }
