@@ -1,13 +1,24 @@
 {{ define "main" }}
-{{- /* Page 404 au style carnet. GitHub Pages sert /404.html pour toute adresse inconnue
-       (liens en chemins absolus : la page peut s'afficher à n'importe quelle adresse). */ -}}
+{{- /* Page 404 au style carnet, en trois langues : GitHub Pages ne sert que /404.html (anglais) pour toute
+       adresse inconnue, même sous /es/ ou /fr/. Le message de la page vient en premier (titre h1), puis
+       les deux autres langues (h2, avec leur attribut lang). Textes : data/notfound.yaml.
+       Liens en chemins absolus : la page peut s'afficher à n'importe quelle adresse. */ -}}
+{{- $nf := hugo.Data.notfound }}
+{{- $here := site.Language.Lang }}
+{{- $sites := slice }}
+{{- range hugo.Sites }}{{ if eq .Language.Lang $here }}{{ $sites = $sites | append . }}{{ end }}{{ end }}
+{{- range hugo.Sites }}{{ if ne .Language.Lang $here }}{{ $sites = $sites | append . }}{{ end }}{{ end }}
 <section class="hero">
   <div class="wrap hero-inner">
     <div class="hero-text">
       <p class="big-number" aria-hidden="true">404</p>
-      <h1>{{ i18n "notfound_title" }}</h1>
-      <p class="intro">{{ i18n "notfound_text" }}</p>
-      <p class="intro"><a href="{{ site.Home.RelPermalink }}">{{ i18n "notfound_home" }}</a></p>
+      {{- range $i, $s := $sites }}
+      {{- $l := $s.Language.Lang }}
+      <div class="nf-lang"{{ if $i }} lang="{{ $s.Language.Locale | default $l }}"{{ end }}>
+        {{ if $i }}<h2>{{ index $nf.title $l }}</h2>{{ else }}<h1>{{ index $nf.title $l }}</h1>{{ end }}
+        <p class="intro">{{ index $nf.text $l }} <a href="{{ $s.Home.RelPermalink }}">{{ index $nf.home $l }}</a></p>
+      </div>
+      {{- end }}
     </div>
   </div>
 </section>

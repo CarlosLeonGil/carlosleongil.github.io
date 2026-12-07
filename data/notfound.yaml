@@ -1,0 +1,6 @@
+# Page 404 dans les trois langues : GitHub Pages ne sert que /404.html (version anglaise) pour toute
+# adresse inconnue, y compris sous /es/ et /fr/. La page affiche donc les trois messages ; la langue
+# de la page vient en premier. Textes repris des anciennes clés i18n notfound_*.
+title: { en: "Page not found", es: "Página no encontrada", fr: "Page introuvable" }
+text: { en: "This page does not exist, or it has moved.", es: "Esta página no existe o ha cambiado de dirección.", fr: "Cette page n’existe pas ou a été déplacée." }
+home: { en: "Back to the home page", es: "Volver a la página de inicio", fr: "Retour à l’accueil" }
