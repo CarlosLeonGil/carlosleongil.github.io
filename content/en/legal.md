@@ -22,4 +22,4 @@ This website uses **no cookies, no analytics and no third-party trackers**, and 
 
 Unless otherwise stated on their page, the documents in the French [Ressources]({{< relref path="/ressources" lang="fr" >}}) section are licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International licence (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-Unless otherwise stated, the other texts and the photos on this website are © Carlos León, all rights reserved. Photos are published at reduced resolution.
+Unless otherwise stated, the other texts and the photos on this website are © Carlos León, all rights reserved. Photos are published at reduced resolution and watermarked; the faces of young participants in outreach events are blurred.
