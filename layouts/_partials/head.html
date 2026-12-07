@@ -44,4 +44,4 @@
 <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
 {{ end }}
 {{ if .IsHome }}{{ partial "schema.html" . }}{{ end }}
-{{ if and .IsPage (eq .Type "ressources") }}{{ partial "schema-ressource.html" . }}{{ end }}
+{{ if and .IsPage (in (slice "ressources" "classes") .Type) }}{{ partial "schema-ressource.html" . }}{{ end }}

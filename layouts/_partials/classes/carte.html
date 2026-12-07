@@ -1,0 +1,17 @@
+{{- /* Fiche bristol d'un document dans une rubrique : aperçu de la première page, chapitre, question, résumé.
+       Toute la fiche est cliquable. Contexte : dict "page" <fiche> "classe" <espace>. */ -}}
+{{ $p := .page }}
+{{ $chap := partial "classes/chapitre.html" (dict "classe" .classe "id" $p.Params.chapter) }}
+<li class="card res-card">
+  {{ with $p.Resources.GetMatch "apercu.*" }}
+  {{ $s := .Resize "360x webp q78" }}{{ $l := .Resize "720x webp q78" }}
+  <img class="res-thumb" src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 360w, {{ $l.RelPermalink }} 720w" sizes="(min-width: 72rem) 17rem, (min-width: 40rem) 45vw, 92vw" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="" loading="lazy" decoding="async">
+  {{ else }}
+  <div class="res-thumb res-thumb-blank" aria-hidden="true"><span>{{ $p.Title }}</span></div>
+  {{ end }}
+  <div class="res-card-body">
+    <h3><a href="{{ $p.RelPermalink }}">{{ $p.Title }}</a></h3>
+    {{ with $chap.question }}<p class="res-meta">{{ . }}</p>{{ end }}
+    {{ with $p.Description }}<p>{{ . }}</p>{{ end }}
+  </div>
+</li>

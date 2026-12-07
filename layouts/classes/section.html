@@ -1,0 +1,9 @@
+{{ define "main" }}
+{{- /* Rubrique Classes : trois sortes de pages selon le paramètre « espace » du _index.md :
+       index (liste des espaces de classe, par année), classe (accueil d'un espace de classe),
+       etape (activités d'introduction, cours ou exercices d'entraînement d'une classe). */ -}}
+{{ $espace := .Params.espace | default "index" }}
+{{ if eq $espace "classe" }}{{ partial "classes/accueil.html" . }}
+{{ else if eq $espace "etape" }}{{ partial "classes/etape.html" . }}
+{{ else }}{{ partial "classes/index.html" . }}{{ end }}
+{{ end }}

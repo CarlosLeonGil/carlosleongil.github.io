@@ -1,0 +1,20 @@
+{{- /* Toutes les fiches des espaces de classe, dans l'ordre de la progression : l'année scolaire la plus récente
+       d'abord, puis les chapitres dans l'ordre de « chapters », puis les trois temps (« step » de la rubrique).
+       Utilisé par la bibliothèque de Ressources, pour que l'ordre ne dépende pas des dates de mise en ligne. */ -}}
+{{- $fiches := slice -}}
+{{- with site.GetPage "/classes" -}}
+  {{- range sort .Sections "Params.annee" "desc" -}}
+    {{- $ids := slice -}}
+    {{- range .Params.chapters }}{{ $ids = $ids | append .id }}{{ end -}}
+    {{- $cles := slice -}}
+    {{- range .RegularPagesRecursive -}}
+      {{- $p := . -}}
+      {{- $rang := len $ids -}}
+      {{- range $i, $id := $ids }}{{ if eq $id $p.Params.chapter }}{{ $rang = $i }}{{ end }}{{ end -}}
+      {{- $cle := printf "%04d-%02d-%s" $rang (int ($p.Parent.Params.step | default 99)) $p.RelPermalink -}}
+      {{- $cles = $cles | append (dict "cle" $cle "page" $p) -}}
+    {{- end -}}
+    {{- range sort $cles "cle" }}{{ $fiches = $fiches | append .page }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $fiches -}}

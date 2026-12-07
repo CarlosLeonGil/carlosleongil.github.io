@@ -8,14 +8,15 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - **Aucune ressource tierce** chargée par les pages (ni CDN, ni polices Google, ni mesure d'audience, ni cookies) : une Content Security Policy stricte est déclarée dans `<head>`.
 - Contenu en **Markdown**, en trois langues : anglais à la racine (langue par défaut), espagnol sous `/es/`, français sous `/fr/`. Deux fichiers de même chemin dans `content/en/`, `content/es/` et `content/fr/` sont des traductions l'un de l'autre ; `slug` traduit l'adresse (`/es/docencia/`, `/fr/enseignement/`).
 - Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Les originaux restent dans `assets/images/` et ne sont jamais publiés.
+- **Jamais publiés** : corrigés, versions enseignant et sources LaTeX (`.tex`). Le dépôt étant public, `.gitignore` refuse ces fichiers (`*.tex`, `*_prof.pdf`, `*corrig*`…) ; ne pas passer outre avec `git add -f`.
 
 ## Arborescence
 
 | Dossier | Rôle |
 |---|---|
 | `content/en/`, `content/fr/`, `content/es/` | Pages en Markdown, une par fichier |
-| `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) ; rubrique Ressources dans `layouts/ressources/` |
-| `archetypes/ressource/` | Modèle d'une fiche de ressource (`hugo new content --kind ressource …`) |
+| `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) ; rubrique Ressources dans `layouts/ressources/`, espaces de classe dans `layouts/classes/` et `layouts/_partials/classes/` |
+| `archetypes/ressource/`, `archetypes/classe/` | Modèles d'une fiche de ressource et d'une fiche de classe (`hugo new content --kind ressource …`, `--kind classe …`) |
 | `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu des ressources (`ressources/`) |
 | `assets/css/main.css` | Feuille de style unique, réglée par variables CSS |
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
@@ -67,7 +68,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 
 ## Ressources (rubrique en français, `/fr/ressources/`)
 
-Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `index.md` (la fiche), les fichiers à télécharger (PDF, sources `.tex`…) et, de préférence, `apercu.jpg`.
+Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `index.md` (la fiche), les PDF à télécharger et, de préférence, `apercu.jpg`.
 
 1. Créer la fiche : `hugo new content --kind ressource content/fr/ressources/<nom>` (le nom du dossier devient l'adresse : choisir des minuscules sans accents, avec des tirets, par exemple `fonctions-affines-3e`).
 2. Déposer les fichiers dans ce dossier, puis remplir l'en-tête de `index.md` :
@@ -76,7 +77,6 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
    - `files` : un élément par fichier (`file`, `label`), dans l'ordre d'affichage ; le format et le poids sont calculés à la construction.
 3. Produire l'aperçu : `tools/ressources/apercu.sh content/fr/ressources/<nom>` (poppler requis). Le script affiche aussi les métadonnées du PDF : vérifier qu'aucune information personnelle n'y figure.
 4. Passer `draft: false`, vérifier avec `hugo server`, puis publier.
-5. Pour la toute première fiche : retirer `robots` et `sitemap` de `content/fr/ressources/_index.md`, qui tiennent la rubrique vide hors des moteurs de recherche.
 
 **Licence.** Par défaut : CC BY-NC-SA 4.0 (`languages.fr.params.license` dans `hugo.toml`). Chaque fiche affiche la licence, avec `rel="license"`, et un texte d'attribution prêt à copier ; ses données structurées Schema.org (`LearningResource`) la reprennent. Une fiche qui reprend un contenu soumis à une autre licence la déclare dans son en-tête (`license` : `name`, `url`, `deed`) et cite ses sources (`credits`). Attention : un contenu adapté d'une source CC BY-SA (Wikipédia, par exemple) doit rester en CC BY-SA ; il ne peut pas passer en BY-NC-SA ([licences compatibles](https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses)).
 
@@ -87,6 +87,25 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
 % … puis, en pied de page ou en fin de document :
 \doclicenseThis
 ```
+
+## Classes (espaces de classe, `/fr/classes/`)
+
+Un espace par classe et par année scolaire, par exemple `content/fr/classes/2026-2027-maths-3e/`. Chaque chapitre s'y travaille en trois temps, trois sous-rubriques fixes : `activites/` (1. Découvrir), `cours/` (2. Comprendre), `exercices/` (3. S'entraîner). Leur `_index.md` règle le numéro (`step`), le verbe, le type de document, le résumé et les conseils « Comment s'y prendre » (`tips`).
+
+- **Accès** : bloc « Espaces de classe » de la page Ressources (dont l'entrée de menu est marquée sur toutes les pages de classe) et adresse courte, donnée par `aliases: ["/3e/"]` dans le `_index.md` de l'espace (`/fr/3e/`, affichée sur l'accueil de la classe). À la rentrée suivante, déplacer cet alias vers le nouvel espace.
+- **Chapitres** : liste `chapters` du `_index.md` de l'espace, dans l'ordre de la progression (`id`, `title`, `question`, `story`). Un temps sans fiche publiée s'affiche « à venir » ; la vignette du chapitre est l'aperçu de sa première fiche.
+- **Ajouter une fiche** :
+  1. `hugo new content --kind classe content/fr/classes/2026-2027-maths-3e/cours/<chapitre>` (dossier en minuscules sans accents, par exemple `thales`).
+  2. Déposer les PDF des élèves (version de la classe, version aérée), puis remplir l'en-tête : `chapter` (l'`id` du chapitre), `description`, `objectives`, `prerequisites`, `files` ; `workMode` pour une activité en groupe.
+  3. `tools/ressources/apercu.sh <dossier>`, puis passer `draft: false`.
+- **Date** : `date` est la date de mise en ligne ; une date future cache la fiche jusqu'à la première publication qui suit cette date.
+- Les fiches rejoignent aussi la bibliothèque de Ressources (groupe de leur niveau), dans l'ordre de la progression, quelles que soient leurs dates.
+- **Registre, selon le type de document** (le pronom suit le passage du savoir de l'élève à la classe) :
+  - activité d'introduction : « tu » ; une activité en groupe, ou qui peut se faire en groupe, le dit (`workMode`, affiché avec le niveau et la durée) et s'adresse à « vous », et le titre de l'encadré des objectifs passe à `objectivesTitleGroup` ;
+  - cours et fiche outil : impersonnels (« on », définitions), avec le « je » des méthodes et de « Je fais le point » ;
+  - exercices, dans leurs deux versions : consignes à l'infinitif (« Justifier », « Calculer »), comme les manuels et les sujets du brevet ;
+  - pages du site : « tu » (ce sont des conseils) ; textes destinés à tout lecteur (licence) : impersonnels.
+- Corrigés, versions enseignant et sources `.tex` ne sont jamais publiés (voir Principes).
 
 ## Travailler en local
 
