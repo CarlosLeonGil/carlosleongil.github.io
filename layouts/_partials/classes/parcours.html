@@ -1,0 +1,25 @@
+{{- /* Les trois temps d'un chapitre : découvrir, comprendre, s'entraîner (liste ordonnée de fiches reliées).
+       Contexte : dict "classe" <espace> ["chapter" <id> : liens vers les fiches de ce chapitre, sinon vers les rubriques]
+       ["current" <numéro de l'étape en cours>] ["full" true : avec le résumé de chaque temps]. */ -}}
+{{ $chapter := .chapter | default "" }}
+{{ $current := .current | default 0 }}
+{{ $full := .full | default false }}
+{{ with .classe }}
+{{ $etapes := partial "classes/etapes.html" . }}
+<nav class="cls-path{{ if not $full }} cls-compact{{ end }}" aria-label="{{ i18n (cond (ne $chapter "") "class_path_chapter" "class_path") }}">
+  <ol class="cls-steps">
+    {{ range $etapes }}
+    {{ $target := . }}
+    {{ if ne $chapter "" }}{{ $target = partial "classes/fiche-de.html" (dict "etape" . "chapter" $chapter) }}{{ end }}
+    <li class="cls-step">
+      {{ if $target }}<a href="{{ $target.RelPermalink }}"{{ if eq .Params.step $current }} aria-current="step"{{ end }}>{{ else }}<span class="cls-step-soon">{{ end }}
+        <span class="cls-num" aria-hidden="true">{{ .Params.step }}</span>
+        <span class="cls-verb">{{ .Params.stepVerb }}</span>
+        <span class="cls-kind">{{ .Params.stepKind }}{{ if not $target }} · {{ i18n "class_soon" }}{{ end }}</span>
+        {{ if $full }}<span class="cls-summary">{{ .Params.stepSummary }}</span>{{ end }}
+      {{ if $target }}</a>{{ else }}</span>{{ end }}
+    </li>
+    {{ end }}
+  </ol>
+</nav>
+{{ end }}

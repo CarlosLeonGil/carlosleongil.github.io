@@ -1,0 +1,11 @@
+{{- /* Adresse courte d'un espace de classe : son premier alias (/3e/ donne /fr/3e/), écrit sans « https:// »
+       pour être recopié au tableau ou dans l'agenda. Contexte : l'espace de classe. Rien sans alias. */ -}}
+{{ with .Aliases }}
+{{ $court := absURL (index . 0) | strings.TrimSuffix "/" }}
+{{ $court = $court | strings.TrimPrefix "https://" | strings.TrimPrefix "http://" }}
+<aside class="cls-address" aria-labelledby="adresse-titre">
+  <h2 id="adresse-titre">{{ i18n "class_address" }}</h2>
+  <p class="cls-url" translate="no">{{ $court }}</p>
+  <p>{{ i18n "class_address_note" }}</p>
+</aside>
+{{ end }}

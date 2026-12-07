@@ -1,0 +1,8 @@
+{{- /* Espace de classe (page « espace: classe ») qui contient la page donnée, sinon false. */ -}}
+{{- $c := false -}}
+{{- if eq .Params.espace "classe" -}}
+  {{- $c = . -}}
+{{- else -}}
+  {{- range .Ancestors -}}{{- if and (not $c) (eq .Params.espace "classe") -}}{{- $c = . -}}{{- end -}}{{- end -}}
+{{- end -}}
+{{- return $c -}}
