@@ -1,0 +1,44 @@
+# ESSAI TEMPORAIRE, retiré au commit suivant : rejoue la tâche « build » de deploy.yml dans la PR,
+# avec exactement ses droits (contents: read, pages: read), pour vérifier avant la fusion que
+# configure-pages fonctionne sans « pages: write » et que l'archive publiée contient /.well-known/.
+name: Essai des droits de publication
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+env:
+  HUGO_VERSION: "0.171.0"
+  HUGO_SHA256: "1529ee0f88812ade2f8b3dbea82f5947e39af2e95e1d68b2c184deb066180150"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - name: Install Hugo (version figée, somme de contrôle vérifiée)
+        run: |
+          curl -fsSL -o hugo.tar.gz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  hugo.tar.gz" | sha256sum --check --strict
+          tar -xzf hugo.tar.gz hugo && sudo mv hugo /usr/local/bin/ && hugo version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Build
+        run: |
+          echo "base_url=${{ steps.pages.outputs.base_url }}"
+          hugo --gc --minify --baseURL "${{ steps.pages.outputs.base_url }}/"
+          cat public/.well-known/security.txt
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: ./public
+          include-hidden-files: true
+          name: essai-droits
+          retention-days: 1
