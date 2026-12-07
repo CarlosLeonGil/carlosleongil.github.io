@@ -4,7 +4,7 @@
 positions:
   - role: { en: "Mathematics teacher", es: "Profesor de matemáticas", fr: "Professeur de mathématiques" }
     term: { lang: "fr", text: "maître contractuel" }
-    detail: { en: "lower secondary, private school under contract with the State", es: "secundaria, colegio privado concertado", fr: "collège privé sous contrat" }
+    detail: { en: "permanent contract since September 2025 (CAFEP-CAPES 2024), lower secondary, private school under contract with the State", es: "contrato definitivo desde septiembre de 2025 (oposición CAFEP-CAPES 2024), secundaria, colegio privado concertado", fr: "lauréat du CAFEP-CAPES 2024, contrat définitif depuis septembre 2025, collège privé sous contrat" }
     place: { en: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers)", es: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers, Francia)", fr: "Collège privé de Chavagnes Saint-Joseph, Loudun (académie de Poitiers)" }
     since: 2024-09-01
   - role: { en: "Part-time lecturer", es: "Profesor de cátedra", fr: "Enseignant vacataire" }
@@ -13,14 +13,14 @@ positions:
     since: 2021-09-01
   - role: { en: "Oral examiner", es: "Examinador oral", fr: "Colleur" }
     term: { lang: "fr", text: "colleur" }
-    detail: { en: "MP* preparatory class (CPGE)", es: "clase preparatoria MP* (CPGE)", fr: "classe préparatoire MP* (CPGE)" }
+    detail: { en: "mathematics, second-year MP* preparatory class (CPGE), 2 h a week", es: "matemáticas, segundo año de la clase preparatoria MP* (CPGE), 2 h semanales", fr: "mathématiques, classe préparatoire MP* (CPGE, 2e année), 2 h par semaine" }
     place: { en: "Lycée Camille Guérin, Poitiers", es: "Lycée Camille Guérin, Poitiers", fr: "Lycée Camille Guérin, Poitiers" }
     since: 2021-09-01
 
 experience:
-  # Relevé d'ancienneté de l'académie de Poitiers (03/10/2024). Discipline non indiquée sur le relevé.
-  - title: { en: "Contract teacher, state secondary schools", es: "Profesor contratado, secundaria pública", fr: "Professeur contractuel, enseignement public" }
-    place: { en: "Lower secondary and vocational schools in Châtellerault, Poitiers and Buxerolles (Académie de Poitiers)", es: "Colegios y liceos profesionales de Châtellerault, Poitiers y Buxerolles (Académie de Poitiers, Francia)", fr: "Collèges et lycées professionnels de Châtellerault, Poitiers et Buxerolles (académie de Poitiers)" }
+  # Relevé d'ancienneté de l'académie de Poitiers (03/10/2024) ; discipline et niveaux précisés par Carlos le 2026-12-07.
+  - title: { en: "Contract mathematics teacher, state secondary schools", es: "Profesor contratado de matemáticas, secundaria pública", fr: "Professeur contractuel de mathématiques, enseignement public" }
+    place: { en: "Lower secondary and vocational schools in Châtellerault, Poitiers and Buxerolles (Académie de Poitiers); in 2024, mathematics and physics–chemistry in vocational classes (CAP, bac pro)", es: "Colegios y liceos profesionales de Châtellerault, Poitiers y Buxerolles (Académie de Poitiers, Francia); en 2024, matemáticas y física-química en formación profesional (CAP, bac pro)", fr: "Collèges et lycées professionnels de Châtellerault, Poitiers et Buxerolles (académie de Poitiers) ; en 2024, mathématiques et physique-chimie en CAP et bac pro" }
     from: 2021-10-01
     to: 2024-07-01
   # Fiches de service de l'Université de Poitiers : intitulés exacts, toutes heures en TD.
@@ -34,7 +34,7 @@ experience:
     from: 2019-09-01
     to: 2020-08-01
     courses: { lang: "fr", items: ["Mathématiques appliquées (DUT, 1re et 2e année)", "Enseignement différencié (DUT, 1re année)"] }
-  - title: { lang: "fr", text: "Doctorant contractuel à activité complémentaire d’enseignement (DCACE)" }
+  - title: { lang: "fr", text: "Doctorant contractuel avec mission d’enseignement" }
     place: { en: "University of Poitiers, 45 h of tutorials", es: "Universidad de Poitiers, 45 h de clases prácticas", fr: "Université de Poitiers, 45 h de TD" }
     from: 2018-09-01
     to: 2019-08-01
