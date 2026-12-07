@@ -100,7 +100,11 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
   3. `tools/ressources/apercu.sh <dossier>`, puis passer `draft: false`.
 - **Date** : `date` est la date de mise en ligne ; une date future cache la fiche jusqu'à la première publication qui suit cette date.
 - Les fiches rejoignent aussi la bibliothèque de Ressources (groupe de leur niveau), dans l'ordre de la progression, quelles que soient leurs dates.
-- **Tutoiement** : les pages et les documents tutoient l'élève. Une activité en groupe, ou qui peut se faire en groupe, le dit (`workMode`, affiché avec le niveau et la durée) et s'adresse à « vous » ; le titre de l'encadré des objectifs passe alors à `objectivesTitleGroup`. Les textes destinés à tout lecteur (licence) restent impersonnels.
+- **Registre, selon le type de document** (le pronom suit le passage du savoir de l'élève à la classe) :
+  - activité d'introduction : « tu » ; une activité en groupe, ou qui peut se faire en groupe, le dit (`workMode`, affiché avec le niveau et la durée) et s'adresse à « vous », et le titre de l'encadré des objectifs passe à `objectivesTitleGroup` ;
+  - cours et fiche outil : impersonnels (« on », définitions), avec le « je » des méthodes et de « Je fais le point » ;
+  - exercices, dans leurs deux versions : consignes à l'infinitif (« Justifier », « Calculer »), comme les manuels et les sujets du brevet ;
+  - pages du site : « tu » (ce sont des conseils) ; textes destinés à tout lecteur (licence) : impersonnels.
 - Corrigés, versions enseignant et sources `.tex` ne sont jamais publiés (voir Principes).
 
 ## Travailler en local
