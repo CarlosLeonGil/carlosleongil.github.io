@@ -39,7 +39,7 @@ experience:
     place: { en: "Thermal and Energy Engineering department, IUT de Poitiers, University of Poitiers, 192 h of tutorials", es: "Departamento de Ingeniería Térmica y Energía, IUT de Poitiers, Universidad de Poitiers, 192 h de clases prácticas", fr: "Département Génie thermique et énergie, IUT de Poitiers, Université de Poitiers, 192 h de TD" }
     from: 2019-09-01
     to: 2020-08-01
-    courses: { lang: "fr", items: ["Mathématiques appliquées (DUT, 1re et 2e année)", "Enseignement différencié (DUT, 1re année)"] }
+    courses: { lang: "fr", items: ["Mathématiques appliquées (DUT, 1re et 2e année)", "Enseignement différencié : soutien et approfondissement à partir des exercices de TD (DUT, 1re année)"] }
   - title: { lang: "fr", text: "Doctorant contractuel avec mission d’enseignement" }
     place: { en: "University of Poitiers, 45 h of tutorials", es: "Universidad de Poitiers, 45 h de clases prácticas", fr: "Université de Poitiers, 45 h de TD" }
     from: 2018-09-01
