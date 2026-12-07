@@ -14,5 +14,9 @@
   "knowsAbout" (slice "Integrable systems" "Poisson geometry" "Mathematical physics" "Algebraic geometry" "Partial differential equations")
   "alumniOf" (slice (dict "@type" "CollegeOrUniversity" "name" "Université de Poitiers") (dict "@type" "CollegeOrUniversity" "name" "Universidad Nacional de Colombia"))
 }}
+{{- /* Noms sous lesquels figurent la thèse et les publications (theses.fr, HAL, MGP), pour relier les deux formes du nom. */}}
+{{ with site.Params.alternateName }}{{ $person = merge $person (dict "alternateName" .) }}{{ end }}
+{{ with site.Params.description }}{{ $person = merge $person (dict "description" .) }}{{ end }}
+{{ with resources.Get "images/site/profile-img.jpg" }}{{ $person = merge $person (dict "image" (.Fill "480x480 Center jpg q85").Permalink) }}{{ end }}
 {{ $data := dict "@context" "https://schema.org" "@type" "ProfilePage" "mainEntity" $person }}
 <script type="application/ld+json">{{ $data | jsonify | safeJS }}</script>
