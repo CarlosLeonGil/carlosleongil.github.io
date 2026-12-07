@@ -19,6 +19,11 @@ positions:
     since: 2021-09-01
 
 experience:
+  # Remplacement précisé par Carlos le 2026-12-07 (mi-janvier à mi-février 2024).
+  - title: { en: "Substitute teacher of mathematics and physical sciences", es: "Profesor suplente de matemáticas y ciencias físicas", fr: "Professeur remplaçant de mathématiques et sciences physiques" }
+    place: { en: "Collège Saint-Chaumond (Union Chrétienne), Poitiers, private lower-secondary school under contract with the State", es: "Collège Saint-Chaumond (Union Chrétienne), Poitiers, colegio privado concertado de secundaria", fr: "Collège Saint-Chaumond (Union Chrétienne), Poitiers, enseignement privé sous contrat" }
+    from: 2024-01-15
+    to: 2024-02-15
   # Relevé d'ancienneté de l'académie de Poitiers (03/10/2024) ; discipline et niveaux précisés par Carlos le 2026-12-07.
   - title: { en: "Contract mathematics teacher, state secondary schools", es: "Profesor contratado de matemáticas, secundaria pública", fr: "Professeur contractuel de mathématiques, enseignement public" }
     place: { en: "Lower secondary and vocational schools in Châtellerault, Poitiers and Buxerolles (Académie de Poitiers); in 2024, mathematics and physics–chemistry in vocational classes (CAP, bac pro)", es: "Colegios y liceos profesionales de Châtellerault, Poitiers y Buxerolles (Académie de Poitiers, Francia); en 2024, matemáticas y física-química en formación profesional (CAP, bac pro)", fr: "Collèges et lycées professionnels de Châtellerault, Poitiers et Buxerolles (académie de Poitiers) ; en 2024, mathématiques et physique-chimie en CAP et bac pro" }
