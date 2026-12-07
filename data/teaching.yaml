@@ -2,37 +2,54 @@
 # Champ traduit : { en, es, fr }. Intitulé d'origine : { lang, text } (affiché tel quel, avec sa langue).
 # term : intitulé officiel français, ajouté entre parenthèses dans les autres langues.
 positions:
-  - role: { en: "Certified mathematics teacher", es: "Profesor de matemáticas", fr: "Professeur certifié de mathématiques" }
-    term: { lang: "fr", text: "professeur certifié" }
-    detail: { en: "tenured, secondary education", es: "titular, educación secundaria", fr: "titulaire, enseignement secondaire" }
+  - role: { en: "Mathematics teacher", es: "Profesor de matemáticas", fr: "Professeur de mathématiques" }
+    term: { lang: "fr", text: "maître contractuel" }
+    detail: { en: "permanent contract since September 2025 (CAFEP-CAPES 2024), lower secondary, private school under contract with the State", es: "contrato definitivo desde septiembre de 2025 (oposición CAFEP-CAPES 2024), secundaria, colegio privado concertado", fr: "lauréat du CAFEP-CAPES 2024, contrat définitif depuis septembre 2025, collège privé sous contrat" }
     place: { en: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers)", es: "Collège privé de Chavagnes Saint-Joseph, Loudun (Académie de Poitiers, Francia)", fr: "Collège privé de Chavagnes Saint-Joseph, Loudun (académie de Poitiers)" }
     since: 2024-09-01
   - role: { en: "Part-time lecturer", es: "Profesor de cátedra", fr: "Enseignant vacataire" }
     term: { lang: "fr", text: "enseignant vacataire" }
-    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
-    since: 2021-09-01
+    detail: { en: "tutorials, lab sessions and oral examinations", es: "clases prácticas, laboratorios y exámenes orales", fr: "TD, TP et colles" }
+    place: { en: "Faculty of Fundamental and Applied Sciences (UFR SFA), University of Poitiers", es: "Facultad de Ciencias Fundamentales y Aplicadas (UFR SFA), Universidad de Poitiers", fr: "UFR Sciences fondamentales et appliquées, Université de Poitiers" }
+    since: 2024-09-01
   - role: { en: "Oral examiner", es: "Examinador oral", fr: "Colleur" }
     term: { lang: "fr", text: "colleur" }
-    detail: { en: "MP* preparatory class (CPGE)", es: "clase preparatoria MP* (CPGE)", fr: "classe préparatoire MP* (CPGE)" }
+    detail: { en: "mathematics, second-year MP* preparatory class (CPGE), 2 h a week", es: "matemáticas, segundo año de la clase preparatoria MP* (CPGE), 2 h semanales", fr: "mathématiques, classe préparatoire MP* (CPGE, 2e année), 2 h par semaine" }
     place: { en: "Lycée Camille Guérin, Poitiers", es: "Lycée Camille Guérin, Poitiers", fr: "Lycée Camille Guérin, Poitiers" }
     since: 2021-09-01
 
 experience:
+  # Remplacement précisé par Carlos le 2026-12-07 (mi-janvier à mi-février 2024).
+  - title: { en: "Substitute teacher of mathematics and physical sciences", es: "Profesor suplente de matemáticas y ciencias físicas", fr: "Professeur suppléant de mathématiques et sciences physiques" }
+    place: { en: "Collège Saint-Chaumond (Union Chrétienne), Poitiers, private lower-secondary school under contract with the State", es: "Collège Saint-Chaumond (Union Chrétienne), Poitiers, colegio privado concertado de secundaria", fr: "Collège Saint-Chaumond (Union Chrétienne), Poitiers, enseignement privé sous contrat" }
+    from: 2024-01-15
+    to: 2024-02-15
+  # Relevé d'ancienneté de l'académie de Poitiers (03/10/2024) ; discipline et niveaux précisés par Carlos le 2026-12-07.
+  - title: { en: "Contract mathematics teacher, state secondary schools", es: "Profesor contratado de matemáticas, secundaria pública", fr: "Professeur contractuel de mathématiques, enseignement public" }
+    place: { en: "Lower secondary and vocational schools in Châtellerault, Poitiers and Buxerolles (Académie de Poitiers); in 2024, mathematics and physics–chemistry in vocational classes (CAP, bac pro)", es: "Colegios y liceos profesionales de Châtellerault, Poitiers y Buxerolles (Académie de Poitiers, Francia); en 2024, matemáticas y física-química en formación profesional (CAP, bac pro)", fr: "Collèges et lycées professionnels de Châtellerault, Poitiers et Buxerolles (académie de Poitiers) ; en 2024, mathématiques et physique-chimie en CAP et bac pro" }
+    from: 2021-10-01
+    to: 2024-07-01
+  - title: { lang: "fr", text: "Chargé d’enseignement vacataire" }
+    place: { en: "Faculty of Fundamental and Applied Sciences (UFR SFA), University of Poitiers, 20 h of tutorials", es: "Facultad de Ciencias Fundamentales y Aplicadas (UFR SFA), Universidad de Poitiers, 20 h de clases prácticas", fr: "UFR Sciences fondamentales et appliquées, Université de Poitiers, 20 h de TD" }
+    from: 2021-09-01
+    to: 2022-08-01
+    courses: { lang: "fr", items: ["Intégration 1 (L2)"] }
+  # Fiches de service de l'Université de Poitiers : intitulés exacts, toutes heures en TD.
   - title: { lang: "fr", text: "Attaché temporaire d’enseignement et de recherche (ATER)" }
-    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
+    place: { en: "Faculty of Fundamental and Applied Sciences (UFR SFA), University of Poitiers, 192 h of tutorials", es: "Facultad de Ciencias Fundamentales y Aplicadas (UFR SFA), Universidad de Poitiers, 192 h de clases prácticas", fr: "UFR Sciences fondamentales et appliquées, Université de Poitiers, 192 h de TD" }
     from: 2020-09-01
     to: 2021-08-01
-    courses: { lang: "fr", items: ["Mathématiques générales", "Sciences de la Vie et de la Terre (SVT)", "Calcul matriciel", "Compléments mathématiques I"] }
+    courses: { lang: "fr", items: ["Mathématiques générales (L1)", "Calcul matriciel (L1)", "Compléments mathématiques 1 (L1)", "Mathématiques pour sciences de la vie et de la terre (L1)"] }
   - title: { lang: "fr", text: "Attaché temporaire d’enseignement et de recherche (ATER)" }
-    place: { en: "Institut Universitaire de Technologie (IUT), University of Poitiers", es: "Institut Universitaire de Technologie (IUT), Universidad de Poitiers", fr: "Institut universitaire de technologie (IUT), Université de Poitiers" }
+    place: { en: "Thermal and Energy Engineering department, IUT de Poitiers, University of Poitiers, 192 h of tutorials", es: "Departamento de Ingeniería Térmica y Energía, IUT de Poitiers, Universidad de Poitiers, 192 h de clases prácticas", fr: "Département Génie thermique et énergie, IUT de Poitiers, Université de Poitiers, 192 h de TD" }
     from: 2019-09-01
     to: 2020-08-01
-    courses: { lang: "fr", items: ["Mathématiques fondamentales", "Mathématiques appliquées"] }
-  - title: { lang: "fr", text: "Doctorant contractuel à activité complémentaire d’enseignement (DCACE)" }
-    place: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }
+    courses: { lang: "fr", items: ["Mathématiques appliquées (DUT, 1re et 2e année)", "Enseignement différencié : soutien et approfondissement à partir des exercices de TD (DUT, 1re année)"] }
+  - title: { lang: "fr", text: "Doctorant contractuel avec mission d’enseignement" }
+    place: { en: "University of Poitiers, 45 h of tutorials", es: "Universidad de Poitiers, 45 h de clases prácticas", fr: "Université de Poitiers, 45 h de TD" }
     from: 2018-09-01
     to: 2019-08-01
-    courses: { lang: "fr", items: ["Sciences de la Vie et de la Terre (SVT)", "Calcul matriciel"] }
+    courses: { lang: "fr", items: ["Calcul matriciel (L1)", "Mathématiques pour sciences de la vie et de la terre (L1)"] }
   - title: { en: "Teaching assistant (ad honorem)", es: "Asistente docente (ad honorem)", fr: "Assistant d’enseignement (ad honorem)" }
     place: { en: "National University of Colombia, Medellín", es: "Universidad Nacional de Colombia, Medellín", fr: "Université nationale de Colombie, Medellín" }
     from: 2015-08-01
