@@ -1,7 +1,7 @@
 ---
 # Fiche d’un espace de classe : l’activité, le cours ou les exercices d’un chapitre. Pour en créer une :
 #   hugo new content --kind classe content/fr/classes/2026-2027-maths-3e/<activites|cours|exercices>/<chapitre>
-# puis déposer les PDF des élèves dans ce dossier et lancer tools/ressources/apercu.sh (voir README).
+# puis déposer les PDF des élèves dans ce dossier, lancer tools/ressources/licence.py sur chacun, puis tools/ressources/apercu.sh (voir README).
 # Jamais publiés : corrigés, versions enseignant, sources .tex.
 title: ""
 date: {{ .Date }}    # date de mise en ligne : une date future cache la fiche jusqu’à la publication suivant cette date
