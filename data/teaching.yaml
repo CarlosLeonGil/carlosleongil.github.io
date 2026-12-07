@@ -50,7 +50,8 @@ experience:
     from: 2018-09-01
     to: 2019-08-01
     courses: { lang: "fr", items: ["Calcul matriciel (L1)", "Mathématiques pour sciences de la vie et de la terre (L1)"] }
-  - title: { en: "Teaching assistant (ad honorem)", es: "Asistente docente (ad honorem)", fr: "Assistant d’enseignement (ad honorem)" }
+  # Intitulé espagnol : titre réel du poste, donné par Carlos le 8 décembre 2026 (« Docente ocasional »).
+  - title: { en: "Teaching assistant (ad honorem)", es: "Docente ocasional (ad honorem)", fr: "Assistant d’enseignement (ad honorem)" }
     place: { en: "National University of Colombia, Medellín", es: "Universidad Nacional de Colombia, Medellín", fr: "Université nationale de Colombie, Medellín" }
     from: 2015-08-01
     to: 2016-07-01
