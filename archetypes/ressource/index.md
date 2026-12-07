@@ -1,7 +1,7 @@
 ---
 # Fiche de ressource. Pour en créer une :
 #   hugo new content --kind ressource content/fr/ressources/<nom-du-dossier>
-# puis déposer les fichiers dans ce dossier et lancer tools/ressources/apercu.sh (voir README).
+# puis déposer les fichiers dans ce dossier, lancer tools/ressources/licence.py sur chaque PDF, puis tools/ressources/apercu.sh (voir README).
 title: ""
 date: {{ .Date }}
 # Une ou deux phrases : sur la liste, en chapeau de la fiche, dans les moteurs de recherche.

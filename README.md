@@ -7,7 +7,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - Site **statique** : aucun code serveur, aucune base de données, aucun formulaire.
 - **Aucune ressource tierce** chargée par les pages (ni CDN, ni polices Google, ni mesure d'audience, ni cookies) : une Content Security Policy stricte est déclarée dans `<head>`.
 - Contenu en **Markdown**, en trois langues : anglais à la racine (langue par défaut), espagnol sous `/es/`, français sous `/fr/`. Deux fichiers de même chemin dans `content/en/`, `content/es/` et `content/fr/` sont des traductions l'un de l'autre ; `slug` traduit l'adresse (`/es/docencia/`, `/fr/enseignement/`).
-- Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Les originaux restent dans `assets/images/` et ne sont jamais publiés.
+- Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Le dépôt étant public, les photos de `assets/images/` y sont **déjà les versions publiques** : réduites à 1600 px, sans métadonnées, avec filigrane, visages des jeunes floutés (`tools/photos/`). Les originaux restent hors du dépôt.
 - **Jamais publiés** : corrigés, versions enseignant et sources LaTeX (`.tex`). Le dépôt étant public, `.gitignore` refuse ces fichiers (`*.tex`, `*_prof.pdf`, `*corrig*`…) ; ne pas passer outre avec `git add -f`.
 
 ## Arborescence
@@ -17,10 +17,10 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `content/en/`, `content/fr/`, `content/es/` | Pages en Markdown, une par fichier |
 | `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) ; rubrique Ressources dans `layouts/ressources/`, espaces de classe dans `layouts/classes/` et `layouts/_partials/classes/` |
 | `archetypes/ressource/`, `archetypes/classe/` | Modèles d'une fiche de ressource et d'une fiche de classe (`hugo new content --kind ressource …`, `--kind classe …`) |
-| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu des ressources (`ressources/`) |
+| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu et licence des ressources (`ressources/`), préparation des photos (`photos/`) |
 | `assets/css/main.css` | Feuille de style unique, réglée par variables CSS |
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
-| `assets/images/` | Images originales (traitées par Hugo) |
+| `assets/images/` | Images traitées par Hugo : photos en version publique (voir `tools/photos/`), images de partage |
 | `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), favicon, vérification Search Console |
 | `data/` | Listes saisies une seule fois pour les trois langues : `teaching.yaml` (postes, expérience, outils), `research.yaml` (publication, formation, exposés, profils), `photos.yaml` (photos, légendes, filtres) |
 | `i18n/` | Libellés de l'interface traduits |
@@ -75,12 +75,13 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
    - `title`, `description` (une ou deux phrases) ;
    - `level` (6e, 5e, 4e, 3e, Cycle 4, 2de, 1re, Tle : l'ordre des groupes est la liste `levels` de `content/fr/ressources/_index.md`), `topic` (thème), `resourceType` (activité, cours, exercices…) ;
    - `files` : un élément par fichier (`file`, `label`), dans l'ordre d'affichage ; le format et le poids sont calculés à la construction.
-3. Produire l'aperçu : `tools/ressources/apercu.sh content/fr/ressources/<nom>` (poppler requis). Le script affiche aussi les métadonnées du PDF : vérifier qu'aucune information personnelle n'y figure.
-4. Passer `draft: false`, vérifier avec `hugo server`, puis publier.
+3. Inscrire la licence dans chaque PDF : `python3 tools/ressources/licence.py content/fr/ressources/<nom>/<fichier>.pdf --titre "Titre du document"` (`pip install pypdf reportlab`). Le script ajoute « © année Carlos León · licence CC BY-NC-SA 4.0 » en bas à droite de chaque page, cliquable, sans recompiler et sans toucher au reste de la page (il s'arrête si la place est prise), et inscrit titre, auteur, langue et licence dans les métadonnées (XMP). `--licence` pour une autre licence.
+4. Produire l'aperçu : `tools/ressources/apercu.sh content/fr/ressources/<nom>` (poppler requis). Le script affiche aussi les métadonnées du PDF : vérifier qu'aucune information personnelle n'y figure.
+5. Passer `draft: false`, vérifier avec `hugo server`, puis publier.
 
 **Licence.** Par défaut : CC BY-NC-SA 4.0 (`languages.fr.params.license` dans `hugo.toml`). Chaque fiche affiche la licence, avec `rel="license"`, et un texte d'attribution prêt à copier ; ses données structurées Schema.org (`LearningResource`) la reprennent. Une fiche qui reprend un contenu soumis à une autre licence la déclare dans son en-tête (`license` : `name`, `url`, `deed`) et cite ses sources (`credits`). Attention : un contenu adapté d'une source CC BY-SA (Wikipédia, par exemple) doit rester en CC BY-SA ; il ne peut pas passer en BY-NC-SA ([licences compatibles](https://creativecommons.org/share-your-work/licensing-considerations/compatible-licenses)).
 
-**Dans les documents LaTeX**, le paquet [`doclicense`](https://ctan.org/pkg/doclicense) imprime la mention de licence (en français avec `babel`) et, si `hyperxmp` est installé, l'inscrit dans les métadonnées du PDF :
+**Dans les documents LaTeX** (solution durable, qui rend l'étape 3 inutile), le paquet [`doclicense`](https://ctan.org/pkg/doclicense) imprime la mention de licence (en français avec `babel`) et, si `hyperxmp` est installé, l'inscrit dans les métadonnées du PDF :
 
 ```latex
 \usepackage[type={CC}, modifier={by-nc-sa}, version={4.0}]{doclicense}
@@ -97,7 +98,7 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 - **Ajouter une fiche** :
   1. `hugo new content --kind classe content/fr/classes/2026-2027-maths-3e/cours/<chapitre>` (dossier en minuscules sans accents, par exemple `thales`).
   2. Déposer les PDF des élèves (version de la classe, version aérée), puis remplir l'en-tête : `chapter` (l'`id` du chapitre), `description`, `objectives`, `prerequisites`, `files` ; `workMode` pour une activité en groupe.
-  3. `tools/ressources/apercu.sh <dossier>`, puis passer `draft: false`.
+  3. `python3 tools/ressources/licence.py <dossier>/<fichier>.pdf --titre "…"` pour chaque PDF (mention de licence et métadonnées, voir Ressources, étape 3), puis `tools/ressources/apercu.sh <dossier>`, puis passer `draft: false`.
 - **Date** : `date` est la date de mise en ligne ; une date future cache la fiche jusqu'à la première publication qui suit cette date.
 - Les fiches rejoignent aussi la bibliothèque de Ressources (groupe de leur niveau), dans l'ordre de la progression, quelles que soient leurs dates.
 - **Registre, selon le type de document** (le pronom suit le passage du savoir de l'élève à la classe) :
@@ -116,7 +117,7 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 
 - Modifier un fichier `.md` dans `content/<langue>/`, ou en créer un avec un en-tête `title` et `description`.
 - Ajouter un PDF dans `static/assets/docs/` et le lier avec `{{< doc "/assets/docs/nom.pdf" >}}` (poids calculé automatiquement).
-- Ajouter une photo : déposer l'original dans `assets/images/gallery/` puis l'ajouter à la liste `photos` de `data/photos.yaml`, avec sa légende dans les trois langues.
+- Ajouter une photo : préparer sa version publique avec `python3 tools/photos/preparer.py ORIGINAL assets/images/gallery/Nom.jpg` (réduction à 1600 px, métadonnées retirées, filigrane ; `--flou x,y,l,h` pour flouter un visage, en fractions de l'image), ajouter la commande à `tools/photos/galerie.sh`, vérifier le résultat à l'œil, puis ajouter la photo à la liste `photos` de `data/photos.yaml`, avec sa légende dans les trois langues. Ne jamais déposer un original dans le dépôt : il est public, historique compris.
 - Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour.
 - Une page traduite porte le même nom de fichier dans `content/en/`, `content/es/` et `content/fr/` ; son menu se règle dans `hugo.toml`.
 
