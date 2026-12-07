@@ -1,6 +1,6 @@
 ---
 title: "Contact"
-description: "How to contact Carlos León."
+description: "Contact Carlos León, mathematician and mathematics teacher based in Poitiers, France: email, LinkedIn and ORCID."
 ---
 
 - **Email:** [caleong@unal.edu.co](mailto:caleong@unal.edu.co)

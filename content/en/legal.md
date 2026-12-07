@@ -1,10 +1,9 @@
 ---
 title: "Legal notice & privacy"
-description: "Legal notice, privacy and licence information for this website."
+description: "Legal notice and privacy of Carlos León’s website: publisher, GitHub Pages hosting, no cookies or trackers, licences of texts, photos and resources."
 sitemap: { disable: true }
+# Texte de travail, à relire par Carlos (les versions espagnole et française sont validées). Ce n'est pas un avis juridique.
 ---
-
-<!-- Texte de travail, à relire par Carlos. Ce n'est pas un avis juridique. -->
 
 ## Publisher
 

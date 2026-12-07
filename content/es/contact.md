@@ -1,7 +1,7 @@
 ---
 title: "Contacto"
 slug: "contacto"
-description: "Cómo contactar con Carlos León."
+description: "Contactar con Carlos León, matemático y profesor de matemáticas en Poitiers (Francia): correo electrónico, LinkedIn y ORCID."
 ---
 
 - **Correo electrónico:** [caleong@unal.edu.co](mailto:caleong@unal.edu.co)

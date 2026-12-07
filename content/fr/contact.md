@@ -1,6 +1,6 @@
 ---
 title: "Contact"
-description: "Comment contacter Carlos León."
+description: "Écrire à Carlos León, mathématicien et professeur de mathématiques à Poitiers : courriel, LinkedIn et ORCID."
 ---
 
 - **Courriel :** [caleong@unal.edu.co](mailto:caleong@unal.edu.co)
