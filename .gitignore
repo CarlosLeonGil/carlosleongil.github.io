@@ -1,3 +1,10 @@
 public/
 resources/
 .hugo_build.lock
+
+# Jamais dans le dépôt, qui est public : sources LaTeX, corrigés, versions enseignant (voir README).
+*.tex
+*_prof.pdf
+*_docente.pdf
+*_teacher.pdf
+*[Cc]orrig*

@@ -1,0 +1,61 @@
+{{- /* Accueil d'un espace de classe : chapeau et adresse courte, les trois temps d'un chapitre,
+       les chapitres de l'année (liste « chapters »), puis « Bon à savoir » (liste « tips ») et la licence. */ -}}
+{{ $classe := . }}
+{{ $etapes := partial "classes/etapes.html" . }}
+<div class="wrap cls-page">
+  {{ partial "classes/crumbs.html" . }}
+  <div class="res-intro">
+    <div class="prose">
+      {{ with .Params.eyebrow }}<p class="cls-eyebrow">{{ . }}</p>{{ end }}
+      <h1>{{ .Title }}</h1>
+      {{ .Content }}
+    </div>
+    {{ partial "classes/adresse.html" . }}
+  </div>
+
+  <section class="cls-section" aria-labelledby="trois-temps">
+    <h2 id="trois-temps">{{ i18n "class_three_steps" }}</h2>
+    {{ partial "classes/parcours.html" (dict "classe" . "full" true) }}
+  </section>
+
+  <section class="cls-section" aria-labelledby="chapitres">
+    <h2 id="chapitres">{{ i18n "class_chapters" }}</h2>
+    {{ with .Params.chapters }}
+    <ol class="cls-chapters">
+      {{ range . }}
+      {{ $chap := . }}
+      {{- /* Vignette : l'aperçu de la première fiche du chapitre qui en a un (l'activité, en général). */}}
+      {{ $apercu := false }}
+      {{ range $etapes }}{{ if not $apercu }}{{ with partial "classes/fiche-de.html" (dict "etape" . "chapter" $chap.id) }}{{ $apercu = .Resources.GetMatch "apercu.*" }}{{ end }}{{ end }}{{ end }}
+      <li class="cls-chapter{{ if $apercu }} cls-chapter-with-thumb{{ end }}">
+        {{ with $apercu }}
+        {{ $s := .Resize "416x webp q78" }}
+        <img class="cls-chapter-thumb" src="{{ $s.RelPermalink }}" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="" loading="lazy" decoding="async">
+        {{ end }}
+        <div class="cls-chapter-body">
+          <h3>{{ .title }}</h3>
+          {{ with .question }}<p class="cls-question">{{ . }}</p>{{ end }}
+          {{ with .story }}<p class="cls-story">{{ . }}</p>{{ end }}
+          <ul class="cls-chapter-steps">
+            {{ range $etapes }}
+            {{ $f := partial "classes/fiche-de.html" (dict "etape" . "chapter" $chap.id) }}
+            <li>{{ if $f }}<a href="{{ $f.RelPermalink }}"><span class="cls-pill-num" aria-hidden="true">{{ .Params.step }}</span>{{ .Params.stepVerb }}<span class="visually-hidden"> : {{ .Params.stepKind }}</span></a>{{ else }}<span class="cls-soon"><span class="cls-pill-num" aria-hidden="true">{{ .Params.step }}</span>{{ .Params.stepVerb }} · {{ i18n "class_soon" }}</span>{{ end }}</li>
+            {{ end }}
+          </ul>
+        </div>
+      </li>
+      {{ end }}
+    </ol>
+    {{ else }}
+    <p class="res-empty">{{ i18n "class_empty" }}</p>
+    {{ end }}
+  </section>
+
+  <section class="cls-section cls-practical" aria-labelledby="bon-a-savoir">
+    <h2 id="bon-a-savoir">{{ i18n "class_good_to_know" }}</h2>
+    {{ with .Params.tips }}
+    <div class="prose"><ul class="box cls-tips">{{ range . }}<li>{{ $classe.RenderString . }}</li>{{ end }}</ul></div>
+    {{ end }}
+    {{ partial "licence-note.html" . }}
+  </section>
+</div>

@@ -1,0 +1,21 @@
+{{- /* Téléchargements d'une fiche : les PDF destinés aux élèves, dans l'ordre de « files ».
+       Chaque fichier : file, label, note (facultative, par exemple « 4 pages »). Format et poids calculés.
+       Ni corrigés, ni versions enseignant, ni sources .tex : ils ne sont pas publiés (voir README). */ -}}
+{{ $page := . }}
+{{ with .Params.files }}
+<section class="box downloads cls-downloads" aria-labelledby="downloads-title">
+  <h2 id="downloads-title">{{ i18n "downloads" }}</h2>
+  <ul>
+    {{ range . }}
+    {{ $f := . }}
+    {{ with $page.Resources.Get $f.file }}
+    {{ $size := partial "filesize.html" (len .Content) }}
+    {{ $ext := path.Ext $f.file | strings.TrimPrefix "." | strings.ToUpper }}
+    <li><a href="{{ .RelPermalink }}"{{ if eq $ext "PDF" }} type="application/pdf"{{ end }}>{{ $f.label | default (path.Base $f.file) }}</a> <span class="dl-info">{{ $ext }}{{ with $f.note }}, {{ . }}{{ end }}, {{ $size }}</span></li>
+    {{ else }}
+    {{ errorf "Classes %q : le fichier %q est introuvable dans son dossier." $page.Path $f.file }}
+    {{ end }}
+    {{ end }}
+  </ul>
+</section>
+{{ end }}

@@ -1,0 +1,21 @@
+{{- /* Page « Classes » : les espaces de classe, groupés par année scolaire (paramètre « annee »), la plus récente d'abord. */ -}}
+<div class="wrap cls-page">{{ partial "classes/crumbs.html" . }}</div>
+<div class="wrap prose">
+  <h1>{{ .Title }}</h1>
+  {{ .Content }}
+</div>
+<div class="wrap">
+  {{ range .Sections.GroupByParam "annee" "desc" }}
+  <section class="cls-section" aria-labelledby="annee-{{ .Key | urlize }}">
+    <h2 id="annee-{{ .Key | urlize }}">{{ .Key }}</h2>
+    <ul class="cards">
+      {{ range .Pages }}
+      <li class="card">
+        <h3><a href="{{ .RelPermalink }}">{{ .Title }}<svg class="card-arrow" viewBox="0 0 16 16" width="18" height="18" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a></h3>
+        <p>{{ .Description }}</p>
+      </li>
+      {{ end }}
+    </ul>
+  </section>
+  {{ end }}
+</div>

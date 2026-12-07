@@ -1,0 +1,46 @@
+{{- /* Fiche d'un document : parcours du chapitre, titre et question, faits (niveau, durée, travail en groupe…),
+       chapeau, objectifs et prérequis, téléchargements, contenu (Markdown), étape suivante, licence ; aperçu à droite. */ -}}
+{{ $page := . }}
+{{ $etape := .Parent }}
+{{ $classe := partial "classes/espace-classe.html" . }}
+{{ $chap := partial "classes/chapitre.html" (dict "classe" $classe "id" .Params.chapter) }}
+<div class="wrap res-page cls-page">
+  {{ partial "classes/crumbs.html" . }}
+  {{ partial "classes/parcours.html" (dict "classe" $classe "chapter" .Params.chapter "current" $etape.Params.step) }}
+  <div class="res-layout">
+    <div class="res-main prose">
+      <p class="cls-eyebrow">{{ i18n "class_step" (dict "N" $etape.Params.step) }} · {{ $etape.Params.stepKind }}</p>
+      <h1>{{ .Title }}</h1>
+      {{ with $chap.question }}<p class="cls-question">{{ . }}</p>{{ end }}
+      <dl class="res-facts">
+        {{ with .Params.level }}<div><dt>{{ i18n "level" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+        {{ with .Params.duration }}<div><dt>{{ i18n "class_duration" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+        {{- /* Activité en groupe, ou pouvant se faire en groupe : on le dit ici, et la fiche s'adresse alors à « vous ». */}}
+        {{ with .Params.workMode }}<div><dt>{{ i18n "class_work" }}</dt><dd>{{ . }}</dd></div>{{ end }}
+        <div><dt>{{ i18n "updated" }}</dt><dd><time datetime="{{ .Lastmod.Format "2006-01-02" }}">{{ .Lastmod | time.Format ":date_long" }}</time></dd></div>
+      </dl>
+      {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+      {{ with .Params.objectives }}
+      <section class="box cls-objectives" aria-labelledby="objectifs">
+        {{- /* Titre de la rubrique (« Ce que tu vas… ») ; « vous » pour un travail en groupe ; la fiche peut le fixer elle-même. */}}
+        {{ $titre := $etape.Params.objectivesTitle }}
+        {{ with $page.Params.workMode }}{{ with $etape.Params.objectivesTitleGroup }}{{ $titre = . }}{{ end }}{{ end }}
+        {{ with $page.Params.objectivesTitle }}{{ $titre = . }}{{ end }}
+        <h2 id="objectifs">{{ $titre | default (i18n "class_objectives") }}</h2>
+        <ul>{{ range . }}<li>{{ $page.RenderString . }}</li>{{ end }}</ul>
+        {{ with $page.Params.prerequisites }}<p class="cls-prereq"><strong>{{ i18n "class_before" }}</strong> {{ $page.RenderString . }}</p>{{ end }}
+      </section>
+      {{ end }}
+      {{ partial "classes/telechargements.html" . }}
+      {{ .Content }}
+      {{ partial "classes/suite.html" (dict "page" . "classe" $classe "etape" $etape) }}
+      {{ partial "licence-page.html" . }}
+    </div>
+    {{ with .Resources.GetMatch "apercu.*" }}
+    {{ $s := .Resize "320x webp q80" }}{{ $l := .Resize "640x webp q80" }}
+    <div class="res-preview">
+      <img src="{{ $s.RelPermalink }}" srcset="{{ $s.RelPermalink }} 320w, {{ $l.RelPermalink }} 640w" sizes="(min-width: 64rem) 19rem, 80vw" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="{{ i18n "preview_alt" (dict "Title" (printf "%s, %s" $page.Title $etape.Params.stepKind)) }}">
+    </div>
+    {{ end }}
+  </div>
+</div>
