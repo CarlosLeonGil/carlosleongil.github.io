@@ -11,3 +11,6 @@ resources/
 
 # Python (outils de tools/)
 __pycache__/
+
+# Node (outils de tools/)
+node_modules/

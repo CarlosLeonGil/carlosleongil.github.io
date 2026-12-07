@@ -1,0 +1,43 @@
+# Vérifie chaque demande de fusion (PR) vers main avant publication : construction Hugo stricte,
+# HTML valide (validateur du W3C) et liens internes. Mêmes vérifications en local : tools/ci/verifier.sh.
+# Sécurité : déclenché par pull_request (jamais pull_request_target), jeton en lecture seule, aucun secret,
+# une seule action, officielle et épinglée par empreinte ; Hugo et le validateur ont leur version figée et vérifiée.
+name: Check
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # À garder identiques à ceux de deploy.yml.
+  HUGO_VERSION: "0.171.0"
+  HUGO_SHA256: "1529ee0f88812ade2f8b3dbea82f5947e39af2e95e1d68b2c184deb066180150"
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Install Hugo (version figée, somme de contrôle vérifiée)
+        run: |
+          curl -fsSL -o hugo.tar.gz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  hugo.tar.gz" | sha256sum --check --strict
+          tar -xzf hugo.tar.gz hugo && sudo mv hugo /usr/local/bin/ && rm hugo.tar.gz && hugo version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install the HTML validator (version figée par package-lock.json, sans script d'installation)
+        working-directory: tools/ci
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the site (construction, HTML, liens internes)
+        run: |
+          java -version
+          tools/ci/verifier.sh
