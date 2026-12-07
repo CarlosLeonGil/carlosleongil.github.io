@@ -5,13 +5,18 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {{ $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) }}
 {{ with .Params.seoTitle }}{{ $title = . }}{{ end }}
+{{- /* Page 404 (sans fichier de contenu) : titre traduit, ni adresse canonique ni versions linguistiques,
+       et pas d'indexation (GitHub Pages la sert avec le code 404 à toute adresse inconnue). */}}
+{{ $is404 := eq .Kind "404" }}
+{{ if $is404 }}{{ $title = printf "%s · %s" (index hugo.Data.notfound.title site.Language.Lang) site.Title }}{{ end }}
 <title>{{ $title }}</title>
 {{ $desc := .Description | default site.Params.description }}
 <meta name="description" content="{{ $desc }}">
-<link rel="canonical" href="{{ .Permalink }}">
-{{ with .Params.robots }}<meta name="robots" content="{{ . }}">
+{{ if $is404 }}<meta name="robots" content="noindex">
+{{ else }}<link rel="canonical" href="{{ .Permalink }}">
+{{ end }}{{ with .Params.robots }}<meta name="robots" content="{{ . }}">
 {{ end }}{{- /* Versions linguistiques de la page ; x-default = la version anglaise (langue par défaut). */}}
-{{ if gt (len .AllTranslations) 1 }}{{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
+{{ if and (gt (len .AllTranslations) 1) (not $is404) }}{{ range .AllTranslations }}<link rel="alternate" hreflang="{{ .Language.Lang }}" href="{{ .Permalink }}">
 {{ end }}{{ range .AllTranslations }}{{ if eq .Language.Lang (index hugo.Sites 0).Language.Lang }}<link rel="alternate" hreflang="x-default" href="{{ .Permalink }}">
 {{ end }}{{ end }}{{ end }}
 <meta property="og:type" content="{{ cond .IsHome "profile" "website" }}">
@@ -19,8 +24,8 @@
 <meta property="og:description" content="{{ $desc }}">
 <meta property="og:url" content="{{ .Permalink }}">
 <meta property="og:locale" content="{{ site.Params.ogLocale | default site.Language.Lang }}">
-{{ range .Translations }}<meta property="og:locale:alternate" content="{{ .Site.Params.ogLocale | default .Language.Lang }}">
-{{ end }}
+{{ if not $is404 }}{{ range .Translations }}<meta property="og:locale:alternate" content="{{ .Site.Params.ogLocale | default .Language.Lang }}">
+{{ end }}{{ end }}
 {{/* Image de partage : le haut de la première page pour une ressource (apercu.jpg),
      sinon la carte dessinée de la langue (source : tools/og-card/card.html). */}}
 {{ $og := false }}{{ $ogAlt := site.Params.ogImageAlt | default site.Title }}

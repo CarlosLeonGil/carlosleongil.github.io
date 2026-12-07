@@ -17,14 +17,15 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `content/en/`, `content/fr/`, `content/es/` | Pages en Markdown, une par fichier |
 | `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) ; rubrique Ressources dans `layouts/ressources/`, espaces de classe dans `layouts/classes/` et `layouts/_partials/classes/` |
 | `archetypes/ressource/`, `archetypes/classe/` | Modèles d'une fiche de ressource et d'une fiche de classe (`hugo new content --kind ressource …`, `--kind classe …`) |
-| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu et licence des ressources (`ressources/`), préparation des photos (`photos/`) |
+| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu et licence des ressources (`ressources/`), préparation des photos (`photos/`), vérifications du site (`ci/`) |
 | `assets/css/main.css` | Feuille de style unique, réglée par variables CSS |
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
 | `assets/images/` | Images traitées par Hugo : photos en version publique (voir `tools/photos/`), images de partage |
 | `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), favicon, vérification Search Console |
-| `data/` | Listes saisies une seule fois pour les trois langues : `teaching.yaml` (postes, expérience, outils), `research.yaml` (publication, formation, exposés, profils), `photos.yaml` (photos, légendes, filtres) |
+| `data/` | Listes saisies une seule fois pour les trois langues : `teaching.yaml` (postes, concours, expérience, outils), `research.yaml` (publication, formation, exposés, profils), `photos.yaml` (photos, légendes, filtres), `notfound.yaml` (page 404) |
 | `i18n/` | Libellés de l'interface traduits |
 | `.github/workflows/deploy.yml` | Construction et publication automatiques |
+| `.github/workflows/check.yml` | Vérification de chaque PR : construction, HTML, liens internes (voir « Vérifications ») |
 
 ## Identité visuelle « Carnet de mathématicien »
 
@@ -42,7 +43,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - **Menu de langue** (en-tête, English · Español · Français, dans l'ordre `weight` des langues) : un élément `<details>` qui fonctionne sans JavaScript ; `main.js` le referme au clic extérieur et avec Échap. Il mène à la traduction de la page si elle existe, sinon à l'accueil de l'autre langue. Chaque page déclare ses traductions (`hreflang`, avec `x-default` vers l'anglais), aussi dans les plans du site.
 - L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
 - Les formules du bandeau se règlent dans `formulas` (même en-tête) : `file` (nom du SVG dans `assets/formulas/`), `name` (légende), `spoken` (lecture pour les lecteurs d'écran).
-- **Page Teaching** (`/teaching/`, `/es/docencia/`, `/fr/enseignement/`) : postes actuels, expérience et outils sont saisis une seule fois dans `data/teaching.yaml`, puis affichés par `{{< positions >}}`, `{{< experience >}}` et `{{< tools >}}`. Un texte à traduire s'écrit `{en: …, es: …, fr: …}` ; un intitulé qu'on ne traduit pas (ATER, colleur…) s'écrit `{lang: fr, text: …}` et garde sa langue (attribut `lang`) sur les trois pages. Dates au format AAAA-MM-JJ ; le mois s'écrit dans la langue de la page.
+- **Page Teaching** (`/teaching/`, `/es/docencia/`, `/fr/enseignement/`) : postes actuels, concours, expérience et outils sont saisis une seule fois dans `data/teaching.yaml`, puis affichés par `{{< positions >}}`, `{{< exams >}}`, `{{< experience >}}` et `{{< tools >}}`. Un texte à traduire s'écrit `{en: …, es: …, fr: …}` ; un intitulé qu'on ne traduit pas (ATER, colleur…) s'écrit `{lang: fr, text: …}` et garde sa langue (attribut `lang`) sur les trois pages. Dates au format AAAA-MM-JJ ; le mois s'écrit dans la langue de la page.
 
 ## Mise en forme dans le Markdown
 
@@ -75,7 +76,7 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
    - `title`, `description` (une ou deux phrases) ;
    - `level` (6e, 5e, 4e, 3e, Cycle 4, 2de, 1re, Tle : l'ordre des groupes est la liste `levels` de `content/fr/ressources/_index.md`), `topic` (thème), `resourceType` (activité, cours, exercices…) ;
    - `files` : un élément par fichier (`file`, `label`), dans l'ordre d'affichage ; le format et le poids sont calculés à la construction.
-3. Inscrire la licence dans chaque PDF : `python3 tools/ressources/licence.py content/fr/ressources/<nom>/<fichier>.pdf --titre "Titre du document"` (`pip install pypdf reportlab`). Le script ajoute « © année Carlos León · licence CC BY-NC-SA 4.0 » en bas à droite de chaque page, cliquable, sans recompiler et sans toucher au reste de la page (il s'arrête si la place est prise), et inscrit titre, auteur, langue et licence dans les métadonnées (XMP). `--licence` pour une autre licence.
+3. Inscrire la licence dans chaque PDF : `python3 tools/ressources/licence.py content/fr/ressources/<nom>/<fichier>.pdf --titre "Titre du document"` (`pip install pypdf reportlab`). Le script ajoute « © année Carlos León · licence CC BY-NC-SA 4.0 » en bas à droite de chaque page, cliquable, sans recompiler et sans toucher au reste de la page (il s'arrête si la place est prise), et inscrit titre, auteur, langue et licence dans les métadonnées (XMP). `--licence` pour une autre licence. Pour un PDF entièrement balisé (structure lisible par les lecteurs d'écran, en plus du titre et de la langue), il faut le prévoir à la compilation : avec LuaLaTeX et une TeX Live récente, commencer le `.tex` par `\DocumentMetadata{lang=fr-FR, pdfstandard=ua-2, tagging=on}` (à vérifier avec les paquets utilisés).
 4. Produire l'aperçu : `tools/ressources/apercu.sh content/fr/ressources/<nom>` (poppler requis). Le script affiche aussi les métadonnées du PDF : vérifier qu'aucune information personnelle n'y figure.
 5. Passer `draft: false`, vérifier avec `hugo server`, puis publier.
 
@@ -118,8 +119,19 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 - Modifier un fichier `.md` dans `content/<langue>/`, ou en créer un avec un en-tête `title` et `description`.
 - Ajouter un PDF dans `static/assets/docs/` et le lier avec `{{< doc "/assets/docs/nom.pdf" >}}` (poids calculé automatiquement).
 - Ajouter une photo : préparer sa version publique avec `python3 tools/photos/preparer.py ORIGINAL assets/images/gallery/Nom.jpg` (réduction à 1600 px, métadonnées retirées, filigrane ; `--flou x,y,l,h` pour flouter un visage, en fractions de l'image), ajouter la commande à `tools/photos/galerie.sh`, vérifier le résultat à l'œil, puis ajouter la photo à la liste `photos` de `data/photos.yaml`, avec sa légende dans les trois langues. Ne jamais déposer un original dans le dépôt : il est public, historique compris.
-- Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour.
+- Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour. Direction d'un diplôme : liste `advisors` (une personne : « Direction » ; plusieurs : « Codirection », avec leur établissement dans `affiliation`).
+- **Page 404** : GitHub Pages ne sert que `/404.html` (version anglaise), pour toute adresse inconnue, même sous `/es/` ou `/fr/`. La page affiche donc le message dans les trois langues (textes dans `data/notfound.yaml`), avec un lien vers chaque accueil.
 - Une page traduite porte le même nom de fichier dans `content/en/`, `content/es/` et `content/fr/` ; son menu se règle dans `hugo.toml`.
+
+## Vérifications
+
+Chaque PR vers `main` déclenche `.github/workflows/check.yml`, qui lance `tools/ci/verifier.sh` :
+
+1. construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
+2. HTML valide selon le validateur du W3C (Nu Html Checker, paquet `vnu-jar` figé par `tools/ci/package-lock.json`) ;
+3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site.
+
+En local (Java 11 et Node 18 ou plus) : `(cd tools/ci && npm ci --ignore-scripts)` une fois, puis `tools/ci/verifier.sh`. Les liens externes ne sont pas vérifiés automatiquement (réseau, sites lents) : les contrôler de temps en temps, par exemple avec le W3C Link Checker. Une fois que le contrôle a tourné sur une PR, on peut l'exiger avant toute fusion (règle de `main`, *Require status checks to pass*, vérification « check »).
 
 ## Publication
 
@@ -134,6 +146,6 @@ Réglage requis une seule fois : *Settings → Pages → Source : GitHub Actions
 
 ## Maintenance
 
-- Mettre à jour `HUGO_VERSION` et `HUGO_SHA256` dans le workflow (somme de contrôle dans le fichier `hugo_<version>_checksums.txt` de la release).
-- Dependabot propose chaque mois la mise à jour des actions GitHub.
+- Mettre à jour `HUGO_VERSION` et `HUGO_SHA256` dans les deux workflows, `deploy.yml` et `check.yml` (somme de contrôle dans le fichier `hugo_<version>_checksums.txt` de la release).
+- Dependabot propose chaque mois la mise à jour des actions GitHub et du validateur HTML (`tools/ci`).
 - Vérifier après chaque modification importante : validateur W3C, Lighthouse, Mozilla Observatory.

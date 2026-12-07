@@ -31,7 +31,8 @@ education:
       - { label: { en: "full text", es: "texto completo", fr: "texte intégral" }, url: "https://theses.univ-poitiers.fr/64388/2020-Leon-Gil-Carlos-Augusto-These" }
       - { label: "BibTeX", url: "/assets/cite/leon-gil-2020-these.bib" }
     slides: "/assets/docs/Soutenance_de_doctorat_CarlosLeon.pdf"
-    advisor: { name: "Pol Vanhaecke", link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
+    advisors:
+      - { name: "Pol Vanhaecke", link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
   - id: "msc-in-mathematics"
     level: "master"
     degree: { en: "MSc in Mathematics", es: "Maestría en Ciencias – Matemáticas", fr: "Master de mathématiques" }
@@ -44,7 +45,10 @@ education:
       - { label: { en: "UNAL repository", es: "Repositorio UNAL", fr: "dépôt de l’UNAL" }, url: "https://repositorio.unal.edu.co/handle/unal/58837" }
       - { label: "BibTeX", url: "/assets/cite/leon-gil-2016-msc.bib" }
     slides: "/assets/docs/MasterThesisDefense_CarlosLeon.pdf"
-    advisor: { name: "Pedro Isaza", link: { label: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753" } }
+    # Codirection, comme dans les CV de décembre 2026.
+    advisors:
+      - { name: "Pedro Isaza", affiliation: { en: "National University of Colombia", es: "Universidad Nacional de Colombia", fr: "Université nationale de Colombie" }, link: { label: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753" } }
+      - { name: "Pol Vanhaecke", affiliation: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }, link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
     grade: { value: 4.7, scale: 5 }
     distinction: { lang: "es", text: "Tesis Meritoria" }
   - id: "bsc-in-mathematics"
@@ -57,6 +61,12 @@ education:
     distinction: { lang: "es", text: "Grado de Honor" }
 
 talks:
+  # Colloque de 2024, repris des CV de décembre 2026 (ni site ni diapositives connus pour l'instant).
+  - event: { lang: "es", text: "Coloquio de la Escuela de Matemáticas" }
+    items:
+      - title: { lang: "es", text: "Integrabilidad algebraica de un sistema dinámico de 5 partículas." }
+        place: { en: "National University of Colombia, Medellín, Colombia", es: "Universidad Nacional de Colombia, Medellín, Colombia", fr: "Université nationale de Colombie, Medellín, Colombie" }
+        date: 2024-08-21
   - event: { lang: "fr", text: "Rencontre de Géométrie Différentielle et Mécanique (GDR-GDM)" }
     items:
       - title: { lang: "fr", text: "Décroissance exponentielle des solutions de l’équation KdV." }

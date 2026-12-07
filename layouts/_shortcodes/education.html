@@ -1,5 +1,7 @@
 {{- /* Formation (data/research.yaml, « education »), dans la langue de la page. Usage : {{< education >}}
-       level : phd, master ou bachelor (en français, « mémoire » pour un master). */ -}}
+       level : phd, master ou bachelor (en français, « mémoire » pour un master).
+       advisors : une personne (« Direction ») ou plusieurs (« Codirection »), chacune avec son établissement
+       (affiliation, facultatif) et un lien (link, facultatif). */ -}}
 {{- $page := .Page }}
 {{- range hugo.Data.research.education }}
 {{- $e := . }}
@@ -16,8 +18,10 @@
   {{- with .slides }}
   <li><strong>{{ i18n "defense_slides" }}</strong> {{ partial "doc-link.html" (dict "path" . "page" $page) }}</li>
   {{- end }}
-  {{- with .advisor }}
-  <li><strong>{{ i18n "advisor" }}</strong> {{ i18n "professor" (dict "Name" .name) }}{{ with .link }} (<a href="{{ .url }}">{{ partial "txt.html" (dict "v" .label "page" $page) }}</a>){{ end }}</li>
+  {{- with .advisors }}
+  {{- $n := len . }}
+  <li><strong>{{ i18n (cond (gt $n 1) "advisors" "advisor") }}</strong> {{ range $i, $a := . }}{{ if $i }}{{ if eq (add $i 1) $n }} {{ i18n "and" }} {{ else }}, {{ end }}{{ end }}{{ i18n "professor" (dict "Name" $a.name) }}
+    {{- if or $a.affiliation $a.link }} ({{ with $a.affiliation }}{{ partial "txt.html" (dict "v" . "page" $page) }}{{ end }}{{ if and $a.affiliation $a.link }}, {{ end }}{{ with $a.link }}<a href="{{ .url }}">{{ partial "txt.html" (dict "v" .label "page" $page) }}</a>{{ end }}){{ end }}{{ end }}</li>
   {{- end }}
   {{- with .grade }}
   <li>{{ i18n "gpa" }} {{ lang.FormatNumber 1 .value }}/{{ lang.FormatNumber 1 .scale }}{{ with $e.distinction }}, {{ partial "txt.html" (dict "v" . "page" $page) }}{{ end }}</li>

@@ -4,3 +4,8 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+  # Validateur HTML des vérifications de PR (tools/ci/package-lock.json).
+  - package-ecosystem: "npm"
+    directory: "/tools/ci"
+    schedule:
+      interval: "monthly"

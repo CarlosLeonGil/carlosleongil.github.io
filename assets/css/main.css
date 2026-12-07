@@ -187,6 +187,10 @@ main:focus { outline: none; }
 .tagline { font-family: var(--font-head); font-size: var(--step-1); color: var(--c-ink); margin: 0.35rem 0 0; letter-spacing: 0.01em; }
 .hero-text { flex: 1 1 20rem; min-width: 0; }
 .intro { margin: 0.9rem 0 0; }
+/* Page 404 : le même message dans les trois langues (GitHub Pages ne sert que /404.html) */
+.nf-lang + .nf-lang { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--c-line); }
+.nf-lang h2 { margin: 0; padding: 0; border: 0; font-size: var(--step-1); }
+.nf-lang h2 + .intro { margin-top: 0.4rem; }
 .quicklinks { list-style: none; margin: 1rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1.75rem; font-size: 0.95em; }
 .ql-label, .ql-sep { color: var(--c-muted); }
 
@@ -273,6 +277,11 @@ ul.box, ol.box,
   .positions li { grid-template-columns: 1fr; }
   .pos-since { grid-column: 1; grid-row: auto; text-align: left; }
 }
+
+/* Concours et qualifications (page Teaching) : l'année à gauche, comme dans les CV */
+.prose ul.exams { list-style: none; padding: 0; }
+.exams li { display: grid; grid-template-columns: 3.25rem minmax(0, 1fr); column-gap: 0.75rem; }
+.exam-year { color: var(--c-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
 
 /* Étiquettes (centres d'intérêt) : {.chips} sous une liste */
 .chips, .prose .chips { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
