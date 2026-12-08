@@ -8,6 +8,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - **Aucune ressource tierce** chargée par les pages (ni CDN, ni polices Google, ni mesure d'audience, ni cookies) : une Content Security Policy stricte est déclarée dans `<head>`.
 - Contenu en **Markdown**, en trois langues : anglais à la racine (langue par défaut), espagnol sous `/es/`, français sous `/fr/`. Deux fichiers de même chemin dans `content/en/`, `content/es/` et `content/fr/` sont des traductions l'un de l'autre ; `slug` traduit l'adresse (`/es/docencia/`, `/fr/enseignement/`).
 - Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Le dépôt étant public, les photos de `assets/images/` y sont **déjà les versions publiques** : réduites à 1600 px, sans métadonnées, avec filigrane, visages des jeunes floutés (`tools/photos/`). Les originaux restent hors du dépôt.
+- **Robots d'IA** : `robots.txt` (`layouts/robots.txt`) exclut les robots qui collectent des pages pour entraîner des modèles d'IA (GPTBot, ClaudeBot, Google-Extended, CCBot…). Les moteurs de recherche, y compris ceux des assistants d'IA, restent admis. Liste et documentation de chaque éditeur dans le fichier. Ce n'est qu'une consigne : seuls les robots qui respectent `robots.txt` s'y plient.
 - **Jamais publiés** : corrigés, versions enseignant et sources LaTeX (`.tex`). Le dépôt étant public, `.gitignore` refuse ces fichiers (`*.tex`, `*_prof.pdf`, `*corrig*`…) ; ne pas passer outre avec `git add -f`.
 
 ## Arborescence
