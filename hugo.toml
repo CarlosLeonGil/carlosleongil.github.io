@@ -7,19 +7,23 @@ disableKinds = ["taxonomy", "term", "rss"]
 
 [params]
   author = "Carlos León"
+  # Autres formes du nom, pour les données structurées (JSON-LD) : celles de la thèse et des publications.
+  alternateName = ["Carlos Augusto León Gil", "Carlos León Gil"]
   email = "caleong@unal.edu.co"
+  # Politique de signalement des failles, citée par /.well-known/security.txt.
+  securityPolicy = "https://github.com/CarlosLeonGil/carlosleongil.github.io/blob/main/SECURITY.md"
   # Identifiants académiques publics (repris du site actuel)
   orcid = "https://orcid.org/0000-0002-4244-9899"
   [[params.sameAs]]
     url = "https://orcid.org/0000-0002-4244-9899"
   [[params.sameAs]]
-    url = "https://hal.science/tel-03244938"
+    url = "https://theses.hal.science/tel-03244938"
   [[params.sameAs]]
     url = "https://mathscinet.ams.org/mathscinet/MRAuthorID/1228981"
   [[params.sameAs]]
     url = "https://www.theses.fr/252794567"
   [[params.sameAs]]
-    url = "https://www.genealogy.math.ndsu.nodak.edu/id.php?id=268753"
+    url = "https://mathgenealogy.org/id.php?id=268753"
   [[params.sameAs]]
     url = "https://www.researchgate.net/profile/Carlos-Leon-Gil"
   [[params.sameAs]]

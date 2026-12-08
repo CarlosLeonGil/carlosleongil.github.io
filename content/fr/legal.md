@@ -1,11 +1,10 @@
 ---
 title: "Mentions légales et confidentialité"
 slug: "mentions-legales"
-description: "Mentions légales, confidentialité et licence de ce site."
+description: "Mentions légales et confidentialité du site de Carlos León : éditeur, hébergement GitHub Pages, ni cookies ni traceurs, licences des textes, photos et ressources."
 sitemap: { disable: true }
+# Texte validé par Carlos le 8 décembre 2026. Ce n’est pas un avis juridique.
 ---
-
-<!-- Texte de travail, à relire par Carlos. Ce n’est pas un avis juridique. -->
 
 ## Éditeur
 

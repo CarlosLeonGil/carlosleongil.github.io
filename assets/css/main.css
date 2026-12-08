@@ -486,13 +486,20 @@ a.cc-badge:hover { background: var(--c-ink); color: #fff; }
   .box, .chips li, .card, .licence-note, .cc-badge, .cite, .lang-menu summary, .lang-menu ul { border-color: CanvasText; }
   .cls-step > a, .cls-step > span, .cls-num, .cls-chapter, .cls-chapter-steps a, .cls-chapter-steps .cls-soon, .cls-next a, .checklist li::before { border-color: CanvasText; }
   .lead, .glossary { border-left-color: CanvasText; }
+  /* Flèche des fiches (SVG en currentColor) : couleur système des liens, sinon elle garde le bleu encre. */
+  .card-arrow { color: LinkText; }
 }
 @media print {
-  .site-header nav, .lang-menu, .filters, .skip-link, .hero::before, .crumbs, .cls-path, .cls-next { display: none; }
+  @page { margin: 1.5cm 1.4cm; }
+  .site-header nav, .lang-menu, .filters, .skip-link, .hero::before, .crumbs, .cls-path, .cls-next, .viewer { display: none; }
   .res-card, .res-preview { break-inside: avoid; }
-  .hero { background: none; }
-  .card { break-inside: avoid; }
+  .hero, .site-header, .site-footer { background: none; }
+  .card, .cls-step, .cls-chapter, .licence-note, .cls-address, .box, .positions li, .exams li { break-inside: avoid; }
+  h1, h2, h3, .cls-eyebrow { break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
   .card-arrow { display: none; }
   body { background: #fff; }
   a { color: inherit; }
+  /* Sur papier, l'adresse des liens externes suit leur texte (pas sur les fiches, dont le lien couvre toute la carte). */
+  .prose a[href^="http"]:not(.cc-badge)::after { content: " (" attr(href) ")"; color: var(--c-muted); font-size: 0.85em; overflow-wrap: anywhere; }
 }

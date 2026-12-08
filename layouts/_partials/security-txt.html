@@ -1,0 +1,13 @@
+{{- /* Publie /.well-known/security.txt (RFC 9116) : contact pour signaler une faille, politique (SECURITY.md).
+       Expires est recalculé à chaque construction, à onze mois : la RFC recommande moins d'un an.
+       Appelé une seule fois, par l'accueil de la langue par défaut (layouts/home.html).
+       Le workflow de publication inclut les fichiers cachés (include-hidden-files) pour que ce dossier soit publié. */ -}}
+{{- $lignes := slice
+  (printf "Contact: mailto:%s" site.Params.email)
+  (printf "Expires: %s" ((now.AddDate 0 11 0).UTC.Format "2006-01-02T15:04:05Z"))
+  "Preferred-Languages: en, fr, es"
+  (printf "Canonical: %s" (".well-known/security.txt" | absURL))
+  (printf "Policy: %s" site.Params.securityPolicy)
+-}}
+{{- $txt := printf "%s\n" (delimit $lignes "\n") -}}
+{{- (resources.FromString ".well-known/security.txt" $txt).Publish -}}

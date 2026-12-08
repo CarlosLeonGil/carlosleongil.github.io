@@ -17,15 +17,17 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `content/en/`, `content/fr/`, `content/es/` | Pages en Markdown, une par fichier |
 | `layouts/` | Gabarits HTML communs (`baseof.html`, `home.html`, `page.html`, `gallery.html`, `_partials/`) ; rubrique Ressources dans `layouts/ressources/`, espaces de classe dans `layouts/classes/` et `layouts/_partials/classes/` |
 | `archetypes/ressource/`, `archetypes/classe/` | Modèles d'une fiche de ressource et d'une fiche de classe (`hugo new content --kind ressource …`, `--kind classe …`) |
-| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu et licence des ressources (`ressources/`), préparation des photos (`photos/`), vérifications du site (`ci/`) |
+| `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu, licence et métadonnées des PDF (`ressources/`), préparation des photos (`photos/`), vérifications du site (`ci/`) |
 | `assets/css/main.css` | Feuille de style unique, réglée par variables CSS |
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
 | `assets/images/` | Images traitées par Hugo : photos en version publique (voir `tools/photos/`), images de partage |
 | `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), favicon, vérification Search Console |
 | `data/` | Listes saisies une seule fois pour les trois langues : `teaching.yaml` (postes, concours, expérience, outils), `research.yaml` (publication, formation, exposés, profils), `photos.yaml` (photos, légendes, filtres), `notfound.yaml` (page 404) |
 | `i18n/` | Libellés de l'interface traduits |
-| `.github/workflows/deploy.yml` | Construction et publication automatiques |
+| `.github/workflows/deploy.yml` | Construction et publication automatiques ; le jeton n'a aucun droit par défaut, chaque tâche reçoit les siens |
 | `.github/workflows/check.yml` | Vérification de chaque PR : construction, HTML, liens internes (voir « Vérifications ») |
+| `.github/workflows/veille-hugo.yml` | Veille trimestrielle des versions de Hugo (voir « Maintenance ») |
+| `SECURITY.md` | Comment signaler une faille ; repris par `/.well-known/security.txt` (`layouts/_partials/security-txt.html`) |
 
 ## Identité visuelle « Carnet de mathématicien »
 
@@ -63,7 +65,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - **Formules** : rendues une fois pour toutes en SVG (MathJax 4, police STIX Two), sans JavaScript sur le site. Pour en ajouter ou en modifier une : éditer la liste dans `tools/formulas/render.mjs`, puis `cd tools/formulas && npm ci && npm run render`.
 - **Image de partage** (LinkedIn, messageries) : `assets/images/site/og-card.png`, `og-card-es.png` et `og-card-fr.png` (une par langue), dessinées par `tools/og-card/card.html` (commandes de régénération en tête du fichier). Une fiche de ressource utilise le haut de sa première page.
 - **Citer** : un fichier BibTeX par publication ou thèse dans `static/assets/cite/`, lié depuis la page Research.
-- **Page 404** : `layouts/404.html` (textes dans `i18n/`).
+- **Page 404** : `layouts/404.html`, en trois langues sur une même page (textes dans `data/notfound.yaml`).
 - **Texte avec lexique en marge** (page Research) : paramètre `brief` de l'en-tête (`text` : paragraphes ; `glossary` : `term`, `text`), affiché par `{{< brief >}}`. Sur grand écran (75 rem et plus), le lexique occupe la marge de droite ; sinon il suit le texte, sur deux colonnes sur tablette.
 - **Colonne de texte** : alignée à gauche sur le nom du site, pour libérer la marge de droite.
 
@@ -117,7 +119,7 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 ## Ajouter ou modifier un contenu
 
 - Modifier un fichier `.md` dans `content/<langue>/`, ou en créer un avec un en-tête `title` et `description`.
-- Ajouter un PDF dans `static/assets/docs/` et le lier avec `{{< doc "/assets/docs/nom.pdf" >}}` (poids calculé automatiquement).
+- Ajouter un PDF dans `static/assets/docs/` et le lier avec `{{< doc "/assets/docs/nom.pdf" >}}` (poids calculé automatiquement). Nom de fichier sans espaces ni accents (par exemple `Talk_GDR2021_CarlosLeon.pdf`). Vérifier son titre et son auteur avec `pdfinfo` : c'est ce titre qui s'affiche dans l'onglet du navigateur. Au besoin, les corriger sans recompiler : `python3 tools/ressources/metadonnees.py static/assets/docs/nom.pdf --titre "…" --auteur "…" --langue fr-FR` (mise à jour incrémentale : les pages ne changent pas).
 - Ajouter une photo : préparer sa version publique avec `python3 tools/photos/preparer.py ORIGINAL assets/images/gallery/Nom.jpg` (réduction à 1600 px, métadonnées retirées, filigrane ; `--flou x,y,l,h` pour flouter un visage, en fractions de l'image), ajouter la commande à `tools/photos/galerie.sh`, vérifier le résultat à l'œil, puis ajouter la photo à la liste `photos` de `data/photos.yaml`, avec sa légende dans les trois langues. Ne jamais déposer un original dans le dépôt : il est public, historique compris.
 - Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour. Direction d'un diplôme : liste `advisors` (une personne : « Direction » ; plusieurs : « Codirection », avec leur établissement dans `affiliation`).
 - **Page 404** : GitHub Pages ne sert que `/404.html` (version anglaise), pour toute adresse inconnue, même sous `/es/` ou `/fr/`. La page affiche donc le message dans les trois langues (textes dans `data/notfound.yaml`), avec un lien vers chaque accueil.
@@ -147,5 +149,7 @@ Réglage requis une seule fois : *Settings → Pages → Source : GitHub Actions
 ## Maintenance
 
 - Mettre à jour `HUGO_VERSION` et `HUGO_SHA256` dans les deux workflows, `deploy.yml` et `check.yml` (somme de contrôle dans le fichier `hugo_<version>_checksums.txt` de la release).
-- Dependabot propose chaque mois la mise à jour des actions GitHub et du validateur HTML (`tools/ci`).
+- Dependabot propose chaque mois la mise à jour des actions GitHub, du validateur HTML (`tools/ci`) et des outils de rendu des formules (`tools/formulas`).
+- Dependabot ne suit pas `HUGO_VERSION` : le workflow `veille-hugo.yml` compare chaque trimestre la version du site à la dernière version publiée de Hugo, et échoue (GitHub prévient alors par courriel) s'il faut mettre à jour. On peut aussi le lancer à la main (*Actions › Veille Hugo › Run workflow*). Attention : GitHub suspend les workflows planifiés d'un dépôt public resté 60 jours sans activité ; il suffit alors de le réactiver (*Actions › Veille Hugo › Enable workflow*).
+- `/.well-known/security.txt` est produit à chaque construction, avec une date d'expiration à onze mois (la RFC 9116 recommande moins d'un an) : toute publication le renouvelle. Si rien n'est publié pendant onze mois, relancer la publication à la main (*Actions › Deploy to GitHub Pages › Run workflow*). Le workflow de publication inclut les fichiers cachés (`include-hidden-files`) pour publier ce dossier.
 - Vérifier après chaque modification importante : validateur W3C, Lighthouse, Mozilla Observatory.

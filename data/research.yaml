@@ -23,16 +23,19 @@ education:
     from: 2016-10-01
     to: 2020-12-01
     thesis: { lang: "fr", text: "Sur l’intégrabilité algébrique des systèmes de Bogoyavlenskij-Itoh déformés à 5 particules" }
+    # HAL : forme canonique theses.hal.science (les anciens domaines redirigent) ; texte intégral = PDF de HAL, en HTTPS.
     links:
       - { label: "UP Thèses", url: "https://theses.univ-poitiers.fr/notice/view/64388" }
       - { label: "Thèses.fr", url: "https://theses.fr/2020POIT2280" }
-      - { label: "HAL", url: "https://tel.archives-ouvertes.fr/tel-03244938" }
+      - { label: "HAL", url: "https://theses.hal.science/tel-03244938" }
       - { label: "Sudoc", url: "https://www.sudoc.fr/25570433X" }
-      - { label: { en: "full text", es: "texto completo", fr: "texte intégral" }, url: "https://theses.univ-poitiers.fr/64388/2020-Leon-Gil-Carlos-Augusto-These" }
+      - { label: { en: "full text", es: "texto completo", fr: "texte intégral" }, url: "https://theses.hal.science/tel-03244938/document" }
       - { label: "BibTeX", url: "/assets/cite/leon-gil-2020-these.bib" }
     slides: "/assets/docs/Soutenance_de_doctorat_CarlosLeon.pdf"
+    # Son ancienne page personnelle (http, serveur sp2mi) ne répond plus d'ici, et le site du LMA ne donne pas de page
+    # personnelle : lien vers sa fiche du Mathematics Genealogy Project (vérifiée le 8 décembre 2026).
     advisors:
-      - { name: "Pol Vanhaecke", link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
+      - { name: "Pol Vanhaecke", link: { label: "Mathematics Genealogy Project", url: "https://mathgenealogy.org/id.php?id=57868" } }
   - id: "msc-in-mathematics"
     level: "master"
     degree: { en: "MSc in Mathematics", es: "Maestría en Ciencias – Matemáticas", fr: "Master de mathématiques" }
@@ -48,7 +51,7 @@ education:
     # Codirection, comme dans les CV de décembre 2026.
     advisors:
       - { name: "Pedro Isaza", affiliation: { en: "National University of Colombia", es: "Universidad Nacional de Colombia", fr: "Université nationale de Colombie" }, link: { label: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753" } }
-      - { name: "Pol Vanhaecke", affiliation: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }, link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
+      - { name: "Pol Vanhaecke", affiliation: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }, link: { label: "Mathematics Genealogy Project", url: "https://mathgenealogy.org/id.php?id=57868" } }
     grade: { value: 4.7, scale: 5 }
     distinction: { lang: "es", text: "Tesis Meritoria" }
   - id: "bsc-in-mathematics"
@@ -73,7 +76,7 @@ talks:
         place: { en: "La Rochelle University, France", es: "Universidad de La Rochelle, Francia", fr: "La Rochelle Université" }
         date: 2021-07-01
         website: "https://gdr-gdm.univ-lr.fr/la-rochelle-2021/"
-        slides: "/assets/docs/Exposé GDR Jul21 - Carlos LEÓN.pdf"
+        slides: "/assets/docs/Talk_GDR2021_CarlosLeon.pdf"
       - title: { lang: "fr", text: "Intégrabilité algébrique du dressing chain à 5 particules." }
         place: { en: "La Rochelle University, France", es: "Universidad de La Rochelle, Francia", fr: "La Rochelle Université" }
         date: 2019-06-01
@@ -92,8 +95,8 @@ talks:
 profiles:
   - { name: "ORCID", url: "https://orcid.org/0000-0002-4244-9899" }
   - { name: "MathSciNet", url: "https://mathscinet.ams.org/mathscinet/MRAuthorID/1228981", note: "AMS Mathematical Reviews" }
-  - { name: "HAL", url: "https://hal.archives-ouvertes.fr/tel-03244938", note: { en: { lang: "fr", text: "archive ouverte" }, es: "archivo abierto", fr: "archive ouverte" } }
+  - { name: "HAL", url: "https://theses.hal.science/tel-03244938", note: { en: { lang: "fr", text: "archive ouverte" }, es: "archivo abierto", fr: "archive ouverte" } }
   - { name: "Thèses.fr", url: "https://www.theses.fr/252794567" }
-  - { name: "Mathematics Genealogy Project", url: "https://www.genealogy.math.ndsu.nodak.edu/id.php?id=268753" }
+  - { name: "Mathematics Genealogy Project", url: "https://mathgenealogy.org/id.php?id=268753" }
   - { name: "ResearchGate", url: "https://www.researchgate.net/profile/Carlos-Leon-Gil" }
   - { name: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0001586785", note: { en: "Minciencias, Colombia", es: "Minciencias, Colombia", fr: "Minciencias, Colombie" } }
