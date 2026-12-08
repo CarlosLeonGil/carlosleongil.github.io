@@ -1,0 +1,27 @@
+{{- /*
+  Date de mise à jour d'une page, la plus récente parmi :
+    - .Lastmod : date Git du fichier Markdown de la page (enableGitInfo) ;
+    - pour une fiche (page bundle) ou une rubrique, celle de son dossier : PDF, aperçu et, pour une
+      rubrique, pages qu'elle liste ;
+    - celles des fichiers ou dossiers listés dans « lastmodFrom » (front matter), quand la page affiche
+      un contenu saisi ailleurs : data/research.yaml pour la page Recherche, par exemple.
+  Les dates des dossiers et de lastmodFrom viennent de data/genere/dates_git.json, écrit avant la
+  construction par tools/ci/dates-git.sh ; sans ce fichier, la date Git du fichier de la page reste seule.
+  Sert au plan du site (sitemap.xml, sitemapindex.xml), à la mention « Mis à jour » des fiches et à
+  leurs données structurées. Usage : {{ $maj := partial "lastmod.html" . }}
+*/ -}}
+{{- $d := .Lastmod -}}
+{{- $dates := dict -}}
+{{- with hugo.Data.genere }}{{ with .dates_git }}{{ $dates = . }}{{ end }}{{ end -}}
+{{- $chemins := slice -}}
+{{- if and .File (or (eq .BundleType "leaf") .IsSection) -}}
+  {{- $chemins = $chemins | append (path.Dir (strings.TrimPrefix (printf "%s/" hugo.WorkingDir) .File.Filename)) -}}
+{{- end -}}
+{{- with .Params.lastmodFrom }}{{ $chemins = $chemins | append . }}{{ end -}}
+{{- range $chemins -}}
+  {{- with index $dates . -}}
+    {{- $t := time.AsTime . -}}
+    {{- if $t.After $d }}{{ $d = $t }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $d -}}
