@@ -154,3 +154,12 @@ Réglage requis une seule fois : *Settings → Pages → Source : GitHub Actions
 - Dependabot ne suit pas `HUGO_VERSION` : le workflow `veille-hugo.yml` compare chaque trimestre la version du site à la dernière version publiée de Hugo, et échoue (GitHub prévient alors par courriel) s'il faut mettre à jour. On peut aussi le lancer à la main (*Actions › Veille Hugo › Run workflow*). Attention : GitHub suspend les workflows planifiés d'un dépôt public resté 60 jours sans activité ; il suffit alors de le réactiver (*Actions › Veille Hugo › Enable workflow*).
 - `/.well-known/security.txt` est produit à chaque construction, avec une date d'expiration à onze mois (la RFC 9116 recommande moins d'un an) : toute publication le renouvelle. Si rien n'est publié pendant onze mois, relancer la publication à la main (*Actions › Deploy to GitHub Pages › Run workflow*). Le workflow de publication inclut les fichiers cachés (`include-hidden-files`) pour publier ce dossier.
 - Vérifier après chaque modification importante : validateur W3C, Lighthouse, Mozilla Observatory.
+
+## Licences
+
+| Quoi | Licence |
+|---|---|
+| Code : gabarits (`layouts/`, `archetypes/`), styles et script (`assets/css/`, `assets/js/`), libellés (`i18n/`), outils (`tools/`), configuration et workflows | MIT, voir [`LICENSE`](LICENSE) |
+| Textes des pages (`content/`, `data/`), photos et images (`assets/images/`, icônes de `static/`), formules (`assets/formulas/`), PDF (`static/assets/docs/`, fiches de `content/fr/`) | Hors licence MIT : ce sont les contenus du site, régis par ses mentions légales (© Carlos León, tous droits réservés, sauf mention contraire) |
+| Documents de la rubrique Ressources et des espaces de classe | CC BY-NC-SA 4.0, sauf mention contraire sur la fiche (voir « Ressources ») |
+| Polices (`static/fonts/`) | SIL Open Font License 1.1, texte joint à côté des fichiers |
