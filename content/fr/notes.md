@@ -2,7 +2,7 @@
 title: "Notes et vulgarisation"
 slug: "notes"
 description: "Notes de cours, exposés de vulgarisation et actions de diffusion des mathématiques de Carlos León : Doctoriales du LMA, MATh.en.JEANS, Concurso de Integrales."
-# Traduction de la version anglaise, à relire par Carlos. Poids des PDF calculés à la construction ({{< doc >}}).
+# Traduction de la version anglaise, validée par Carlos le 8 décembre 2026. Poids des PDF calculés à la construction ({{< doc >}}).
 ---
 
 ## Doctoriales du LMA

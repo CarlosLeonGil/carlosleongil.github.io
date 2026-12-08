@@ -2,7 +2,7 @@
 title: "Recherche"
 slug: "recherche"
 description: "Thèse de doctorat sur l’intégrabilité algébrique des systèmes de Bogoyavlenskij-Itoh déformés, publication sur l’équation de KdV, exposés et profils académiques de Carlos León."
-# Thèse en bref : synthèse rédigée par Carlos (5 décembre 2026) ; lexique traduit de la version anglaise, à relire.
+# Thèse en bref : synthèse rédigée par Carlos (5 décembre 2026) ; lexique traduit de la version anglaise, validé par Carlos le 8 décembre 2026.
 # Publication, formation, exposés et profils : data/research.yaml (communs aux trois langues).
 brief:
   text:

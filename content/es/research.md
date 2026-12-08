@@ -2,7 +2,7 @@
 title: "Investigación"
 slug: "investigacion"
 description: "Tesis doctoral sobre la integrabilidad algebraica de los sistemas de Bogoyavlenskij-Itoh deformados, publicación sobre la ecuación de KdV, ponencias y perfiles académicos de Carlos León."
-# Traducción de la versión inglesa (texto validado por Carlos), por revisar.
+# Traducción de la versión inglesa, validada por Carlos el 8 de diciembre de 2026.
 # Publicación, formación, ponencias y perfiles: data/research.yaml (comunes a los tres idiomas).
 brief:
   text:
