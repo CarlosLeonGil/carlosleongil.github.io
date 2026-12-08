@@ -13,12 +13,12 @@ description: "Notas de clase, charlas de divulgación y actividades de difusión
 ## Notas
 
 - Notas sobre la *radiación del cuerpo negro* · {{< doc "/assets/docs/NotesRadiation_CarlosLeon.pdf" >}}
-- Notas sobre *estructuras de Poisson*: apuntes breves de un minicurso especializado dictado por el profesor Pol Vanhaecke en la Universidad de Poitiers · {{< doc "/assets/docs/Poisson_Pol.pdf" >}}
+- Notas sobre *estructuras de Poisson*: mis apuntes breves, redactados en LaTeX, de un minicurso especializado dictado por el profesor Pol Vanhaecke en la Universidad de Poitiers · {{< doc "/assets/docs/Poisson_Pol.pdf" >}}
 - Notas para un curso de *cálculo en varias variables*, escritas con Aníbal Álvarez en la Universidad Nacional de Colombia · {{< doc "/assets/docs/NotasCVV.pdf" >}}
 
 ## Divulgación
 
-- MATh.en.JEANS 2021: [{{< fr "COngrès VIDéo" >}}](https://www.mathenjeans.fr/Congres2021/National/ateliers-et-sujets)
+- MATh.en.JEANS 2021: {{< fr "COngrès VIDéo" >}}
 - {{< fr "Fête de la Science" >}} 2018: [artículo](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (copia archivada)
 - MATh.en.JEANS 2018: [artículo](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (copia archivada)
 - Invitación al XI Concurso de Integrales: [video](https://www.youtube.com/watch?v=uSPdB2hYMAE)
@@ -29,7 +29,7 @@ description: "Notas de clase, charlas de divulgación y actividades de difusión
 
 ### 3Blue1Brown {#threeblueonebrown}
 
-Apoyo a [3Blue1Brown](https://www.3blue1brown.com/) como mecenas (*Patron*). Tres de mis videos favoritos:
+Apoyé a [3Blue1Brown](https://www.3blue1brown.com/) como mecenas (*Patron*). Tres de mis videos favoritos:
 
 - [Euler's formula with introductory group theory](https://www.youtube.com/watch?v=mvmuCPvRoWQ)
 - [Who cares about topology? (Inscribed rectangle problem)](https://www.youtube.com/watch?v=AmgkSdhK4K8)

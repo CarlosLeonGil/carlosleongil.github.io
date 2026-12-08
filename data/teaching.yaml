@@ -56,7 +56,7 @@ experience:
     from: 2015-08-01
     to: 2016-07-01
     courses: { lang: "es", items: ["Cálculo en varias variables"] }
-  - title: { en: "Higher education monitor", es: "Monitor académico", fr: "Moniteur dans l’enseignement supérieur" }
+  - title: { en: "Undergraduate teaching assistant", es: "Monitor académico", fr: "Moniteur dans l’enseignement supérieur" }
     place: { en: "National University of Colombia, Medellín", es: "Universidad Nacional de Colombia, Medellín", fr: "Université nationale de Colombie, Medellín" }
     from: 2012-08-01
     to: 2013-12-01
