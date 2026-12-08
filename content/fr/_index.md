@@ -24,4 +24,5 @@ explore:
   - { title: "Notes et vulgarisation", page: "/notes", text: "Notes de cours, exposés de vulgarisation et actions de médiation scientifique." }
   - { title: "Photos", page: "/photos", text: "Exposés, soutenances de thèse et événements de vulgarisation." }
   - { title: "Contact", page: "/contact", text: "Courriel, LinkedIn et ORCID." }
+lastmodFrom: ["assets/images/site/profile-img.jpg", "assets/formulas"]
 ---

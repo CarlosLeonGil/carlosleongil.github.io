@@ -125,12 +125,13 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 - Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour. Direction d'un diplôme : liste `advisors` (une personne : « Direction » ; plusieurs : « Codirection », avec leur établissement dans `affiliation`).
 - **Page 404** : GitHub Pages ne sert que `/404.html` (version anglaise), pour toute adresse inconnue, même sous `/es/` ou `/fr/`. La page affiche donc le message dans les trois langues (textes dans `data/notfound.yaml`), avec un lien vers chaque accueil.
 - Une page traduite porte le même nom de fichier dans `content/en/`, `content/es/` et `content/fr/` ; son menu se règle dans `hugo.toml`.
+- **Dates de mise à jour** (plans du site, mention « Mis à jour » des fiches, données structurées) : elles viennent de Git, sans rien à saisir. Une page prend la date du dernier commit de son fichier Markdown ; une fiche ou une rubrique, celle du dernier commit de son dossier (un PDF remplacé suffit) ; une page qui affiche un contenu saisi ailleurs le déclare dans son en-tête, par exemple `lastmodFrom: ["data/research.yaml"]` (déjà fait pour l'accueil, Recherche, Enseignement et Photos). Les dates des dossiers et des fichiers de `lastmodFrom` sont calculées avant chaque construction par `tools/ci/dates-git.sh` (`data/genere/dates_git.json`, hors dépôt) ; il faut l'historique complet, d'où `fetch-depth: 0` dans les workflows. En local, `hugo server` fonctionne sans ce fichier : seules ces dates complémentaires manquent.
 
 ## Vérifications
 
 Chaque PR vers `main` déclenche `.github/workflows/check.yml`, qui lance `tools/ci/verifier.sh` :
 
-1. construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
+1. dates de mise à jour tirées de Git (`tools/ci/dates-git.sh`), puis construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
 2. HTML valide selon le validateur du W3C (Nu Html Checker, paquet `vnu-jar` figé par `tools/ci/package-lock.json`) ;
 3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site.
 

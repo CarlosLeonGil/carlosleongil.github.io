@@ -17,6 +17,7 @@ brief:
       text: "Elle remonte à l’étude de la toupie par Sofia Kowalevski (1889) : on cherche des solutions données par des séries de Laurent en temps complexe. Ces séries décrivent le diviseur à l’infini et sont la clé de la preuve de l’intégrabilité algébrique."
     - term: "Diviseur à l’infini"
       text: "Une fibre générique, c’est-à-dire un ensemble de niveau des intégrales premières, n’est pas compacte : en lui ajoutant une courbe à l’infini, le diviseur à l’infini, on obtient une surface abélienne. Ici, ces surfaces sont des jacobiennes de courbes de genre 2, qui sont toujours hyperelliptiques."
+lastmodFrom: ["data/research.yaml"]
 ---
 
 Peut-on comprendre les solutions d’un problème issu de la physique sans les connaître explicitement, à l’aide des seules opérations élémentaires de l’algèbre et de l’analyse ? C’est l’essence de l’intégrabilité, et la question qui guide ma thèse.

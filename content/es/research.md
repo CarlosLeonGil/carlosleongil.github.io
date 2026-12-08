@@ -17,6 +17,7 @@ brief:
       text: "Se remonta al estudio del trompo de Sofia Kowalevski (1889): se buscan soluciones dadas por series de Laurent en tiempo complejo. Estas series describen el divisor en el infinito y son la clave para demostrar la integrabilidad algebraica."
     - term: "Divisor en el infinito"
       text: "Una fibra genérica, es decir, un conjunto de nivel de las integrales primeras, no es compacta: al añadirle una curva en el infinito, el divisor en el infinito, se convierte en una superficie abeliana. Aquí, estas superficies son jacobianas de curvas de género 2, que siempre son hiperelípticas."
+lastmodFrom: ["data/research.yaml"]
 ---
 
 ¿Podemos comprender las soluciones de un problema que viene de la física sin conocerlas explícitamente, usando solo las operaciones elementales del álgebra y del análisis? Esa es la esencia de la integrabilidad, y la pregunta que guía mi tesis.
