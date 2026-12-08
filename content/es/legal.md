@@ -3,12 +3,15 @@ title: "Aviso legal y privacidad"
 slug: "aviso-legal"
 description: "Aviso legal y privacidad del sitio de Carlos León: editor, alojamiento en GitHub Pages, sin cookies ni rastreadores, licencias de textos, fotos y recursos."
 sitemap: { disable: true }
-# Texto validado por Carlos el 8 de diciembre de 2026. No es un dictamen jurídico.
+# Texto validado por Carlos el 8 de diciembre de 2026; director de la publicación y contacto añadidos a petición suya el mismo día. No es un dictamen jurídico.
 ---
 
 ## Editor
 
 Este sitio web es un sitio personal y sin fines comerciales, editado por Carlos León.
+
+- Director de la publicación: Carlos León
+- Contacto: {{< email >}}
 
 ## Alojamiento
 

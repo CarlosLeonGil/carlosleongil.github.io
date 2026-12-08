@@ -1,0 +1,3 @@
+{{- /* Adresse de contact du site (params.email de hugo.toml), en lien mailto : une seule source pour
+       les pages Contact et les mentions légales. Usage : {{< email >}} */ -}}
+{{- with site.Params.email }}<a href="mailto:{{ . }}">{{ . }}</a>{{ else }}{{ errorf "shortcode email : params.email absent de hugo.toml (%s)" .Position }}{{ end -}}
