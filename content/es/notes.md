@@ -3,6 +3,7 @@ title: "Notas y divulgación"
 slug: "notas"
 description: "Notas de clase, charlas de divulgación y actividades de difusión de las matemáticas de Carlos León: Doctoriales del LMA, MATh.en.JEANS, Concurso de Integrales."
 # Traducción de la versión inglesa, validada por Carlos el 8 de diciembre de 2026. Peso de los PDF calculado al construir el sitio ({{< doc >}}).
+# Línea sobre Poisson_Pol.pdf (pregunta 5, 8 de diciembre de 2026): nueva redacción, por revisar.
 ---
 
 ## Doctoriales del LMA

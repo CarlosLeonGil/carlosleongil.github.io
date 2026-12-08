@@ -1,6 +1,7 @@
 ---
 title: "Notes & outreach"
 description: "Lecture notes, popularization talks and outreach activities of Carlos León: Doctoriales at LMA, MATh.en.JEANS, Concurso de Integrales."
+# Ligne sur Poisson_Pol.pdf (question 5 de la grille, 8 décembre 2026) : nouvelle formulation, à relire par Carlos.
 ---
 
 ## Doctoriales at LMA
