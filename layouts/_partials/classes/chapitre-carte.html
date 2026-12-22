@@ -1,0 +1,24 @@
+{{- /* Fiche d'un chapitre : aperçu, titre, question, récit et les trois temps en pastilles.
+       Accueil d'un espace de classe et bibliothèque de Ressources. Contexte : dict "chap" <chapitre> "etapes" <rubriques>. */ -}}
+{{ $chap := .chap }}
+{{ $etapes := .etapes }}
+{{- /* Vignette : l'aperçu de la première fiche du chapitre qui en a un (l'activité, en général). */}}
+{{ $apercu := false }}
+{{ range $etapes }}{{ if not $apercu }}{{ with partial "classes/fiche-de.html" (dict "etape" . "chapter" $chap.id) }}{{ $apercu = .Resources.GetMatch "apercu.*" }}{{ end }}{{ end }}{{ end }}
+<li class="cls-chapter{{ if $apercu }} cls-chapter-with-thumb{{ end }}">
+  {{ with $apercu }}
+  {{ $s := .Resize "416x webp q78" }}
+  <img class="cls-chapter-thumb" src="{{ $s.RelPermalink }}" width="{{ $s.Width }}" height="{{ $s.Height }}" alt="" loading="lazy" decoding="async">
+  {{ end }}
+  <div class="cls-chapter-body">
+    <h3>{{ .chap.title }}</h3>
+    {{ with .chap.question }}<p class="cls-question">{{ . }}</p>{{ end }}
+    {{ with .chap.story }}<p class="cls-story">{{ . }}</p>{{ end }}
+    <ul class="cls-chapter-steps">
+      {{ range $etapes }}
+      {{ $f := partial "classes/fiche-de.html" (dict "etape" . "chapter" $chap.id) }}
+      <li>{{ if $f }}<a href="{{ $f.RelPermalink }}"><span class="cls-pill-num" aria-hidden="true">{{ .Params.step }}</span>{{ .Params.stepVerb }}<span class="visually-hidden"> : {{ .Params.stepKind }}</span></a>{{ else }}<span class="cls-soon"><span class="cls-pill-num" aria-hidden="true">{{ .Params.step }}</span>{{ .Params.stepVerb }} · {{ i18n "class_soon" }}</span>{{ end }}</li>
+      {{ end }}
+    </ul>
+  </div>
+</li>

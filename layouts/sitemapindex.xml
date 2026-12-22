@@ -1,4 +1,4 @@
-{{- /* Gabarit intégré de Hugo 0.171, à une différence près : la date de chaque plan est la plus récente
+{{- /* Gabarit intégré de Hugo (inchangé de 0.171 à 0.173), à une différence près : la date de chaque plan est la plus récente
        des dates de ses pages, calculées comme dans sitemap.xml (_partials/lastmod.html). */ -}}
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

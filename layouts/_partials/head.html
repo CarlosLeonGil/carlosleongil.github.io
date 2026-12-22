@@ -4,6 +4,10 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 {{ $title := cond .IsHome site.Title (printf "%s · %s" .Title site.Title) }}
+{{- /* Fiche de classe : le type et le niveau distinguent l'activité, le cours et les exercices d'un même chapitre. */}}
+{{ if and .IsPage (eq .Type "classes") }}{{ with .Params.resourceType }}{{ $title = printf "%s – %s%s · %s" $.Title . (cond (ne ($.Params.level | default "") "") (printf ", %s" $.Params.level) "") site.Title }}{{ end }}{{ end }}
+{{- /* Rubrique d'un espace de classe (Activités, Cours, Exercices) : le nom de l'espace la situe. */}}
+{{ if eq .Params.espace "etape" }}{{ $title = printf "%s – %s · %s" .Title .Parent.Title site.Title }}{{ end }}
 {{ with .Params.seoTitle }}{{ $title = . }}{{ end }}
 {{- /* Page 404 (sans fichier de contenu) : titre traduit, ni adresse canonique ni versions linguistiques,
        et pas d'indexation (GitHub Pages la sert avec le code 404 à toute adresse inconnue). */}}
