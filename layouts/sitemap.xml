@@ -1,5 +1,5 @@
 {{/* gotmplfmt-ignore-all */ -}}
-{{- /* Gabarit intégré de Hugo 0.171, à une différence près : lastmod vient de _partials/lastmod.html
+{{- /* Gabarit intégré de Hugo (inchangé de 0.171 à 0.173), à une différence près : lastmod vient de _partials/lastmod.html
        (date Git de la page, de son dossier et des fichiers dont elle tire son contenu). */ -}}
 {{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"

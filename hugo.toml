@@ -151,9 +151,6 @@ disableKinds = ["taxonomy", "term", "rss"]
     quality = 78
   [imaging.jpeg]
     quality = 80
-  [imaging.exif]
-    disableDate = true
-    disableLatLong = true
 
 [markup.goldmark.renderer]
   unsafe = false
