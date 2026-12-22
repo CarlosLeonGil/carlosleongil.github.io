@@ -23,6 +23,8 @@ lastmodFrom: ["data/research.yaml"]
 ¿Podemos comprender las soluciones de un problema que viene de la física sin conocerlas explícitamente, usando solo las operaciones elementales del álgebra y del análisis? Esa es la esencia de la integrabilidad, y la pregunta que guía mi tesis.
 {.lead}
 
+{{< sommaire >}}
+
 ## La tesis en breve
 
 {{< brief >}}

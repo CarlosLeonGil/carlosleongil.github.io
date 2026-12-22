@@ -7,9 +7,12 @@
     {{ partial "licence-note.html" . }}
   </div>
   {{- /* Espaces de classe (rubrique Classes) : présentés ici ; leurs documents rejoignent la bibliothèque par niveau,
-         après les fiches de Ressources et dans l'ordre de la progression de chaque classe. */ -}}
+         une fiche par chapitre (ses trois temps en pastilles), dans l'ordre de la progression. Une fiche de classe
+         sans chapitre déclaré garde sa propre carte. */ -}}
   {{ $pages := .RegularPages }}
-  {{ $fiches := partial "classes/fiches.html" . }}
+  {{ $chapitres := partial "classes/chapitres.html" . }}
+  {{ $ids := slice }}{{ range $chapitres }}{{ $ids = $ids | append .id }}{{ end }}
+  {{ $fiches := where (partial "classes/fiches.html" .) "Params.chapter" "not in" $ids }}
   {{ with site.GetPage "/classes" }}
     {{ with .Sections }}
     <section class="res-group" aria-labelledby="class-spaces">
@@ -26,24 +29,28 @@
     {{ end }}
   {{ end }}
   {{ $levels := .Params.levels | default slice }}
-  {{ if or $pages $fiches }}
+  {{ if or $pages $fiches $chapitres }}
     {{ range $levels }}
       {{ $level := . }}
       {{ $ici := where $pages "Params.level" $level }}
       {{ $cls := where $fiches "Params.level" $level }}
-      {{ if or $ici $cls }}
+      {{ $chap := where $chapitres "level" $level }}
+      {{ if or $ici $cls $chap }}
       <section class="res-group" aria-labelledby="level-{{ $level | urlize }}">
         <h2 id="level-{{ $level | urlize }}">{{ $level }}</h2>
-        <ul class="res-cards">{{ range $ici }}{{ partial "ressource-card.html" . }}{{ end }}{{ range $cls }}{{ partial "ressource-card.html" . }}{{ end }}</ul>
+        {{ with $chap }}<ul class="cls-chapters">{{ range . }}{{ partial "classes/chapitre-carte.html" . }}{{ end }}</ul>{{ end }}
+        {{ if or $ici $cls }}<ul class="res-cards">{{ range $ici }}{{ partial "ressource-card.html" . }}{{ end }}{{ range $cls }}{{ partial "ressource-card.html" . }}{{ end }}</ul>{{ end }}
       </section>
       {{ end }}
     {{ end }}
     {{ $ici := where $pages "Params.level" "not in" $levels }}
     {{ $cls := where $fiches "Params.level" "not in" $levels }}
-    {{ if or $ici $cls }}
+    {{ $chap := where $chapitres "level" "not in" $levels }}
+    {{ if or $ici $cls $chap }}
     <section class="res-group" aria-labelledby="level-other">
       <h2 id="level-other">{{ i18n "other_levels" }}</h2>
-      <ul class="res-cards">{{ range $ici }}{{ partial "ressource-card.html" . }}{{ end }}{{ range $cls }}{{ partial "ressource-card.html" . }}{{ end }}</ul>
+      {{ with $chap }}<ul class="cls-chapters">{{ range . }}{{ partial "classes/chapitre-carte.html" . }}{{ end }}</ul>{{ end }}
+      {{ if or $ici $cls }}<ul class="res-cards">{{ range $ici }}{{ partial "ressource-card.html" . }}{{ end }}{{ range $cls }}{{ partial "ressource-card.html" . }}{{ end }}</ul>{{ end }}
     </section>
     {{ end }}
   {{ else }}

@@ -23,6 +23,8 @@ lastmodFrom: ["data/research.yaml"]
 Peut-on comprendre les solutions d’un problème issu de la physique sans les connaître explicitement, à l’aide des seules opérations élémentaires de l’algèbre et de l’analyse ? C’est l’essence de l’intégrabilité, et la question qui guide ma thèse.
 {.lead}
 
+{{< sommaire >}}
+
 ## La thèse en bref
 
 {{< brief >}}

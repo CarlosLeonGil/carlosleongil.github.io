@@ -9,6 +9,8 @@ lastmodFrom: ["data/teaching.yaml"]
 J’enseigne les mathématiques dans l’esprit de Richard Feynman : partir d’une question qui mérite d’être posée, la dessiner, la relier à du concret. Mon modèle est la curiosité insatiable de Leonhard Euler, mon mathématicien préféré. Avant tout, je veux transmettre l’envie de comprendre les phénomènes de la nature à l’aide d’un regard mathématique, et faire ainsi découvrir la beauté des mathématiques.
 {.lead}
 
+{{< sommaire >}}
+
 ## Postes actuels
 
 {{< positions >}}

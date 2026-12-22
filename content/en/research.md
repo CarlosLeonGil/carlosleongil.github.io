@@ -22,6 +22,8 @@ lastmodFrom: ["data/research.yaml"]
 Can we understand the solutions of a problem coming from physics without knowing them explicitly, using only the elementary operations of algebra and analysis? That is the essence of integrability, and the question behind my thesis.
 {.lead}
 
+{{< sommaire >}}
+
 ## The thesis in brief
 
 {{< brief >}}

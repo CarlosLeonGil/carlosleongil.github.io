@@ -1,0 +1,9 @@
+{{- /* Sommaire : liens vers les titres de niveau 2 de la page. Usage : {{< sommaire >}}, après le chapeau. */ -}}
+<nav class="toc" aria-labelledby="toc-title">
+<p class="toc-title" id="toc-title">{{ i18n "on_this_page" }}</p>
+<ul>
+{{- range .Page.Fragments.Headings }}{{ range .Headings }}{{ if eq .Level 2 }}
+<li><a href="#{{ .ID }}">{{ .Title | safeHTML }}</a></li>
+{{- end }}{{ end }}{{ end }}
+</ul>
+</nav>

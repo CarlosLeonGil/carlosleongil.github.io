@@ -59,6 +59,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | Liste ou titre entièrement dans une autre langue | `{lang="fr"}` sous la liste, ou à la fin du titre | `<ul lang="fr">`, `<h3 lang="fr">` |
 | Titre contenant un raccourci `{{< fr … >}}` | ajouter un identifiant : `### Titre ({{< fr "…" >}}) {#mon-ancre}` | ancre propre |
 | Texte d'ouverture d'une page (chapeau) | une ligne `{.lead}` juste sous le paragraphe | grand texte en STIX, filet rouge de marge |
+| Sommaire d'une page longue | `{{< sommaire >}}` après le chapeau | « Sur cette page » : liens vers les titres `##` |
 | Lien vers un PDF de `static/` | `{{< doc "/assets/docs/nom.pdf" "Slides" >}}` (libellé facultatif) | « Slides (PDF, 2.4 MB) » : format et poids calculés, dans la langue de la page ; la construction échoue si le fichier manque |
 
 ## Formules, image de partage, citations
@@ -104,7 +105,7 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
   2. Déposer les PDF des élèves (version de la classe, version aérée), puis remplir l'en-tête : `chapter` (l'`id` du chapitre), `description`, `objectives`, `prerequisites`, `files` ; `workMode` pour une activité en groupe.
   3. `python3 tools/ressources/licence.py <dossier>/<fichier>.pdf --titre "…"` pour chaque PDF (mention de licence et métadonnées, voir Ressources, étape 3), puis `tools/ressources/apercu.sh <dossier>`, puis passer `draft: false`.
 - **Date** : `date` est la date de mise en ligne ; une date future cache la fiche jusqu'à la première publication qui suit cette date.
-- Les fiches rejoignent aussi la bibliothèque de Ressources (groupe de leur niveau), dans l'ordre de la progression, quelles que soient leurs dates.
+- Les chapitres rejoignent aussi la bibliothèque de Ressources (groupe de leur niveau), une fiche par chapitre avec ses trois temps, dans l'ordre de la progression, quelles que soient leurs dates. Une fiche dont le `chapter` ne figure pas dans la liste `chapters` y garde sa propre carte.
 - **Registre, selon le type de document** (le pronom suit le passage du savoir de l'élève à la classe) :
   - activité d'introduction : « tu » ; une activité en groupe, ou qui peut se faire en groupe, le dit (`workMode`, affiché avec le niveau et la durée) et s'adresse à « vous », et le titre de l'encadré des objectifs passe à `objectivesTitleGroup` ;
   - cours et fiche outil : impersonnels (« on », définitions), avec le « je » des méthodes et de « Je fais le point » ;
@@ -114,7 +115,7 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 
 ## Travailler en local
 
-1. Installer Hugo 0.171.0 ou plus récent (un seul exécutable : <https://gohugo.io/installation/>).
+1. Installer Hugo 0.173.0 ou plus récent (un seul exécutable : <https://gohugo.io/installation/>).
 2. `hugo server` puis ouvrir <http://localhost:1313/>.
 
 ## Ajouter ou modifier un contenu

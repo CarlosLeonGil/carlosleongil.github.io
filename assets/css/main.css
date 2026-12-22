@@ -237,6 +237,13 @@ main:focus { outline: none; }
 /* ---------- Chapeau d'une page (texte d'ouverture) : {.lead} ---------- */
 .lead, .prose .lead { font-family: var(--font-head); font-size: var(--step-1); line-height: 1.5; color: var(--c-text); margin: 1.25rem 0 2.25rem; padding-left: 1.1rem; border-left: 2px solid var(--c-margin-soft); }
 
+/* ---------- Sommaire d'une page longue (shortcode « sommaire ») ---------- */
+.toc { margin: 0 0 2.25rem; }
+.toc-title { margin: 0 0 0.35rem; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-muted); }
+.prose .toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.1rem 1.4rem; }
+.prose .toc li { margin: 0; }
+.toc a { display: inline-block; padding: 0.2rem 0; }
+
 /* ---------- Texte avec lexique en marge (shortcode « brief ») ---------- */
 .brief { margin-top: 1rem; }
 .brief-text p:first-child { margin-top: 0; }
@@ -460,6 +467,7 @@ a.cc-badge:hover { background: var(--c-ink); color: #fff; }
 
 /* ---------- Galerie ---------- */
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0 1.5rem; }
+.filters[hidden] { display: none; }   /* sans JavaScript, les filtres seraient inertes */
 .filters button { font: inherit; padding: 0.35rem 0.95rem; border: 1.5px solid var(--c-ink); border-radius: 999px; background: var(--c-paper); color: var(--c-ink); cursor: pointer; }
 .filters button:hover { background: var(--c-ink-light); }
 .filters button[aria-pressed="true"] { background: var(--c-ink); color: #fff; }
@@ -491,7 +499,7 @@ a.cc-badge:hover { background: var(--c-ink); color: #fff; }
 }
 @media print {
   @page { margin: 1.5cm 1.4cm; }
-  .site-header nav, .lang-menu, .filters, .skip-link, .hero::before, .crumbs, .cls-path, .cls-next, .viewer { display: none; }
+  .site-header nav, .lang-menu, .filters, .skip-link, .hero::before, .crumbs, .cls-path, .cls-next, .viewer, .toc { display: none; }
   .res-card, .res-preview { break-inside: avoid; }
   .hero, .site-header, .site-footer { background: none; }
   .card, .cls-step, .cls-chapter, .licence-note, .cls-address, .box, .positions li, .exams li { break-inside: avoid; }

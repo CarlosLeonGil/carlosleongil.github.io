@@ -1,0 +1,15 @@
+{{- /* Chapitres des espaces de classe qui ont au moins une fiche en ligne : l'année scolaire la plus récente d'abord,
+       puis l'ordre de « chapters ». Renvoie une liste de dict "id" "chap" "etapes" "level" (niveau de la première fiche).
+       Utilisé par la bibliothèque de Ressources. */ -}}
+{{- $liste := slice -}}
+{{- with site.GetPage "/classes" -}}
+  {{- range sort .Sections "Params.annee" "desc" -}}
+    {{- $etapes := partial "classes/etapes.html" . -}}
+    {{- range $chap := .Params.chapters -}}
+      {{- $level := "" -}}{{- $trouve := false -}}
+      {{- range $etapes -}}{{- if not $trouve -}}{{- with partial "classes/fiche-de.html" (dict "etape" . "chapter" $chap.id) -}}{{- $trouve = true -}}{{- $level = .Params.level | default "" -}}{{- end -}}{{- end -}}{{- end -}}
+      {{- if $trouve -}}{{- $liste = $liste | append (dict "id" $chap.id "chap" $chap "etapes" $etapes "level" $level) -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $liste -}}
