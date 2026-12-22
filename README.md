@@ -8,6 +8,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - **Aucune ressource tierce** chargée par les pages (ni CDN, ni polices Google, ni mesure d'audience, ni cookies) : une Content Security Policy stricte est déclarée dans `<head>`.
 - Contenu en **Markdown**, en trois langues : anglais à la racine (langue par défaut), espagnol sous `/es/`, français sous `/fr/`. Deux fichiers de même chemin dans `content/en/`, `content/es/` et `content/fr/` sont des traductions l'un de l'autre ; `slug` traduit l'adresse (`/es/docencia/`, `/fr/enseignement/`).
 - Images optimisées **automatiquement** à la construction (WebP redimensionné, métadonnées retirées). Le dépôt étant public, les photos de `assets/images/` y sont **déjà les versions publiques** : réduites à 1600 px, sans métadonnées, avec filigrane, visages des jeunes floutés (`tools/photos/`). Les originaux restent hors du dépôt.
+- **Robots d'IA** : `robots.txt` (`layouts/robots.txt`) exclut les robots qui collectent des pages pour entraîner des modèles d'IA (GPTBot, ClaudeBot, Google-Extended, CCBot…). Les moteurs de recherche, y compris ceux des assistants d'IA, restent admis. Liste et documentation de chaque éditeur dans le fichier. Ce n'est qu'une consigne : seuls les robots qui respectent `robots.txt` s'y plient.
 - **Jamais publiés** : corrigés, versions enseignant et sources LaTeX (`.tex`). Le dépôt étant public, `.gitignore` refuse ces fichiers (`*.tex`, `*_prof.pdf`, `*corrig*`…) ; ne pas passer outre avec `git add -f`.
 
 ## Arborescence
@@ -43,7 +44,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 - L'accueil se règle dans l'en-tête de `content/en/_index.md` (et `content/es/_index.md`, `content/fr/_index.md`) : `tagline` (sous-titre), `intro` (une ligne par élément), `cv` (un PDF par langue), `explore` (fiches : `page`, `title`, `text` ; pour une page d'une autre langue, `url` et `lang` à la place de `page`, et la fiche le signale).
 - Menus : un par langue dans `hugo.toml` (`languages.<langue>.menus`).
 - **Menu de langue** (en-tête, English · Español · Français, dans l'ordre `weight` des langues) : un élément `<details>` qui fonctionne sans JavaScript ; `main.js` le referme au clic extérieur et avec Échap. Il mène à la traduction de la page si elle existe, sinon à l'accueil de l'autre langue. Chaque page déclare ses traductions (`hreflang`, avec `x-default` vers l'anglais), aussi dans les plans du site.
-- L'adresse de contact affichée sur l'accueil est `params.email` dans `hugo.toml`.
+- L'adresse de contact est `params.email` dans `hugo.toml` : elle alimente l'accueil, les pages Contact et les mentions légales (raccourci `{{< email >}}`) ainsi que `/.well-known/security.txt`. Pour en changer, il suffit de modifier cette ligne.
 - Les formules du bandeau se règlent dans `formulas` (même en-tête) : `file` (nom du SVG dans `assets/formulas/`), `name` (légende), `spoken` (lecture pour les lecteurs d'écran).
 - **Page Teaching** (`/teaching/`, `/es/docencia/`, `/fr/enseignement/`) : postes actuels, concours, expérience et outils sont saisis une seule fois dans `data/teaching.yaml`, puis affichés par `{{< positions >}}`, `{{< exams >}}`, `{{< experience >}}` et `{{< tools >}}`. Un texte à traduire s'écrit `{en: …, es: …, fr: …}` ; un intitulé qu'on ne traduit pas (ATER, colleur…) s'écrit `{lang: fr, text: …}` et garde sa langue (attribut `lang`) sur les trois pages. Dates au format AAAA-MM-JJ ; le mois s'écrit dans la langue de la page.
 
@@ -124,12 +125,13 @@ Un espace par classe et par année scolaire, par exemple `content/fr/classes/202
 - Ajouter un exposé, une publication ou un profil : une entrée dans `data/research.yaml` ; les trois pages Recherche se mettent à jour. Direction d'un diplôme : liste `advisors` (une personne : « Direction » ; plusieurs : « Codirection », avec leur établissement dans `affiliation`).
 - **Page 404** : GitHub Pages ne sert que `/404.html` (version anglaise), pour toute adresse inconnue, même sous `/es/` ou `/fr/`. La page affiche donc le message dans les trois langues (textes dans `data/notfound.yaml`), avec un lien vers chaque accueil.
 - Une page traduite porte le même nom de fichier dans `content/en/`, `content/es/` et `content/fr/` ; son menu se règle dans `hugo.toml`.
+- **Dates de mise à jour** (plans du site, mention « Mis à jour » des fiches, données structurées) : elles viennent de Git, sans rien à saisir. Une page prend la date du dernier commit de son fichier Markdown ; une fiche ou une rubrique, celle du dernier commit de son dossier (un PDF remplacé suffit) ; une page qui affiche un contenu saisi ailleurs le déclare dans son en-tête, par exemple `lastmodFrom: ["data/research.yaml"]` (déjà fait pour l'accueil, Recherche, Enseignement et Photos). Les dates des dossiers et des fichiers de `lastmodFrom` sont calculées avant chaque construction par `tools/ci/dates-git.sh` (`data/genere/dates_git.json`, hors dépôt) ; il faut l'historique complet, d'où `fetch-depth: 0` dans les workflows. En local, `hugo server` fonctionne sans ce fichier : seules ces dates complémentaires manquent.
 
 ## Vérifications
 
 Chaque PR vers `main` déclenche `.github/workflows/check.yml`, qui lance `tools/ci/verifier.sh` :
 
-1. construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
+1. dates de mise à jour tirées de Git (`tools/ci/dates-git.sh`), puis construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
 2. HTML valide selon le validateur du W3C (Nu Html Checker, paquet `vnu-jar` figé par `tools/ci/package-lock.json`) ;
 3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site.
 
@@ -153,3 +155,12 @@ Réglage requis une seule fois : *Settings → Pages → Source : GitHub Actions
 - Dependabot ne suit pas `HUGO_VERSION` : le workflow `veille-hugo.yml` compare chaque trimestre la version du site à la dernière version publiée de Hugo, et échoue (GitHub prévient alors par courriel) s'il faut mettre à jour. On peut aussi le lancer à la main (*Actions › Veille Hugo › Run workflow*). Attention : GitHub suspend les workflows planifiés d'un dépôt public resté 60 jours sans activité ; il suffit alors de le réactiver (*Actions › Veille Hugo › Enable workflow*).
 - `/.well-known/security.txt` est produit à chaque construction, avec une date d'expiration à onze mois (la RFC 9116 recommande moins d'un an) : toute publication le renouvelle. Si rien n'est publié pendant onze mois, relancer la publication à la main (*Actions › Deploy to GitHub Pages › Run workflow*). Le workflow de publication inclut les fichiers cachés (`include-hidden-files`) pour publier ce dossier.
 - Vérifier après chaque modification importante : validateur W3C, Lighthouse, Mozilla Observatory.
+
+## Licences
+
+| Quoi | Licence |
+|---|---|
+| Code : gabarits (`layouts/`, `archetypes/`), styles et script (`assets/css/`, `assets/js/`), libellés (`i18n/`), outils (`tools/`), configuration et workflows | MIT, voir [`LICENSE`](LICENSE) |
+| Textes des pages (`content/`, `data/`), photos et images (`assets/images/`, icônes de `static/`), formules (`assets/formulas/`), PDF (`static/assets/docs/`, fiches de `content/fr/`) | Hors licence MIT : ce sont les contenus du site, régis par ses mentions légales (© Carlos León, tous droits réservés, sauf mention contraire) |
+| Documents de la rubrique Ressources et des espaces de classe | CC BY-NC-SA 4.0, sauf mention contraire sur la fiche (voir « Ressources ») |
+| Polices (`static/fonts/`) | SIL Open Font License 1.1, texte joint à côté des fichiers |

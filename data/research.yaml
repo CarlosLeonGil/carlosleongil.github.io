@@ -32,10 +32,11 @@ education:
       - { label: { en: "full text", es: "texto completo", fr: "texte intégral" }, url: "https://theses.hal.science/tel-03244938/document" }
       - { label: "BibTeX", url: "/assets/cite/leon-gil-2020-these.bib" }
     slides: "/assets/docs/Soutenance_de_doctorat_CarlosLeon.pdf"
-    # Son ancienne page personnelle (http, serveur sp2mi) ne répond plus d'ici, et le site du LMA ne donne pas de page
-    # personnelle : lien vers sa fiche du Mathematics Genealogy Project (vérifiée le 8 décembre 2026).
+    # Page personnelle de Pol Vanhaecke, choisie par Carlos le 8 décembre 2026 plutôt que sa fiche du Mathematics
+    # Genealogy Project. Adresse en http, injoignable depuis l'environnement de travail (copie Internet Archive
+    # du 11 mars 2026).
     advisors:
-      - { name: "Pol Vanhaecke", link: { label: "Mathematics Genealogy Project", url: "https://mathgenealogy.org/id.php?id=57868" } }
+      - { name: "Pol Vanhaecke", link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
   - id: "msc-in-mathematics"
     level: "master"
     degree: { en: "MSc in Mathematics", es: "Maestría en Ciencias – Matemáticas", fr: "Master de mathématiques" }
@@ -51,7 +52,7 @@ education:
     # Codirection, comme dans les CV de décembre 2026.
     advisors:
       - { name: "Pedro Isaza", affiliation: { en: "National University of Colombia", es: "Universidad Nacional de Colombia", fr: "Université nationale de Colombie" }, link: { label: "CvLAC", url: "https://scienti.minciencias.gov.co/cvlac/visualizador/generarCurriculoCv.do?cod_rh=0000095753" } }
-      - { name: "Pol Vanhaecke", affiliation: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }, link: { label: "Mathematics Genealogy Project", url: "https://mathgenealogy.org/id.php?id=57868" } }
+      - { name: "Pol Vanhaecke", affiliation: { en: "University of Poitiers", es: "Universidad de Poitiers", fr: "Université de Poitiers" }, link: { label: { en: "web page", es: "página web", fr: "page web" }, url: "http://www-math.sp2mi.univ-poitiers.fr/~vanhaeck/" } }
     grade: { value: 4.7, scale: 5 }
     distinction: { lang: "es", text: "Tesis Meritoria" }
   - id: "bsc-in-mathematics"

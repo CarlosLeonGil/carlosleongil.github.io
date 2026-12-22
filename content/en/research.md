@@ -16,6 +16,7 @@ brief:
       text: "Going back to Sofia Kowalevski’s study of the spinning top (1889): one looks for solutions given by Laurent series in complex time. These series describe the divisor at infinity and are the key to proving algebraic integrability."
     - term: "Divisor at infinity"
       text: "A generic fiber, that is, a level set of the first integrals, is not compact: adding a curve at infinity, the divisor at infinity, turns it into an abelian surface. Here these surfaces are Jacobians of genus 2 curves, which are always hyperelliptic."
+lastmodFrom: ["data/research.yaml"]
 ---
 
 Can we understand the solutions of a problem coming from physics without knowing them explicitly, using only the elementary operations of algebra and analysis? That is the essence of integrability, and the question behind my thesis.

@@ -1,6 +1,7 @@
 ---
 title: "Notes & outreach"
 description: "Lecture notes, popularization talks and outreach activities of Carlos León: Doctoriales at LMA, MATh.en.JEANS, Concurso de Integrales."
+# Ligne sur Poisson_Pol.pdf (question 5 de la grille, 8 décembre 2026) : nouvelle formulation, à relire par Carlos.
 ---
 
 ## Doctoriales at LMA
@@ -11,12 +12,12 @@ description: "Lecture notes, popularization talks and outreach activities of Car
 ## Notes
 
 - Notes (in Spanish) on *black-body radiation* · {{< doc "/assets/docs/NotesRadiation_CarlosLeon.pdf" >}}
-- Notes on *Poisson structures*: brief notes of a specialized mini course given by Professor Pol Vanhaecke at the University of Poitiers · {{< doc "/assets/docs/Poisson_Pol.pdf" >}}
+- Notes on *Poisson structures*: my brief notes, typeset in LaTeX, of a specialized mini-course given by Professor Pol Vanhaecke at the University of Poitiers · {{< doc "/assets/docs/Poisson_Pol.pdf" >}}
 - Notes for a *multivariable calculus* course, written with Aníbal Álvarez at the National University of Colombia · {{< doc "/assets/docs/NotasCVV.pdf" >}}
 
 ## Outreach
 
-- MATh.en.JEANS 2021: [COngrès VIDéo](https://www.mathenjeans.fr/Congres2021/National/ateliers-et-sujets)
+- MATh.en.JEANS 2021: {{< fr "COngrès VIDéo" >}}
 - Fête de la Science 2018: [article](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (archived copy)
 - MATh.en.JEANS 2018: [article](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (archived copy)
 - {{< es "Invitación al XI Concurso de Integrales" >}}: [video](https://www.youtube.com/watch?v=uSPdB2hYMAE)
@@ -27,7 +28,7 @@ description: "Lecture notes, popularization talks and outreach activities of Car
 
 ### 3Blue1Brown {#threeblueonebrown}
 
-I am a *Patron* contributor of [3Blue1Brown](https://www.3blue1brown.com/). Three of my favourite videos:
+I was a *Patron* contributor to [3Blue1Brown](https://www.3blue1brown.com/). Three of my favourite videos:
 
 - [Euler's formula with introductory group theory](https://www.youtube.com/watch?v=mvmuCPvRoWQ)
 - [Who cares about topology? (Inscribed rectangle problem)](https://www.youtube.com/watch?v=AmgkSdhK4K8)

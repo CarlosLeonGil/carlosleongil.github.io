@@ -1,0 +1,18 @@
+{{- /* Gabarit intégré de Hugo 0.171, à une différence près : la date de chaque plan est la plus récente
+       des dates de ses pages, calculées comme dans sitemap.xml (_partials/lastmod.html). */ -}}
+{{ printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+	{{ range . }}
+		{{- $lastmod := "" -}}
+		{{- range where .Pages "Sitemap.Disable" "ne" true -}}
+			{{- $t := partial "lastmod.html" . -}}
+			{{- if or (not $lastmod) ($t.After $lastmod) }}{{ $lastmod = $t }}{{ end -}}
+		{{- end }}
+		<sitemap>
+			<loc>{{ .SitemapAbsURL }}</loc>
+			{{ if and $lastmod (not $lastmod.IsZero) }}
+				<lastmod>{{ $lastmod.Format "2006-01-02T15:04:05-07:00" | safeHTML }}</lastmod>
+			{{ end }}
+		</sitemap>
+	{{ end }}
+</sitemapindex>

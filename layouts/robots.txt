@@ -1,4 +1,46 @@
+{{- /*
+  robots.txt. Robots d'entraînement de l'IA exclus, à la demande de Carlos (8 décembre 2026).
+  Ce n'est qu'une consigne : seuls les robots qui respectent robots.txt (RFC 9309) s'y plient.
+  Restent admis : les moteurs de recherche, y compris ceux des assistants d'IA (OAI-SearchBot,
+  Claude-SearchBot, Amzn-SearchBot, PerplexityBot…), qui citent et lient les pages, et les
+  visites demandées par une personne (ChatGPT-User, Claude-User, Meta-ExternalFetcher…).
+  Un groupe par robot, pour les analyseurs anciens. Documentation de chaque éditeur
+  (consultée le 8 décembre 2026) :
+    GPTBot             https://developers.openai.com/api/docs/bots
+    ClaudeBot          https://support.claude.com/en/articles/8896518
+    Google-Extended    https://developers.google.com/crawling/docs/google-extended
+                       (jeton de contrôle, sans effet sur Google Search ni sur le classement)
+    Applebot-Extended  https://support.apple.com/en-us/119829 (idem pour Apple)
+    meta-externalagent https://developers.facebook.com/docs/sharing/webmasters/web-crawlers
+    Amazonbot          https://developer.amazon.com/amazonbot
+    CCBot              https://commoncrawl.org/ccbot (corpus Common Crawl, base de nombreux modèles)
+    AI2Bot             https://allenai.org/crawler (le respect de robots.txt n'y est pas documenté)
+*/ -}}
 User-agent: *
 Disallow:
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: AI2Bot
+Disallow: /
 
 Sitemap: {{ "sitemap.xml" | absURL }}

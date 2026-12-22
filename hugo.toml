@@ -3,6 +3,9 @@ title = "Carlos León"
 defaultContentLanguage = "en"
 defaultContentLanguageInSubdir = false
 enableRobotsTXT = true
+# Date de mise à jour de chaque page tirée de Git (plan du site, « Mis à jour » des fiches) ;
+# compléments pour les fiches, rubriques et pages tirées de data/ : layouts/_partials/lastmod.html.
+enableGitInfo = true
 disableKinds = ["taxonomy", "term", "rss"]
 
 [params]

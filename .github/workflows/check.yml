@@ -34,6 +34,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 0   # historique complet : dates de mise à jour tirées de Git (enableGitInfo, tools/ci/dates-git.sh)
       - name: Install the HTML validator (version figée par package-lock.json, sans script d'installation)
         working-directory: tools/ci
         run: npm ci --ignore-scripts --no-audit --no-fund

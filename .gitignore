@@ -1,5 +1,7 @@
 public/
 resources/
+# Dates Git calculées avant chaque construction (tools/ci/dates-git.sh)
+data/genere/
 .hugo_build.lock
 
 # Jamais dans le dépôt, qui est public : sources LaTeX, corrigés, versions enseignant (voir README).

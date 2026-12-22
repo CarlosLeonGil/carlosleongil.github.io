@@ -26,4 +26,5 @@ explore:
   - { title: "Notes & outreach", page: "/notes", text: "Lecture notes, popularization talks and outreach activities." }
   - { title: "Photos", page: "/photos", text: "Talks, thesis defenses and outreach events." }
   - { title: "Contact", page: "/contact", text: "Email, LinkedIn and ORCID." }
+lastmodFrom: ["assets/images/site/profile-img.jpg", "assets/formulas"]
 ---
