@@ -338,6 +338,10 @@ ul.box, ol.box,
 .prose .downloads ul { list-style: none; margin: 0; padding: 0; }
 .downloads li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.1rem 0.75rem; }
 .downloads a { font-weight: 700; }
+/* Bouton « Jouer » d'un jeu en ligne */
+.prose .play { margin: 1.5rem 0; }
+.prose a.play-link { display: inline-block; padding: 0.6rem 2rem; border-radius: var(--radius); background: var(--c-ink); color: #fff; font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.prose a.play-link:hover { background: var(--c-ink-hover); color: #fff; }
 .dl-info { color: var(--c-muted); font-size: 0.92em; font-variant-numeric: tabular-nums; }
 .res-preview { margin: 1.5rem 0 0; max-width: 19rem; }
 .res-preview img { background: #fff; border: 1px solid var(--c-line); border-radius: 2px; box-shadow: 0 1px 1px rgb(28 36 51 / 0.06), 0 12px 28px rgb(30 58 110 / 0.12); }

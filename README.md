@@ -21,8 +21,9 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
 | `tools/` | Outils hors site : formules (`formulas/`), image de partage (`og-card/`), aperçu, licence et métadonnées des PDF (`ressources/`), préparation des photos (`photos/`), vérifications du site (`ci/`) |
 | `assets/css/main.css` | Feuille de style unique, réglée par variables CSS |
 | `assets/js/main.js` | Script minimal : filtres et visionneuse de la galerie (le site fonctionne sans) |
+| `assets/jeux/`, `layouts/jeux/`, `content/fr/jeux/` | Jeux en ligne (voir « Jeux ») |
 | `assets/images/` | Images traitées par Hugo : photos en version publique (voir `tools/photos/`), images de partage |
-| `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), favicon, vérification Search Console |
+| `static/` | Fichiers copiés tels quels : PDF (`assets/docs/`), KaTeX pour les jeux (`vendor/`), favicon, vérification Search Console |
 | `data/` | Listes saisies une seule fois pour les trois langues : `teaching.yaml` (postes, concours, expérience, outils), `research.yaml` (publication, formation, exposés, profils), `photos.yaml` (photos, légendes, filtres), `notfound.yaml` (page 404) |
 | `i18n/` | Libellés de l'interface traduits |
 | `.github/workflows/deploy.yml` | Construction et publication automatiques ; le jeton n'a aucun droit par défaut, chaque tâche reçoit les siens |
@@ -94,6 +95,18 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
 \doclicenseThis
 ```
 
+## Jeux (`/fr/jeux/`)
+
+**La Route du Brevet** : jeu de révision des automatismes du brevet, en plein écran, à l’adresse `/fr/jeux/route-du-brevet/` (adresse courte pour les élèves : `/fr/brevet/`). Sa fiche est dans Ressources (`content/fr/ressources/route-du-brevet/`) ; le paramètre `play` y affiche le bouton « Jouer ».
+
+- **Sources** : `assets/jeux/route-du-brevet/`. `mondes.js` : mondes, étapes, questions fixes (format en tête du fichier), ouverture d’un monde à une date (`OUVERTURE`), plan des brevets blancs (`PLAN_BREVET`) ; `generateurs.js` : questions renouvelées à chaque tirage ; `noyau.js` : correcteur en fractions exactes ; `m1-base.js` à `m4-interface.js` : moteur. Hugo assemble le tout avec le gabarit `layouts/jeux/route-du-brevet.html`.
+- **Chaque année** : mettre à jour `DATE_BREVET` (`m1-base.js`) et les mentions « brevet 2027 » (`content/fr/`, `m4-interface.js`).
+- **Liens directs** : `?etape=thales`, `?monde=geometrie`, `?vue=journal`, `?univers=galaxie`, `?chrono=1`, à la suite de l’adresse complète (l’adresse courte ne les transmet pas).
+- **Données** : progression, réglages et nom facultatif restent dans le navigateur (`localStorage`, clé `route-du-brevet:v1`). Changer cette clé efface la progression de tous les élèves.
+- **Sécurité** : la page a sa propre CSP. Tout vient du site et aucun script en ligne n’est permis ; seuls les attributs `style` sont admis en plus, parce que KaTeX en a besoin.
+- **KaTeX** : version figée dans `static/vendor/katex-<version>/` (paquet npm `katex` : `katex.min.js`, `katex.min.css`, polices `.woff2`, licence), que Dependabot ne suit pas. Pour en changer : nouveau dossier, puis adapter le gabarit et les tests.
+- **Tests** : `t_noyau.mjs`, `t_gen.mjs` et `t_mondes.mjs` (dans `tools/jeux/route-du-brevet/`) tournent à chaque PR. Les parcours dans un vrai navigateur (`jouer.py`, `divers.py`, `ecrans.py`, `copie.py`) se lancent à la main, avec Playwright et le site en local.
+
 ## Classes (espaces de classe, `/fr/classes/`)
 
 Un espace par classe et par année scolaire, par exemple `content/fr/classes/2026-2027-maths-3e/`. Chaque chapitre s'y travaille en trois temps, trois sous-rubriques fixes : `activites/` (1. Découvrir), `cours/` (2. Comprendre), `exercices/` (3. S'entraîner). Leur `_index.md` règle le numéro (`step`), le verbe, le type de document, le résumé et les conseils « Comment s'y prendre » (`tips`).
@@ -134,7 +147,8 @@ Chaque PR vers `main` déclenche `.github/workflows/check.yml`, qui lance `tools
 
 1. dates de mise à jour tirées de Git (`tools/ci/dates-git.sh`), puis construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
 2. HTML valide selon le validateur du W3C (Nu Html Checker, paquet `vnu-jar` figé par `tools/ci/package-lock.json`) ;
-3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site.
+3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site ;
+4. questions de La Route du Brevet (`tools/jeux/route-du-brevet/`) : correcteur, générateurs, banque de questions.
 
 En local (Java 11 et Node 18 ou plus) : `(cd tools/ci && npm ci --ignore-scripts)` une fois, puis `tools/ci/verifier.sh`. Les liens externes ne sont pas vérifiés automatiquement (réseau, sites lents) : les contrôler de temps en temps, par exemple avec le W3C Link Checker. Une fois que le contrôle a tourné sur une PR, on peut l'exiger avant toute fusion (règle de `main`, *Require status checks to pass*, vérification « check »).
 
@@ -164,4 +178,6 @@ Réglage requis une seule fois : *Settings → Pages → Source : GitHub Actions
 | Code : gabarits (`layouts/`, `archetypes/`), styles et script (`assets/css/`, `assets/js/`), libellés (`i18n/`), outils (`tools/`), configuration et workflows | MIT, voir [`LICENSE`](LICENSE) |
 | Textes des pages (`content/`, `data/`), photos et images (`assets/images/`, icônes de `static/`), formules (`assets/formulas/`), PDF (`static/assets/docs/`, fiches de `content/fr/`) | Hors licence MIT : ce sont les contenus du site, régis par ses mentions légales (© Carlos León, tous droits réservés, sauf mention contraire) |
 | Documents de la rubrique Ressources et des espaces de classe | CC BY-NC-SA 4.0, sauf mention contraire sur la fiche (voir « Ressources ») |
+| Jeu La Route du Brevet (`assets/jeux/`, `layouts/jeux/`) | CC BY-NC-SA 4.0, comme les autres ressources (hors licence MIT) |
+| KaTeX (`static/vendor/`) | MIT, texte joint |
 | Polices (`static/fonts/`) | SIL Open Font License 1.1, texte joint à côté des fichiers |

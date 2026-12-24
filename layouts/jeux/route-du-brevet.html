@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+{{- /* La Route du Brevet : page plein écran, sans l'en-tête ni la feuille de style du site.
+       Sources dans assets/jeux/route-du-brevet/ ; tests dans tools/jeux/route-du-brevet/ (voir README, « Jeux »).
+       CSP : comme les autres pages, tout vient du site et aucun script en ligne n'est permis ; seuls les
+       attributs style sont admis en plus, car KaTeX positionne les formules ainsi (style-src sert de repli
+       aux navigateurs qui ignorent style-src-elem et style-src-attr). */}}
+{{- $d := "jeux/route-du-brevet/" }}
+{{- $katex := "vendor/katex-0.19.1/" }}
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>{{ .Title }} · {{ site.Title }}</title>
+<meta name="description" content="{{ .Description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta name="theme-color" content="#2B1D12">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ .Title }}">
+<meta property="og:description" content="{{ .Description }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:locale" content="{{ site.Params.ogLocale }}">
+{{ with site.GetPage "/ressources/route-du-brevet" }}{{ with .Resources.GetMatch "apercu.*" }}{{ with .Fill "1200x630 Top jpg q85" }}<meta property="og:image" content="{{ .Permalink }}">
+<meta property="og:image:width" content="{{ .Width }}">
+<meta property="og:image:height" content="{{ .Height }}">
+<meta property="og:image:alt" content="{{ i18n "preview_alt" (dict "Title" $.Title) }}">
+<meta name="twitter:card" content="summary_large_image">
+{{ end }}{{ end }}{{ end -}}
+<link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="stylesheet" href="{{ printf "%skatex.min.css" $katex | relURL }}">
+{{ $css := slice }}{{ range slice "polices.css" "style.css" }}{{ $css = $css | append (resources.Get (printf "%s%s" $d .)) }}{{ end -}}
+{{ with $css | resources.Concat (printf "%sjeu.css" $d) | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
+<script defer src="{{ printf "%skatex.min.js" $katex | relURL }}"></script>
+{{- /* Données (noyau, générateurs, mondes) au premier niveau, puis moteur dans une fonction : ses constantes
+       ont parfois le même nom que celles des données. */}}
+{{ $js := slice }}
+{{- range slice "noyau" "generateurs" "mondes" }}{{ $js = $js | append (resources.Get (printf "%s%s.js" $d .)) }}{{ end }}
+{{- $js = $js | append (resources.FromString (printf "%sdebut.js" $d) "(() => {\n'use strict';\n") }}
+{{- range slice "m1-base" "m2-carte" "m3-jeu" "m4-interface" }}{{ $js = $js | append (resources.Get (printf "%s%s.js" $d .)) }}{{ end }}
+{{- $js = $js | append (resources.FromString (printf "%sfin.js" $d) "\n})();\n") }}
+{{- with $js | resources.Concat (printf "%sjeu.js" $d) | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+</head>
+<body class="theme-archipel">
+<div class="app" id="app">
+  <canvas id="ciel" aria-hidden="true"></canvas>
+
+  <header class="hud" id="hud">
+    <button class="hud-retour" id="b-retour" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5L8 12L15 19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span id="b-retour-txt">Carte</span>
+    </button>
+    <div class="hud-titre" id="hud-titre">La Route du Brevet</div>
+    <div class="hud-reliques" id="hud-reliques" role="img"></div>
+    <div class="hud-etoiles" id="hud-etoiles" role="img"></div>
+    <div class="hud-outils">
+      <button class="ico ico-texte" id="b-journal"></button>
+      <button class="ico" id="b-son"></button>
+      <button class="ico" id="b-reglages" aria-label="Réglages" title="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="6.5" r="2.6" fill="currentColor"/><circle cx="15.5" cy="12" r="2.6" fill="currentColor"/><circle cx="7.5" cy="17.5" r="2.6" fill="currentColor"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section class="ecran actif" id="ecran-carte" aria-label="Carte">
+      <div class="carte-fond"></div>
+      <svg id="carte" role="group" aria-label="Carte" preserveAspectRatio="xMidYMid meet"></svg>
+      <aside class="fiche" id="fiche"></aside>
+
+      <div class="accueil" id="accueil">
+        <div class="cartouche">
+          <h1 class="titre-jeu">La Route du Brevet</h1>
+          <svg class="ornement" viewBox="0 0 320 26" aria-hidden="true"><path d="M0 12H130M190 12H320" stroke="currentColor" stroke-width="1.3"/><path d="M12 17H122M198 17H308" stroke="currentColor" stroke-width=".6"/><g transform="translate(160 13)"><circle r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 -12L2.6 -2.6L12 0L2.6 2.6L0 12L-2.6 2.6L-12 0L-2.6 -2.6Z" fill="currentColor"/></g></svg>
+          <noscript><p>Ce jeu a besoin de JavaScript : active-le dans ton navigateur pour jouer.</p></noscript>
+          <p class="accroche" id="acc-accroche"></p>
+          <p class="histoire" id="acc-histoire"></p>
+          <fieldset class="choix-univers">
+            <legend>Choisis ton univers</legend>
+            <label class="univers-opt">
+              <input type="radio" name="univers" value="archipel">
+              <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <svg class="vignette" viewBox="0 0 52 40" aria-hidden="true"><rect x="1" y="1" width="50" height="38" rx="2" fill="#E6D5A8" stroke="#2B1D12" stroke-width="1.5"/><path d="M1 30L51 8M1 10L51 32M26 1V39" stroke="#A8321D" stroke-width=".6" opacity=".5"/><path d="M12 25c-4-1-5-6-1-8 3-2 7-1 9 1 3 2 2 6-1 7-2 1-5 1-7 0z" fill="#D9C084" stroke="#2B1D12" stroke-width="1.2"/><path d="M21 22q6 2 9-2t8-4" fill="none" stroke="#A8321D" stroke-width="1.8" stroke-dasharray=".1 3.4" stroke-linecap="round"/><path d="M38 10l6 6m0-6l-6 6" stroke="#A8321D" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <span class="u-nom">Archipel</span>
+              <span class="u-desc">Carte au trésor, temples et torches</span>
+            </label>
+            <label class="univers-opt">
+              <input type="radio" name="univers" value="galaxie">
+              <span class="coche" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <svg class="vignette" viewBox="0 0 52 40" aria-hidden="true"><rect x="1" y="1" width="50" height="38" rx="2" fill="#0B1026" stroke="#FFB347" stroke-width="1"/><circle cx="22" cy="22" r="9" fill="#A475D8"/><circle cx="22" cy="22" r="9" fill="url(#vg-ombre)"/><ellipse cx="22" cy="22" rx="16" ry="4" fill="none" stroke="#E9C9FF" stroke-width="1.4" transform="rotate(-16 22 22)"/><circle cx="42" cy="10" r="1.2" fill="#fff"/><circle cx="9" cy="9" r=".9" fill="#fff"/><circle cx="44" cy="31" r=".8" fill="#fff"/><circle cx="35" cy="34" r=".7" fill="#FFB347"/><defs><radialGradient id="vg-ombre" cx="35%" cy="30%" r="80%"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs></svg>
+              <span class="u-nom">Galaxie</span>
+              <span class="u-desc">Planètes, vaisseau et boucliers</span>
+            </label>
+          </fieldset>
+          <div class="acc-bas">
+            <label class="champ-nom"><span id="acc-nom-label">Ton nom (facultatif)</span><input id="acc-nom" type="text" maxlength="28" autocomplete="nickname" spellcheck="false"></label>
+            <button class="btn primaire grand" id="b-demarrer">Déplier la carte</button>
+          </div>
+          <div class="acc-liens"><button class="btn lien" id="b-aide">Comment jouer</button>{{ with site.GetPage "/ressources/route-du-brevet" }}<a class="btn lien" href="{{ .RelPermalink }}">À propos du jeu</a>{{ end }}</div>
+          <p class="acc-progres" id="acc-progres"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="ecran" id="ecran-quiz" aria-label="Questions">
+      <div class="quiz-fond" id="quiz-fond"></div>
+      <div class="quiz" id="quiz-defile">
+        <div class="quiz-tete"><h2 class="quiz-lieu" id="quiz-lieu"></h2><div class="vies" id="quiz-vies" role="img"></div><div class="minuterie" id="minuterie" role="timer" aria-label="Temps restant" hidden></div></div>
+        <ol class="pips" id="quiz-pips" aria-label="Progression"></ol>
+        <div class="chrono" id="chrono" hidden><div class="chrono-barre" id="chrono-barre"></div></div>
+        <article class="carte-question" id="carte-question">
+          <p class="q-num" id="q-num"></p>
+          <div class="q-corps" id="q-corps">
+            <div class="q-texte" id="q-texte" tabindex="-1"></div>
+            <div class="q-fig" id="q-fig"></div>
+          </div>
+          <div class="q-zone" id="q-zone"></div>
+          <div class="q-retour" id="q-retour" hidden></div>
+        </article>
+        <nav class="ep-nav" id="ep-nav" aria-label="Navigation dans l’épreuve" hidden>
+          <span class="ep-etat" id="ep-etat"></span>
+          <button class="btn" id="ep-prec">Précédente</button>
+          <button class="btn" id="ep-suiv">Suivante</button>
+          <button class="btn primaire" id="ep-rendre">Rendre ma copie</button>
+        </nav>
+      </div>
+    </section>
+
+    <section class="ecran" id="ecran-copie" aria-label="Copie corrigée">
+      <div class="copie" id="copie"></div>
+    </section>
+
+    <section class="ecran" id="ecran-journal" aria-label="Journal de bord">
+      <div class="journal" id="journal"></div>
+    </section>
+
+    <section class="ecran" id="ecran-tresor" aria-label="Trésor">
+      <div class="tresor" id="tresor"></div>
+    </section>
+  </main>
+
+  <div class="modale" id="modale" hidden><div class="modale-boite" id="modale-boite" role="dialog" aria-modal="true" aria-labelledby="modale-titre"></div></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="sr" id="annonce" aria-live="assertive"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+</div>
+</body>
+</html>

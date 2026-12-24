@@ -20,6 +20,11 @@
         {{ $maj := partial "lastmod.html" . }}<div><dt>{{ i18n "updated" }}</dt><dd><time datetime="{{ $maj.Format "2006-01-02" }}">{{ $maj | time.Format ":date_long" }}</time></dd></div>
       </dl>
       {{ with .Description }}<p class="lead">{{ . }}</p>{{ end }}
+      {{- /* Jeu en ligne (« play » : page de content/fr/jeux/). */}}
+      {{ with .Params.play }}
+      {{ with site.GetPage . }}<p class="play"><a class="play-link" href="{{ .RelPermalink }}">{{ i18n "play" }}</a></p>
+      {{ else }}{{ errorf "Ressource %q : la page de jeu %q est introuvable." $page.Path . }}{{ end }}
+      {{ end }}
       {{ with .Params.files }}
       <section class="box downloads" aria-labelledby="downloads-title">
         <h2 id="downloads-title">{{ i18n "downloads" }}</h2>

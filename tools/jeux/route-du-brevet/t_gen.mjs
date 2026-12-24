@@ -1,0 +1,59 @@
+// Tire chaque générateur des milliers de fois et vérifie : structure, LaTeX (KaTeX strict),
+// réponse canonique acceptée par le correcteur, calcul de contrôle, options distinctes.
+import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module';
+const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
+const lire = f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8');
+const ctx = { console }; vm.createContext(ctx);
+vm.runInContext(lire('noyau') + '\n' + lire('generateurs') +
+  ';Object.assign(globalThis,{Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,GEN,R});', ctx);
+const { Q, texQ, txtQ, corrigerNombre, corrigerExpr, corrigerDecomp, analyser, evaluer, GEN, R } = ctx;
+function graine(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const N = +process.argv[2] || 600;
+let erreurs = 0, avert = 0, total = 0;
+const err = (g, m, obj) => { erreurs++; if (erreurs < 40) console.log('ERREUR', g, ':', m, obj ? JSON.stringify(obj, (k, v) => typeof v === 'bigint' ? v.toString() : v).slice(0, 400) : ''); };
+function tex(s, g, ou) {
+  if (typeof s !== 'string') return err(g, ou + ' non textuel');
+  if ((s.match(/\$/g) || []).length % 2) err(g, ou + ' : $ impair', s);
+  for (const m of s.matchAll(/\$([^$]+)\$/g)) { try { katex.renderToString(m[1], { throwOnError: true, strict: 'error' }); } catch (e) { err(g, `${ou} KaTeX « ${m[1]} » ${e.message}`); } }
+  if (/undefined|NaN|\[object|null/.test(s)) err(g, ou + ' contient undefined/NaN/null', s);
+  if (/[\t\f\v\b\r\x08]/.test(s)) err(g, ou + ' : caractère de contrôle (antislash perdu ?)', s);
+  if (/\$ : (\$|[-\d])/.test(s)) err(g, ou + ' : deux-points entre deux écritures (se lit comme une division)', s);
+  for (const m of s.matchAll(/\$([^$]+)\$/g)) { const sans = m[1].replace(/\\text\{[^}]*\}/g, ''); const mot = sans.match(/(?<![\\a-zA-Z])[a-z]{3,}/); if (mot) err(g, `${ou} : mot « ${mot[0]} » sans antislash dans « ${m[1]} »`); }
+}
+const canon = (rep, forme) => forme === 'decimal' ? txtQ(rep, 'dec') : txtQ(rep);
+for (const [nom, f] of Object.entries(GEN)) {
+  for (let i = 0; i < N; i++) {
+    R.alea = graine(i * 7919 + nom.length * 104729); let o;
+    try { o = f(); } catch (e) { err(nom, 'exception ' + e.message); continue; }
+    total++;
+    tex(o.q, nom, 'q'); tex(o.e, nom, 'e');
+    if (o.repTex) tex('$' + o.repTex + '$', nom, 'repTex');
+    if (o.type === 'num') {
+      if (!(o.rep instanceof Q)) { err(nom, 'rep non rationnel'); continue; }
+      const r = corrigerNombre(canon(o.rep, o.forme), { rep: o.rep, forme: o.forme });
+      if (!r.ok) err(nom, `réponse canonique refusée (${r.motif} ${r.detail || ''})`, { rep: canon(o.rep, o.forme), forme: o.forme });
+      const t1 = texQ(o.rep), t2 = texQ(o.rep, 'frac'), t3 = texQ(o.rep, 'dec');
+      if (![t1, t2, t3].some(t => o.e.includes(t))) { avert++; if (avert < 12) console.log('avert.', nom, ': réponse absente de l’explication', t1, '|', o.e.slice(0, 160)); }
+    } else if (o.type === 'expr') {
+      const r = corrigerExpr(o.rep, { rep: o.rep, forme: o.forme }); if (!r.ok) err(nom, 'expr canonique refusée ' + r.motif + ' ' + (r.detail || ''), o.rep);
+      if (!o.repTex) err(nom, 'repTex manquant');
+    } else if (o.type === 'qcm') {
+      if (!Array.isArray(o.o) || o.o.length !== 4 || new Set(o.o).size !== 4) err(nom, 'options QCM', o.o);
+      o.o.forEach((x, j) => tex(x, nom, 'o' + j));
+    } else if (o.type === 'vf') { if (typeof o.rep !== 'boolean') err(nom, 'vf sans booléen'); }
+    else if (o.type === 'ordre') {
+      if (o.items.length !== 4) err(nom, 'ordre : 4 items');
+      const vals = o.items.map(x => x.val); if (vals.some((v, j) => vals.some((w, k) => k > j && v.egal(w)))) err(nom, 'ordre : valeurs égales');
+      o.items.forEach((x, j) => tex('$' + x.tex + '$', nom, 'item' + j));
+    } else if (o.type === 'decomp') {
+      const ascii = o.repTex.replace(/\\times/g, '*').replace(/[{}]/g, '');
+      const r = corrigerDecomp(ascii, o.rep); if (!r.ok) err(nom, 'décomposition canonique refusée ' + r.motif, ascii);
+    } else if (o.type === 'gabarit') {
+      o.champs.forEach((c, j) => { const r = corrigerNombre(canon(c.rep, c.forme), c); if (!r.ok) err(nom, 'champ canonique refusé ' + j); });
+      if (o.sci) { const m = o.champs[0].rep, e = o.champs[1].rep; if (m.cmp(1) < 0 || m.cmp(10) >= 0) err(nom, 'mantisse hors [1,10[', txtQ(m)); if (!m.fois(new Q(10).puiss(e.n)).egal(o.valeur)) err(nom, 'écriture scientifique fausse'); }
+    } else err(nom, 'type inconnu ' + o.type);
+    if (o.controle) { try { const v = evaluer(analyser(o.controle)); if (!v.egal(o.rep)) err(nom, `contrôle ${o.controle} = ${txtQ(v)} ≠ ${txtQ(o.rep)}`); } catch (e) { err(nom, 'contrôle illisible ' + o.controle + ' ' + e.message); } }
+  }
+}
+console.log(`${Object.keys(GEN).length} générateurs, ${total} tirages, ${erreurs} erreur(s), ${avert} avertissement(s).`);
+process.exit(erreurs ? 1 : 0);
