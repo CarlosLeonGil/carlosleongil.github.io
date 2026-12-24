@@ -1,0 +1,308 @@
+/* ===================== La Route du Brevet · moteur 1/4 : base ===================== */
+
+/* ---------- Réglages du jeu ---------- */
+const NB_VIES = 3;                      // torches / boucliers par partie
+const NB_ETAPE = 5;                     // questions par île ou planète
+const NB_DEFI = 6;                      // questions du défi d'un monde
+const NB_JOUR = 5;                      // énigmes du jour
+const DUREE_EPREUVE = 20 * 60;          // secondes : partie 1 du brevet (automatismes)
+const DATE_BREVET = '2027-06-28';       // épreuve de mathématiques du DNB 2027 (10 h – 12 h)
+const CLE = 'route-du-brevet:v1';
+const INTERVALLES = [0, 1, 3, 7, 14, 30]; // jours avant de revoir une compétence, selon sa boîte
+const dureeChrono = q => (q.type === 'qcm' || q.type === 'vf' ? 30 : 60);
+
+/* ---------- Outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+const reduit = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+const tactile = () => !!(window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches);
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const hasard = a => a[Math.floor(Math.random() * a.length)];
+const melange = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const echap = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LETTRES = ['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
+const enLettres = n => LETTRES[n] || String(n);
+const ORDINAUX = ['', 'première', 'deuxième', 'troisième', 'quatrième', 'cinquième', 'sixième'];
+const f1 = n => Math.round(n * 10) / 10;
+const pl = n => (n > 1 ? 's' : '');
+function graine(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hache(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const jourISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const veille = () => { const d = new Date(); d.setDate(d.getDate() - 1); return jourISO(d); };
+function joursAvant(iso) { const a = new Date(); a.setHours(0, 0, 0, 0); return Math.round((new Date(iso + 'T00:00:00') - a) / 864e5); }
+const virgule = (x, n = 1) => { const r = Math.round(x * 10 ** n) / 10 ** n; return Number.isInteger(r) ? String(r) : r.toFixed(n).replace('.', ','); };
+const dateCourte = t => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t));
+const dateLongue = t => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(t));
+const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const dureeTexte = s => `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
+
+/* ---------- Typographie française et mathématiques ---------- */
+function typo(s) {
+  return String(s)
+    .replace(/'/g, '\u2019')
+    .replace(/ ([;!?])/g, '\u202F$1')
+    .replace(/ :/g, '\u00A0:')
+    .replace(/« /g, '«\u00A0').replace(/ »/g, '\u00A0»')
+    .replace(/(\d) (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%)(?![\p{L}\d])/gu, '$1\u00A0$2')
+    .replace(/\b(\d+)(re|e)\b/g, '$1<sup>$2</sup>');
+}
+function texRepli(t) {
+  const R = [
+    [/\\left|\\right/g, ''], [/\\text\{([^{}]*)\}/g, '$1'],
+    [/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/g, '($1)/($2)'], [/\((\w+)\)\/\((\w+)\)/g, '$1/$2'],
+    [/\\sqrt\{([^{}]*)\}/g, '√($1)'], [/\\widehat\{([^{}]*)\}/g, 'angle $1'],
+    [/\^\{([^{}]*)\}/g, '<sup>$1</sup>'], [/\^(\w)/g, '<sup>$1</sup>'],
+    [/\\times/g, '×'], [/\\div/g, '÷'], [/\\neq/g, '≠'], [/\\approx/g, '≈'], [/\\leqslant/g, '≤'], [/\\geqslant/g, '≥'],
+    [/\\parallel/g, '∥'], [/\\in\b/g, '∈'], [/\\perp/g, '⊥'], [/\\cdot/g, '·'], [/\\mapsto/g, '↦'],
+    [/\{,\}/g, ','], [/\\,/g, '\u202F'], [/\\;/g, ' '], [/\\%/g, '%'], [/[{}]/g, '']
+  ];
+  let s = t; for (const [a, b] of R) s = s.replace(a, b); return s;
+}
+function tex(t) {
+  if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }); return t.length <= 44 ? `<span class="m-nb">${h}</span>` : h; } catch (e) { /* repli */ } }
+  return `<span class="tex-repli">${texRepli(t)}</span>`;
+}
+const UNITE = /^ (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%)(?![\p{L}\d])/u;
+const fmt = s => String(s).split(/(\$[^$]+\$)/g).map((p, i, t) => (i % 2 ? tex(p.slice(1, -1)) : typo(i && UNITE.test(p) ? '\u00A0' + p.slice(1) : p))).join('');
+const brut = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\$([^$]+)\$/g, (m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+
+/* ---------- État et sauvegarde ---------- */
+const ETAT0 = () => ({
+  univers: 'archipel', nom: '', son: true, chrono: false, confort: false, tiers: false, clavierAppareil: false,
+  etapes: {}, mondes: {}, comp: {},
+  finale: { essais: 0, meilleure: 0, faite: false, annoncee: false, date: 0 },
+  blancs: [], jour: { date: '', bonnes: 0, n: 0 }, serie: { n: 0, dernier: '' },
+  position: 'depart', positions: {}, vue: 'route', vu: false
+});
+function charger() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CLE));
+    if (s && typeof s === 'object') {
+      const e = Object.assign(ETAT0(), s), z = ETAT0();
+      for (const k of ['finale', 'jour', 'serie']) e[k] = Object.assign(z[k], s[k] || {});
+      if (!UNIVERS[e.univers]) e.univers = 'archipel';
+      return e;
+    }
+  } catch (e) { /* stockage indisponible */ }
+  return ETAT0();
+}
+let S = charger();
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* navigation privée */ } }
+const U = () => UNIVERS[S.univers];
+
+/* ---------- Mondes, étapes, compétences ---------- */
+const ETAPES = [];
+for (const m of MONDES) for (const e of m.etapes) { e.monde = m.id; ETAPES.push(e); }
+const monde = id => MONDES.find(m => m.id === id);
+const etape = id => ETAPES.find(e => e.id === id);
+function mondeOuvert(m) { const o = OUVERTURE[m.id]; if (o === undefined || o === true) return true; if (!o) return false; return joursAvant(o) <= 0; }
+const jouable = e => !!e && !e.bientot && Array.isArray(e.items) && e.items.length > 0 && mondeOuvert(monde(e.monde));
+const etapesJouables = m => m.etapes.filter(jouable);
+function itemsEtape(e) {
+  return (e.items || []).filter(it => !it.gen || GEN[it.gen])
+    .map(it => (it.gen ? { gen: it.gen, poids: it.poids || 1, comp: it.gen, e } : { fixe: it, poids: it.poids || 1, comp: 'fixe:' + e.id, e }));
+}
+const compsEtape = e => [...new Set(itemsEtape(e).map(x => x.comp))];
+const GEN_ETAPE = {};
+for (const e of ETAPES) for (const it of e.items || []) if (it.gen && !GEN_ETAPE[it.gen]) GEN_ETAPE[it.gen] = e.id;
+function nomComp(c) { if (c.startsWith('fixe:')) { const e = etape(c.slice(5)); return e ? `${e.titre} : questions de cours` : c; } return NOMS_GEN[c] || c; }
+
+const progE = id => S.etapes[id] || { etoiles: 0, meilleur: 0, essais: 0, faite: false };
+const progM = id => S.mondes[id] || { etoiles: 0, meilleur: 0, essais: 0, relique: false };
+const nbReliques = () => MONDES.filter(m => progM(m.id).relique).length;
+const finaleOuverte = () => nbReliques() === MONDES.length;
+const defiOuvert = m => etapesJouables(m).length > 0 && etapesJouables(m).every(e => progE(e.id).faite);
+const etoilesFinale = () => { const n = S.finale.meilleure || 0; return n >= 16 ? 3 : n >= 12 ? 2 : n >= 10 ? 1 : 0; };
+const totalEtoiles = () => ETAPES.filter(jouable).reduce((t, e) => t + progE(e.id).etoiles, 0) + MONDES.reduce((t, m) => t + progM(m.id).etoiles, 0) + etoilesFinale();
+const maxEtoiles = () => 3 * (ETAPES.filter(jouable).length + MONDES.length + 1);
+const deLieu = nom => /^(Île|Î)/.test(nom) ? `de l'${nom}` : /^L['’]/.test(nom) ? `de l${nom.slice(1)}` : /^Le /.test(nom) ? `du ${nom.slice(3)}` : /^La /.test(nom) ? `de la ${nom.slice(3)}` : /^[AEIOUYÉÈÊÎÔ]/i.test(nom) ? `d'${nom}` : `de ${nom}`;
+const nomEtape = e => e.lieux[S.univers].nom;
+const nomMonde = m => m.lieux[S.univers].nom;
+const nomDefi = m => m.defi[S.univers].nom;
+
+/* Notes et mentions (barèmes du brevet) */
+const mentionDe = n => (n >= 18 ? 'tbf' : n >= 16 ? 'tb' : n >= 14 ? 'b' : n >= 12 ? 'ab' : n >= 10 ? 'admis' : '');
+const MENTIONS = { admis: 'Obtenu sans mention', ab: 'Mention Assez bien', b: 'Mention Bien', tb: 'Mention Très bien', tbf: 'Mention Très bien' };
+
+/* ---------- Icônes ---------- */
+const ICONE = {
+  etoile: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.4l2.9 6.2 6.8.8-5 4.6 1.4 6.7L12 17.3l-6.1 3.4 1.4-6.7-5-4.6 6.8-.8z"/></svg>',
+  son: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z"/><path d="M15.6 8.6a4.8 4.8 0 0 1 0 6.8M18.2 6a8.6 8.6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  muet: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 9.2h3.6L12.5 5v14l-4.9-4.2H4z"/><path d="M15.8 9.4l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  journal: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5.2c2.7-1 5.5-.9 8.5.9v13.3c-3-1.8-5.8-1.9-8.5-.9zM20.5 5.2c-2.7-1-5.5-.9-8.5.9v13.3c3-1.8 5.8-1.9 8.5-.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 9.2c1.4-.3 2.8-.1 4 .5M6 12.4c1.4-.3 2.8-.1 4 .5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  croix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  v: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  sablier: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.2 3c0 5 4.8 6 4.8 9s-4.8 4-4.8 9M16.8 3c0 5-4.8 6-4.8 9s4.8 4 4.8 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.4 18.6c1.1-1.7 4.1-1.7 5.2 0z" fill="currentColor"/></svg>',
+  verrou: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  suppr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5h11v13H9l-6-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  gauche: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  droite: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  feu: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c3.6 3.7 6.2 7 6.2 11a6.2 6.2 0 0 1-12.4 0c0-2.6 1.3-4.4 2.6-6 .3 1.8 1.1 2.9 2.2 3.3C10.3 8 10.9 5.2 12 2.5z" fill="currentColor"/></svg>'
+};
+const VIE = {
+  archipel: '<svg viewBox="0 0 26 34" class="vie" aria-hidden="true"><path class="fumee" d="M13 12c-2-2 2-4 0-6s2-4 0-6"/><path class="flamme" d="M13 1.5C16.5 5 18.2 7.8 17.6 10.6 17.1 12.9 15.1 14 13 14S8.9 12.9 8.4 10.6C7.8 7.9 9.6 6.2 10.4 3.9 11.2 5.6 12.2 5.2 13 1.5Z"/><path class="coeur" d="M13 6C14.7 8.4 15.3 9.8 14.8 11.2 14.5 12.1 13.8 12.6 13 12.6S11.5 12.1 11.2 11.3C10.8 10 11.6 8.6 13 6Z"/><path class="coupe" d="M7.5 13.6H18.5L16.3 17.6H9.7Z"/><path class="manche" d="M11 17.6H15L14 32.5H12Z"/></svg>',
+  galaxie: '<svg viewBox="0 0 28 32" class="vie" aria-hidden="true"><path class="bouclier" d="M14 2.5l10.5 3.8v8.6c0 6.6-4.6 11.8-10.5 14.6C8.1 26.7 3.5 21.5 3.5 14.9V6.3z"/><path class="eclat" d="M14 7.5l5.8 2.2v5.2c0 3.9-2.5 7-5.8 8.9z"/><path class="fissure" d="M12 6l3 6-3 4 3 5-2 6"/></svg>'
+};
+
+/* ---------- Glyphes des mondes et des étapes (repère centré, ±20) ---------- */
+const G = (attrs, corps) => `<g ${attrs}>${corps}</g>`;
+const TRAIT = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"';
+const GLYPHE = {
+  pythagore: '<g transform="scale(1.42) translate(0 -1)" fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round"><path d="M-4 4H4V12H-4Z" fill="currentColor" fill-opacity=".2"/><path d="M-4 4V-2H-10V4Z" fill="currentColor" fill-opacity=".2"/><path d="M4 4L-4 -2L2 -10L10 -4Z" fill="currentColor" fill-opacity=".34"/><path d="M-4 4H4L-4 -2Z" fill="currentColor" fill-opacity=".72"/></g>',
+  thales: '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M0 -14L-14 12H14Z" fill="currentColor" fill-opacity=".14"/><path d="M0 -14L-7 -1H7Z" fill="currentColor" fill-opacity=".5" stroke="none"/><path d="M-10.5 -1H10.5"/><path d="M-1.8 -3.4L1 -1L-1.8 1.4" stroke-width="1.3"/><path d="M-1.8 9.6L1 12L-1.8 14.4" stroke-width="1.3"/></g>',
+  puissances: '<g fill="currentColor" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"><rect x="-14" y="9" width="5.5" height="3" fill-opacity=".35"/><rect x="-6.8" y="6" width="5.5" height="6" fill-opacity=".5"/><rect x=".4" y="0" width="5.5" height="12" fill-opacity=".68"/><rect x="7.6" y="-12" width="5.5" height="24" fill-opacity=".88"/><path d="M-16 12.6H16" fill="none" stroke-width="1.5"/></g>',
+  droites: (() => {
+    const R = 13, V = [-95, 160, 35].map(d => d * Math.PI / 180).map(a => [R * Math.cos(a), 1 + R * Math.sin(a)]);
+    let s = '<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><circle cx="0" cy="1" r="13" stroke-width="1.2"/>';
+    s += `<path d="M${V.map(v => f1(v[0]) + ' ' + f1(v[1])).join('L')}Z" fill="currentColor" fill-opacity=".2"/>`;
+    for (let i = 0; i < 3; i++) { const a = V[i], b = V[(i + 1) % 3], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 1], l = Math.hypot(m[0], m[1]); s += `<path d="M0 1L${f1(m[0] / l * R)} ${f1(1 + m[1] / l * R)}" stroke-dasharray="2 2" stroke-width="1.2"/>`; }
+    return s + '<circle cx="0" cy="1" r="1.9" fill="currentColor" stroke="none"/></g>';
+  })(),
+  finale: '<g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M0 -17V-13.5"/><circle cx="0" cy="-11" r="2.6" fill="currentColor"/><path d="M-1.4 -8.8L-9 12"/><path d="M1.4 -8.8L8 9.5"/><path d="M8 9.5L9.2 13" stroke-width="1.3"/><path d="M-13 13.5Q0 20 13 13.5" stroke-dasharray="2.4 2.4" stroke-width="1.3"/></g>',
+  nombres: G(TRAIT + ' stroke-width="1.6"', '<rect x="-15" y="-13" width="30" height="26" rx="1.5"/><path d="M-15 -6.5H15M-15 0H15M-15 6.5H15" stroke-width="1"/><g fill="currentColor" stroke="none"><circle cx="-10" cy="-6.5" r="2.7"/><circle cx="-4.6" cy="-6.5" r="2.7"/><circle cx="9" cy="-6.5" r="2.7"/><circle cx="-10" cy="0" r="2.7"/><circle cx="4" cy="0" r="2.7"/><circle cx="9.4" cy="0" r="2.7"/><circle cx="-10" cy="6.5" r="2.7"/><circle cx="-4.6" cy="6.5" r="2.7"/><circle cx=".8" cy="6.5" r="2.7"/><circle cx="9.4" cy="6.5" r="2.7"/></g>'),
+  relatifs: G(TRAIT + ' stroke-width="1.6"', '<path d="M-16 5H16M-12.5 1.5L-16 5L-12.5 8.5M12.5 1.5L16 5L12.5 8.5"/><path d="M-8 2.6V7.4M8 2.6V7.4" stroke-width="1.2"/><path d="M0 1V9" stroke-width="2"/><path d="M-12 -8H-4" stroke-width="2.4"/><path d="M4 -8H12M8 -12V-4" stroke-width="2.4"/>'),
+  fractions: G('stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"', '<path d="M0 0V-14A14 14 0 1 1 -14 0Z" fill="currentColor" fill-opacity=".42"/><circle r="14" fill="none"/><path d="M0 -14V14M-14 0H14" fill="none" stroke-width="1.2"/>'),
+  racines: G(TRAIT + ' stroke-width="1.8"', '<path d="M-17 3L-13 1L-7 12L0 -12H16"/><rect x="2" y="-6" width="11" height="11" fill="currentColor" fill-opacity=".3" stroke-width="1.3"/>'),
+  litteral: G(TRAIT + ' stroke-width="1.7"', '<circle cx="-8" cy="0" r="7.5"/><path d="M-0.5 0H16M10 0V6.5M14.5 0V5"/><path d="M-11 -3L-5 3M-5 -3L-11 3" stroke-width="1.6"/>'),
+  equations: G(TRAIT + ' stroke-width="2.1"', '<path d="M-16 -6L-6 6M-6 -6L-16 6"/><path d="M-1 -3.5H8M-1 3.5H8"/><circle cx="13.5" cy="0" r="2.6" fill="currentColor" stroke="none"/>'),
+  programmes: G(TRAIT + ' stroke-width="1.5"', '<rect x="-16" y="-15" width="12" height="8" rx="1"/><rect x="-6" y="-4" width="12" height="8" rx="1" fill="currentColor" fill-opacity=".3"/><rect x="4" y="7" width="12" height="8" rx="1"/><path d="M-10 -7V0H-6M0 4V11H4"/>'),
+  scratch: G('fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"', '<path d="M-15 -11H-8Q-7 -7 -3 -7Q1 -7 2 -11H15V-1H-15Z" fill-opacity=".3"/><path d="M-15 2H-8Q-7 6 -3 6Q1 6 2 2H15V12H-15Z" fill-opacity=".6"/>'),
+  proportions: G(TRAIT + ' stroke-width="1.6"', '<path d="M0 -13V12M-7 12.5H7M-14 -9H14"/><circle cx="0" cy="-13.5" r="1.8" fill="currentColor"/><path d="M-14 -9L-18 2M-14 -9L-10 2M14 -9L10 2M14 -9L18 2"/><path d="M-19 2Q-14 7 -9 2ZM9 2Q14 7 19 2Z" fill="currentColor" fill-opacity=".35"/>'),
+  pourcentages: G(TRAIT + ' stroke-width="2"', '<circle cx="-7.5" cy="-7.5" r="4.6"/><circle cx="7.5" cy="7.5" r="4.6"/><path d="M11.5 -12.5L-11.5 12.5"/>'),
+  fonctions: G(TRAIT, '<path d="M-16 12H16M-11 16V-16" stroke-width="1.4"/><path d="M-16 10L15 -12" stroke-width="2.1"/><circle cx="2" cy="-1.4" r="2.4" fill="currentColor" stroke="none"/>'),
+  graphiques: G(TRAIT, '<path d="M-16 12H16M-11 16V-16" stroke-width="1.4"/><path d="M-14 8C-7 -14 2 12 15 -11" stroke-width="2.1"/>'),
+  hasard: '<g transform="rotate(-12)"><rect x="-13" y="-13" width="26" height="26" rx="5" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="1.7"/><g fill="currentColor"><circle cx="-6.2" cy="-6.2" r="2.6"/><circle cx="6.2" cy="6.2" r="2.6"/><circle r="2.6"/><circle cx="6.2" cy="-6.2" r="2.6"/><circle cx="-6.2" cy="6.2" r="2.6"/></g></g>',
+  statistiques: G('fill="currentColor" stroke="currentColor" stroke-width="1.2"', '<rect x="-14" y="1" width="6" height="11" fill-opacity=".4"/><rect x="-5" y="-9" width="6" height="21" fill-opacity=".65"/><rect x="4" y="-3" width="6" height="15" fill-opacity=".5"/><path d="M-17 12.5H17" fill="none" stroke-width="1.5"/><path d="M-17 -1H17" fill="none" stroke-dasharray="2.6 2.2" stroke-width="1.4"/>'),
+  probabilites: G('stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"', '<path d="M-8 -14H8M-6 -14V-9C-13 -6 -15 2 -12 8C-9 13.5 9 13.5 12 8C15 2 13 -6 6 -9V-14" fill="none"/><circle cx="-4.5" cy="5" r="3.3" fill="currentColor"/><circle cx="4.5" cy="5.5" r="3.3" fill="currentColor" fill-opacity=".35"/><circle cx="0" cy="-1.5" r="3.3" fill="currentColor" fill-opacity=".7"/>'),
+  geometrie: G('stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"', '<path d="M-14 14V-15L15 14ZM-9 9V-3L3 9Z" fill="currentColor" fill-opacity=".35" fill-rule="evenodd"/><path d="M-14 9H-11M-14 4H-12M-14 -1H-11M-14 -6H-12" fill="none" stroke-width="1.1"/>'),
+  agrandissements: G('stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"', '<path d="M-15 13L1 -15L17 13Z" fill="none"/><path d="M-15 13L-7 -1L1 13Z" fill="currentColor" fill-opacity=".45"/>'),
+  trigo: G(TRAIT + ' stroke-width="1.6"', '<path d="M-15 12H15V-13Z"/><path d="M10 12V7H15" stroke-width="1.2"/><path d="M-6 12A9 9 0 0 0 -8.1 6.2" stroke-width="1.5"/>'),
+  transformations: G('stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"', '<path d="M0 -16V16" stroke-dasharray="3 2.5" fill="none"/><path d="M-4 -9L-15 -3L-6 10Z" fill="currentColor" fill-opacity=".55"/><path d="M4 -9L15 -3L6 10Z" fill="currentColor" fill-opacity=".15"/>')
+};
+const glyphe = nom => GLYPHE[nom] || GLYPHE.finale;
+const svgGlyphe = (nom, cls = '') => `<svg viewBox="-20 -20 40 40" class="glyphe ${cls}" aria-hidden="true">${glyphe(nom)}</svg>`;
+const etoilesHTML = n => `<span class="etoiles-html" role="img" aria-label="${n} étoile${pl(n)} sur 3">${[0, 1, 2].map(i => ICONE.etoile.replace('<svg', `<svg class="${i < n ? '' : 'vide'}"`)).join('')}</span>`;
+
+/* ---------- Figures géométriques des énoncés ---------- */
+const V2 = (x, y) => ({ x, y });
+const plus = (a, b) => V2(a.x + b.x, a.y + b.y), moins = (a, b) => V2(a.x - b.x, a.y - b.y), fois = (a, k) => V2(a.x * k, a.y * k);
+const norme = a => Math.hypot(a.x, a.y), unite = a => fois(a, 1 / norme(a)), entre = (a, b, t) => plus(a, fois(moins(b, a), t));
+const PT = p => `${f1(p.x)} ${f1(p.y)}`;
+const trait = (a, b, cls = 'trait') => `<path class="${cls}" d="M${PT(a)}L${PT(b)}"/>`;
+const etiq = (p, t, dx, dy) => `<text x="${f1(p.x + dx)}" y="${f1(p.y + dy)}">${t}</text>`;
+const point = p => `<circle class="pt" cx="${f1(p.x)}" cy="${f1(p.y)}" r="2.6"/>`;
+function angleDroit(H, u, v, s = 10) { const a = plus(H, fois(u, s)), b = plus(a, fois(v, s)), c = plus(H, fois(v, s)); return `<path class="code" d="M${PT(a)}L${PT(b)}L${PT(c)}"/>`; }
+function egaux(m, dir, n = 2) { const nr = V2(-dir.y, dir.x); let s = ''; for (let i = 0; i < n; i++) { const c = plus(m, fois(dir, (i - (n - 1) / 2) * 4.5)); s += `<path class="code" d="M${PT(plus(c, plus(fois(nr, 6.5), fois(dir, 2.5))))}L${PT(plus(c, plus(fois(nr, -6.5), fois(dir, -2.5))))}"/>`; } return s; }
+function arcCode(A, d1, d2, r) {
+  const a1 = Math.atan2(d1.y, d1.x); let da = Math.atan2(d2.y, d2.x) - a1;
+  while (da <= -Math.PI) da += 2 * Math.PI; while (da > Math.PI) da -= 2 * Math.PI;
+  const p1 = plus(A, fois(d1, r)), p2 = plus(A, fois(d2, r)), am = a1 + da / 2, dm = V2(Math.cos(am), Math.sin(am));
+  return `<path class="code" d="M${PT(p1)}A${r} ${r} 0 0 ${da > 0 ? 1 : 0} ${PT(p2)}"/><path class="code" d="M${PT(plus(A, fois(dm, r - 4.5)))}L${PT(plus(A, fois(dm, r + 4.5)))}"/>`;
+}
+const figSVG = (vb, corps) => `<svg class="fig" viewBox="${vb}" role="img" aria-label="Figure de l’énoncé">${corps}</svg><p class="fig-note">La figure n’est pas en vraie grandeur.</p>`;
+function figDroite(type) {
+  const A = V2(118, 30), B = V2(26, 180), C = V2(294, 180), u = unite(moins(C, B));
+  const H = plus(B, fois(u, (A.x - B.x) * u.x + (A.y - B.y) * u.y)), I = entre(B, C, .5);
+  let ligne = '', codes = '';
+  if (type === 'hauteur') { const v = unite(moins(A, H)); ligne = trait(A, plus(H, fois(v, -18)), 'acc'); codes = angleDroit(H, u, v); }
+  else if (type === 'mediane') { const d = unite(moins(I, A)); ligne = trait(A, plus(I, fois(d, 18)), 'acc'); codes = egaux(entre(B, I, .5), u) + egaux(entre(I, C, .5), u); }
+  else if (type === 'mediatrice') { let n = V2(u.y, -u.x); if (n.y > 0) n = fois(n, -1); ligne = trait(plus(I, fois(n, 166)), plus(I, fois(n, -18)), 'acc'); codes = angleDroit(I, u, n) + egaux(entre(B, I, .5), u) + egaux(entre(I, C, .5), u); }
+  else { const ab = norme(moins(B, A)), ac = norme(moins(C, A)), D = entre(B, C, ab / (ab + ac)), d = unite(moins(D, A)); ligne = trait(A, plus(D, fois(d, 18)), 'acc'); codes = arcCode(A, unite(moins(B, A)), d, 36) + arcCode(A, d, unite(moins(C, A)), 36); }
+  return figSVG('0 0 320 210', `<path class="trait" d="M${PT(A)}L${PT(B)}L${PT(C)}Z"/>${ligne}${codes}${[A, B, C].map(point).join('')}${etiq(A, 'A', -4, -15)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}`);
+}
+function figThales(tM, tN) {
+  const A = V2(150, 26), B = V2(34, 190), C = V2(292, 190), M = entre(A, B, tM), N = entre(A, C, tN), d = unite(moins(N, M));
+  return figSVG('0 0 320 212', `<path class="trait" d="M${PT(A)}L${PT(B)}L${PT(C)}Z"/>${trait(plus(M, fois(d, -22)), plus(N, fois(d, 22)), 'acc-plein')}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', 0, -14)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', -17, -13)}${etiq(N, 'N', 17, -13)}`);
+}
+function figPapillon() {
+  const A = V2(160, 122), B = V2(56, 198), C = V2(292, 198), k = .58, M = plus(A, fois(moins(A, B), k)), N = plus(A, fois(moins(A, C), k));
+  return figSVG('0 0 340 216', `${trait(M, B)}${trait(N, C)}${trait(B, C)}${trait(M, N, 'acc-plein')}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', 0, 20)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', 15, -6)}${etiq(N, 'N', -15, -6)}`);
+}
+const FIGURES = { hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon };
+
+/* ---------- Sons (synthétisés, aucun fichier) ---------- */
+const Son = (() => {
+  let ctx = null, sortie = null, geste = false;
+  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { geste = true; }, { capture: true, passive: true });
+  function ac() {
+    if (!S.son || !geste) return null;
+    try {
+      if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); sortie = ctx.createGain(); sortie.gain.value = .16; sortie.connect(ctx.destination); }
+      if (ctx.state === 'suspended') ctx.resume();
+      return ctx;
+    } catch (e) { return null; }
+  }
+  function note(f, t, d, type = 'triangle', g = .5, f2 = 0) {
+    const c = ac(); if (!c) return;
+    const t0 = c.currentTime + t, o = c.createOscillator(), v = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    v.gain.setValueAtTime(.0001, t0); v.gain.exponentialRampToValueAtTime(g, t0 + .015); v.gain.exponentialRampToValueAtTime(.0001, t0 + d);
+    o.connect(v); v.connect(sortie); o.start(t0); o.stop(t0 + d + .05);
+  }
+  const timbre = () => (S.univers === 'galaxie' ? 'sine' : 'triangle');
+  return {
+    clic() { note(S.univers === 'galaxie' ? 1320 : 740, 0, .06, 'square', .05); },
+    touche() { note(S.univers === 'galaxie' ? 1680 : 980, 0, .035, 'square', .025); },
+    bon() { const w = timbre(); note(659.25, 0, .2, w, .5); note(987.77, .09, .32, w, .45); },
+    faux() { note(196, 0, .34, 'sawtooth', .16, 110); note(146.8, .03, .36, 'square', .08, 98); },
+    refus() { note(260, 0, .12, 'square', .06); note(220, .1, .14, 'square', .05); },
+    tic() { note(1400, 0, .04, 'square', .04); },
+    depart() { if (S.univers === 'galaxie') note(140, 0, .9, 'sawtooth', .07, 520); else note(330, 0, .5, 'triangle', .2, 440); },
+    relique() { const w = timbre(); [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => note(f, i * .11, .55, w, .38)); note(1567.98, .5, 1, 'sine', .16); },
+    etape() { const w = timbre(); [523.25, 659.25, 783.99].forEach((f, i) => note(f, i * .1, .4, w, .32)); },
+    deverrou() { note(98, 0, 1.4, 'sine', .4, 196); [392, 523.25, 659.25, 783.99].forEach((f, i) => note(f, .45 + i * .14, .8, timbre(), .28)); },
+    tresor() { const w = timbre(); [392, 493.88, 587.33, 783.99, 987.77, 1174.66].forEach((f, i) => note(f, i * .12, .7, w, .3)); note(1567.98, .8, 1.6, 'sine', .18); note(196, 0, 2, 'sine', .25); }
+  };
+})();
+
+/* ---------- Particules ---------- */
+const FX = (() => {
+  const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], raf = 0, dpr = 1;
+  function taille() { dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; }
+  function boucle() {
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight);
+    parts = parts.filter(p => p.vie < p.max);
+    for (const p of parts) {
+      p.vie++; p.vx *= .985; p.vy = p.vy * .985 + p.g; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      cx.globalAlpha = Math.max(0, 1 - p.vie / p.max); cx.fillStyle = cx.strokeStyle = p.c;
+      if (p.forme === 'etincelle') { cx.lineWidth = 1.7; cx.beginPath(); cx.moveTo(p.x, p.y); cx.lineTo(p.x - p.vx * 2.6, p.y - p.vy * 2.6); cx.stroke(); }
+      else { cx.save(); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillRect(-p.t / 2, -p.t / 4, p.t, p.t / 2); cx.restore(); }
+    }
+    cx.globalAlpha = 1;
+    if (parts.length) raf = requestAnimationFrame(boucle); else { raf = 0; cx.clearRect(0, 0, innerWidth, innerHeight); }
+  }
+  function gerbe(x, y, o = {}) {
+    if (reduit()) return;
+    const n = o.n || 50, cols = o.couleurs || ['#F7DE8E', '#D9AE4E', '#FFF3C4', '#E8892B'];
+    for (let i = 0; i < n; i++) {
+      const a = o.cone ? -Math.PI / 2 + (Math.random() - .5) * o.cone : Math.random() * Math.PI * 2, v = (o.vitesse || 5) * (.35 + Math.random() * .9);
+      parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: o.gravite ?? .12, vie: 0, max: 45 + Math.random() * 45, c: hasard(cols), t: 2 + Math.random() * 4, r: Math.random() * 6.3, vr: (Math.random() - .5) * .3, forme: o.forme || 'paillette' });
+    }
+    if (!raf) raf = requestAnimationFrame(boucle);
+  }
+  return { taille, gerbe };
+})();
+function gerbeSur(el, o = {}) {
+  if (!el) return; const r = el.getBoundingClientRect();
+  const base = S.univers === 'galaxie' ? { couleurs: ['#FFB347', '#4FD1C5', '#FFE2B5', '#FFFFFF'], forme: 'etincelle', gravite: .03, vitesse: 7 } : {};
+  FX.gerbe(r.left + r.width / 2, r.top + r.height / 2, Object.assign(base, o));
+}
+
+/* ---------- Ciel étoilé (univers Galaxie) ---------- */
+const Ciel = (() => {
+  const cv = $('#ciel'), cx = cv.getContext('2d'); let etoiles = [], raf = 0, dpr = 1, dernier = 0;
+  function dessiner(t) {
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, innerWidth, innerHeight); const fixe = reduit();
+    for (const s of etoiles) { cx.globalAlpha = s.a * (fixe ? 1 : .6 + .4 * Math.sin(t / 1000 * s.f + s.p)); cx.fillStyle = s.c; cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill(); }
+    cx.globalAlpha = 1;
+  }
+  function taille() {
+    dpr = Math.min(2, window.devicePixelRatio || 1); const w = innerWidth, h = innerHeight; cv.width = w * dpr; cv.height = h * dpr;
+    const cols = ['#FFFFFF', '#FFF1D6', '#D6E4FF', '#FFD9EC'];
+    etoiles = Array.from({ length: Math.round(w * h / 4200) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.pow(Math.random(), 3) * 1.5 + .35, a: .35 + Math.random() * .65, f: .4 + Math.random() * 1.6, p: Math.random() * 6.3, c: hasard(cols) }));
+    dessiner(performance.now());
+  }
+  function boucle(t) { raf = requestAnimationFrame(boucle); if (t - dernier < 66) return; dernier = t; dessiner(t); }
+  return { taille, demarrer() { if (raf) return; if (reduit()) { dessiner(0); return; } raf = requestAnimationFrame(boucle); }, arreter() { cancelAnimationFrame(raf); raf = 0; } };
+})();
