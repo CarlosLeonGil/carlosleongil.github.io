@@ -88,7 +88,7 @@ const jouable = e => !!e && !e.bientot && Array.isArray(e.items) && e.items.leng
 const etapesJouables = m => m.etapes.filter(jouable);
 function itemsEtape(e) {
   return (e.items || []).filter(it => !it.gen || GEN[it.gen])
-    .map(it => (it.gen ? { gen: it.gen, poids: it.poids || 1, comp: it.gen, e } : { fixe: it, poids: it.poids || 1, comp: 'fixe:' + e.id, e }));
+    .map(it => (it.gen ? { gen: it.gen, poids: it.poids || 1, comp: it.gen, e, horsPlan: !!it.horsPlan } : { fixe: it, poids: it.poids || 1, comp: 'fixe:' + e.id, e, horsPlan: !!it.horsPlan }));
 }
 const compsEtape = e => [...new Set(itemsEtape(e).map(x => x.comp))];
 const GEN_ETAPE = {};
@@ -215,9 +215,25 @@ function figGraduee({ reperes, n, k }) {
   const g = Math.floor(k / n), alt = `Droite graduée. Nombres écrits : ${reperes.map(ecrit).join(' ; ')}. Il y a ${n} intervalles égaux entre deux nombres écrits. Le point A est ${k % n} graduation${k % n > 1 ? 's' : ''} après ${ecrit(reperes[g])}.`;
   return `<svg class="fig" viewBox="0 0 340 104" role="img" aria-label="${alt}">${s}<circle class="pt-acc" cx="${x(k)}" cy="${y}" r="5"/>${etiq(V2(x(k), y), 'A', 0, -26)}</svg>`;
 }
+/* Quadrillage : { formes: [{ p: sommets, c: place du repère, t: repère }], axe: { x } ou { y }, points: { nom: [x, y] } }, en carreaux. */
+function figQuadrillage({ formes, axe, points = {} }) {
+  const C = 20, M = 12, { w, h } = QUAD, W = w * C + 2 * M, H = h * C + 2 * M, X = v => M + v * C;
+  let s = ''; for (let i = 0; i <= w; i++) s += `M${X(i)} ${M}V${H - M}`; for (let j = 0; j <= h; j++) s += `M${M} ${X(j)}H${W - M}`;
+  s = `<path class="quad" d="${s}"/>`;
+  if (axe) s += axe.x !== undefined ? `<path class="acc" d="M${X(axe.x)} 2V${H - 2}"/><text class="halo" x="${X(axe.x) + 17}" y="${M + 11}">(d)</text>` : `<path class="acc" d="M2 ${X(axe.y)}H${W - 2}"/><text class="halo" x="${M + 15}" y="${X(axe.y) - 12}">(d)</text>`;
+  for (const f of formes) s += `<path class="forme${f.t === 'F' || f.t === '1' && formes.length === 2 ? ' depart' : ''}" d="M${f.p.map(([x, y]) => `${X(x)} ${X(y)}`).join('L')}Z"/><text class="repere" x="${f1(X(f.c[0]))}" y="${f1(X(f.c[1]))}">${f.t}</text>`;
+  for (const [nom, [x, y]] of Object.entries(points)) s += `${point(V2(X(x), X(y)))}<text class="halo" x="${X(x) + (x < w ? 10 : -10)}" y="${X(y) - 10}">${nom}</text>`;
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Figure de l’énoncé, sur quadrillage">${s}</svg>`;
+}
+/* Polygone régulier MNP… de centre O (pas de A, B, C, D : ce sont les lettres des propositions), parcouru dans le sens des aiguilles d'une montre, avec la flèche du sens de rotation. */
+function figPolygone({ n }) {
+  const O = V2(130, 118), S = Array.from({ length: n }, (_, i) => (i - (n % 2 ? 0 : .5)) * 2 * Math.PI / n - Math.PI / 2).map(a => V2(Math.cos(a), Math.sin(a)));
+  const P = S.map(u => plus(O, fois(u, 84))), a = V2(O.x + 34 * Math.cos(-2.3), O.y + 34 * Math.sin(-2.3)), b = V2(O.x + 34 * Math.cos(-.7), O.y + 34 * Math.sin(-.7));
+  return `<svg class="fig" viewBox="0 0 260 236" role="img" aria-label="Polygone régulier de centre O ; la flèche tourne dans le sens des aiguilles d’une montre"><path class="trait" d="M${P.map(PT).join('L')}Z"/>${P.map(point).join('')}${point(O)}<text x="${O.x}" y="${O.y + 17}">O</text>${S.map((u, i) => etiq(plus(O, fois(u, 101)), 'MNPQRSTU'[i], 0, 0)).join('')}<path class="code" d="M${PT(a)}A34 34 0 0 1 ${PT(b)}M${PT(b)}l-10 -1M${PT(b)}l.5 -10"/></svg>`;
+}
 /* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
 const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
-const FIGURES = { hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
+const FIGURES = { quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

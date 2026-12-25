@@ -39,7 +39,7 @@ function fabriquer(it) {
     if (q.type === 'expr') { q.rep = String(f.rep); q.forme = f.forme || 'libre'; q.repTex = f.repTex || apercuTex(q.rep); }
   }
   q.comp = it.comp; q.etape = it.e.id; q.monde = it.e.monde;
-  if (q.type === 'qcm') { q.ordre = melange(q.o.map((_, i) => i)); q.bonne = q.ordre.indexOf(0); }
+  if (q.type === 'qcm') { q.ordre = melange(q.o.map((_, i) => i)); if (q.trier) q.ordre.sort((i, j) => (q.o[i] < q.o[j] ? -1 : 1)); q.bonne = q.ordre.indexOf(0); }
   if (q.type === 'ordre') q.items = melange(q.items);
   return q;
 }
@@ -87,7 +87,7 @@ function tirerEpreuve() {
     if (slot.gens) items = slot.gens.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) }));
     else { const es = (slot.etapes || []).map(etape).filter(jouable); if (es.length) items = itemsEtape(hasard(es)); }
     if (!items.length && toutes.length) items = itemsEtape(hasard(toutes));
-    const q = tirerUn(items, ctx, .8); if (q) q.slot = slot.nom; return q;
+    const q = tirerUn(items.filter(it => !it.horsPlan), ctx, .8); if (q) q.slot = slot.nom; return q;
   }).filter(Boolean);
 }
 

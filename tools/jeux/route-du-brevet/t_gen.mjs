@@ -21,12 +21,28 @@ function tex(s, g, ou) {
   for (const m of s.matchAll(/\$([^$]+)\$/g)) { const sans = m[1].replace(/\\text\{[^}]*\}/g, ''); const mot = sans.match(/(?<![\\a-zA-Z])[a-z]{3,}/); if (mot) err(g, `${ou} : mot « ${mot[0]} » sans antislash dans « ${m[1]} »`); }
 }
 const canon = (rep, forme) => forme === 'decimal' ? txtQ(rep, 'dec') : txtQ(rep);
+/* Transformations : la bonne réponse est recalculée à partir du dessin seul, et doit être la seule possible. */
+const cle = pts => pts.map(p => p.join()).sort().join(' ');
+const tourne = { 'Une symétrie axiale': p => [[-p[0], p[1]], [p[0], -p[1]]], 'Une symétrie centrale': p => [[-p[0], -p[1]]], 'Une translation': p => [p], 'Une rotation d’un quart de tour': p => [[-p[1], p[0]], [p[1], -p[0]]] };
+const recale = pts => { const x = Math.min(...pts.map(p => p[0])), y = Math.min(...pts.map(p => p[1])); return cle(pts.map(p => [p[0] - x, p[1] - y])); };
+function verifieDessin(nom, o) {
+  const { formes, axe, points: P } = o.fig, F = formes[0].p;
+  for (const f of formes) if (f.p.some(([x, y]) => x < 0 || y < 0 || x > 15 || y > 11)) err(nom, 'forme hors du quadrillage', f);
+  let bonnes;
+  if (nom === 'tra.image') {
+    const t = axe ? ([x, y]) => (axe.x !== undefined ? [2 * axe.x - x, y] : [x, 2 * axe.y - y]) : P.O ? ([x, y]) => [2 * P.O[0] - x, 2 * P.O[1] - y] : ([x, y]) => [x + P.B[0] - P.A[0], y + P.B[1] - P.A[1]];
+    if ((axe ? /axe/ : P.O ? /centre/ : /translation/).test(o.q) === false) err(nom, 'énoncé et dessin différents', o.q);
+    bonnes = formes.slice(1).filter(f => cle(f.p) === cle(F.map(t))).map(f => 'Figure ' + f.t);
+  } else bonnes = Object.keys(tourne).filter(k => F.map(p => tourne[k](p)).reduce((a, ps) => a.map((l, i) => [...l, ps[i]]), tourne[k](F[0]).map(() => [])).some(l => recale(l) === recale(formes[1].p)));
+  if (bonnes.length !== 1 || bonnes[0] !== o.o[0]) err(nom, 'réponse contredite par le dessin', { bonnes, o: o.o });
+}
 for (const [nom, f] of Object.entries(GEN)) {
   for (let i = 0; i < N; i++) {
     R.alea = graine(i * 7919 + nom.length * 104729); let o;
     try { o = f(); } catch (e) { err(nom, 'exception ' + e.message); continue; }
     total++;
     tex(o.q, nom, 'q'); tex(o.e, nom, 'e');
+    if (o.fig && o.fig.nom === 'quadrillage') verifieDessin(nom, o);
     if (o.repTex) tex('$' + o.repTex + '$', nom, 'repTex');
     if (o.type === 'num') {
       if (!(o.rep instanceof Q)) { err(nom, 'rep non rationnel'); continue; }
@@ -58,7 +74,7 @@ for (const [nom, f] of Object.entries(GEN)) {
         const lus = d.reperes.map(t => evaluer(analyser(t))), pas = lus[1].moins(lus[0]);
         if (lus.some((v, j) => !v.egal(lus[0].plus(pas.fois(j))))) err(nom, 'droite graduée irrégulière', d);
         if (!lus[0].plus(pas.fois(d.k).div(d.n)).egal(o.rep)) err(nom, 'le point A n’est pas à l’abscisse attendue', d);
-      } else if (d !== 'thales') err(nom, 'figure inconnue', d);
+      } else if (!['thales', 'quadrillage', 'polygone'].includes(d.nom || d)) err(nom, 'figure inconnue', d);
     }
     if (o.controle) { try { const v = evaluer(analyser(o.controle)); if (!v.egal(o.rep)) err(nom, `contrôle ${o.controle} = ${txtQ(v)} ≠ ${txtQ(o.rep)}`); } catch (e) { err(nom, 'contrôle illisible ' + o.controle + ' ' + e.message); } }
   }

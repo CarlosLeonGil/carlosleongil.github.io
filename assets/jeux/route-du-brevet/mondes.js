@@ -13,6 +13,7 @@
                         forme : 'libre', 'entier', 'decimal', 'irreductible'
      Expression en x  : { type: 'expr', q, rep: 'x^2-9', forme, e }
                         forme : 'libre', 'reduite', 'factorisee'
+     horsPlan: true (facultatif) : jamais dans un brevet blanc ni dans l'épreuve finale
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
                         'thales', 'thales-np', 'papillon'
 
@@ -427,7 +428,31 @@ const MONDES = [
         ]
       },
       { id: 'trigonometrie', titre: 'Trigonométrie', niveau: '3e', glyphe: 'trigo', bientot: true, lieux: { archipel: { nom: 'Île des Angles' }, galaxie: { nom: 'Trigona', planete: 'glace' } } },
-      { id: 'transformations', titre: 'Transformations', niveau: '3e', glyphe: 'transformations', bientot: true, lieux: { archipel: { nom: 'Île des Reflets' }, galaxie: { nom: 'Symétra', planete: 'anneaux' } } }
+      { id: 'transformations', titre: 'Transformations', niveau: '3e', glyphe: 'transformations',
+        lieux: {
+          archipel: { nom: 'Île des Reflets', recit: 'Le lagon renvoie chaque palmier, chaque voile, chaque étoile. Mais certaines images ne sont pas des reflets : elles ont glissé, ou tourné. À toi de les démasquer.' },
+          galaxie: { nom: 'Symétra', planete: 'anneaux', recit: 'Les satellites de Symétra tournent, glissent et se répondent comme dans un miroir. Retrouve qui est l’image de qui.' }
+        },
+        items: [
+          { gen: 'tra.image', poids: 4 }, { gen: 'tra.reconnaitre', poids: 2 }, { gen: 'tra.coordonnees' }, { gen: 'tra.mesure' }, { gen: 'tra.rotation', poids: 2 },
+          { gen: 'tra.homothetie', horsPlan: true },
+          { q: L`$A$ et $B$ sont deux points distincts, symétriques par rapport au point $O$. Laquelle de ces affirmations est vraie ?`,
+            o: [L`$O$ est le milieu de $[AB]$.`, L`$A$ est le milieu de $[OB]$.`, L`$OA = 2 \times OB$`, L`Le triangle $OAB$ est rectangle en $O$.`],
+            e: L`Par une symétrie de centre $O$, $O$ est le milieu du segment qui joint un point à son image.` },
+          { q: L`$A$ et $B$ sont deux points distincts, symétriques par rapport à la droite $(d)$. Que représente $(d)$ pour le segment $[AB]$ ?`,
+            o: ['Sa médiatrice', 'Une droite parallèle à ce segment', 'Une médiane', 'Une droite passant par une de ses extrémités'],
+            e: L`La droite $(d)$ coupe $[AB]$ en son milieu et à angle droit : c'est sa médiatrice.` },
+          { q: 'Laquelle de ces figures a toujours un centre de symétrie ?',
+            o: ['Un parallélogramme', 'Un triangle équilatéral', 'Un trapèze isocèle', 'Un triangle isocèle'],
+            e: 'Les diagonales d’un parallélogramme se coupent en leur milieu : ce point est son centre de symétrie. Un triangle n’en a jamais, même équilatéral.' },
+          { q: 'Combien d’axes de symétrie possède un rectangle qui n’est pas un carré ?', o: ['2', '4', '1', '0'],
+            e: 'Il en a deux : les médiatrices de ses côtés. Ses diagonales ne sont pas des axes de symétrie ; elles le sont seulement pour un carré ou un losange.' },
+          { type: 'vf', q: 'Par une symétrie centrale, l’image d’une droite est toujours une droite qui lui est parallèle.', rep: true, e: 'Vrai : c’est une propriété de la symétrie centrale. Si la droite passe par le centre, elle est sa propre image.' },
+          { type: 'vf', q: L`La translation qui transforme $A$ en $B$ transforme $C$ en $D$. Si $A$, $B$ et $C$ ne sont pas alignés, alors $ABCD$ est un parallélogramme.`, rep: false,
+            e: L`Faux : c'est $ABDC$ qui est un parallélogramme. $[AB]$ et $[CD]$ sont parallèles, de même longueur et parcourus dans le même sens : $D$ est donc relié à $B$, et non à $A$.` },
+          { type: 'vf', horsPlan: true, q: L`Par une homothétie de rapport $3$, l'aire d'une figure est multipliée par 3.`, rep: false, e: L`Faux : les longueurs sont multipliées par 3, donc l'aire est multipliée par $3^2 = 9$.` }
+        ]
+      }
     ]
   }
 ];
@@ -444,7 +469,7 @@ const PLAN_BREVET = [
   { nom: 'Nombres relatifs', etapes: ['relatifs'] },
   { nom: 'Équation', gens: ['eq.lineaire', 'eq.probleme'] },
   { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'lit.traduire', 'pc.expression'] },
-  { nom: 'Géométrie', etapes: ['pythagore', 'droites', 'agrandissements'] },
+  { nom: 'Géométrie', etapes: ['pythagore', 'droites', 'agrandissements', 'transformations'] },
   { nom: 'Thalès', etapes: ['thales'] },
   { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'statistiques', 'probabilites'] }
 ];
