@@ -13,6 +13,8 @@ for (const [env, p] of [['production', port + 1], ['essais', port]]) {
   const dossier = path.join(tmp, env);
   execFileSync('hugo', ['--quiet', '--minify', '--environment', env, '--baseURL', `http://localhost:${p}/`, '--destination', dossier], { cwd: racine, stdio: 'inherit' });
   http.createServer((req, res) => {
+    // Demandé d'office par le navigateur sur l'adresse courte, dont la page de redirection ne déclare pas d'icône.
+    if (req.url === '/favicon.ico') { res.writeHead(204); return res.end(); }
     let f = path.join(dossier, path.normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)));
     if (f.endsWith(path.sep)) f = path.join(f, 'index.html');
     fs.readFile(f, (e, corps) => { res.writeHead(e ? 404 : 200, { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream' }); res.end(e ? '' : corps); });
