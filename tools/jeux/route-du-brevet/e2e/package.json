@@ -1,0 +1,12 @@
+{
+  "name": "route-du-brevet-e2e",
+  "private": true,
+  "type": "module",
+  "description": "Campagne de bout en bout de La Route du Brevet (Playwright), versions figées par package-lock.json. Voir README, « Jeux ».",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

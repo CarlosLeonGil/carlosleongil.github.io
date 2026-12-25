@@ -16,3 +16,7 @@ __pycache__/
 
 # Node (outils de tools/)
 node_modules/
+
+# Playwright (tools/jeux/)
+test-results/
+playwright-report/

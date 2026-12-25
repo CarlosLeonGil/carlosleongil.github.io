@@ -67,27 +67,15 @@ const fmt = s => String(s).split(/(\$[^$]+\$)/g).map((p, i, t) => (i % 2 ? tex(p
 const brut = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\$([^$]+)\$/g, (m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 
 /* ---------- État et sauvegarde ---------- */
-const ETAT0 = () => ({
-  univers: 'archipel', nom: '', son: true, chrono: false, confort: false, tiers: false, clavierAppareil: false,
-  etapes: {}, mondes: {}, comp: {},
-  finale: { essais: 0, meilleure: 0, faite: false, annoncee: false, date: 0 },
-  blancs: [], jour: { date: '', bonnes: 0, n: 0 }, serie: { n: 0, dernier: '' },
-  position: 'depart', positions: {}, vue: 'route', vu: false
-});
+/* Forme et contrôle de la sauvegarde : etat.js. */
 function charger() {
-  try {
-    const s = JSON.parse(localStorage.getItem(CLE));
-    if (s && typeof s === 'object') {
-      const e = Object.assign(ETAT0(), s), z = ETAT0();
-      for (const k of ['finale', 'jour', 'serie']) e[k] = Object.assign(z[k], s[k] || {});
-      if (!UNIVERS[e.univers]) e.univers = 'archipel';
-      return e;
-    }
-  } catch (e) { /* stockage indisponible */ }
-  return ETAT0();
+  let brut = null;
+  try { brut = JSON.parse(localStorage.getItem(CLE)); } catch (e) { /* stockage indisponible ou sauvegarde illisible */ }
+  return validerEtat(brut, { univers: Object.keys(UNIVERS), mondes: MONDES.map(m => m.id) });
 }
 let S = charger();
 function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* navigation privée */ } }
+function oublier() { try { localStorage.removeItem(CLE); } catch (e) { /* navigation privée */ } }
 const U = () => UNIVERS[S.univers];
 
 /* ---------- Mondes, étapes, compétences ---------- */
