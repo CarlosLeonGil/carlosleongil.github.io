@@ -31,7 +31,10 @@ export const partie = (page, gens, mode) => page.evaluate(([g, m]) => window.__r
 const solution = page => page.evaluate(() => window.__route.solution());
 /* Un lieu de la carte, au clavier : son centre peut être recouvert par une étiquette voisine. */
 export async function lieu(page, id, action) {
-  await page.locator(`#carte .lieu[data-id="${id}"]`).press('Enter');
+  const l = page.locator(`#carte .lieu[data-id="${id}"]`);
+  // Après un changement de carte, le jeu place lui-même le focus (60 ms plus tard) : il peut passer entre le
+  // ciblage et la touche Entrée. On recommence alors, comme le ferait un élève.
+  await expect(async () => { await l.press('Enter'); await expect(l).toHaveClass(/choisi/, { timeout: 500 }); }).toPass();
   await page.locator(`#fiche [data-act="${action}"]`).click();
 }
 

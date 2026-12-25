@@ -1,4 +1,4 @@
-import { test, expect, ouvrir, demarrer, partie, modale, taper } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, lieu, partie, modale, taper } from './aides.mjs';
 
 test('liens directs', async ({ page }) => {
   await ouvrir(page, { query: '?etape=thales&univers=galaxie' });
@@ -45,9 +45,9 @@ test.describe('avec les animations', () => {
   test.use({ contextOptions: { reducedMotion: 'no-preference' } });
   test('le trajet sur la carte mène à la question', async ({ page }) => {
     await ouvrir(page); await demarrer(page);
-    await page.locator('#carte .lieu[data-id="litteral"]').press('Enter'); await page.locator('#fiche [data-act="explorer"]').click();
+    await lieu(page, 'litteral', 'explorer');
     await expect(page.locator('#carte')).toHaveAttribute('data-vue', 'litteral');
-    await page.locator('#carte .lieu[data-id="expressions"]').press('Enter'); await page.locator('#fiche [data-act="etape"]').click();
+    await lieu(page, 'expressions', 'etape');
     await expect(page.locator('#ecran-quiz')).toHaveClass(/actif/);
   });
 });
