@@ -217,7 +217,7 @@ const Son = (() => {
     if (!S.son || !geste) return null;
     try {
       if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); sortie = ctx.createGain(); sortie.gain.value = .16; sortie.connect(ctx.destination); }
-      if (ctx.state === 'suspended') ctx.resume();
+      if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => { /* page quittée avant le premier son */ });
       return ctx;
     } catch (e) { return null; }
   }

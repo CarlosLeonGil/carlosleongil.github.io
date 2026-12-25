@@ -40,8 +40,10 @@ test('au clavier physique : lettre, saisie, Entrée', async ({ page }) => {
   await ouvrir(page); await partie(page, ['ari.premier', 'lit.reduire']);
   await page.keyboard.press('abcd'[await page.evaluate(() => window.__route.solution().k)]);
   await expect(page.locator('#q-retour')).toHaveClass(/bon/);
-  await expect(page.locator('#b-suivant')).toBeFocused();
+  // Pas toBeFocused : sous WebKit sans écran, la fenêtre elle-même n'a pas toujours le focus.
+  await expect.poll(() => page.evaluate(() => document.activeElement.id)).toBe('b-suivant');
   await page.keyboard.press('Enter');
+  await expect(page.locator('#q-num')).toContainText('2 sur 2');
   await page.locator('#s-champ').focus();
   await page.keyboard.type(await page.evaluate(() => window.__route.solution().t)); await page.keyboard.press('Enter');
   await expect(page.locator('#q-retour')).toHaveClass(/bon/);
