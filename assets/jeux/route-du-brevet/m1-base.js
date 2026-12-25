@@ -253,7 +253,7 @@ function placeNom(pts, tous, demi, gauche, W, H) {
 function figRepere({ x: X, y: Y, courbes = [], points = {} }) {
   const W = 340, croise = X.min < 0, crans = (A, base) => Array.from({ length: Math.round((A.max - A.min) / A.pas) + 1 }, (_, i) => +(A.min + i * A.pas).toFixed(6)).filter(v => Math.round((v - base) / A.pas) % A.ecrit === 0);
   const x0 = croise ? 0 : X.min, gx = crans(X, x0), gy = crans(Y, 0), nx = Math.round((X.max - X.min) / X.pas), ny = Math.round((Y.max - Y.min) / Y.pas);
-  const G = croise ? 12 : 13 + 8.5 * Math.max(...gy.map(v => nbFr(v).length)), haut = Y.titre ? 38 : 18, bas = X.titre ? 48 : croise ? 12 : 28, c = (W - G - 20) / nx, k = croise ? c : Math.min(c, 190 / ny);
+  const G = croise ? 12 : 13 + 8.5 * Math.max(...gy.map(v => nbFr(v).length)), haut = Y.titre ? 38 : 18, bas = X.titre ? 48 : !croise ? 28 : Object.values(points).some(p => p[1] === Y.min) ? 26 : 12, c = (W - G - 20) / nx, k = croise ? c : Math.min(c, 190 / ny);
   const P = ([x, y]) => V2(G + (x - X.min) / X.pas * c, haut + (Y.max - y) / Y.pas * k), A = P([X.min, Y.min]), B = P([X.max, Y.max]), O = P([x0, 0]), H = f1(A.y + bas);
   let s = ''; for (let i = 0; i <= nx; i++) s += `M${f1(A.x + i * c)} ${f1(B.y)}V${f1(A.y)}`; for (let j = 0; j <= ny; j++) s += `M${f1(A.x)} ${f1(B.y + j * k)}H${f1(B.x)}`;
   s = `<path class="quad" d="${s}"/><path class="axe" d="M${f1(A.x)} ${f1(O.y)}H${f1(B.x + 13)}m-7 -4l7 4l-7 4M${f1(O.x)} ${f1(A.y)}V${f1(B.y - 13)}m-4 7l4 -7l4 7"/>`;

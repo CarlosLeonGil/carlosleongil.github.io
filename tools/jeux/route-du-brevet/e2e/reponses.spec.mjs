@@ -32,14 +32,20 @@ const LECTURE = ['coordonnees', 'placer', 'image', 'antecedent', 'droite', 'croi
 for (const univers of ['archipel', 'galaxie']) test(`lecture graphique : figures complètes, dans la carte et décrites (${univers})`, async ({ page }) => {
   await ouvrir(page, { query: `?univers=${univers}` });
   for (const g of LECTURE) {
-    await partie(page, [g]);
-    const fig = page.locator('#q-fig svg');
-    await expect(fig).toHaveAccessibleName(/^(Graphique|Quatre graphiques|Diagramme)/);
-    const bilan = await fig.evaluate(svg => {
-      const cadre = svg.getBoundingClientRect(), carte = document.querySelector('#q-corps').getBoundingClientRect(), dehors = [...svg.querySelectorAll('text, .courbe, .axe')].map(t => [t.textContent || t.getAttribute('class'), t.getBoundingClientRect()]).filter(([, r]) => r.left < cadre.left - 3 || r.right > cadre.right + 3 || r.top < cadre.top - 3 || r.bottom > cadre.bottom + 3).map(([n]) => n);
-      return { dehors, invalide: /NaN|undefined|Infinity/.test(svg.outerHTML), deborde: cadre.left < carte.left - 1 || cadre.right > carte.right + 1 };
-    });
-    expect(bilan, g).toEqual({ dehors: [], invalide: false, deborde: false });
+    // Vingt-cinq tirages par famille : une étiquette ne doit sortir du cadre pour aucune position des points.
+    const defauts = await page.evaluate(g => {
+      const vus = new Set(), carre = e => e.getBoundingClientRect();
+      for (let i = 0; i < 25; i++) {
+        window.__route.essai([g]);
+        const svg = document.querySelector('#q-fig svg'), cadre = carre(svg), carte = carre(document.querySelector('#q-corps')), nom = svg.getAttribute('aria-label');
+        for (const t of svg.querySelectorAll('text, .courbe, .axe')) { const r = carre(t); if (r.left < cadre.left - 3 || r.right > cadre.right + 3 || r.top < cadre.top - 3 || r.bottom > cadre.bottom + 3) vus.add(`hors du cadre : ${t.textContent || t.getAttribute('class')} (${nom})`); }
+        if (/NaN|undefined|Infinity/.test(svg.outerHTML)) vus.add(`valeur invalide (${nom})`);
+        if (cadre.left < carte.left - 1 || cadre.right > carte.right + 1) vus.add(`plus large que la carte (${nom})`);
+      }
+      return [...vus];
+    }, g);
+    expect(defauts, g).toEqual([]);
+    await expect(page.locator('#q-fig svg')).toHaveAccessibleName(/^(Graphique|Quatre graphiques|Diagramme)/);
     await repondre(page, false);
   }
 });
