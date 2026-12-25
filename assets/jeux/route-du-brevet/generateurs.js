@@ -7,6 +7,8 @@
              'gabarit' (cases à remplir, ex. écriture scientifique)
      q     : énoncé (LaTeX entre $…$)      e : explication
      rep   : réponse attendue               forme : forme exigée
+     fig   : (facultatif) figure, par son nom ou { nom, …données } (FIGURES, m1-base.js)
+     trier : (facultatif) propositions d'un QCM dans l'ordre alphabétique, sans mélange
      controle : (facultatif) calcul ASCII recalculé par les tests
    Les nombres sont choisis pour que tout se fasse sans calculatrice.
    ===================================================================== */
@@ -57,6 +59,61 @@ const premierAvec = b => { let a; do { a = R.ent(1, b - 1); } while (pgcdN(a, b)
 /* Numérateur au moins égal à 2, pour « les 3/4 de » (jamais « les 1/4 de »). */
 const plusieurs = b => { let a; do { a = premierAvec(b); } while (a === 1); return a; };
 const NOMS = [['A', 'B', 'C'], ['E', 'F', 'G'], ['R', 'S', 'T'], ['K', 'L', 'M']];
+/* ---------- Figures sur quadrillage (transformations) ----------
+   Une forme est une liste de sommets à coordonnées entières (y vers le bas) et un point c où écrire son
+   repère. Aucune n'a de symétrie : ses images par les différentes transformations ne se confondent jamais. */
+const FORMES = [
+  { p: [[0, 0], [1, 0], [1, 2], [2, 2], [2, 3], [0, 3]], c: [.5, 1.5] },
+  { p: [[0, 0], [2, 0], [2, 2], [1, 2], [1, 3], [0, 3]], c: [1, 1] },
+  { p: [[0, 0], [1, 0], [2, 3], [0, 3]], c: [.75, 1.9] }
+];
+const QUAD = { w: 15, h: 11 };
+const appliquer = (f, t) => ({ p: f.p.map(t), c: t(f.c) });
+const glisser = (f, dx, dy) => appliquer(f, ([x, y]) => [x + dx, y + dy]);
+const cadre = f => { const x = f.p.map(s => s[0]), y = f.p.map(s => s[1]); return [Math.min(...x), Math.min(...y), Math.max(...x), Math.max(...y)]; };
+const dansQuad = f => { const [a, b, c, d] = cadre(f); return a >= 0 && b >= 0 && c <= QUAD.w && d <= QUAD.h; };
+/* Au moins m carreaux d'écart entre deux cadres [x1, y1, x2, y2]. */
+const separes = (a, b, m = 1) => a[2] + m <= b[0] || b[2] + m <= a[0] || a[3] + m <= b[1] || b[3] + m <= a[1];
+const poser = f => { const [a, b, c, d] = cadre(f); return glisser(f, R.ent(0, QUAD.w - (c - a)) - a, R.ent(0, QUAD.h - (d - b)) - b); };
+const RETOURNER = { v: ([x, y]) => [-x, y], h: ([x, y]) => [x, -y], demi: ([x, y]) => [-x, -y], quart: ([x, y]) => [-y, x], rien: s => s };
+/* Une transformation au hasard : t (sur les points), ce qu'on en dessine, et la place prise par ce dessin. */
+function transfo(type) {
+  if (type === 'axiale') {
+    const v = R.vrai(.6), m = v ? R.ent(5, 10) : R.ent(4, 7);
+    return { type, dessin: { axe: v ? { x: m } : { y: m } }, zones: [v ? [m, 0, m, QUAD.h] : [0, m, QUAD.w, m]], sens: v ? 'v' : 'h', t: v ? ([x, y]) => [2 * m - x, y] : ([x, y]) => [x, 2 * m - y] };
+  }
+  if (type === 'centrale') {
+    const x0 = R.ent(4, 11), y0 = R.ent(3, 8);
+    return { type, dessin: { points: { O: [x0, y0] } }, zones: [[x0, y0 - 1, x0, y0]], sens: 'demi', t: ([x, y]) => [2 * x0 - x, 2 * y0 - y] };
+  }
+  if (type === 'quart') {
+    const x0 = R.ent(4, 11), y0 = R.ent(3, 8);
+    return { type, dessin: {}, zones: [], sens: 'quart', t: ([x, y]) => [x0 - (y - y0), y0 + (x - x0)] };
+  }
+  const dx = R.nz(-8, 8), dy = R.nz(-5, 5), a = [R.ent(0, QUAD.w), R.ent(1, QUAD.h)], b = [a[0] + dx, a[1] + dy];
+  return { type: 'translation', dx, dy, dessin: { points: { A: a, B: b } }, zones: [a, b].map(([x, y]) => [x, y - 1, x, y]), sens: 'rien', t: ([x, y]) => [x + dx, y + dy], ok: b[0] >= 0 && b[0] <= QUAD.w && b[1] >= 1 && b[1] <= QUAD.h };
+}
+/* Place une forme, son image et n leurres (copies à la même taille), sans chevauchement. */
+function scene(type, n) {
+  for (;;) {
+    let f = R.choix(FORMES); for (const k of ['v', 'h', 'quart']) if (R.vrai()) f = appliquer(f, RETOURNER[k]);
+    const T = transfo(type); if (T.ok === false) continue;
+    const depart = poser(f), image = appliquer(depart, T.t), prises = T.zones.concat([cadre(depart)]);
+    const libre = g => dansQuad(g) && prises.every(z => separes(z, cadre(g)));
+    if (!T.zones.every(z => separes(z, cadre(depart))) || !libre(image)) continue;
+    prises.push(cadre(image));
+    /* Premier leurre : bien orienté, mais au mauvais endroit. Les autres : une autre orientation. */
+    const autres = R.melange(['v', 'h', 'demi', 'rien'].filter(k => k !== T.sens)), leurres = [];
+    for (const k of [T.sens, ...autres].slice(0, n)) for (let e = 0; e < 40; e++) {
+      const g = poser(appliquer(f, RETOURNER[k])); if (!libre(g)) continue;
+      leurres.push(g); prises.push(cadre(g)); break;
+    }
+    if (leurres.length === n) return { T, depart, image, leurres };
+  }
+}
+const carreaux = (n, s) => `${Math.abs(n)} carreau${Math.abs(n) > 1 ? 'x' : ''} ${s}`;
+const trajet = (dx, dy) => `${carreaux(dx, dx > 0 ? 'vers la droite' : 'vers la gauche')} et ${carreaux(dy, dy > 0 ? 'vers le bas' : 'vers le haut')}`;
+
 const TRIPLETS = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17], [12, 16, 20], [7, 24, 25], [10, 24, 26]];
 
 const GEN = {
@@ -433,6 +490,64 @@ const GEN = {
     const a = R.choix([4, 5, 6, 8, 10, 12]), k = Q.lire(R.choix(['2', '3', '0.5', '1.5', '2.5', '0.25'])), b = k.fois(a);
     if (!b.entier && !decimales(b)) return GEN['agr.rapport']();
     return { type: 'num', rep: k, forme: 'libre', q: L`Un segment de $${a}$ cm mesure $${tq(b)}$ cm sur une figure ${k.cmp(1) > 0 ? 'agrandie' : 'réduite'}. Quel est le rapport $k$ de ${k.cmp(1) > 0 ? "l'agrandissement" : 'la réduction'} ?`, e: L`$k = \dfrac{\text{longueur sur la nouvelle figure}}{\text{longueur d'origine}} = \dfrac{${tq(b)}}{${a}} = ${tq(k)}$.` };
+  },
+  'tra.image'() {
+    const type = R.choix(['axiale', 'centrale', 'translation']), { T, depart, image, leurres } = scene(type, 3);
+    const nums = R.melange([1, 2, 3, 4]), formes = [{ ...depart, t: 'F' }, ...[image, ...leurres].map((f, i) => ({ ...f, t: String(nums[i]) }))];
+    const par = { axiale: L`la symétrie d'axe $(d)$`, centrale: L`la symétrie de centre $O$`, translation: L`la translation qui transforme $A$ en $B$` }[type];
+    const e = {
+      axiale: L`Chaque point et son image sont à la même distance de $(d)$, de part et d'autre : la figure se retourne comme dans un miroir. L'image de la figure F est la figure ${nums[0]}.`,
+      centrale: L`$O$ est le milieu du segment qui joint chaque point à son image : la figure fait un demi-tour autour de $O$. L'image de la figure F est la figure ${nums[0]}.`,
+      translation: type === 'translation' ? L`Pour aller de $A$ à $B$, on avance de ${trajet(T.dx, T.dy)}. Tous les points de la figure F font ce même trajet, sans tourner : on arrive sur la figure ${nums[0]}.` : ''
+    }[type];
+    return { type: 'qcm', trier: true, fig: { nom: 'quadrillage', formes, ...T.dessin }, q: `Quelle figure est l'image de la figure F par ${par} ?`, o: nums.map(k => `Figure ${k}`), e };
+  },
+  'tra.reconnaitre'() {
+    const type = R.choix(['axiale', 'centrale', 'translation', 'quart']), { depart, image } = scene(type, 0);
+    const NOM = { axiale: 'Une symétrie axiale', centrale: 'Une symétrie centrale', translation: 'Une translation', quart: 'Une rotation d’un quart de tour' };
+    const e = {
+      axiale: 'La figure est retournée, comme dans un miroir : on ne peut pas la superposer en la faisant glisser ou tourner. C’est une symétrie axiale.',
+      centrale: 'La figure a fait un demi-tour, sans être retournée comme dans un miroir : c’est une symétrie centrale.',
+      translation: 'La figure a glissé sans tourner ni se retourner : c’est une translation.',
+      quart: 'La figure a tourné d’un quart de tour (90°), sans être retournée comme dans un miroir : c’est une rotation.'
+    }[type];
+    return { type: 'qcm', fig: { nom: 'quadrillage', formes: [{ ...depart, t: '1' }, { ...image, t: '2' }] }, q: 'Quelle transformation permet de passer de la figure 1 à la figure 2 ?', o: [NOM[type], ...Object.keys(NOM).filter(k => k !== type).map(k => NOM[k])], e };
+  },
+  'tra.coordonnees'() {
+    let a, b; do { a = R.nz(-7, 7); b = R.nz(-7, 7); } while (Math.abs(a) === Math.abs(b));
+    const C = (x, y) => L`$(${x}\,;\,${y})$`, cas = R.choix(['x', 'y', 'O']);
+    const par = { x: "par rapport à l'axe des abscisses", y: "par rapport à l'axe des ordonnées", O: L`par rapport à l'origine $O$` }[cas];
+    const s = { x: [a, -b], y: [-a, b], O: [-a, -b] }, e = {
+      x: "le point passe de l'autre côté de l'axe des abscisses : l'abscisse ne change pas et l'ordonnée est remplacée par son opposé",
+      y: "le point passe de l'autre côté de l'axe des ordonnées : l'ordonnée ne change pas et l'abscisse est remplacée par son opposé",
+      O: "l'origine est le milieu du segment formé par le point et son image : les deux coordonnées sont remplacées par leurs opposés"
+    }[cas];
+    return { type: 'qcm', q: L`Dans un repère orthogonal, $M$ a pour coordonnées ${C(a, b)}. Quelles sont les coordonnées de son symétrique ${par} ?`, o: [C(...s[cas]), ...Object.keys(s).filter(k => k !== cas).map(k => C(...s[k])), C(b, a)], e: `Ici, ${e}. On obtient ${C(...s[cas])}.` };
+  },
+  'tra.mesure'() {
+    const [X, Y, Z] = R.choix(NOMS), t = R.choix(['une symétrie axiale', 'une symétrie centrale', 'une translation', 'une rotation']), quoi = R.choix(['longueur', 'angle', 'aire']);
+    const c = R.ent(3, 9), g = c + R.ent(1, 4), an = R.ent(5, 17) * 5, aire = R.ent(4, 24);
+    const debut = L`Le triangle $${X}'${Y}'${Z}'$ est l'image du triangle $${X}${Y}${Z}$ par ${t}.`, Garde = m => `${t.charAt(0).toUpperCase() + t.slice(1)} conserve ${m}`;
+    if (quoi === 'longueur') return { type: 'num', rep: new Q(c), forme: 'libre', unite: 'cm', q: L`${debut} On sait que $${X}${Y} = ${c}$ cm et $${X}${Z} = ${g}$ cm. Combien mesure $[${X}'${Y}']$ ?`, e: L`${Garde('les longueurs')} : $${X}'${Y}' = ${X}${Y} = ${c}$ cm.` };
+    if (quoi === 'angle') return { type: 'num', rep: new Q(an), forme: 'libre', q: L`${debut} L'angle $\widehat{${X}${Y}${Z}}$ mesure $${an}$°. Combien de degrés mesure l'angle $\widehat{${X}'${Y}'${Z}'}$ ?`, e: L`${Garde('les angles')} : $\widehat{${X}'${Y}'${Z}'}$ mesure aussi $${an}$°.` };
+    return { type: 'num', rep: new Q(aire), forme: 'libre', unite: 'cm²', q: L`${debut} L'aire du triangle $${X}${Y}${Z}$ est $${aire}$ cm². Quelle est l'aire du triangle $${X}'${Y}'${Z}'$ ?`, e: L`${Garde('les aires')} : les deux triangles sont superposables, et l'aire est encore $${aire}$ cm².` };
+  },
+  'tra.rotation'() {
+    const n = R.choix([4, 5, 6, 8]), S = 'MNPQRSTU'.slice(0, n).split(''), pas = 360 / n;
+    const nom = { 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 8: 'un octogone régulier' }[n], fig = { nom: 'polygone', n };
+    const debut = L`$${S.join('')}$ est ${nom} de centre $O$.`, part = L`Les côtés sont tous égaux : ils partagent le tour complet autour de $O$ en ${n} angles de $360 \div ${n} = ${pas}$ degrés.`;
+    if (R.vrai()) {
+      const k = R.ent(1, Math.floor((n - 1) / 2)), rep = k * pas;
+      return { type: 'num', fig, rep: new Q(rep), forme: 'libre', q: L`${debut} Une rotation de centre $O$, dans le sens de la flèche, transforme $M$ en $${S[k]}$. Combien de degrés mesure son angle ?`, e: k === 1 ? L`${part} De $M$ à $${S[k]}$, il y en a un seul : l'angle mesure $${rep}$ degrés.` : L`${part} De $M$ à $${S[k]}$, il y en a ${k} : $${k} \times ${pas} = ${rep}$ degrés.` };
+    }
+    const k = R.ent(1, n > 4 ? 2 : 1), i = R.ent(1, n - 1), im = S[(i + k) % n], o = [im, ...R.melange(S.filter(x => x !== im)).slice(0, 3)];
+    return { type: 'qcm', trier: true, fig, q: L`${debut} La rotation de centre $O$ et d'angle ${k * pas}°, dans le sens de la flèche, transforme $${S[i]}$ en quel point ?`, o: o.map(x => `$${x}$`), e: L`${part} Une rotation de ${k * pas}° fait donc avancer ${k > 1 ? `de ${k} sommets` : "d'un sommet"} dans le sens de la flèche : l'image de $${S[i]}$ est $${im}$.` };
+  },
+  'tra.homothetie'() {
+    const k = Q.lire(R.choix(['2', '3', '4', '0.5', '-2', '-3', '-0.5'])), m = k.abs(), c = m.entier ? R.ent(2, 9) : 2 * R.ent(2, 9), rep = m.fois(c), aire = R.vrai(.35), [X, Y] = R.choix(NOMS);
+    const neg = k.negatif ? L` (la longueur est toujours positive : le signe du rapport indique seulement que la figure passe de l'autre côté du centre)` : '';
+    if (aire) { const A = R.choix([4, 8, 12, 20]), k2 = k.fois(k), r = k2.fois(A); return { type: 'num', rep: r, forme: 'libre', unite: 'cm²', q: L`Une figure a une aire de $${A}$ cm². Quelle est l'aire de son image par une homothétie de rapport $${tq(k)}$ ?`, e: L`Les aires sont multipliées par le carré du rapport, $${Pa(k)}^2 = ${tq(k2)}$, ce qui donne $${A} \times ${tq(k2)} = ${tq(r)}$ cm².` }; }
+    return { type: 'num', rep, forme: 'libre', unite: 'cm', q: L`Une homothétie de rapport $${tq(k)}$ transforme $[${X}${Y}]$ en $[${X}'${Y}']$. On sait que $${X}${Y} = ${c}$ cm. Calcule $${X}'${Y}'$.`, e: L`Les longueurs sont multipliées par $${tq(m)}$${neg}, ce qui donne $${X}'${Y}' = ${c} \times ${tq(m)} = ${tq(rep)}$ cm.` };
   }
 };
 
@@ -455,5 +570,7 @@ const NOMS_GEN = {
   'pro.urne': 'Probabilités : tirage dans une urne', 'pro.de': 'Probabilités : lancer de dé', 'pro.contraire': 'Événement contraire',
   'pyth.hyp': "Pythagore : calculer l'hypoténuse", 'pyth.cote': "Pythagore : calculer un côté de l'angle droit", 'pyth.reciproque': 'Réciproque de Pythagore',
   'thales.longueur': 'Thalès : calculer une longueur', 'thales.cote': "Thalès : calculer la longueur d'un côté", 'agr.mesure': 'Agrandir ou réduire : longueurs, aires, volumes',
-  'agr.rapport': "Rapport d'agrandissement ou de réduction"
+  'agr.rapport': "Rapport d'agrandissement ou de réduction",
+  'tra.image': "Image d'une figure : symétries, translation", 'tra.reconnaitre': 'Reconnaître une transformation', 'tra.coordonnees': 'Symétries dans un repère',
+  'tra.mesure': 'Ce que les transformations conservent', 'tra.rotation': 'Rotations', 'tra.homothetie': 'Homothéties'
 };

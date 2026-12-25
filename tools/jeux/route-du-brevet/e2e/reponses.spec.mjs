@@ -1,7 +1,7 @@
 import { test, expect, ouvrir, demarrer, partie, repondre, epreuve, taper } from './aides.mjs';
 
-// Un générateur par type de réponse : nombre, expression, décomposition, cases, rangement, choix, vrai ou faux.
-const TYPES = ['thales.longueur', 'lit.double', 'ari.decomp', 'pui.sci', 'frac.ordre', 'ari.premier', 'pyth.reciproque'];
+// Un générateur par type de réponse : nombre, expression, décomposition, cases, rangement, choix, vrai ou faux ; puis deux figures calculées.
+const TYPES = ['thales.longueur', 'lit.double', 'ari.decomp', 'pui.sci', 'frac.ordre', 'ari.premier', 'pyth.reciproque', 'tra.image', 'tra.rotation'];
 for (const univers of ['archipel', 'galaxie']) test(`chaque type de réponse, juste puis fausse (${univers})`, async ({ page }) => {
   await ouvrir(page, { query: `?univers=${univers}` });
   for (const g of TYPES) for (const juste of [true, false]) { await partie(page, [g, g]); await repondre(page, juste); }
@@ -9,8 +9,8 @@ for (const univers of ['archipel', 'galaxie']) test(`chaque type de réponse, ju
 
 test('copie corrigée : justes, fausses et sans réponse', async ({ page }) => {
   await ouvrir(page); await partie(page, TYPES, 'blanc');
-  await epreuve(page, [true, false, true, false, true, false, null]);
-  await expect(page.locator('#copie .c-marque')).toHaveText(['Juste', 'Faux', 'Juste', 'Faux', 'Juste', 'Faux', 'Sans réponse']);
+  await epreuve(page, [true, false, true, false, true, false, null, true, false]);
+  await expect(page.locator('#copie .c-marque')).toHaveText(['Juste', 'Faux', 'Juste', 'Faux', 'Juste', 'Faux', 'Sans réponse', 'Juste', 'Faux']);
 });
 
 test('valeur juste mais forme refusée, avec son explication', async ({ page }) => {
