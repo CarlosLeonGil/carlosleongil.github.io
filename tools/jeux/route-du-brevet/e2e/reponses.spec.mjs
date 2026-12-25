@@ -1,4 +1,4 @@
-import { test, expect, ouvrir, partie, repondre, epreuve, taper } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, partie, repondre, epreuve, taper } from './aides.mjs';
 
 // Un générateur par type de réponse : nombre, expression, décomposition, cases, rangement, choix, vrai ou faux.
 const TYPES = ['thales.longueur', 'lit.double', 'ari.decomp', 'pui.sci', 'frac.ordre', 'ari.premier', 'pyth.reciproque'];
@@ -36,13 +36,13 @@ test('une saisie vide ou illisible ne coûte pas de vie', async ({ page }) => {
   expect(await page.evaluate(() => [window.__route.partie.vies, window.__route.partie.res.length])).toEqual([3, 0]);
 });
 
-test('au clavier physique : lettre, saisie, Entrée', async ({ page, browserName }) => {
-  await ouvrir(page); await partie(page, ['ari.premier', 'lit.reduire']);
+test('au clavier physique : lettre, saisie, Entrée', async ({ page }) => {
+  // Comme un élève : un clic sur « Démarrer », puis le clavier.
+  await ouvrir(page); await demarrer(page); await expect(page.locator('#carte .lieu').first()).toBeFocused();
+  await partie(page, ['ari.premier', 'lit.reduire']);
   await page.keyboard.press('abcd'[await page.evaluate(() => window.__route.solution().k)]);
   await expect(page.locator('#q-retour')).toHaveClass(/bon/);
-  // Le WebKit de Playwright laisse le focus sur la page ; un WebKitGTK 2.52 réel le donne bien au bouton. Le jeu
-  // prévoit les deux cas : ce qui compte partout est qu'Entrée mène à la question suivante (vérifié juste après).
-  if (browserName !== 'webkit') await expect(page.locator('#b-suivant')).toBeFocused();
+  await expect.poll(() => page.evaluate(() => [document.hasFocus(), document.activeElement.id])).toEqual([true, 'b-suivant']);
   await page.keyboard.press('Enter');
   await expect(page.locator('#q-num')).toContainText('2 sur 2');
   await page.locator('#s-champ').focus();
