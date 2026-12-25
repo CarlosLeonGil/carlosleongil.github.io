@@ -59,7 +59,7 @@ function texRepli(t) {
   let s = t; for (const [a, b] of R) s = s.replace(a, b); return s;
 }
 function tex(t) {
-  if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }); return t.length <= 44 ? `<span class="m-nb">${h}</span>` : h; } catch (e) { /* repli */ } }
+  if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }).replace(/<mi mathvariant="script">C<\/mi>/g, '<mi>𝒞</mi>'); /* MathML actuel : la lettre ronde elle-même, l'attribut est abandonné */ return t.length <= 44 ? `<span class="m-nb">${h}</span>` : h; } catch (e) { /* repli */ } }
   return `<span class="tex-repli">${texRepli(t)}</span>`;
 }
 const UNITE = /^ (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%|°C)(?![\p{L}\d])/u;

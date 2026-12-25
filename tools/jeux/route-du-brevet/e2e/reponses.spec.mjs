@@ -40,6 +40,7 @@ for (const univers of ['archipel', 'galaxie']) test(`lecture graphique : figures
         const svg = document.querySelector('#q-fig svg'), cadre = carre(svg), carte = carre(document.querySelector('#q-corps')), nom = svg.getAttribute('aria-label');
         for (const t of svg.querySelectorAll('text, .courbe, .axe')) { const r = carre(t); if (r.left < cadre.left - 3 || r.right > cadre.right + 3 || r.top < cadre.top - 3 || r.bottom > cadre.bottom + 3) vus.add(`hors du cadre : ${t.textContent || t.getAttribute('class')} (${nom})`); }
         if (/NaN|undefined|Infinity/.test(svg.outerHTML)) vus.add(`valeur invalide (${nom})`);
+        if (document.querySelector('#carte-question [mathvariant]:not([mathvariant="normal"])')) vus.add(`attribut MathML abandonné (${nom})`);
         if (cadre.left < carte.left - 1 || cadre.right > carte.right + 1) vus.add(`plus large que la carte (${nom})`);
       }
       return [...vus];
