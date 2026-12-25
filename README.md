@@ -99,13 +99,16 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
 
 **La Route du Brevet** : jeu de révision des automatismes du brevet, en plein écran, à l’adresse `/fr/jeux/route-du-brevet/` (adresse courte pour les élèves : `/fr/brevet/`). Sa fiche est dans Ressources (`content/fr/ressources/route-du-brevet/`) ; le paramètre `play` y affiche le bouton « Jouer ».
 
-- **Sources** : `assets/jeux/route-du-brevet/`. `mondes.js` : mondes, étapes, questions fixes (format en tête du fichier), ouverture d’un monde à une date (`OUVERTURE`), plan des brevets blancs (`PLAN_BREVET`) ; `generateurs.js` : questions renouvelées à chaque tirage ; `noyau.js` : correcteur en fractions exactes ; `m1-base.js` à `m4-interface.js` : moteur. Hugo assemble le tout avec le gabarit `layouts/jeux/route-du-brevet.html`.
+- **Sources** : `assets/jeux/route-du-brevet/`. `mondes.js` : mondes, étapes, questions fixes (format en tête du fichier), ouverture d’un monde à une date (`OUVERTURE`), plan des brevets blancs (`PLAN_BREVET`) ; `generateurs.js` : questions renouvelées à chaque tirage ; `noyau.js` : correcteur en fractions exactes ; `etat.js` : forme et validation de la sauvegarde ; `m1-base.js` à `m4-interface.js` : moteur ; `m5-essais.js` : accès des tests, jamais publié. Hugo assemble le tout avec le gabarit `layouts/jeux/route-du-brevet.html`.
 - **Chaque année** : mettre à jour `DATE_BREVET` (`m1-base.js`) et les mentions « brevet 2027 » (`content/fr/`, `m4-interface.js`).
 - **Liens directs** : `?etape=thales`, `?monde=geometrie`, `?vue=journal`, `?univers=galaxie`, `?chrono=1`, à la suite de l’adresse complète (l’adresse courte ne les transmet pas).
-- **Données** : progression, réglages et nom facultatif restent dans le navigateur (`localStorage`, clé `route-du-brevet:v1`). Changer cette clé efface la progression de tous les élèves.
+- **Données** : progression, réglages et nom facultatif restent dans le navigateur (`localStorage`, clé `route-du-brevet:v1`). Changer cette clé efface la progression de tous les élèves. À la lecture, `validerEtat` (`etat.js`) ne garde que les champs connus et bien formés : un champ ajouté à la sauvegarde doit y être déclaré. Dans les réglages, « Recommencer à zéro » propose d’effacer la progression seule, ou tout, nom et réglages compris (appareil partagé).
 - **Sécurité** : la page a sa propre CSP. Tout vient du site et aucun script en ligne n’est permis ; seuls les attributs `style` sont admis en plus, parce que KaTeX en a besoin.
+- **Limite** : tout s’exécute dans le navigateur. Un élève motivé peut toujours lire le code ou modifier sa sauvegarde : un score ou un diplôme du jeu ne vaut pas une évaluation.
 - **KaTeX** : version figée dans `static/vendor/katex-<version>/` (paquet npm `katex` : `katex.min.js`, `katex.min.css`, polices `.woff2`, licence), que Dependabot ne suit pas. Pour en changer : nouveau dossier, puis adapter le gabarit et les tests.
-- **Tests** : `t_noyau.mjs`, `t_gen.mjs` et `t_mondes.mjs` (dans `tools/jeux/route-du-brevet/`) tournent à chaque PR. Les parcours dans un vrai navigateur (`jouer.py`, `divers.py`, `ecrans.py`, `copie.py`) se lancent à la main, avec Playwright et le site en local.
+- **Tests** : `t_noyau.mjs`, `t_gen.mjs`, `t_mondes.mjs` et `t_etat.mjs` (dans `tools/jeux/route-du-brevet/`) tournent à chaque PR, ainsi que la campagne Playwright (`e2e/`) : parcours complets, chaque type de réponse, sauvegardes abîmées, effacement, sur Chromium, Firefox, WebKit et deux formats de téléphone. Elle échoue aussi sur la moindre erreur de console ou requête hors du site.
+- **Accès de test** : les tests choisissent leurs questions par `window.__route`, que seul l’environnement Hugo « essais » ajoute (`hugo server --environment essais`). Un test vérifie que la version publiée ne le contient pas.
+- **Lancer la campagne en local** (Hugo et Node 20.11 ou plus), dans `tools/jeux/route-du-brevet/e2e/` : `npm ci --ignore-scripts && npx playwright install` une fois, puis `npm test` (`npm test -- --project=chromium` pour un seul navigateur, `--headed` pour regarder).
 
 ## Classes (espaces de classe, `/fr/classes/`)
 
@@ -148,7 +151,9 @@ Chaque PR vers `main` déclenche `.github/workflows/check.yml`, qui lance `tools
 1. dates de mise à jour tirées de Git (`tools/ci/dates-git.sh`), puis construction Hugo stricte : tout avertissement, traduction manquante comprise, fait échouer ;
 2. HTML valide selon le validateur du W3C (Nu Html Checker, paquet `vnu-jar` figé par `tools/ci/package-lock.json`) ;
 3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site ;
-4. questions de La Route du Brevet (`tools/jeux/route-du-brevet/`) : correcteur, générateurs, banque de questions.
+4. questions de La Route du Brevet (`tools/jeux/route-du-brevet/`) : correcteur, générateurs, banque de questions, validation de la sauvegarde.
+
+Une seconde tâche, « jeu », joue La Route du Brevet dans de vrais navigateurs (voir « Jeux », Tests).
 
 En local (Java 11 et Node 18 ou plus) : `(cd tools/ci && npm ci --ignore-scripts)` une fois, puis `tools/ci/verifier.sh`. Les liens externes ne sont pas vérifiés automatiquement (réseau, sites lents) : les contrôler de temps en temps, par exemple avec le W3C Link Checker. Une fois que le contrôle a tourné sur une PR, on peut l'exiger avant toute fusion (règle de `main`, *Require status checks to pass*, vérification « check »).
 
@@ -166,7 +171,7 @@ Réglage requis une seule fois : *Settings → Pages → Source : GitHub Actions
 ## Maintenance
 
 - Mettre à jour `HUGO_VERSION` et `HUGO_SHA256` dans les deux workflows, `deploy.yml` et `check.yml` (somme de contrôle dans le fichier `hugo_<version>_checksums.txt` de la release).
-- Dependabot propose chaque mois la mise à jour des actions GitHub, du validateur HTML (`tools/ci`) et des outils de rendu des formules (`tools/formulas`).
+- Dependabot propose chaque mois la mise à jour des actions GitHub, du validateur HTML (`tools/ci`), de Playwright (`tools/jeux/route-du-brevet/e2e`) et des outils de rendu des formules (`tools/formulas`).
 - Dependabot ne suit pas `HUGO_VERSION` : le workflow `veille-hugo.yml` compare chaque trimestre la version du site à la dernière version publiée de Hugo, et échoue (GitHub prévient alors par courriel) s'il faut mettre à jour. On peut aussi le lancer à la main (*Actions › Veille Hugo › Run workflow*). Attention : GitHub suspend les workflows planifiés d'un dépôt public resté 60 jours sans activité ; il suffit alors de le réactiver (*Actions › Veille Hugo › Enable workflow*).
 - `/.well-known/security.txt` est produit à chaque construction, avec une date d'expiration à onze mois (la RFC 9116 recommande moins d'un an) : toute publication le renouvelle. Si rien n'est publié pendant onze mois, relancer la publication à la main (*Actions › Deploy to GitHub Pages › Run workflow*). Le workflow de publication inclut les fichiers cachés (`include-hidden-files`) pour publier ce dossier.
 - Vérifier après chaque modification importante : validateur W3C, Lighthouse, Mozilla Observatory.

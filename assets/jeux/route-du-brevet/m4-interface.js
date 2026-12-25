@@ -191,7 +191,7 @@ function modaleReglages() {
     ${ligne('clavierAppareil', 'Clavier de la tablette ou du téléphone', 'Utiliser le clavier de l’appareil à la place du clavier mathématique')}
     ${ligne('confort', 'Lecture confortable', 'Texte plus grand et plus espacé')}
     ${ligne('son', 'Sons', 'Effets sonores du jeu')}
-    <label class="champ-nom"><span>${fmt(U().nomChamp)}</span><input type="text" id="reg-nom" maxlength="28" value="${echap(S.nom || '')}" autocomplete="nickname" spellcheck="false"></label>
+    <label class="champ-nom"><span>${fmt(U().nomChamp)}</span><input type="text" id="reg-nom" maxlength="${NOM_MAX}" value="${echap(S.nom || '')}" autocomplete="nickname" spellcheck="false"></label>
     <div class="actions"><button class="btn primaire" data-act="fermer">Fermer</button><button class="btn" data-act="aide">Comment jouer</button><button class="btn danger" data-act="raz">Recommencer à zéro</button></div>`,
   (act, el) => {
     if (act === 'univers') { S.univers = el.dataset.val; sauver(); appliquerUnivers(); $$('#modale-boite .segment button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.val === S.univers))); return; }
@@ -206,15 +206,31 @@ function modaleReglages() {
     if (i.dataset.cle === 'chrono') $('#chrono').hidden = !(S.chrono && partie && !partie.examen);
     if (i.dataset.cle === 'clavierAppareil') $$('#q-zone .s-champ, #q-zone .g-champ').forEach(c => c.setAttribute('inputmode', tactile() && !S.clavierAppareil ? 'none' : 'text'));
   }));
-  $('#reg-nom').addEventListener('input', e => { S.nom = e.target.value.slice(0, 28); sauver(); if (document.activeElement !== $('#acc-nom')) $('#acc-nom').value = S.nom; });
+  $('#reg-nom').addEventListener('input', e => { S.nom = e.target.value.slice(0, NOM_MAX); sauver(); if (document.activeElement !== $('#acc-nom')) $('#acc-nom').value = S.nom; });
 }
 function confirmerRaz() {
-  ouvrirModale(`<h2 id="modale-titre">Recommencer à zéro ?</h2><p>${fmt('Les étapes franchies, les reliques, les étoiles, les brevets blancs et le suivi de tes compétences seront effacés de cet appareil.')}</p><div class="actions"><button class="btn primaire" data-act="non">Garder ma progression</button><button class="btn danger" data-act="oui">Tout effacer</button></div>`, act => {
-    fermerModale(); if (act !== 'oui') return;
-    const garde = { univers: S.univers, son: S.son, chrono: S.chrono, confort: S.confort, tiers: S.tiers, clavierAppareil: S.clavierAppareil, nom: S.nom };
-    S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route';
-    afficherCarte(); majAccueil(); majHUD(); toast('Progression effacée.');
+  ouvrirModale(`<h2 id="modale-titre">Recommencer à zéro ?</h2>
+    <p>${fmt('Effacer la progression retire de cet appareil les étapes franchies, les reliques, les étoiles, les brevets blancs et le suivi de tes compétences. Ton nom et tes réglages sont gardés.')}</p>
+    <p>${fmt("Tout effacer retire aussi ton nom et tes réglages : c'est le bon choix pour laisser la place à quelqu'un d'autre sur un appareil partagé.")}</p>
+    <div class="actions"><button class="btn primaire" data-act="non">Ne rien effacer</button><button class="btn danger" data-act="progression">Effacer la progression</button><button class="btn danger" data-act="tout">Tout effacer, nom compris</button></div>`, act => {
+    fermerModale();
+    if (act === 'progression') effacerProgression(); else if (act === 'tout') toutEffacer();
   });
+}
+function effacerProgression() {
+  const garde = { univers: S.univers, son: S.son, chrono: S.chrono, confort: S.confort, tiers: S.tiers, clavierAppareil: S.clavierAppareil, nom: S.nom };
+  S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route';
+  afficherCarte(); majAccueil(); majHUD(); toast('Progression effacée.');
+}
+/* Appareil rendu comme neuf : sauvegarde supprimée, écrans déjà affichés vidés (copie, diplôme au nom
+   du joueur), retour à l'accueil. Rien n'est réenregistré avant la prochaine action. */
+function toutEffacer() {
+  oublier(); S = ETAT0(); vue = 'route';
+  fermerFiche(true); afficherCarte();
+  for (const id of ['#copie', '#journal', '#tresor', '#q-texte', '#q-fig', '#q-zone', '#q-retour']) $(id).innerHTML = '';
+  $('#acc-nom').value = '';
+  $('#accueil').classList.remove('ferme'); appliquerUnivers();
+  toast('Tout est effacé.'); setTimeout(() => $('#b-demarrer').focus({ preventScroll: true }), 60);
 }
 
 /* ---------- HUD, accueil, annonces ---------- */
@@ -282,7 +298,7 @@ function init() {
   appliquerUnivers(); document.body.classList.add('sur-carte');
 
   $$('input[name="univers"]').forEach(i => i.addEventListener('change', () => { S.univers = i.value; sauver(); Son.clic(); appliquerUnivers(); }));
-  $('#acc-nom').addEventListener('input', e => { S.nom = e.target.value.slice(0, 28); sauver(); });
+  $('#acc-nom').addEventListener('input', e => { S.nom = e.target.value.slice(0, NOM_MAX); sauver(); });
   $('#b-demarrer').addEventListener('click', () => {
     Son.clic(); const annonce = fermerAccueil();
     if (!annonce && quelleDispo() === 'portrait') setTimeout(() => toast(vue === 'route' ? U().indice : U().indiceMonde, 3800), 500);
@@ -343,16 +359,5 @@ function init() {
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajusterEtiquettes());
   if (cibleE || cibleM) { fermerAccueil(); if (cibleE) setTimeout(() => ouvrirFiche(cibleE.id, true), 350); }
   else if (prm.get('vue') === 'journal') { fermerAccueil(); afficherJournal(); }
-  /* Accès pour les tests automatisés : état, solution, partie construite à partir de générateurs choisis. */
-  window.__route = {
-    get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, solution,
-    essai(gens, mode = 'etape') {
-      const qs = gens.map(g => fabriquer({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) })), examen = mode !== 'etape';
-      if (examen) qs.forEach(q => { q.slot = nomComp(q.comp); });
-      fermerAccueil(); fermerFiche(true);
-      partie = { mode, id: GEN_ETAPE[gens[0]], qs, i: 0, vies: examen ? 0 : NB_VIES, avecVies: !examen, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine: 'carte' };
-      afficherEcran('quiz'); preparerQuiz(); afficherQuestion(); if (examen) demarrerEpreuve();
-    }
-  };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

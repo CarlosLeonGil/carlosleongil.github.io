@@ -1,5 +1,6 @@
 # Vérifie chaque demande de fusion (PR) vers main avant publication : construction Hugo stricte,
 # HTML valide (validateur du W3C) et liens internes. Mêmes vérifications en local : tools/ci/verifier.sh.
+# Tâche « jeu » : La Route du Brevet jouée dans Chromium, Firefox et WebKit (Playwright, version figée).
 # Sécurité : déclenché par pull_request (jamais pull_request_target), jeton en lecture seule, aucun secret,
 # une seule action, officielle et épinglée par empreinte ; Hugo et le validateur ont leur version figée et vérifiée.
 name: Check
@@ -42,3 +43,24 @@ jobs:
         run: |
           java -version
           tools/ci/verifier.sh
+
+  jeu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Install Hugo (version figée, somme de contrôle vérifiée)
+        run: |
+          curl -fsSL -o hugo.tar.gz "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_${HUGO_VERSION}_linux-amd64.tar.gz"
+          echo "${HUGO_SHA256}  hugo.tar.gz" | sha256sum --check --strict
+          tar -xzf hugo.tar.gz hugo && sudo mv hugo /usr/local/bin/ && rm hugo.tar.gz && hugo version
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Playwright and its browsers (version figée par package-lock.json, sans script d'installation)
+        working-directory: tools/jeux/route-du-brevet/e2e
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npx playwright install --with-deps chromium firefox webkit
+      - name: Play the game (parcours, réponses, sauvegarde, version publiée)
+        working-directory: tools/jeux/route-du-brevet/e2e
+        run: npm test

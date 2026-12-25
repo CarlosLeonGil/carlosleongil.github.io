@@ -1,0 +1,82 @@
+import { test, expect, ouvrir, demarrer, lieu, jouer, epreuve, modale, lue, avancee, N } from './aides.mjs';
+
+test('une étape réussie, enregistrée et retrouvée au rechargement', async ({ page }) => {
+  await ouvrir(page); await demarrer(page);
+  await lieu(page, 'nombres', 'explorer'); await lieu(page, 'fractions', 'etape');
+  await jouer(page, [true, false, true, true, true]);
+  await expect(page.locator('#modale-boite .res-ok')).toContainText('4 bonnes réponses sur 5');
+  await modale(page, 'carte').click();
+  await expect(page.locator('#hud-etoiles')).toHaveText(/^2\//);
+  expect((await lue(page)).etapes.fractions).toEqual({ etoiles: 2, meilleur: 4, essais: 1, faite: true });
+  await page.reload();
+  await expect(page.locator('#hud-etoiles')).toHaveText(/^2\//);
+});
+
+test('trois erreurs arrêtent l’étape, sans la valider', async ({ page }) => {
+  await ouvrir(page, { query: '?etape=thales' });
+  await page.locator('#fiche [data-act="etape"]').click();
+  await jouer(page, [false, false, false]);
+  await expect(page.locator('#modale-boite .res-ko')).toBeVisible();
+  expect((await lue(page)).etapes.thales).toEqual({ etoiles: 0, meilleur: 0, essais: 1, faite: false });
+});
+
+test('le défi d’un monde donne sa relique', async ({ page }) => {
+  await ouvrir(page, { sauvegarde: avancee({ mondes: {} }) }); await demarrer(page);
+  await expect(page.locator('#hud-reliques')).toHaveAttribute('aria-label', 'Reliques : 0 sur 5');
+  await lieu(page, 'geometrie', 'explorer'); await lieu(page, 'defi:geometrie', 'defi');
+  await jouer(page, N(6));
+  await expect(page.locator('#modale-boite .res-ok')).toBeVisible();
+  await expect(page.locator('#hud-reliques')).toHaveAttribute('aria-label', 'Reliques : 1 sur 5');
+});
+
+test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ page }) => {
+  await ouvrir(page, { query: '?vue=journal' });
+  await page.locator('#journal [data-act="blanc"]').click();
+  await expect(page.locator('#regle-duree')).toContainText('20 min');
+  await modale(page, 'go').click();
+  await epreuve(page, N(9, 6));
+  await expect(page.locator('#copie .c-score')).toHaveText('4/6');
+  await expect(page.locator('#copie .c-item.c-ok')).toHaveCount(6);
+  await page.locator('#copie .c-tete [data-act="journal"]').click();
+  await expect(page.locator('.j-dernier')).toContainText('4 sur 6');
+});
+
+test('temps écoulé : la copie est ramassée', async ({ page }) => {
+  await ouvrir(page, { query: '?vue=journal' });
+  await page.locator('#journal [data-act="blanc"]').click(); await modale(page, 'go').click();
+  await page.evaluate(() => { window.__route.partie.fin = Date.now() + 500; });
+  await expect(page.locator('#copie .c-auto')).toBeVisible();
+  await expect(page.locator('#copie .c-score')).toHaveText('0/6');
+});
+
+test('épreuve finale réussie : diplôme au nom du joueur, sans interpréter son contenu', async ({ page }) => {
+  await ouvrir(page, { sauvegarde: avancee({ nom: 'Zoé <b>Noether</b>' }) }); await demarrer(page);
+  await lieu(page, 'finale', 'finale'); await modale(page, 'go').click();
+  await epreuve(page, N(9));
+  await expect(page.locator('#copie .c-score')).toHaveText('20/20');
+  await page.locator('#copie .c-tete [data-act="tresor"]').click();
+  await expect(page.locator('#diplome .d-nom strong')).toHaveText('Zoé <b>Noether</b>');
+  await expect(page.locator('#diplome .d-mention')).toContainText('Très bien');
+});
+
+test('épreuve finale manquée, avec tiers-temps', async ({ page }) => {
+  await ouvrir(page, { sauvegarde: avancee() }); await demarrer(page);
+  await lieu(page, 'finale', 'finale');
+  await page.locator('#modale-boite label.interrupteur').click();
+  await expect(page.locator('#regle-duree')).toContainText('26 min 40 s');
+  await modale(page, 'go').click();
+  await expect(page.locator('#minuterie')).toContainText(/26:\d\d/);
+  await epreuve(page, N(9, 4));
+  await expect(page.locator('#copie .c-score')).toHaveText('8,9/20');
+  await expect(page.locator('#copie [data-act="tresor"]')).toHaveCount(0);
+  expect((await lue(page)).finale.faite).toBe(false);
+});
+
+test('énigmes du jour : série commencée, erreurs annoncées pour le lendemain', async ({ page }) => {
+  await ouvrir(page, { query: '?vue=journal' });
+  await page.locator('#journal [data-act="jour"]').click();
+  await jouer(page, [false, true, true, true, true]);
+  await expect(page.locator('#modale-boite .res-liste li')).toHaveCount(1);
+  await modale(page, 'journal').click();
+  await expect(page.locator('.j-serie')).toContainText('1 jour');
+});

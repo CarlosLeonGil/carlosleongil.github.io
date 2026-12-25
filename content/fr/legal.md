@@ -19,7 +19,7 @@ GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 9410
 
 ## Confidentialité
 
-Ce site n’utilise **ni cookies, ni outil de mesure d’audience, ni traceurs tiers**, et ne charge aucune ressource depuis d’autres domaines. Il ne collecte aucune donnée personnelle. Le jeu [La Route du Brevet]({{< relref "/ressources/route-du-brevet" >}}) enregistre la progression, les réglages et le nom facultatif du joueur dans son navigateur (stockage local) ; rien n’est transmis, et chacun peut les effacer en supprimant les données du site dans son navigateur. Comme pour tout site, l’hébergeur peut traiter des données techniques de connexion (les adresses IP, par exemple) pour servir les pages et en assurer la sécurité ; voir la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (en anglais).
+Ce site n’utilise **ni cookies, ni outil de mesure d’audience, ni traceurs tiers**, et ne charge aucune ressource depuis d’autres domaines. Il ne collecte aucune donnée personnelle. Le jeu [La Route du Brevet]({{< relref "/ressources/route-du-brevet" >}}) enregistre la progression, les réglages et le nom facultatif du joueur dans son navigateur (stockage local) ; rien n’est transmis, et chacun peut tout effacer depuis les réglages du jeu, ou en supprimant les données du site dans son navigateur. Comme pour tout site, l’hébergeur peut traiter des données techniques de connexion (les adresses IP, par exemple) pour servir les pages et en assurer la sécurité ; voir la [déclaration de confidentialité de GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement) (en anglais).
 
 ## Droits d’auteur et licence
 

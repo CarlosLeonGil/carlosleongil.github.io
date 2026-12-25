@@ -549,18 +549,3 @@ function afficherCopie(res) {
   setTimeout(() => $('.btn.primaire', c)?.focus({ preventScroll: true }), 120);
   if (finale && res.mention) { Son.relique(); setTimeout(() => gerbeSur($('.c-score', c), { n: 70, vitesse: 6 }), 300); }
 }
-
-/* Solution de la question en cours, pour les tests automatisés. */
-function solution() {
-  const q = partie && partie.qs[partie.i]; if (!q) return null;
-  switch (q.type) {
-    case 'qcm': return { type: 'qcm', k: q.bonne };
-    case 'vf': return { type: 'vf', v: q.rep };
-    case 'num': return { type: 'num', t: q.forme === 'decimal' ? txtQ(q.rep, 'dec') : txtQ(q.rep) };
-    case 'expr': return { type: 'expr', t: q.rep };
-    case 'decomp': return { type: 'decomp', t: q.repTex.replace(/\\times/g, '×').replace(/[{}]/g, '') };
-    case 'gabarit': return { type: 'gabarit', t: q.champs.map(c => txtQ(c.rep, 'dec')) };
-    case 'ordre': return { type: 'ordre', ordre: q.items.map((_, i) => i).sort((a, b) => q.items[a].val.cmp(q.items[b].val)) };
-    default: return null;
-  }
-}

@@ -9,6 +9,11 @@ updates:
     directory: "/tools/ci"
     schedule:
       interval: "monthly"
+  # Tests du jeu dans de vrais navigateurs (tools/jeux/route-du-brevet/e2e/package-lock.json).
+  - package-ecosystem: "npm"
+    directory: "/tools/jeux/route-du-brevet/e2e"
+    schedule:
+      interval: "monthly"
   # Rendu des formules en SVG (tools/formulas/package-lock.json), lancé à la main.
   - package-ecosystem: "npm"
     directory: "/tools/formulas"

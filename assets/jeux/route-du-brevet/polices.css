@@ -1,3 +1,4 @@
+/* Chakra Petch : fichiers corrigés d'un champ invalide (table maxp, maxZones 0 devenu 1), que Firefox signalait. Dessin inchangé. */
 /* Polices du jeu, servies par le site (licences SIL OFL dans static/fonts/).
    Le texte reprend l'Atkinson Hyperlegible Next du site. */
 @font-face {
