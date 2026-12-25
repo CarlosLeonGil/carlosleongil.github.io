@@ -215,9 +215,9 @@ function figGraduee({ reperes, n, k }) {
   const g = Math.floor(k / n), alt = `Droite graduée. Nombres écrits : ${reperes.map(ecrit).join(' ; ')}. Il y a ${n} intervalles égaux entre deux nombres écrits. Le point A est ${k % n} graduation${k % n > 1 ? 's' : ''} après ${ecrit(reperes[g])}.`;
   return `<svg class="fig" viewBox="0 0 340 104" role="img" aria-label="${alt}">${s}<circle class="pt-acc" cx="${x(k)}" cy="${y}" r="5"/>${etiq(V2(x(k), y), 'A', 0, -26)}</svg>`;
 }
+/* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
+const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
 const FIGURES = { hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
-/** Figure d'une question : q.fig est un nom, ou [nom, données] pour une figure qui dépend du tirage. */
-function figureDe(q) { const [nom, donnees] = [].concat(q.fig || []); return FIGURES[nom] ? FIGURES[nom](donnees) : ''; }
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

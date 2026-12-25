@@ -7,7 +7,7 @@
              'gabarit' (cases à remplir, ex. écriture scientifique)
      q     : énoncé (LaTeX entre $…$)      e : explication
      rep   : réponse attendue               forme : forme exigée
-     fig   : (facultatif) nom d'une figure, ou [nom, données] (voir FIGURES)
+     fig   : (facultatif) figure, par son nom ou { nom, …données } (FIGURES, m1-base.js)
      controle : (facultatif) calcul ASCII recalculé par les tests
    Les nombres sont choisis pour que tout se fasse sans calculatrice.
    ===================================================================== */
@@ -257,7 +257,7 @@ const GEN = {
     const g = Math.floor(k / n), r = k % n, gauche = debut.plus(pas.fois(g)), droite = gauche.plus(pas), part = pas.div(n), rep = debut.plus(part.fois(k));
     return {
       type: 'num', rep, forme: 'libre', controle: `(${txtQ(gauche)})+${r}*(${txtQ(part)})`,
-      fig: ['graduee', { reperes: Array.from({ length: unites + 1 }, (_, i) => txtQ(debut.plus(pas.fois(i)), 'dec')), n, k }],
+      fig: { nom: 'graduee', reperes: Array.from({ length: unites + 1 }, (_, i) => txtQ(debut.plus(pas.fois(i)), 'dec')), n, k },
       q: 'Quelle est l’abscisse du point $A$ sur cette droite graduée ?',
       e: L`Entre $${tq(gauche)}$ et $${tq(droite)}$, il y a ${n} intervalles égaux : chacun mesure $${tq(part)}$. Le point $A$ est ${r} graduation${r > 1 ? 's' : ''} à droite de $${tq(gauche)}$, donc son abscisse est $${tq(gauche)} + ${r > 1 ? L`${r} \times ` : ''}${tq(part)} = ${tq(rep)}$.`
     };

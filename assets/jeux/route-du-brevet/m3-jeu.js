@@ -29,7 +29,7 @@ function poidsRevision(comp) {
 /* ---------- Tirage des questions ---------- */
 const nouveauCtx = () => ({ vus: new Set(), compte: new Map() });
 function tirerPondere(liste, poids) { const w = liste.map(poids), t = w.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < liste.length; i++) { x -= w[i]; if (x <= 0) return liste[i]; } return liste[liste.length - 1]; }
-const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}|${JSON.stringify(q.fig || '')}`;
+const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}|${q.fig ? JSON.stringify(q.fig) : ''}`;
 function fabriquer(it) {
   let q;
   if (it.gen) q = GEN[it.gen]();
@@ -146,7 +146,7 @@ function afficherQuestion() {
   const p = partie, q = p.qs[p.i]; p.verrou = false;
   enTete();
   $('#q-texte').innerHTML = fmt(q.q);
-  const fig = figureDe(q);
+  const fig = figureHTML(q.fig);
   $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
@@ -515,7 +515,7 @@ function rendreCopie(auto) {
   afficherCopie(res);
 }
 function itemCopie(q, rep, r, k) {
-  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = figureDe(q);
+  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = figureHTML(q.fig);
   return `<li class="c-item ${ok ? 'c-ok' : 'c-ko'}">
     <div class="c-entete"><span class="c-num">${k + 1}</span><span class="c-slot">${fmt(q.slot || '')}</span><span class="c-marque">${ok ? ICONE.v : ICONE.x}<span>${ok ? 'Juste' : vide ? 'Sans réponse' : 'Faux'}</span></span></div>
     <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>
