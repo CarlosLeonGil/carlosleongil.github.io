@@ -597,9 +597,11 @@ body.sur-carte .toast.visible { transform: translate(-50%, 0); }
 .tresor .actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .theme-archipel .tresor .btn:not(.primaire) { color: #F3EAD0; }
 
-/* ---------- Mouvement réduit ---------- */
+/* ---------- Mouvement réduit ----------
+   transition: none, et pas une durée infime : sous Safari, la visibilité d'un écran se transmettrait alors niveau
+   par niveau, et le focus donné à l'ouverture d'une question serait perdu. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition: none !important; }
   .theme-galaxie .route { animation: none; }
 }
 
