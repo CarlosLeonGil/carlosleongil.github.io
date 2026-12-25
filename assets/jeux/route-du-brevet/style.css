@@ -451,6 +451,11 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .fig .code { fill: none; stroke: var(--fig-acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fig .pt { fill: currentColor; }
 .fig text { font-family: KaTeX_Math, 'Times New Roman', serif; font-style: italic; font-size: 19px; fill: currentColor; text-anchor: middle; dominant-baseline: central; }
+.fig .quad { fill: none; stroke: currentColor; stroke-width: .8; opacity: .3; }
+.fig .forme { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.fig .forme.depart { fill: var(--fig-acc); fill-opacity: .35; }
+.fig .repere { font-family: inherit; font-style: normal; font-weight: 700; font-size: 16px; }
+.fig .halo { font-size: 17px; }
 .fig-note { font-size: 13px; color: var(--encre-2); text-align: center; margin: 2px 0 0; }
 
 .q-options { display: grid; gap: 10px; margin-top: 18px; }

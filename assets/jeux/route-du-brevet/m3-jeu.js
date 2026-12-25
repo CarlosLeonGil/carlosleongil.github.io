@@ -29,7 +29,7 @@ function poidsRevision(comp) {
 /* ---------- Tirage des questions ---------- */
 const nouveauCtx = () => ({ vus: new Set(), compte: new Map() });
 function tirerPondere(liste, poids) { const w = liste.map(poids), t = w.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < liste.length; i++) { x -= w[i]; if (x <= 0) return liste[i]; } return liste[liste.length - 1]; }
-const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}`;
+const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}|${q.fig ? JSON.stringify(q.fig) : ''}`;
 function fabriquer(it) {
   let q;
   if (it.gen) q = GEN[it.gen]();
@@ -39,7 +39,7 @@ function fabriquer(it) {
     if (q.type === 'expr') { q.rep = String(f.rep); q.forme = f.forme || 'libre'; q.repTex = f.repTex || apercuTex(q.rep); }
   }
   q.comp = it.comp; q.etape = it.e.id; q.monde = it.e.monde;
-  if (q.type === 'qcm') { q.ordre = melange(q.o.map((_, i) => i)); q.bonne = q.ordre.indexOf(0); }
+  if (q.type === 'qcm') { q.ordre = melange(q.o.map((_, i) => i)); if (q.trier) q.ordre.sort((i, j) => (q.o[i] < q.o[j] ? -1 : 1)); q.bonne = q.ordre.indexOf(0); }
   if (q.type === 'ordre') q.items = melange(q.items);
   return q;
 }
@@ -87,7 +87,7 @@ function tirerEpreuve() {
     if (slot.gens) items = slot.gens.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) }));
     else { const es = (slot.etapes || []).map(etape).filter(jouable); if (es.length) items = itemsEtape(hasard(es)); }
     if (!items.length && toutes.length) items = itemsEtape(hasard(toutes));
-    const q = tirerUn(items, ctx, .8); if (q) q.slot = slot.nom; return q;
+    const q = tirerUn(items.filter(it => !it.horsPlan), ctx, .8); if (q) q.slot = slot.nom; return q;
   }).filter(Boolean);
 }
 
@@ -146,8 +146,8 @@ function afficherQuestion() {
   const p = partie, q = p.qs[p.i]; p.verrou = false;
   enTete();
   $('#q-texte').innerHTML = fmt(q.q);
-  const fig = q.fig && FIGURES[q.fig];
-  $('#q-fig').innerHTML = fig ? fig() : '';
+  const fig = figureHTML(q.fig);
+  $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
   const r = $('#q-retour'); r.hidden = true; r.innerHTML = ''; r.className = 'q-retour';
@@ -515,10 +515,10 @@ function rendreCopie(auto) {
   afficherCopie(res);
 }
 function itemCopie(q, rep, r, k) {
-  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = q.fig && FIGURES[q.fig];
+  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = figureHTML(q.fig);
   return `<li class="c-item ${ok ? 'c-ok' : 'c-ko'}">
     <div class="c-entete"><span class="c-num">${k + 1}</span><span class="c-slot">${fmt(q.slot || '')}</span><span class="c-marque">${ok ? ICONE.v : ICONE.x}<span>${ok ? 'Juste' : vide ? 'Sans réponse' : 'Faux'}</span></span></div>
-    <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig()}</div>` : ''}</div>
+    <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>
     <p class="c-rep"><span class="etiq">Ta réponse :</span> ${reponseEleveHTML(q, rep)}</p>
     ${motif ? `<p class="c-motif">${fmt(motif)}</p>` : ''}${ok ? '' : `<p class="c-bonne"><span class="etiq">Bonne réponse :</span> ${reponseHTML(q)}</p>`}
     <details class="c-expli"${ok ? '' : ' open'}><summary>Explication</summary><p>${fmt(q.e)}</p></details></li>`;
