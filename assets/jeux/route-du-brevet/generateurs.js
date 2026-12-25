@@ -307,6 +307,36 @@ const GEN = {
     return { type: 'num', rep: new Q(divs.length), forme: 'entier', q: L`Combien le nombre $${N}$ a-t-il de diviseurs ?`, e: L`On les cherche par paires : ${paires.map(([a, b]) => L`$${a} \times ${b}$`).join(', ')}. Il y en a $${divs.length}$ en tout : ${divs.join(' ; ')}.` };
   },
 
+  'nom.droite'() {
+    const pas = R.vrai(0.75) ? new Q(1) : new Q(1, 10), n = pas.entier ? R.choix([2, 3, 4, 5, 10]) : R.choix([2, 5, 10]), unites = n === 10 ? 2 : 3;
+    const debut = pas.entier ? new Q(R.ent(-4, 2)) : new Q(R.ent(-15, 25), 10); let k; do { k = R.ent(1, unites * n - 1); } while (k % n === 0);
+    const g = Math.floor(k / n), r = k % n, gauche = debut.plus(pas.fois(g)), droite = gauche.plus(pas), part = pas.div(n), rep = debut.plus(part.fois(k));
+    return {
+      type: 'num', rep, forme: 'libre', controle: `(${txtQ(gauche)})+${r}*(${txtQ(part)})`,
+      fig: { nom: 'graduee', reperes: Array.from({ length: unites + 1 }, (_, i) => txtQ(debut.plus(pas.fois(i)), 'dec')), n, k },
+      q: 'Quelle est l’abscisse du point $A$ sur cette droite graduée ?',
+      e: L`Entre $${tq(gauche)}$ et $${tq(droite)}$, il y a ${n} intervalles égaux : chacun mesure $${tq(part)}$. Le point $A$ est ${r} graduation${r > 1 ? 's' : ''} à droite de $${tq(gauche)}$, donc son abscisse est $${tq(gauche)} + ${r > 1 ? L`${r} \times ` : ''}${tq(part)} = ${tq(rep)}$.`
+    };
+  },
+  'frac.ecritures'() {
+    const forme = R.ent(1, 4);
+    if (forme === 1) {
+      const p = R.choix([5, 8, 12, 15, 24, 25, 30, 35, 40, 45, 60, 64, 75, 80, 90]), rep = new Q(p, 100);
+      return { type: 'num', rep, forme: 'irreductible', controle: `${p}/100`, q: L`Écris $${p}\,\%$ sous forme de fraction irréductible.`, e: L`$${p}\,\% = \dfrac{${p}}{100} = ${Fr(rep)}$ : on a divisé le numérateur et le dénominateur par $${pgcdN(p, 100)}$.` };
+    }
+    if (forme === 2) {
+      const d = R.choix([2, 4, 5, 10, 20, 25, 50]), a = premierAvec(d), f = 100 / d;
+      return { type: 'num', rep: new Q(a * f), forme: 'libre', unite: '%', controle: `${a}/${d}*100`, q: L`Écris $\dfrac{${a}}{${d}}$ sous forme de pourcentage.`, e: L`On cherche une fraction égale, de dénominateur 100 : $\dfrac{${a}}{${d}} = \dfrac{${a} \times ${f}}{${d} \times ${f}} = \dfrac{${a * f}}{100}$, soit $${a * f}\,\%$.` };
+    }
+    const p = Q.lire(R.choix(['3', '7', '9', '12', '4.5', '30', '80', '0.5', '150', '62', '1.2'])), rep = p.div(100);
+    if (forme === 3) return { type: 'num', rep: p, forme: 'libre', unite: '%', controle: `${txtQ(rep)}*100`, q: L`Écris $${tq(rep, 'dec')}$ sous forme de pourcentage.`, e: L`$${tq(rep, 'dec')} = \dfrac{${tq(p)}}{100}$, soit $${tq(p)}\,\%$. Pour lire un pourcentage, on compte en centièmes.` };
+    return { type: 'num', rep, forme: 'decimal', controle: `${txtQ(p)}/100`, q: L`Donne l'écriture décimale de $${tq(p)}\,\%$.`, e: L`$${tq(p)}\,\% = ${tq(p)} \div 100 = ${tq(rep, 'dec')}$.` };
+  },
+  'rac.encadrer'() {
+    const n = R.ent(2, 11), N = R.ent(n * n + 1, (n + 1) ** 2 - 1);
+    return { type: 'num', rep: new Q(n), forme: 'entier', q: L`Le nombre $\sqrt{${N}}$ est compris entre deux entiers consécutifs. Quel est le plus petit des deux ?`, e: L`On cherche entre quels carrés se trouve $${N}$. On sait que $${n}^2 = ${n * n}$ et $${n + 1}^2 = ${(n + 1) ** 2}$. Comme $${n * n} < ${N} < ${(n + 1) ** 2}$, on a $${n} < \sqrt{${N}} < ${n + 1}$.` };
+  },
+
   /* ============== MONDE 2 : CALCUL LITTÉRAL ET ÉQUATIONS ============== */
   'lit.reduire'() {
     if (R.vrai(0.65)) {
@@ -378,6 +408,22 @@ const GEN = {
     return { type: 'expr', forme: 'developpee', rep: polyTxt(res), repTex: polyTex(res), q: `Voici un programme de calcul :<ol class="programme"><li>Choisir un nombre $x$.</li>${etapes.map(s => `<li>${s}</li>`).join('')}</ol>Écris le résultat en fonction de $x$, sous forme développée et réduite.`, e: L`En appliquant les étapes à $x$, on obtient ${chaine}.` };
   },
 
+  'lit.traduire'() {
+    const [mot, a] = R.choix([['double', 2], ['triple', 3], ['quadruple', 4]]), b = R.ent(2, 9), t = R.ent(1, 4);
+    const somme = L`$${a}(x + ${b})$`, produit = L`$${a}x + ${b}$`, carre = L`$(x + ${b})^2$`, plus = L`$x^2 + ${b}$`;
+    if (t === 1) return { type: 'qcm', q: L`Quelle expression traduit « le ${mot} de la somme de $x$ et de $${b}$ » ?`, o: [somme, produit, L`$x + ${a * b}$`, L`$${a + b}x$`], e: L`On calcule d'abord la somme, $x + ${b}$, puis on multiplie le tout par $${a}$ : les parenthèses sont indispensables. Sans elles, $${a}x + ${b}$ ne multiplie que $x$.` };
+    if (t === 2) return { type: 'qcm', q: L`Quelle expression traduit « la somme du ${mot} de $x$ et de $${b}$ » ?`, o: [produit, somme, L`$x + ${a * b}$`, L`$${a + b}x$`], e: L`Le ${mot} ne porte que sur $x$, ce qui donne $${a}x$. On ajoute ensuite $${b}$, d'où $${a}x + ${b}$.` };
+    if (t === 3) return { type: 'qcm', q: L`Quelle expression traduit « le carré de la somme de $x$ et de $${b}$ » ?`, o: [carre, L`$x^2 + ${b}^2$`, plus, L`$2(x + ${b})$`], e: L`On calcule d'abord la somme, $x + ${b}$, puis on élève le tout au carré. L'expression $x^2 + ${b}^2$ est la somme des carrés : ce n'est pas la même chose.` };
+    return { type: 'qcm', q: L`Quelle expression traduit « la somme du carré de $x$ et de $${b}$ » ?`, o: [plus, carre, L`$x^2 + ${b}^2$`, L`$2x + ${b}$`], e: L`Le carré ne porte que sur $x$, ce qui donne $x^2$. On ajoute ensuite $${b}$, d'où $x^2 + ${b}$.` };
+  },
+  'eq.probleme'() {
+    const t = R.ent(1, 3);
+    if (t === 1) { const x = R.ent(3, 15), a = R.ent(2, 9), P = 4 * x + 2 * a; return { type: 'num', rep: new Q(x), forme: 'libre', unite: 'cm', controle: `(${P}-2*${a})/4`, q: L`La longueur d'un rectangle dépasse sa largeur de $${a}$ cm. Son périmètre est de $${P}$ cm. Quelle est sa largeur ?`, e: L`On note $x$ la largeur ; la longueur est $x + ${a}$. Le périmètre vaut $2x + 2(x + ${a}) = 4x + ${2 * a}$. On résout $4x + ${2 * a} = ${P}$, donc $4x = ${P - 2 * a}$ et $x = ${x}$.` }; }
+    if (t === 2) { const x = R.ent(3, 12), p = R.ent(4, 9), F = R.choix([15, 20, 25, 30, 40]), T = F + p * x; return { type: 'num', rep: new Q(x), forme: 'entier', controle: `(${T}-${F})/${p}`, q: L`Dans une salle d'escalade, on paie une carte d'adhésion à $${F}$ €, puis $${p}$ € par séance. Inès a dépensé $${T}$ € en tout. Combien de séances a-t-elle faites ?`, e: L`On note $x$ le nombre de séances : $${p}x + ${F} = ${T}$. Donc $${p}x = ${T - F}$ et $x = \dfrac{${T - F}}{${p}} = ${x}$.` }; }
+    const n = R.ent(4, 40), S = 3 * n + 3;
+    return { type: 'num', rep: new Q(n), forme: 'entier', controle: `(${S}-3)/3`, q: L`La somme de trois entiers consécutifs est $${S}$. Quel est le plus petit de ces trois nombres ?`, e: L`On note $n$ le plus petit : $n + (n + 1) + (n + 2) = 3n + 3$. On résout $3n + 3 = ${S}$, donc $3n = ${S - 3}$ et $n = ${n}$. Vérification : $${n} + ${n + 1} + ${n + 2} = ${S}$.` };
+  },
+
   /* =========== MONDE 3 : PROPORTIONNALITÉ ET FONCTIONS =========== */
   'prop.quatrieme'() {
     const u = Q.lire(R.choix(['0.8', '1.2', '1.5', '2.5', '0.75', '3.2', '1.25', '2.4'])), objs = R.choix([['cahiers', 'cahier'], ['stylos', 'stylo'], ['croissants', 'croissant'], ['tickets de bus', 'ticket']]);
@@ -429,6 +475,33 @@ const GEN = {
     return { type: 'num', rep, forme: 'libre', q: L`La fonction $f$ est linéaire et $f(${p}) = ${tq(qv)}$. Combien vaut $f(${r})$ ?`, e: L`Une fonction linéaire s'écrit $f(x) = ax$. Ici $a = \dfrac{${tq(qv)}}{${p}} = ${tq(a)}$, donc $f(${r}) = ${tq(a)} \times ${r} = ${tq(rep)}$.` };
   },
 
+  'prop.part'() {
+    const [t, astuce, d, m] = R.choix([[1, "on divise par $100$", 100, 1], [5, "on prend la moitié de $10\\,\\%$, donc on divise par $20$", 20, 1], [10, "on divise par $10$", 10, 1], [20, "on divise par $5$", 5, 1], [25, "on prend le quart", 4, 1], [50, "on prend la moitié", 2, 1], [75, "on prend le quart, puis on multiplie par $3$", 4, 3]]);
+    const N = t === 1 ? R.choix([200, 350, 480, 700, 1200, 4500]) : t === 25 || t === 75 ? 4 * R.ent(3, 30) : 10 * R.ent(2, 48), rep = new Q(N * m, d);
+    return { type: 'num', rep, forme: 'libre', controle: `${N}*${t}/100`, q: L`Combien font $${t}\,\%$ de $${N}$ ?`, e: L`Pour prendre $${t}\,\%$, ${astuce}. On obtient $${N} \div ${d}${m > 1 ? L` \times ${m}` : ''} = ${tq(rep)}$.` };
+  },
+  'prop.initial'() {
+    const t = R.choix([10, 20, 25, 30, 40, 50]), P0 = R.choix([20, 40, 60, 80, 100, 120, 160, 200]), P = P0 * (100 - t) / 100, faux = new Q(P * (100 + t), 100), objet = R.choix(['un casque', 'un sac à dos', 'un blouson', 'un jeu de société']);
+    return {
+      type: 'num', rep: new Q(P0), forme: 'libre', unite: '€', controle: `${P}/(1-${t}/100)`,
+      q: L`Après une réduction de $${t}\,\%$, ${objet} coûte $${P}$ €. Quel était son prix avant la réduction ?`,
+      e: L`Le prix réduit représente $${100 - t}\,\%$ du prix de départ : on a multiplié par $${tq(new Q(100 - t, 100))}$. Prix de départ : $${P} \div ${tq(new Q(100 - t, 100))} = ${P0}$ €. Ajouter $${t}\,\%$ à $${P}$ € donnerait $${tq(faux)}$ € : c'est le piège, car ces $${t}\,\%$ ne se rapportent pas au même prix.`
+    };
+  },
+  'prop.successives'() {
+    const evo = () => { const t = R.choix([10, 20, 50]), h = R.vrai(); return { t, h, c: new Q(h ? 100 + t : 100 - t, 100) }; }, a = evo(), b = evo(), rep = a.c.fois(b.c), dit = x => L`${x.h ? 'augmente' : 'baisse'} de $${x.t}\,\%$`;
+    return { type: 'num', rep, forme: 'libre', controle: `(${txtQ(a.c)})*(${txtQ(b.c)})`, q: L`Un prix ${dit(a)}, puis ${dit(b)}. Par quel nombre a-t-il été multiplié en tout ?`, e: L`Chaque évolution multiplie le prix : d'abord par $${tq(a.c)}$, puis par $${tq(b.c)}$. En tout, $${tq(a.c)} \times ${tq(b.c)} = ${tq(rep)}$. Les pourcentages ne s'ajoutent pas, car le second s'applique au prix déjà modifié.` };
+  },
+  'prop.reconnaitre'() {
+    const u = Q.lire(R.choix(['1.5', '2', '2.5', '3', '4', '4.5'])), produit = R.choix(['cerises', 'pommes', 'tomates', 'poires']); let a, b; do { a = R.ent(2, 4); b = R.ent(5, 9); } while (b % a === 0);
+    const vrai = R.vrai(), p1 = u.fois(a), p2 = vrai ? u.fois(b) : u.fois(b).moins(R.choix([1, 2])), u2 = p2.div(b);
+    return { type: 'vf', rep: vrai, q: L`Au marché, ${a} kg de ${produit} coûtent $${tq(p1)}$ € et ${b} kg coûtent $${tq(p2)}$ €. Ces prix sont proportionnels aux masses.`, e: L`${vrai ? 'Vrai' : 'Faux'} : quand on achète ${a} kg, un kilogramme revient à $${tq(u)}$ €. À ce prix, on paierait les ${b} kg $${b} \times ${tq(u)} = ${tq(u.fois(b))}$ €${vrai ? ', ce qui est bien le prix annoncé' : L`, et non $${tq(p2)}$ €`}.` };
+  },
+  'fon.expression'() {
+    const a = R.choix([-5, -4, -3, -2, 2, 3, 4, 5]), b = R.nz(-9, 9), p = R.choix([1, 2, 3, 4, 5, -1, -2]), m = a * p + b, res = [b, a];
+    return { type: 'expr', forme: 'reduite', rep: polyTxt(res), repTex: polyTex(res), q: L`La fonction $f$ est affine, avec $f(0) = ${b}$ et $f(${p}) = ${m}$. Exprime $f(x)$ en fonction de $x$.`, e: L`Une fonction affine s'écrit $f(x) = ax + b$. Comme $f(0) = b$, on a $b = ${b}$. Ensuite, $f(${p}) = ${m}$ donne $${mono(p, 'a')} ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${m}$, donc $a = ${a}$. Ainsi $f(x) = ${polyTex(res)}$.` };
+  },
+
   /* =========== MONDE 4 : STATISTIQUES ET PROBABILITÉS =========== */
   'sta.moyenne'() {
     const n = R.choix([4, 5, 6]); let v, s; do { v = Array.from({ length: n }, () => R.ent(6, 19)); s = v.reduce((t, x) => t + x, 0); } while (s % n !== 0);
@@ -457,7 +530,59 @@ const GEN = {
     return { type: 'num', rep, forme: 'libre', q: L`La probabilité qu'un évènement $A$ se réalise est $${ptex}$. Quelle est la probabilité de l'évènement contraire « non $A$ » ?`, e: L`$P(\text{non } A) = 1 - P(A) = 1 - ${ptex} = ${dec ? tq(rep, 'dec') : Fr(rep)}$.` };
   },
 
+  'sta.effectifs'() {
+    let v, T, S; do { v = Array.from({ length: 4 }, () => R.ent(1, 8)); T = v.reduce((s, x) => s + x, 0); S = v.reduce((s, x, i) => s + i * x, 0); } while (T > 20 || !decimales(new Q(S, T)) || decimales(new Q(S, T)).dec.length > 1);
+    const tableau = `<table class="donnees"><tr><th scope="row">Buts marqués</th>${v.map((_, i) => `<td>${i}</td>`).join('')}</tr><tr><th scope="row">Nombre de matchs</th>${v.map(x => `<td>${x}</td>`).join('')}</tr></table>`, intro = `Voici les résultats d'une équipe pendant une saison :${tableau}`, t = R.ent(1, 3);
+    if (t === 1) return { type: 'num', rep: new Q(S, T), forme: 'libre', controle: `(${v.map((x, i) => `${i}*${x}`).join('+')})/(${v.join('+')})`, q: `${intro}Combien de buts a-t-elle marqués en moyenne par match ?`, e: L`Nombre total de buts : $${v.map((x, i) => L`${x} \times ${i}`).join(' + ')} = ${S}$. Nombre de matchs : $${v.join(' + ')} = ${T}$. Moyenne : $\dfrac{${S}}{${T}} = ${tq(new Q(S, T))}$. Diviser par 4, le nombre de colonnes, serait une erreur.` };
+    if (t === 2) { const k = v[2] + v[3]; return { type: 'num', rep: new Q(k), forme: 'entier', controle: `${v[2]}+${v[3]}`, q: `${intro}Dans combien de matchs a-t-elle marqué au moins 2 buts ?`, e: L`« Au moins 2 » signifie 2 ou plus. On ajoute les matchs à 2 buts et à 3 buts : $${v[2]} + ${v[3]} = ${k}$.` }; }
+    const serie = v.flatMap((x, i) => Array(x).fill(i)), i = Math.floor((T - 1) / 2), j = Math.floor(T / 2), med = new Q(serie[i] + serie[j], 2);
+    return { type: 'num', rep: med, forme: 'libre', q: `${intro}Quel est le nombre médian de buts par match ?`, e: L`Il y a $${v.join(' + ')} = ${T}$ matchs, déjà rangés par nombre de buts. ` + (i === j ? L`La médiane est la ${i + 1}e valeur. En cumulant les effectifs, on trouve $${tq(med)}$.` : L`La médiane est la moyenne des ${i + 1}e et ${j + 1}e valeurs, qui sont $${serie[i]}$ et $${serie[j]}$ : on obtient $${tq(med)}$.`) };
+  },
+  'pro.contenu'() {
+    const q = R.choix([3, 4, 5, 6, 8]), p = premierAvec(q), k = R.ent(2, 8), T = q * k;
+    return { type: 'num', rep: new Q(p * k), forme: 'entier', controle: `${p}/${q}*${T}`, q: L`Un sac contient ${T} jetons indiscernables au toucher. On en tire un au hasard : la probabilité qu'il soit doré est $\dfrac{${p}}{${q}}$. Combien le sac contient-il de jetons dorés ?`, e: L`Les jetons dorés forment la fraction $\dfrac{${p}}{${q}}$ du sac : $\dfrac{${p}}{${q}} \times ${T} = ${p * k}$. Vérification : $\dfrac{${p * k}}{${T}} = \dfrac{${p}}{${q}}$.` };
+  },
+  'pro.deux'() {
+    const T = R.choix([3, 4, 5, 10]), r = R.ent(1, T - 1), rep = new Q(r * r, T * T);
+    return { type: 'num', rep, forme: 'libre', controle: `(${r}/${T})^2`, q: `Une urne contient ${T} boules indiscernables au toucher, dont ${r} rouge${r > 1 ? 's' : ''}. On tire une boule, on la remet dans l'urne, puis on en tire une seconde. Quelle est la probabilité d'obtenir deux fois une boule rouge ?`, e: L`Il y a $${T} \times ${T} = ${T * T}$ couples de tirages possibles, tous équiprobables, dont $${r} \times ${r} = ${r * r}$ formés de deux boules rouges. La probabilité est $\dfrac{${r * r}}{${T * T}}${pgcdN(r * r, T * T) > 1 ? L` = ${Fr(rep)}` : ''}$.` };
+  },
+
   /* ================ MONDE 5 : GÉOMÉTRIE ET GRANDEURS ================ */
+  'ang.triangle'() {
+    const [X, Y, Z] = R.choix(NOMS), t = R.ent(1, 3), an = (a, b, c) => L`\widehat{${a}${b}${c}}`;
+    if (t === 1) { const a = 5 * R.ent(5, 18), b = R.ent(20, 160 - a), c = 180 - a - b; return { type: 'num', rep: new Q(c), forme: 'libre', unite: '°', controle: `180-${a}-${b}`, q: L`Dans le triangle $${X}${Y}${Z}$, l'angle $${an(Y, X, Z)}$ mesure $${a}$° et l'angle $${an(X, Y, Z)}$ mesure $${b}$°. Combien mesure l'angle $${an(X, Z, Y)}$ ?`, e: L`La somme des angles d'un triangle vaut $180$°, donc $${an(X, Z, Y)} = 180 - ${a} - ${b} = ${c}$°.` }; }
+    if (t === 2) { const s = 2 * R.ent(10, 70), c = (180 - s) / 2; return { type: 'num', rep: new Q(c), forme: 'libre', unite: '°', controle: `(180-${s})/2`, q: L`Le triangle $${X}${Y}${Z}$ est isocèle en $${X}$ et l'angle $${an(Y, X, Z)}$ mesure $${s}$°. Combien mesure l'angle $${an(X, Y, Z)}$ ?`, e: L`Dans un triangle isocèle en $${X}$, les angles en $${Y}$ et en $${Z}$ ont la même mesure. Ils se partagent $180 - ${s} = ${180 - s}$°, soit $${180 - s} \div 2 = ${c}$° chacun.` }; }
+    const b = R.ent(15, 75), c = 90 - b;
+    return { type: 'num', rep: new Q(c), forme: 'libre', unite: '°', controle: `90-${b}`, q: L`Le triangle $${X}${Y}${Z}$ est rectangle en $${X}$ et l'angle $${an(X, Y, Z)}$ mesure $${b}$°. Combien mesure l'angle $${an(X, Z, Y)}$ ?`, e: L`L'angle droit mesure $90$°, il reste donc $180 - 90 = 90$° pour les deux autres angles. Ainsi $${an(X, Z, Y)} = 90 - ${b} = ${c}$°.` };
+  },
+  'gra.conversion'() {
+    const [de, vers, k, raison] = R.choix([
+      ['km', 'm', 3, L`$1$ km $= 1000$ m`], ['cm', 'm', -2, L`$1$ m $= 100$ cm`], ['mm', 'm', -3, L`$1$ m $= 1000$ mm`], ['kg', 'g', 3, L`$1$ kg $= 1000$ g`], ['g', 'kg', -3, L`$1$ kg $= 1000$ g`], ['cL', 'L', -2, L`$1$ L $= 100$ cL`],
+      ['m²', 'cm²', 4, L`le carré de $1$ m de côté a une aire de $100 \times 100 = 10\,000$ cm²`], ['cm²', 'm²', -4, L`le carré de $1$ m de côté a une aire de $100 \times 100 = 10\,000$ cm²`], ['dm²', 'm²', -2, L`le carré de $1$ m de côté a une aire de $10 \times 10 = 100$ dm²`],
+      ['m³', 'L', 3, L`$1$ m³ $= 1000$ dm³ et $1$ dm³ $= 1$ L`], ['cm³', 'L', -3, L`$1$ L $= 1$ dm³ $= 1000$ cm³`], ['L', 'cm³', 3, L`$1$ L $= 1$ dm³ $= 1000$ cm³`]]);
+    const x = k > 0 ? Q.lire(R.choix(['0.3', '0.75', '1.2', '2.5', '3', '4.05', '0.08'])) : new Q(R.choix([25, 40, 75, 120, 250, 300, 850, 1500])), f = new Q(10).puiss(Math.abs(k)), rep = k > 0 ? x.fois(f) : x.div(f);
+    return { type: 'num', rep, forme: 'libre', unite: vers, controle: `${txtQ(x)}*10^(${k})`, q: L`Convertis $${tq(x)}$ ${de} en ${vers}.`, e: L`On sait que ${raison}. On ${k > 0 ? 'multiplie' : 'divise'} donc par $${tq(f)}$, ce qui donne $${tq(rep, 'dec')}$ ${vers}.` };
+  },
+  'gra.duree'() {
+    const h = R.ent(0, 3), m = R.choix([6, 12, 15, 18, 24, 30, 36, 42, 45, 48, 54]), x = new Q(60 * h + m, 60), part = new Q(m, 60);
+    if (R.vrai()) return { type: 'num', rep: new Q(60 * h + m), forme: 'libre', unite: 'min', controle: `${txtQ(x)}*60`, q: L`Une séance dure $${tq(x)}$ h. Combien cela fait-il de minutes ?`, e: L`Une heure compte $60$ minutes, d'où $${tq(x)} \times 60 = ${60 * h + m}$ min.` + (m === 6 ? '' : L` Attention : $${tq(part)}$ h, c'est $${m}$ min, et non $${tq(part.fois(100))}$ min.`) };
+    return { type: 'num', rep: x, forme: 'decimal', unite: 'h', controle: `${h}+${m}/60`, q: `Écris la durée ${h ? `${h} h ` : ''}${m} min en heures, sous forme décimale.`, e: L`${m} min, c'est $\dfrac{${m}}{60} = ${tq(part)}$ h. La durée est donc de $${tq(x)}$ h.` };
+  },
+  'gra.aire'() {
+    const t = R.ent(1, 3);
+    if (t === 1) { let b, h; do { b = R.ent(3, 12); h = R.ent(3, 10); } while (b * h % 2); return { type: 'num', rep: new Q(b * h, 2), forme: 'libre', unite: 'cm²', controle: `${b}*${h}/2`, q: L`Un triangle a un côté de $${b}$ cm, et la hauteur relative à ce côté mesure $${h}$ cm. Quelle est son aire ?`, e: L`Le triangle occupe la moitié d'un rectangle de $${b}$ cm sur $${h}$ cm : son aire est $\dfrac{${b} \times ${h}}{2} = ${b * h / 2}$ cm².` }; }
+    if (t === 2) { const l = R.ent(2, 9), Lg = l + R.ent(1, 7), A = l * Lg; return { type: 'num', rep: new Q(2 * (l + Lg)), forme: 'libre', unite: 'cm', controle: `2*(${A}/${l}+${l})`, q: L`Un rectangle a une aire de $${A}$ cm² et une largeur de $${l}$ cm. Quel est son périmètre ?`, e: L`Sa longueur est $${A} \div ${l} = ${Lg}$ cm. Son périmètre est donc $2 \times (${Lg} + ${l}) = ${2 * (l + Lg)}$ cm.` }; }
+    const r = R.ent(3, 10), aire = R.vrai(), A = L`$${r * r}\pi$`, C = L`$${2 * r}\pi$`;
+    return { type: 'qcm', q: L`Un disque a un rayon de $${r}$ cm. Quel${aire ? 'le est la valeur exacte de son aire, en cm²' : ' est son périmètre exact, en cm'} ?`, o: [aire ? A : C, aire ? C : A, L`$${r}\pi$`, L`$${2 * r * r}\pi$`], e: aire ? L`L'aire d'un disque est $\pi r^2$, ici $\pi \times ${r}^2 = ${r * r}\pi$ cm². La formule $2 \pi r$ donne une longueur : c'est le périmètre.` : L`Le périmètre d'un disque est $2 \pi r$, ici $2 \times \pi \times ${r} = ${2 * r}\pi$ cm. La formule $\pi r^2$ contient un carré : elle donne une aire.` };
+  },
+  'gra.volume'() {
+    const t = R.ent(1, 3);
+    if (t === 1) { const a = 10 * R.ent(2, 8), b = 10 * R.ent(2, 4), h = 10 * R.ent(2, 5), V = a * b * h; return { type: 'num', rep: new Q(V, 1000), forme: 'libre', unite: 'L', controle: `${a}*${b}*${h}/1000`, q: L`Un aquarium a la forme d'un pavé droit de $${a}$ cm sur $${b}$ cm, et de $${h}$ cm de haut. Combien de litres peut-il contenir ?`, e: L`En décimètres, ses dimensions sont $${a / 10}$, $${b / 10}$ et $${h / 10}$. Son volume est $${a / 10} \times ${b / 10} \times ${h / 10} = ${V / 1000}$ dm³, soit $${V / 1000}$ L.` }; }
+    const B = R.ent(4, 20), h = 3 * R.ent(1, 5);
+    if (t === 2) { const s = R.choix(['Un cylindre', 'Un prisme droit']); return { type: 'num', rep: new Q(B * h), forme: 'libre', unite: 'cm³', controle: `${B}*${h}`, q: L`${s} a une base d'aire $${B}$ cm² et une hauteur de $${h}$ cm. Quel est son volume ?`, e: L`Le volume est l'aire de la base multipliée par la hauteur : $${B} \times ${h} = ${B * h}$ cm³.` }; }
+    const s = R.choix(['Une pyramide', 'Un cône']);
+    return { type: 'num', rep: new Q(B * h, 3), forme: 'libre', unite: 'cm³', controle: `${B}*${h}/3`, q: L`${s} a une base d'aire $${B}$ cm² et une hauteur de $${h}$ cm. Quel est son volume ?`, e: L`Le volume est le tiers de l'aire de la base multipliée par la hauteur : $\dfrac{${B} \times ${h}}{3} = ${B * h / 3}$ cm³. Sans le tiers, on obtiendrait le volume du ${s === 'Un cône' ? 'cylindre' : 'prisme'} de même base et de même hauteur.` };
+  },
   'pyth.hyp'() {
     const [a, b, c] = R.choix(TRIPLETS), [X, Y, Z] = R.choix(NOMS);
     return { type: 'num', rep: new Q(c), forme: 'libre', unite: 'cm', q: L`Le triangle $${X}${Y}${Z}$ est rectangle en $${X}$, avec $${X}${Y} = ${a}$ cm et $${X}${Z} = ${b}$ cm. Calcule $${Y}${Z}$.`, e: L`$[${Y}${Z}]$ est l'hypoténuse. D'après le théorème de Pythagore : $${Y}${Z}^2 = ${X}${Y}^2 + ${X}${Z}^2 = ${a * a} + ${b * b} = ${c * c}$, donc $${Y}${Z} = \sqrt{${c * c}} = ${c}$ cm.` };
@@ -568,6 +693,12 @@ const NOMS_GEN = {
   'prop.vitesse': 'Vitesse moyenne', 'prop.echelle': 'Échelles', 'fon.image': 'Image par une fonction', 'fon.antecedent': 'Antécédent par une fonction',
   'fon.lineaire': 'Fonction linéaire', 'sta.moyenne': 'Moyenne', 'sta.mediane': 'Médiane', 'sta.etendue': 'Étendue',
   'pro.urne': 'Probabilités : tirage dans une urne', 'pro.de': 'Probabilités : lancer de dé', 'pro.contraire': 'Événement contraire',
+  'nom.droite': 'Abscisse sur une droite graduée', 'frac.ecritures': 'Fraction, décimal, pourcentage', 'rac.encadrer': 'Encadrer une racine carrée',
+  'lit.traduire': 'Traduire une phrase en expression', 'eq.probleme': 'Mettre un problème en équation', 'prop.part': "Pourcentage d'une quantité",
+  'prop.initial': 'Retrouver le prix avant réduction', 'prop.successives': 'Évolutions successives', 'prop.reconnaitre': 'Reconnaître la proportionnalité',
+  'fon.expression': "Expression d'une fonction affine", 'sta.effectifs': "Lire un tableau d'effectifs", 'pro.contenu': 'Probabilités : retrouver un effectif',
+  'pro.deux': 'Probabilités : deux tirages', 'ang.triangle': "Angles d'un triangle", 'gra.conversion': "Convertir des unités", 'gra.duree': 'Convertir des durées',
+  'gra.aire': 'Périmètres et aires', 'gra.volume': 'Volumes',
   'pyth.hyp': "Pythagore : calculer l'hypoténuse", 'pyth.cote': "Pythagore : calculer un côté de l'angle droit", 'pyth.reciproque': 'Réciproque de Pythagore',
   'thales.longueur': 'Thalès : calculer une longueur', 'thales.cote': "Thalès : calculer la longueur d'un côté", 'agr.mesure': 'Agrandir ou réduire : longueurs, aires, volumes',
   'agr.rapport': "Rapport d'agrandissement ou de réduction",

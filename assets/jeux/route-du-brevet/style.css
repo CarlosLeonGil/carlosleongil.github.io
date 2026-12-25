@@ -451,6 +451,8 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .fig .code { fill: none; stroke: var(--fig-acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .fig .pt { fill: currentColor; }
 .fig text { font-family: KaTeX_Math, 'Times New Roman', serif; font-style: italic; font-size: 19px; fill: currentColor; text-anchor: middle; dominant-baseline: central; }
+.fig text.nb { font-family: KaTeX_Main, 'Times New Roman', serif; font-style: normal; font-size: 17px; }
+.fig .pt-acc { fill: var(--fig-acc); }
 .fig .quad { fill: none; stroke: currentColor; stroke-width: .8; opacity: .3; }
 .fig .forme { fill: currentColor; fill-opacity: .1; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
 .fig .forme.depart { fill: var(--fig-acc); fill-opacity: .35; }
@@ -766,6 +768,9 @@ input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
 /* Programme de calcul dans un énoncé */
 .programme { margin: 10px 0 6px; padding: 10px 14px 10px 2.3em; border-radius: 3px; font-size: .94em; line-height: 1.45; }
 .programme li { margin: 2px 0; }
+.donnees { margin: 10px 0 12px; border-collapse: collapse; font-size: .9em; }
+.donnees th, .donnees td { border: 1px solid currentColor; padding: 5px 10px; text-align: center; }
+.donnees th { text-align: left; font-weight: 600; }
 .theme-archipel .programme { background: rgba(43,29,18,.06); border-left: 3px solid var(--vermillon); }
 .theme-galaxie .programme { background: rgba(79,209,197,.07); border-left: 3px solid var(--sarcelle); }
 .r-motif { margin: 0 0 6px; font-weight: 700; }

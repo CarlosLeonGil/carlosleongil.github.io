@@ -13,6 +13,20 @@ test('copie corrigée : justes, fausses et sans réponse', async ({ page }) => {
   await expect(page.locator('#copie .c-marque')).toHaveText(['Juste', 'Faux', 'Juste', 'Faux', 'Juste', 'Faux', 'Sans réponse', 'Juste', 'Faux']);
 });
 
+test('droite graduée et tableau : affichés dans la question et dans la copie', async ({ page }) => {
+  await ouvrir(page);
+  await partie(page, ['nom.droite', 'sta.effectifs']);
+  await expect(page.getByRole('img', { name: /^Droite graduée/ })).toBeVisible();
+  await repondre(page); await page.locator('#b-suivant').click();
+  await expect(page.locator('#q-texte table.donnees td')).toHaveCount(8);
+  await expect(page.locator('#q-fig')).toBeEmpty();
+  await repondre(page);
+  await partie(page, ['nom.droite', 'sta.effectifs'], 'blanc');
+  await epreuve(page, [true, false]);
+  await expect(page.locator('#copie .c-fig svg')).toHaveCount(1);
+  await expect(page.locator('#copie table.donnees')).toHaveCount(1);
+});
+
 test('valeur juste mais forme refusée, avec son explication', async ({ page }) => {
   await ouvrir(page);
   const motif = page.locator('#q-retour .r-motif');
