@@ -52,6 +52,14 @@ for (const [nom, f] of Object.entries(GEN)) {
       o.champs.forEach((c, j) => { const r = corrigerNombre(canon(c.rep, c.forme), c); if (!r.ok) err(nom, 'champ canonique refusé ' + j); });
       if (o.sci) { const m = o.champs[0].rep, e = o.champs[1].rep; if (m.cmp(1) < 0 || m.cmp(10) >= 0) err(nom, 'mantisse hors [1,10[', txtQ(m)); if (!m.fois(new Q(10).puiss(e.n)).egal(o.valeur)) err(nom, 'écriture scientifique fausse'); }
     } else err(nom, 'type inconnu ' + o.type);
+    if (o.fig) {
+      const [nomFig, d] = [].concat(o.fig);
+      if (nomFig === 'graduee') {
+        const lus = d.reperes.map(t => evaluer(analyser(t))), pas = lus[1].moins(lus[0]);
+        if (lus.some((v, j) => !v.egal(lus[0].plus(pas.fois(j))))) err(nom, 'droite graduée irrégulière', d);
+        if (!lus[0].plus(pas.fois(d.k).div(d.n)).egal(o.rep)) err(nom, 'le point A n’est pas à l’abscisse attendue', d);
+      } else if (nomFig !== 'thales') err(nom, 'figure inconnue ' + nomFig);
+    }
     if (o.controle) { try { const v = evaluer(analyser(o.controle)); if (!v.egal(o.rep)) err(nom, `contrôle ${o.controle} = ${txtQ(v)} ≠ ${txtQ(o.rep)}`); } catch (e) { err(nom, 'contrôle illisible ' + o.controle + ' ' + e.message); } }
   }
 }

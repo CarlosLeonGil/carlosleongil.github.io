@@ -207,7 +207,17 @@ function figPapillon() {
   const A = V2(160, 122), B = V2(56, 198), C = V2(292, 198), k = .58, M = plus(A, fois(moins(A, B), k)), N = plus(A, fois(moins(A, C), k));
   return figSVG('0 0 340 216', `${trait(M, B)}${trait(N, C)}${trait(B, C)}${trait(M, N, 'acc-plein')}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', 0, 20)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', 15, -6)}${etiq(N, 'N', -15, -6)}`);
 }
-const FIGURES = { hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon };
+/* Droite graduée : reperes = nombres écrits (ASCII), n = intervalles entre deux repères, k = rang du point A. */
+function figGraduee({ reperes, n, k }) {
+  const x0 = 24, x1 = 316, y = 62, total = (reperes.length - 1) * n, x = i => x0 + (x1 - x0) * i / total, ecrit = t => t.replace('-', '−');
+  let s = `<path class="trait" d="M6 ${y}H334M327 ${y - 5}L334 ${y}L327 ${y + 5}"/>`;
+  for (let i = 0; i <= total; i++) { const h = i % n ? 5 : 10; s += `<path class="trait" d="M${x(i)} ${y - h}V${y + h}"/>`; if (i % n === 0) s += `<text class="nb" x="${x(i)}" y="${y + 27}">${ecrit(reperes[i / n])}</text>`; }
+  const g = Math.floor(k / n), alt = `Droite graduée. Nombres écrits : ${reperes.map(ecrit).join(' ; ')}. Il y a ${n} intervalles égaux entre deux nombres écrits. Le point A est ${k % n} graduation${k % n > 1 ? 's' : ''} après ${ecrit(reperes[g])}.`;
+  return `<svg class="fig" viewBox="0 0 340 104" role="img" aria-label="${alt}">${s}<circle class="pt-acc" cx="${x(k)}" cy="${y}" r="5"/>${etiq(V2(x(k), y), 'A', 0, -26)}</svg>`;
+}
+const FIGURES = { hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
+/** Figure d'une question : q.fig est un nom, ou [nom, données] pour une figure qui dépend du tirage. */
+function figureDe(q) { const [nom, donnees] = [].concat(q.fig || []); return FIGURES[nom] ? FIGURES[nom](donnees) : ''; }
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

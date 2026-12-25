@@ -29,7 +29,7 @@ function poidsRevision(comp) {
 /* ---------- Tirage des questions ---------- */
 const nouveauCtx = () => ({ vus: new Set(), compte: new Map() });
 function tirerPondere(liste, poids) { const w = liste.map(poids), t = w.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < liste.length; i++) { x -= w[i]; if (x <= 0) return liste[i]; } return liste[liste.length - 1]; }
-const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}`;
+const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}|${JSON.stringify(q.fig || '')}`;
 function fabriquer(it) {
   let q;
   if (it.gen) q = GEN[it.gen]();
@@ -146,8 +146,8 @@ function afficherQuestion() {
   const p = partie, q = p.qs[p.i]; p.verrou = false;
   enTete();
   $('#q-texte').innerHTML = fmt(q.q);
-  const fig = q.fig && FIGURES[q.fig];
-  $('#q-fig').innerHTML = fig ? fig() : '';
+  const fig = figureDe(q);
+  $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
   const r = $('#q-retour'); r.hidden = true; r.innerHTML = ''; r.className = 'q-retour';
@@ -515,10 +515,10 @@ function rendreCopie(auto) {
   afficherCopie(res);
 }
 function itemCopie(q, rep, r, k) {
-  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = q.fig && FIGURES[q.fig];
+  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = figureDe(q);
   return `<li class="c-item ${ok ? 'c-ok' : 'c-ko'}">
     <div class="c-entete"><span class="c-num">${k + 1}</span><span class="c-slot">${fmt(q.slot || '')}</span><span class="c-marque">${ok ? ICONE.v : ICONE.x}<span>${ok ? 'Juste' : vide ? 'Sans réponse' : 'Faux'}</span></span></div>
-    <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig()}</div>` : ''}</div>
+    <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>
     <p class="c-rep"><span class="etiq">Ta réponse :</span> ${reponseEleveHTML(q, rep)}</p>
     ${motif ? `<p class="c-motif">${fmt(motif)}</p>` : ''}${ok ? '' : `<p class="c-bonne"><span class="etiq">Bonne réponse :</span> ${reponseHTML(q)}</p>`}
     <details class="c-expli"${ok ? '' : ' open'}><summary>Explication</summary><p>${fmt(q.e)}</p></details></li>`;

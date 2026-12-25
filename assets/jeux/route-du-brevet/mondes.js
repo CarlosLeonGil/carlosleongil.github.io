@@ -47,7 +47,8 @@ const MONDES = [
           galaxie: { nom: 'Polarité', planete: 'glace', recit: "Les deux pôles de Polarité attirent ou repoussent : chaque nombre a son signe, chaque calcul ses priorités." }
         },
         items: [
-          { gen: 'rel.somme' }, { gen: 'rel.produit' }, { gen: 'rel.priorites', poids: 2 }, { gen: 'rel.ordre' },
+          { gen: 'rel.somme' }, { gen: 'rel.produit' }, { gen: 'rel.priorites', poids: 2 }, { gen: 'rel.ordre' }, { gen: 'nom.droite' },
+          { type: 'vf', q: L`Quel que soit le nombre $a$, le nombre $-a$ est négatif.`, rep: false, e: L`Faux : $-a$ est l'opposé de $a$. Pour $a = -3$, on a $-a = 3$, qui est positif.` },
           { type: 'vf', q: 'La somme de deux nombres négatifs est toujours négative.', rep: true, e: L`Vrai : par exemple $-3 + (-5) = -8$. On ajoute les distances à zéro et on garde le signe $-$.` },
           { type: 'vf', q: 'Le produit de cinq nombres négatifs est positif.', rep: false, e: L`Faux : un nombre impair de facteurs négatifs donne un produit négatif. Par exemple $(-1)^5 = -1$.` },
           { type: 'vf', q: L`$-(-7) = -7$`, rep: false, e: L`Faux : l'opposé de $-7$ est $7$, donc $-(-7) = 7$.` }
@@ -61,7 +62,8 @@ const MONDES = [
         },
         items: [
           { gen: 'frac.somme', poids: 2 }, { gen: 'frac.produit' }, { gen: 'frac.quotient' }, { gen: 'frac.simplifier' },
-          { gen: 'frac.quantite' }, { gen: 'frac.priorite' }, { gen: 'frac.decimale' }, { gen: 'frac.ordre' },
+          { gen: 'frac.quantite' }, { gen: 'frac.priorite' }, { gen: 'frac.decimale' }, { gen: 'frac.ordre' }, { gen: 'frac.ecritures' },
+          { type: 'vf', q: L`Il n'existe aucun nombre entre $0{,}3$ et $0{,}4$.`, rep: false, e: L`Faux : il y en a une infinité, par exemple $0{,}35$ ou $\dfrac{1}{3}$.` },
           { type: 'vf', q: L`$\dfrac{2}{3} + \dfrac{1}{4} = \dfrac{3}{7}$`, rep: false, e: L`Faux : on n'additionne ni les numérateurs ni les dénominateurs. $\dfrac{2}{3} + \dfrac{1}{4} = \dfrac{8}{12} + \dfrac{3}{12} = \dfrac{11}{12}$.` },
           { q: L`Quelle fraction est égale à $0{,}75$ ?`, o: [L`$\dfrac{3}{4}$`, L`$\dfrac{7}{5}$`, L`$\dfrac{75}{10}$`, L`$\dfrac{3}{5}$`], e: L`$0{,}75 = \dfrac{75}{100} = \dfrac{3}{4}$ (on divise par 25). Attention, $\dfrac{75}{10} = 7{,}5$.` }
         ]
@@ -121,7 +123,8 @@ const MONDES = [
           galaxie: { nom: 'Primus', planete: 'anneaux', recit: "Sur Primus, chaque nombre se décompose en briques premières, et chaque carré cache sa racine." }
         },
         items: [
-          { gen: 'rac.carre', poids: 2 }, { gen: 'rac.identite' }, { gen: 'ari.premier' }, { gen: 'ari.decomp', poids: 2 }, { gen: 'ari.divisible' }, { gen: 'ari.diviseurs' },
+          { gen: 'rac.carre', poids: 2 }, { gen: 'rac.encadrer' }, { gen: 'rac.identite' }, { gen: 'ari.premier' }, { gen: 'ari.decomp', poids: 2 }, { gen: 'ari.divisible' }, { gen: 'ari.diviseurs' },
+          { type: 'vf', q: 'Un nombre entier divisible par 2 et par 4 est toujours divisible par 8.', rep: false, e: 'Faux : 12 est divisible par 2 et par 4, mais pas par 8. Un seul contre-exemple suffit.' },
           { type: 'vf', q: '1 est un nombre premier.', rep: false, e: "Faux : un nombre premier a exactement deux diviseurs, 1 et lui-même. Or 1 n'en a qu'un." },
           { type: 'vf', q: 'La somme de deux nombres impairs est toujours paire.', rep: true, e: L`Vrai : $(2a + 1) + (2b + 1) = 2(a + b + 1)$, qui est un multiple de 2.` },
           { type: 'vf', q: L`$\sqrt{9 + 16} = \sqrt{9} + \sqrt{16}$`, rep: false, e: L`Faux : $\sqrt{9 + 16} = \sqrt{25} = 5$, alors que $\sqrt{9} + \sqrt{16} = 3 + 4 = 7$.` }
@@ -150,7 +153,8 @@ const MONDES = [
         },
         items: [
           { gen: 'lit.reduire' }, { gen: 'lit.developper' }, { gen: 'lit.double' }, { gen: 'lit.identite' }, { gen: 'lit.factoriser' },
-          { gen: 'lit.valeur' }, { gen: 'eq.lineaire', poids: 2 }, { gen: 'eq.produit' },
+          { gen: 'lit.valeur' }, { gen: 'eq.lineaire', poids: 2 }, { gen: 'eq.produit' }, { gen: 'eq.probleme' }, { gen: 'lit.traduire' },
+          { type: 'vf', q: L`L'équation $x^2 = 49$ a pour seule solution $7$.`, rep: false, e: L`Faux : $(-7)^2 = 49$ aussi. Cette équation a deux solutions, $7$ et $-7$.` },
           { type: 'vf', q: L`Pour tout nombre $x$, $(x + 3)^2 = x^2 + 9$.`, rep: false, e: L`Faux : $(x + 3)^2 = x^2 + 6x + 9$. Contre-exemple : pour $x = 1$, $(1 + 3)^2 = 16$ mais $1^2 + 9 = 10$.` },
           { type: 'vf', q: L`$2x \times 3x = 6x$`, rep: false, e: L`Faux : $2x \times 3x = 2 \times 3 \times x \times x = 6x^2$.` }
         ]
@@ -190,6 +194,8 @@ const MONDES = [
         },
         items: [
           { gen: 'prop.quatrieme' }, { gen: 'prop.evolution', poids: 2 }, { gen: 'prop.coef' }, { gen: 'prop.pourcentage' }, { gen: 'prop.vitesse' }, { gen: 'prop.echelle' },
+          { gen: 'prop.part', poids: 2 }, { gen: 'prop.reconnaitre' }, { gen: 'prop.initial' }, { gen: 'prop.successives' },
+          { type: 'vf', q: L`$18\,\%$ de $50$ et $50\,\%$ de $18$, c'est le même nombre.`, rep: true, e: L`Vrai : $\dfrac{18}{100} \times 50 = \dfrac{50}{100} \times 18 = 9$. Prendre la moitié de $18$ est plus rapide.` },
           { type: 'vf', q: 'Une hausse de 10 % suivie d’une baisse de 10 % ramène au prix de départ.', rep: false, e: L`Faux : on multiplie par $1{,}1$ puis par $0{,}9$, soit par $0{,}99$. On perd $1\,\%$ du prix de départ.` }
         ]
       },
@@ -200,7 +206,10 @@ const MONDES = [
           galaxie: { nom: 'Fonctia', planete: 'geante', recit: "Les générateurs de Fonctia transforment chaque nombre entrant. Image, antécédent : tout se lit dans leur formule." }
         },
         items: [
-          { gen: 'fon.image', poids: 2 }, { gen: 'fon.antecedent', poids: 2 }, { gen: 'fon.lineaire' },
+          { gen: 'fon.image', poids: 2 }, { gen: 'fon.antecedent', poids: 2 }, { gen: 'fon.lineaire' }, { gen: 'fon.expression' },
+          { type: 'vf', q: 'Par une fonction, un même nombre peut avoir deux images différentes.', rep: false, e: L`Faux : une fonction associe à chaque nombre une seule image. En revanche, un nombre peut avoir plusieurs antécédents.` },
+          { type: 'vf', q: 'Par une fonction, un même nombre peut avoir plusieurs antécédents.', rep: true, e: L`Vrai : par la fonction $x \mapsto x^2$, le nombre $9$ a deux antécédents, $3$ et $-3$.` },
+          { q: L`Un taxi demande $4$ € de prise en charge, puis $2$ € par kilomètre. La fonction qui donne le prix en fonction de la distance est :`, o: ['affine, mais pas linéaire', 'linéaire', 'ni affine ni linéaire', 'constante'], e: L`Pour $x$ kilomètres, le prix est $2x + 4$, de la forme $ax + b$ avec $b \neq 0$. Le prix n'est pas proportionnel à la distance : à $0$ km, on paie déjà $4$ €.` },
           { type: 'num', q: L`La fonction $f$ est définie par $f(x) = x^2 - 1$. Calcule $f(-3)$.`, rep: '8', forme: 'entier', e: L`$f(-3) = (-3)^2 - 1 = 9 - 1 = 8$. Attention : $(-3)^2 = 9$, alors que $-3^2 = -9$.` },
           { q: L`L'écriture $f(3) = 7$ signifie :`, o: [L`$7$ est l'image de $3$ par $f$`, L`$3$ est l'image de $7$ par $f$`, L`$7$ a pour antécédent $f$`, L`$f$ vaut $\dfrac{7}{3}$`], e: L`On lit « $f$ de $3$ égale $7$ » : la fonction transforme $3$ en $7$. $7$ est l'image de $3$, et $3$ est un antécédent de $7$.` },
           { type: 'vf', q: 'Une fonction affine est toujours linéaire.', rep: false, e: L`Faux : c'est l'inverse. Une fonction linéaire $x \mapsto ax$ est affine (avec $b = 0$), mais $x \mapsto 2x + 1$ est affine sans être linéaire.` },
@@ -233,7 +242,8 @@ const MONDES = [
           galaxie: { nom: 'Statera', planete: 'anneaux', recit: "Les sondes de Statera envoient des milliers de mesures. Résume-les avant qu'elles ne saturent la mémoire du vaisseau." }
         },
         items: [
-          { gen: 'sta.moyenne', poids: 2 }, { gen: 'sta.mediane', poids: 2 }, { gen: 'sta.etendue' },
+          { gen: 'sta.moyenne', poids: 2 }, { gen: 'sta.mediane', poids: 2 }, { gen: 'sta.etendue' }, { gen: 'sta.effectifs', poids: 2 },
+          { type: 'vf', q: L`Dans la série $2$ ; $5$ ; $8$ ; $9$ ; $11$, on remplace $11$ par $100$. La médiane change.`, rep: false, e: L`Faux : la valeur du milieu reste $8$. La moyenne, elle, augmente beaucoup : la médiane est moins sensible aux valeurs extrêmes.` },
           { type: 'num', q: L`Un élève a obtenu $12$ et $15$ à deux contrôles de même coefficient. Quelle note doit-il avoir au troisième pour obtenir une moyenne de $14$ ?`, rep: '15', forme: 'libre', e: L`Pour une moyenne de $14$ sur trois notes, la somme doit valoir $3 \times 14 = 42$. Il manque $42 - 12 - 15 = 15$.` },
           { type: 'vf', q: "La médiane d'une série est toujours égale à sa moyenne.", rep: false, e: L`Faux : pour la série $1$ ; $2$ ; $9$, la médiane vaut $2$ et la moyenne $4$.` }
         ]
@@ -245,7 +255,8 @@ const MONDES = [
           galaxie: { nom: 'Aléa', planete: 'geante', recit: "Aléa tourne au hasard autour de deux étoiles. Les pilotes y estiment leurs chances avant chaque manœuvre." }
         },
         items: [
-          { gen: 'pro.urne', poids: 2 }, { gen: 'pro.de', poids: 2 }, { gen: 'pro.contraire' },
+          { gen: 'pro.urne', poids: 2 }, { gen: 'pro.de', poids: 2 }, { gen: 'pro.contraire' }, { gen: 'pro.contenu' }, { gen: 'pro.deux' },
+          { type: 'vf', q: L`La probabilité d'un évènement peut être égale à $1{,}2$.`, rep: false, e: L`Faux : une probabilité est toujours comprise entre $0$ (évènement impossible) et $1$ (évènement certain).` },
           { type: 'vf', q: 'Une pièce équilibrée est tombée cinq fois de suite sur pile. Au lancer suivant, elle a plus de chances de tomber sur face.', rep: false, e: L`Faux : la pièce n'a pas de mémoire. Chaque lancer est indépendant des précédents, et la probabilité de face reste $\dfrac{1}{2}$.` },
           { q: 'On lance deux pièces équilibrées. Quelle est la probabilité d’obtenir deux fois face ?', o: [L`$\dfrac{1}{4}$`, L`$\dfrac{1}{2}$`, L`$\dfrac{1}{3}$`, L`$\dfrac{3}{4}$`], e: L`Les quatre issues PP, PF, FP et FF sont équiprobables. Une seule est favorable : $\dfrac{1}{4}$.` }
         ]
@@ -403,13 +414,14 @@ const MONDES = [
         ]
       },
       {
-        id: 'agrandissements', titre: 'Agrandissements et réductions', niveau: '3e', glyphe: 'agrandissements',
+        id: 'agrandissements', titre: 'Grandeurs et agrandissements', niveau: '4e et 3e', glyphe: 'agrandissements',
         lieux: {
           archipel: { nom: 'Île des Géants', recit: 'Sur cette île, tout existe en grand et en petit. Quand les longueurs doublent, que deviennent les aires et les volumes ?' },
           galaxie: { nom: 'Scalaris', planete: 'geante', recit: 'Scalaris fabrique des maquettes de vaisseaux à toutes les échelles. Ici, k, k² et k³ font la loi.' }
         },
         items: [
-          { gen: 'agr.mesure', poids: 3 }, { gen: 'agr.rapport' },
+          { gen: 'agr.mesure', poids: 3 }, { gen: 'agr.rapport' }, { gen: 'ang.triangle' }, { gen: 'gra.conversion' }, { gen: 'gra.duree' }, { gen: 'gra.aire' }, { gen: 'gra.volume' },
+          { type: 'vf', q: 'Deux rectangles qui ont le même périmètre ont forcément la même aire.', rep: false, e: L`Faux : un rectangle de $5$ cm sur $1$ cm et un carré de $3$ cm de côté ont tous deux un périmètre de $12$ cm, mais leurs aires sont $5$ cm² et $9$ cm².` },
           { type: 'vf', q: "Si l'on double toutes les longueurs d'un cube, son volume double.", rep: false, e: L`Faux : les volumes sont multipliés par $k^3 = 2^3 = 8$.` },
           { type: 'vf', q: 'Dans une réduction de rapport 0,5, les aires sont divisées par 4.', rep: true, e: L`Vrai : elles sont multipliées par $0{,}5^2 = 0{,}25 = \dfrac{1}{4}$.` }
         ]
@@ -430,8 +442,8 @@ const PLAN_BREVET = [
   { nom: 'Puissances', etapes: ['puissances'] },
   { nom: 'Racines et arithmétique', etapes: ['arithmetique'] },
   { nom: 'Nombres relatifs', etapes: ['relatifs'] },
-  { nom: 'Équation', gens: ['eq.lineaire'] },
-  { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'pc.expression'] },
+  { nom: 'Équation', gens: ['eq.lineaire', 'eq.probleme'] },
+  { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'lit.traduire', 'pc.expression'] },
   { nom: 'Géométrie', etapes: ['pythagore', 'droites', 'agrandissements'] },
   { nom: 'Thalès', etapes: ['thales'] },
   { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'statistiques', 'probabilites'] }
