@@ -15,7 +15,12 @@
                         forme : 'libre', 'reduite', 'factorisee'
      horsPlan: true (facultatif) : jamais dans un brevet blanc ni dans l'épreuve finale
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
-                        'thales', 'thales-np', 'papillon'
+                        'thales', 'thales-np', 'papillon', ou une figure
+                        décrite par ses données, { nom, … } : 'repere',
+                        'vignettes', 'barres' (format dans m1-base.js)
+     pieges (facultatif, QCM) : ['', texte 2, texte 3, texte 4], ce que
+                        révèle chaque mauvaise réponse ; affiché à l'élève
+     trier: true (facultatif, QCM) : propositions dans l'ordre alphabétique
 
    Une étape « bientot: true » apparaît sur la carte sans être jouable.
    Ouvrir un monde plus tard : OUVERTURE (en bas du fichier).
@@ -218,8 +223,42 @@ const MONDES = [
         ]
       },
       {
-        id: 'graphiques', titre: 'Lecture graphique', niveau: '3e', glyphe: 'graphiques', bientot: true,
-        lieux: { archipel: { nom: 'Île des Courbes' }, galaxie: { nom: 'Graphis', planete: 'glace' } }
+        id: 'graphiques', titre: 'Lecture graphique', niveau: '3e', glyphe: 'graphiques',
+        lieux: {
+          archipel: { nom: 'Île des Courbes', recit: "Sur cette île, tout est noté sur du papier quadrillé : les marées, les trajets, les marchandises. Celui qui sait lire une courbe connaît toute l'histoire de l'île." },
+          galaxie: { nom: 'Graphis', planete: 'glace', recit: "Les sondes de Graphis n'envoient jamais de phrases, seulement des courbes. À toi de dire ce qu'elles racontent, et de ne pas te laisser tromper par leur forme." }
+        },
+        items: [
+          { gen: 'lec.coordonnees' }, { gen: 'lec.placer' }, { gen: 'lec.image', poids: 2 }, { gen: 'lec.antecedent', poids: 2 }, { gen: 'lec.traduire' }, { gen: 'lec.appartenir' },
+          { gen: 'lec.trajet', poids: 2 }, { gen: 'lec.grandeur', poids: 2 }, { gen: 'lec.recit', poids: 2 }, { gen: 'lec.tarifs' }, { gen: 'lec.barres' }, { gen: 'lec.secteurs' },
+          { gen: 'lec.droite', horsPlan: true }, { gen: 'lec.croisement', horsPlan: true },
+          { trier: true, fig: { nom: 'vignettes', x: 'x', y: 'y', v: ['cercle', 'verticale', 'vagues', 'couchee'] }, q: 'Lequel de ces tracés peut être la courbe d’une fonction ?',
+            o: ['Graphique 3', 'Graphique 1', 'Graphique 2', 'Graphique 4'],
+            pieges: ['', 'Une droite verticale coupe ce cercle en deux points : un même nombre aurait deux images.', 'Tous les points de ce trait ont la même abscisse : un seul nombre aurait une infinité d’images.', 'Une droite verticale peut couper ce tracé en deux points : un même nombre aurait deux images.'],
+            e: 'Par une fonction, chaque nombre a au plus une image. Une droite verticale ne peut donc jamais couper la courbe en deux points : seul le graphique 3 convient. En revanche, une droite horizontale peut couper une courbe plusieurs fois.' },
+          { fig: { nom: 'barres', cats: ['2025', '2026'], v: [100, 105], pas: 1, ecrit: 5, min: 95, y: 'Nombre d’adhérents' }, q: 'Un club affiche ce diagramme. Entre 2025 et 2026, comment le nombre d’adhérents a-t-il évolué ?',
+            o: [L`Il a augmenté de $5\,\%$.`, 'Il a doublé.', L`Il a augmenté de $50\,\%$.`, L`Il a augmenté de $105\,\%$.`],
+            pieges: ['', L`La seconde barre est deux fois plus haute, mais l'axe vertical commence à $95$. Lis les nombres, pas la hauteur des barres.`, L`Lis les deux valeurs sur l'axe vertical, puis compare l'augmentation à la valeur de départ.`, L`$105$ est le nombre d'adhérents en 2026, pas l'augmentation.`],
+            e: L`On lit $100$ adhérents, puis $105$. L'augmentation est de $5$ adhérents pour $100$ au départ, soit $5\,\%$. L'axe vertical ne commence pas à $0$ : le dessin exagère la différence.` },
+          { fig: { nom: 'repere', x: { min: 0, max: 60, pas: 10, ecrit: 1, titre: 'Temps (min)' }, y: { min: 0, max: 6, pas: 1, ecrit: 1, titre: 'Distance au départ (km)' }, courbes: [{ p: [[0, 0], [60, 5]], droit: true, t: 'Ana' }, { p: [[20, 0], [50, 6]], droit: true, t: 'Luis', acc: true }] },
+            q: 'Ana et Luis suivent la même route depuis le même point de départ. Que se passe-t-il au moment où les deux droites se croisent ?',
+            o: ['Luis rattrape Ana.', 'Ana et Luis vont à la même vitesse.', 'Ana et Luis se croisent en sens contraires.', 'Ana et Luis sont partis depuis la même durée.'],
+            pieges: ['', 'Une même vitesse se verrait à une même pente. Or la droite de Luis est plus pentue.', 'Les deux distances augmentent : ils avancent tous les deux dans le même sens.', 'Luis est parti 20 minutes après Ana : sa droite commence plus loin sur l’axe du temps.'],
+            e: 'Un point commun aux deux droites donne le même instant et la même distance : Ana et Luis sont alors au même endroit de la route. Comme Luis va plus vite, il est en train de rattraper Ana. L’égalité des vitesses, elle, se verrait à des droites parallèles.' },
+          { q: L`On connaît la courbe d'une fonction $f$. Où lit-on les solutions de l'équation $f(x) = 0$ ?`,
+            o: ["Là où la courbe coupe l'axe des abscisses", "Là où la courbe coupe l'axe des ordonnées", "Au point le plus bas de la courbe", "À l'origine du repère"],
+            pieges: ['', L`Sur l'axe des ordonnées, l'abscisse est nulle : on y lit $f(0)$, l'image de $0$.`, "Le point le plus bas donne la plus petite valeur de la fonction, qui n'est pas forcément nulle.", "La courbe ne passe pas forcément par l'origine."],
+            e: L`On cherche les nombres $x$ dont l'image est $0$, donc les points de la courbe d'ordonnée $0$. Ils sont sur l'axe des abscisses, et ce sont leurs abscisses qui répondent à la question.` },
+          { q: L`Une droite « descend » de gauche à droite et coupe l'axe des ordonnées au point $(0\,;\,3)$. Elle représente la fonction $x \mapsto ax + b$. Que sait-on de $a$ et de $b$ ?`,
+            o: [L`$a < 0$ et $b = 3$`, L`$a > 0$ et $b = 3$`, L`$a = 3$ et $b < 0$`, L`$a < 0$ et $b = -3$`],
+            pieges: ['', L`Avec $a > 0$, la droite monterait de gauche à droite.`, L`Tu as échangé les rôles : $a$ indique la pente, et $b$ est l'image de $0$.`, L`Le signe de $a$ ne change pas celui de $b$ : ici, l'image de $0$ est $3$.`],
+            e: L`L'image de $0$ est $a \times 0 + b = b$, et on la lit sur l'axe des ordonnées, donc $b = 3$. Quand $x$ augmente, $f(x)$ diminue, donc $a$ est négatif.` },
+          { type: 'vf', q: 'Une droite horizontale peut couper la courbe d’une fonction en plusieurs points.', rep: true, e: 'Vrai : tous ces points ont la même ordonnée. Le nombre correspondant a alors plusieurs antécédents, ce qui est permis. C’est une droite verticale qui ne peut pas couper la courbe plusieurs fois.' },
+          { type: 'vf', q: L`La courbe d'une fonction $f$ passe par le point $(4\,;\,0)$. On en déduit que l'image de $0$ est $4$.`, rep: false, e: L`Faux : l'abscisse est le nombre de départ et l'ordonnée est son image. On en déduit que $f(4) = 0$, c'est-à-dire que l'image de $4$ est $0$.` },
+          { type: 'vf', q: 'Sur un graphique qui donne la distance parcourue en fonction du temps, un segment horizontal montre que l’on avance à vitesse constante.', rep: false, e: 'Faux : le temps passe, mais la distance ne change pas. On est donc à l’arrêt. Une vitesse constante, mais non nulle, donne un segment qui monte régulièrement.' },
+          { type: 'vf', q: L`Une lecture graphique donne toujours la valeur exacte de l'image d'un nombre.`, rep: false, e: L`Faux : on lit avec la précision du tracé, donc on obtient en général une valeur approchée. Pour une valeur exacte, il faut un calcul, avec l'expression de la fonction. Dans ce jeu, les valeurs demandées tombent juste sur le quadrillage.` },
+          { type: 'vf', q: L`Si l'on change l'échelle de l'axe des ordonnées, l'image de $3$ par la fonction change.`, rep: false, e: L`Faux : la courbe paraît plus étirée ou plus aplatie, mais les nombres lus sur les axes restent les mêmes. Le dessin change, pas la fonction.` }
+        ]
       }
     ]
   },
@@ -471,7 +510,7 @@ const PLAN_BREVET = [
   { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'lit.traduire', 'pc.expression'] },
   { nom: 'Géométrie', etapes: ['pythagore', 'droites', 'agrandissements', 'transformations'] },
   { nom: 'Thalès', etapes: ['thales'] },
-  { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'statistiques', 'probabilites'] }
+  { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites'] }
 ];
 
 /* Textes propres à chaque univers. */

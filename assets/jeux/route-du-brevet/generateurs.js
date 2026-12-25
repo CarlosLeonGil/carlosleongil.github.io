@@ -9,6 +9,7 @@
      rep   : réponse attendue               forme : forme exigée
      fig   : (facultatif) figure, par son nom ou { nom, …données } (FIGURES, m1-base.js)
      trier : (facultatif) propositions d'un QCM dans l'ordre alphabétique, sans mélange
+     pieges : (facultatif) erreurs reconnues, expliquées à l'élève (voir diagnostic, noyau.js)
      controle : (facultatif) calcul ASCII recalculé par les tests
    Les nombres sont choisis pour que tout se fasse sans calculatrice.
    ===================================================================== */
@@ -113,6 +114,85 @@ function scene(type, n) {
 }
 const carreaux = (n, s) => `${Math.abs(n)} carreau${Math.abs(n) > 1 ? 'x' : ''} ${s}`;
 const trajet = (dx, dy) => `${carreaux(dx, dx > 0 ? 'vers la droite' : 'vers la gauche')} et ${carreaux(dy, dy > 0 ? 'vers le bas' : 'vers le haut')}`;
+
+/* ---------- Graphiques (lecture graphique) ----------
+   Une courbe est une liste de nœuds [x, y], pris sur le quadrillage. Entre deux nœuds voisins, elle est
+   monotone (tangentes de Fritsch et Carlson) : ses maximums et ses minimums sont des nœuds, et tout ce
+   qu'on demande de lire se retrouve à partir des nœuds seuls. */
+function pentes(p) {
+  const d = p.slice(1).map(([x, y], i) => (y - p[i][1]) / (x - p[i][0])), n = d.length;
+  if (n === 1) return [d[0], d[0]];
+  const m = p.map((_, i) => { if (!i || i === n) return 0; const a = d[i - 1], b = d[i]; return a * b <= 0 ? 0 : Math.sign(a) * Math.min(Math.abs(a + b) / 2, 3 * Math.abs(a), 3 * Math.abs(b)); });
+  const bout = (a, b) => (a * (3 * a - b) <= 0 ? 0 : Math.sign(a) * Math.min(Math.abs(3 * a - b) / 2, 3 * Math.abs(a)));
+  m[0] = bout(d[0], m[1]); m[n] = bout(d[n - 1], m[n - 1]);
+  return m;
+}
+/* Arcs de Bézier de la courbe : [départ, contrôle, contrôle, arrivée] entre deux nœuds voisins (repos : tangentes horizontales aux deux bouts). */
+const bezier = (p, repos) => { const m = pentes(p); if (repos) m[0] = m[m.length - 1] = 0; return p.slice(1).map((b, i) => { const a = p[i], h = (b[0] - a[0]) / 3; return [a, [a[0] + h, a[1] + h * m[i]], [b[0] - h, b[1] - h * m[i + 1]], b]; }); };
+/* Combien de fois la courbe atteint la hauteur k, et en quelles abscisses (null si l'une d'elles n'est pas un nœud). */
+const coupe = (p, k) => p.some(([, y], i) => i && (p[i - 1][1] - k) * (y - k) < 0);
+const passages = (p, k) => p.filter(([, y]) => y === k).length + p.filter(([, y], i) => i && (p[i - 1][1] - k) * (y - k) < 0).length;
+const atteint = (p, k) => (coupe(p, k) ? null : p.filter(([, y]) => y === k).map(([x]) => x));
+const hauteur = (p, x) => { const s = p.find(n => n[0] === x); return s ? s[1] : null; };
+/* Hauteurs en des abscisses qui se suivent ; aucune n'a de palier, et l'on peut les retourner. */
+const PROFILS = [[-2, 1, 3, 2, 0, -1, 0, 2, 3], [3, 1, 0, 1, 3, 4, 3, 1, -2], [2, 0, -1, 0, 2, 3, 2, 0, -2], [1, 3, 4, 3, 1, -1, -2, -1, 1], [-1, 1, 2, 1, -1, -2, -1, 1, 2], [3, 1, -1, -2, -1, 1, 3, 4, 3], [-3, -2, 0, 2, 3, 2, 0, -2, -3]];
+const CADRE = { x: { min: -5, max: 5, pas: 1, ecrit: 1 }, y: { min: -4, max: 4, pas: 1, ecrit: 1 } };
+/* Une courbe au hasard dans ce cadre, avec sa figure. */
+function courbe() {
+  let ys = R.choix(PROFILS).slice(); if (R.vrai()) ys.reverse(); if (R.vrai()) ys = ys.map(y => -y);
+  const dy = R.ent(-4 - Math.min(...ys), 4 - Math.max(...ys)), x0 = R.ent(-5, -3), p = ys.map((y, i) => [x0 + i, y + dy]);
+  return { p, a: p[0][0], b: p[p.length - 1][0], fig: { nom: 'repere', ...CADRE, courbes: [{ p, bouts: true }] } };
+}
+/* La droite y = ax + b, coupée au bord du cadre, et ses nœuds du quadrillage (pour la décrire). */
+function droite(a, b) {
+  const [u, v] = [CADRE.y.min, CADRE.y.max].map(y => (y - b) / a).concat(CADRE.x.min, CADRE.x.max).sort((s, t) => s - t).slice(1, 3);
+  const n = []; for (let x = CADRE.x.min; x <= CADRE.x.max; x++) if (x >= u && x <= v && (a * x + b) % 1 === 0) n.push([x, a * x + b]);
+  return { p: [[u, a * u + b], [v, a * v + b]], droit: true, n };
+}
+const Pt = (x, y) => L`(${tq(x)}\,;\,${tq(y)})`;
+const heure = h => `${Math.floor(h)}\u00A0h${h % 1 ? '\u00A0' + Math.round(h % 1 * 60) : ''}`;
+/* Allures des vignettes « quel graphique raconte cette histoire ? », dans un cadre de 10 sur 10 (echange : nœuds donnés par [ordonnée, abscisse]). */
+const ALLURES = {
+  monte: { p: [[0, 1], [10, 9]], dit: 'une droite qui monte' },
+  proportion: { p: [[0, 0], [9.5, 9]], dit: 'une droite qui monte à partir de l’origine' },
+  descend: { p: [[0, 9], [10, 1]], dit: 'une droite qui descend' },
+  constante: { p: [[0, 5], [10, 5]], dit: 'un segment horizontal' },
+  bosse: { p: [[0, 1.5], [5, 8.5], [10, 1.5]], dit: 'une courbe qui monte, puis redescend' },
+  creux: { p: [[0, 8.5], [5, 1.5], [10, 8.5]], dit: 'une courbe qui descend, puis remonte' },
+  vagues: { repos: true, p: [[0, 1], [2.5, 8.5], [5, 1], [7.5, 8.5], [10, 1]], dit: 'une courbe qui monte et redescend deux fois' },
+  freine: { p: [[0, 0], [1.2, 4], [3.6, 7], [7, 8.4], [10, 9]], dit: 'une courbe qui part de l’origine et monte de moins en moins vite' },
+  accelere: { p: [[0, 0], [3, .6], [6.4, 2], [8.8, 5], [10, 9]], dit: 'une courbe qui part de l’origine et monte de plus en plus vite' },
+  tiedit: { p: [[0, 9], [1.4, 5.8], [3.6, 3.7], [6.6, 2.7], [10, 2.4]], dit: 'une courbe qui descend de moins en moins vite, sans atteindre l’axe horizontal' },
+  epuise: { p: [[0, 9], [10, 0]], dit: 'une droite qui descend jusqu’à l’axe horizontal' },
+  tombe: { p: [[0, 9], [3.4, 8.4], [6.4, 7], [8.8, 4], [10, 0]], dit: 'une courbe qui descend de plus en plus vite jusqu’à l’axe horizontal' },
+  lentRapide: { p: [[0, 0], [4, 1.8], [6, 1.8], [9.5, 9]], droit: true, dit: 'un segment peu pentu, un palier, puis un segment très pentu' },
+  rapideLent: { p: [[0, 0], [3.5, 7.2], [5.5, 7.2], [9.5, 9]], droit: true, dit: 'un segment très pentu, un palier, puis un segment peu pentu' },
+  retour: { p: [[0, 0], [4, 1.8], [6, 1.8], [9.5, 0]], droit: true, dit: 'un segment qui monte, un palier, puis un segment qui redescend jusqu’à l’axe horizontal' },
+  verticale: { p: [[5, 0], [5, 9]], droit: true, dit: 'un trait vertical' },
+  couchee: { echange: true, p: [[1, 10], [3, 3], [5, 1], [7, 3], [9, 10]], dit: 'une parabole couchée, ouverte vers la droite' },
+  cercle: { rond: true, p: [[5, 5]], dit: 'un cercle' }
+};
+/* [récit, grandeur en ordonnée, allure juste, explication, { allure fausse: ce qu'elle révèle }] */
+const RECITS = [
+  ['À vélo, Noé monte une côte, puis descend de l’autre côté, sans changer son effort.', 'vitesse', 'creux', 'La vitesse baisse dans la montée et augmente dans la descente : la courbe descend, puis remonte. Un graphique ne dessine pas le paysage, il montre comment une grandeur évolue.',
+    { bosse: 'Ce graphique a la forme de la colline. Or on lit ici la vitesse, pas le relief.', constante: 'Ce graphique dit que la vitesse ne change jamais, même dans la côte.', monte: 'Ce graphique dit que la vitesse augmente sans arrêt, même dans la montée.' }],
+  ['Un skieur se lance tout droit dans une pente et va de plus en plus vite.', 'vitesse', 'monte', 'Le skieur descend, mais sa vitesse augmente : la courbe de la vitesse monte. Un graphique ne dessine pas la piste.',
+    { descend: 'Ce graphique a la forme de la piste. Or on lit ici la vitesse, et elle augmente.', constante: 'Ce graphique dit que la vitesse ne change pas.', bosse: 'Ce graphique dit que la vitesse finit par diminuer.' }],
+  ['Un bateau fait le tour d’un phare en suivant un cercle dont le phare est le centre.', 'distance au phare', 'constante', 'Sur un cercle, on reste toujours à la même distance du centre : la distance au phare ne change pas, et la courbe est horizontale.',
+    { cercle: 'C’est la route du bateau vue du ciel, pas un graphique : à un même instant, il donnerait deux distances différentes.', bosse: 'Ce graphique dit que le bateau s’éloigne du phare, puis s’en rapproche.', monte: 'Ce graphique dit que le bateau s’éloigne sans cesse du phare.' }],
+  ['Un bateau avance en ligne droite. Il s’approche d’un phare, passe devant, puis s’en éloigne.', 'distance au phare', 'creux', 'La distance au phare diminue tant que le bateau s’approche, puis augmente quand il s’éloigne : la courbe descend, puis remonte.',
+    { constante: 'La route du bateau est droite, mais sa distance au phare, elle, change.', bosse: 'Ce graphique dit que le bateau commence par s’éloigner du phare.', descend: 'Ce graphique dit que le bateau se rapproche du phare sans jamais s’en éloigner.' }],
+  ['Un robinet au débit constant remplit un seau vide, en forme de cylindre.', 'hauteur d’eau', 'proportion', 'Le seau a partout la même largeur : chaque seconde, l’eau monte de la même hauteur. La hauteur est proportionnelle au temps, et le graphique est une droite qui part de l’origine.',
+    { verticale: 'Ce trait dessine le bord du seau. Sur un graphique, il donnerait toutes les hauteurs au même instant.', constante: 'Ce graphique dit que le niveau de l’eau ne monte pas.', freine: 'Ce graphique dit que l’eau monte de moins en moins vite : ce serait un vase qui s’élargit vers le haut.' }],
+  ['Un robinet au débit constant remplit un verre vide, étroit en bas et large en haut.', 'hauteur d’eau', 'freine', 'En bas, le verre est étroit et l’eau monte vite. Plus haut, il faut plus d’eau pour gagner un centimètre : la hauteur augmente de moins en moins vite.',
+    { proportion: 'Ce graphique convient à un verre cylindrique, partout de la même largeur.', accelere: 'Ce graphique dit que l’eau monte de plus en plus vite : ce serait un verre large en bas et étroit en haut.', constante: 'Ce graphique dit que le niveau de l’eau ne monte pas.' }],
+  ['Une nacelle de grande roue part du bas et fait deux tours complets, à vitesse constante.', 'hauteur de la nacelle', 'vagues', 'À chaque tour, la nacelle monte puis redescend au point le plus bas. En deux tours, la courbe a deux sommets.',
+    { cercle: 'Ce dessin est celui de la roue, pas un graphique : à un même instant, il donnerait deux hauteurs différentes.', bosse: 'Ce graphique ne raconte qu’un seul tour.', constante: 'La vitesse est constante, mais la hauteur de la nacelle, elle, change.' }],
+  ['Inès marche jusqu’à l’arrêt, attend le bus, puis le bus l’emmène au collège.', 'distance parcourue', 'lentRapide', 'Inès avance lentement à pied, reste sur place à l’arrêt, puis avance vite en bus : un segment peu pentu, un palier, puis un segment très pentu.',
+    { rapideLent: 'Ce graphique dit qu’Inès va plus vite à pied qu’en bus : plus le segment est pentu, plus on va vite.', retour: 'Une distance parcourue ne diminue jamais : même en revenant sur ses pas, on ajoute du chemin.', proportion: 'Ce graphique dit qu’Inès avance toujours à la même vitesse, sans jamais s’arrêter.' }],
+  ['Un thé brûlant refroidit sur la table, dans une pièce à 20 °C.', 'température du thé', 'tiedit', 'Le thé refroidit vite au début, puis de plus en plus lentement, en se rapprochant de la température de la pièce sans descendre plus bas.',
+    { epuise: 'Ce graphique dit que le thé atteint 0 °C. Il ne peut pas devenir plus froid que la pièce.', tombe: 'Ce graphique dit que le thé refroidit de plus en plus vite, jusqu’à 0 °C.', monte: 'Ce graphique dit que le thé se réchauffe.' }]
+];
 
 const TRIPLETS = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17], [12, 16, 20], [7, 24, 25], [10, 24, 26]];
 
@@ -502,6 +582,291 @@ const GEN = {
     return { type: 'expr', forme: 'reduite', rep: polyTxt(res), repTex: polyTex(res), q: L`La fonction $f$ est affine, avec $f(0) = ${b}$ et $f(${p}) = ${m}$. Exprime $f(x)$ en fonction de $x$.`, e: L`Une fonction affine s'écrit $f(x) = ax + b$. Comme $f(0) = b$, on a $b = ${b}$. Ensuite, $f(${p}) = ${m}$ donne $${mono(p, 'a')} ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${m}$, donc $a = ${a}$. Ainsi $f(x) = ${polyTex(res)}$.` };
   },
 
+  /* ----- Lecture graphique : pieges dit quelle erreur se cache derrière chaque réponse fausse attendue ----- */
+  'lec.coordonnees'() {
+    const sx = R.choix([1, 1, 2]), sy = R.choix(sx === 1 ? [1, 2, 5, 10, 0.5] : [1, 2, 5]), nom = R.choix(['E', 'F', 'M', 'P']); let cx, cy;
+    do { cx = R.ent(-4, 4); cy = R.ent(-3, 3); } while (Math.abs(cx) === Math.abs(cy) || (!cx || !cy) && R.vrai(.6));
+    const ech = (c, s) => new Q(c * s * 2, 2), x = ech(cx, sx), y = ech(cy, sy), axe = (n, s) => ({ min: -n * s, max: n * s, pas: s, ecrit: s === 1 ? 1 : 2 });
+    const un = [sx === 1 ? '' : L`sur l'axe horizontal, un carreau vaut $${tq(ech(1, sx))}$`, sy === 1 ? '' : L`sur l'axe vertical, un carreau vaut $${tq(ech(1, sy))}$`].filter(Boolean).join(' ; ');
+    const pieges = [[[y, x], L`Tu as échangé les deux coordonnées : l'abscisse, lue sur l'axe horizontal, s'écrit en premier.`]];
+    if (un) pieges.push([[cx, cy], `Tu as compté les carreaux sans regarder leur valeur : ${un}.`]);
+    for (const [a, b] of [[-1, 1], [1, -1], [-1, -1]]) pieges.push([[x.fois(a), y.fois(b)], 'Regarde les signes : de quel côté de chaque axe le point se trouve-t-il ?']);
+    return {
+      type: 'gabarit', fig: { nom: 'repere', x: axe(5, sx), y: axe(4, sy), points: { [nom]: [Number(cx * sx), Number(cy * sy)] } },
+      q: L`Lis les coordonnées du point $${nom}$ dans ce repère.`,
+      gabarit: '<span class="g-par">(</span>[[0]]<span class="g-par">;</span>[[1]]<span class="g-par">)</span>',
+      champs: [{ rep: x, forme: 'libre', court: true, nom: 'Abscisse' }, { rep: y, forme: 'libre', court: true, nom: 'Ordonnée' }], repTex: Pt(x, y),
+      pieges: pieges.filter(([[u, v]]) => !(x.egal(Q.de(u)) && y.egal(Q.de(v)))),
+      e: L`On commence par l'axe horizontal : l'abscisse de $${nom}$ est $${tq(x)}$. On continue avec l'axe vertical : son ordonnée est $${tq(y)}$. ${un ? `Attention à l'échelle : ${un}. ` : ''}${!cx || !cy ? `Le point est sur l'axe des ${cx ? 'abscisses' : 'ordonnées'}, donc son ${cx ? 'ordonnée' : 'abscisse'} est nulle.` : L`On note $${nom}${Pt(x, y)}$.`}`
+    };
+  },
+  'lec.placer'() {
+    let x, y; do { x = R.nz(-4, 4); y = R.nz(-4, 4); } while (Math.abs(x) === Math.abs(y));
+    const noms = R.melange(R.choix([['E', 'F', 'G', 'H'], ['M', 'N', 'P', 'Q'], ['R', 'S', 'T', 'U']])), pts = [[x, y], [y, x], ...R.melange([[-x, y], [x, -y], [-x, -y]]).slice(0, 2)];
+    const dit = i => L`Le point $${noms[i]}$ a pour coordonnées $${Pt(...pts[i])}$`;
+    return {
+      type: 'qcm', trier: true, fig: { nom: 'repere', ...CADRE, points: Object.fromEntries(noms.map((n, i) => [n, pts[i]]).sort()) },
+      q: L`Quel point a pour coordonnées $${Pt(x, y)}$ ?`, o: noms.map(n => `$${n}$`),
+      pieges: ['', L`${dit(1)} : tu as échangé l'abscisse et l'ordonnée.`, L`${dit(2)} : regarde bien les signes.`, L`${dit(3)} : regarde bien les signes.`],
+      e: L`Le premier nombre est l'abscisse : depuis l'origine, on se déplace de ${carreaux(x, x > 0 ? 'vers la droite' : 'vers la gauche')}. Le second est l'ordonnée : on se déplace alors de ${carreaux(y, y > 0 ? 'vers le haut' : 'vers le bas')}. On arrive au point $${noms[0]}$.`
+    };
+  },
+  'lec.image'() {
+    const c = courbe(), [a, b] = R.choix(c.p.slice(1, -1).filter(([x, y]) => x !== y)), ant = passages(c.p, a) ? atteint(c.p, a) || [] : [];
+    const q = R.choix([L`Quelle est l'image de $${a}$ par $f$ ?`, L`Lis sur le graphique la valeur de $f(${a})$.`, L`Quelle est l'ordonnée du point de la courbe qui a pour abscisse $${a}$ ?`]);
+    const pieges = ant.filter(x => x !== b).map(x => [x, L`Tu es parti de l'axe vertical : tu as trouvé un antécédent de $${a}$, pas son image.`]);
+    if (b && !ant.includes(-b)) pieges.push([-b, `Regarde le signe : le point est ${b > 0 ? 'au-dessus' : 'au-dessous'} de l'axe des abscisses.`]);
+    return {
+      type: 'num', rep: new Q(b), forme: 'entier', fig: c.fig, pieges, q: L`Voici la courbe d'une fonction $f$. ${q}`,
+      e: L`On part de $${a}$ sur l'axe des abscisses, on rejoint la courbe verticalement, puis on lit l'ordonnée du point sur l'axe vertical. On obtient $f(${a}) = ${b}$.${passages(c.p, a) ? L` En partant de $${a}$ sur l'axe des ordonnées, on trouverait ses antécédents, pas son image.` : ''}`
+    };
+  },
+  'lec.antecedent'() {
+    const cas = R.choix(['nombre', 'deux', 'deux', 'un']), lus = L`On part de l'axe des ordonnées et on suit l'horizontale`;
+    for (;;) {
+      const c = courbe(), k = R.ent(-4, 4), n = passages(c.p, k), xs = atteint(c.p, k), im = hauteur(c.p, k), debut = L`Voici toute la courbe d'une fonction $f$, pour $x$ compris entre $${c.a}$ et $${c.b}$.`;
+      if (cas === 'nombre') {
+        if (n > 3 || R.vrai(n === 1 ? .6 : n === 2 ? .3 : 0)) continue;
+        const o = [n, ...[0, 1, 2, 3].filter(i => i !== n)], ou = n && xs ? (n > 1 ? L`, d'abscisses $${xs.slice(0, -1).join('$, $')}$ et $${xs[n - 1]}$` : L`, d'abscisse $${xs[0]}$`) : '';
+        return {
+          type: 'qcm', trier: true, fig: c.fig, q: L`${debut} Combien d'antécédents le nombre $${k}$ a-t-il par $f$ ?`, o: o.map(i => `$${i}$`),
+          pieges: o.map(i => (i === n ? '' : i === 1 && n !== 1 ? "Un nombre n'a qu'une image, mais il peut avoir zéro, un ou plusieurs antécédents." : i < n ? "Il en manque : suis l'horizontale d'un bout à l'autre de la courbe." : L`Compte seulement les points de la courbe placés exactement à la hauteur $${k}$.`)),
+          e: n ? L`${lus} de hauteur $${k}$. Elle rencontre la courbe en ${['', 'un seul point', 'deux points', 'trois points'][n]}${ou}. Ainsi, $${k}$ a ${['', 'un antécédent', 'deux antécédents', 'trois antécédents'][n]}.` : L`${lus} de hauteur $${k}$. Elle ne rencontre pas la courbe, donc $${k}$ n'a aucun antécédent.`
+        };
+      }
+      if (!xs || xs.length !== (cas === 'un' ? 1 : 2) || xs.includes(im) || im === null) continue;
+      const [u, v] = xs, image = L`Tu as lu l'image de $${k}$, en partant de l'axe horizontal.`;
+      if (cas === 'un') return {
+        type: 'num', rep: new Q(u), forme: 'entier', fig: c.fig, pieges: [[im, image]], q: L`${debut} Le nombre $${k}$ a un seul antécédent par $f$. Lequel ?`,
+        e: L`${lus} de hauteur $${k}$ jusqu'à la courbe, puis on lit l'abscisse du point sur l'axe horizontal. On obtient $${u}$, car $f(${u}) = ${k}$.`
+      };
+      return {
+        type: 'qcm', fig: c.fig, q: L`${debut} Quels sont les antécédents de $${k}$ par $f$ ?`, o: [L`$${u}$ et $${v}$`, L`$${u}$ seulement`, L`$${v}$ seulement`, L`$${im}$ seulement`],
+        pieges: ['', L`$${u}$ convient, mais l'horizontale coupe la courbe une autre fois.`, L`$${v}$ convient, mais l'horizontale coupe la courbe une autre fois.`, image],
+        e: L`${lus} de hauteur $${k}$. Elle coupe la courbe en deux points, dont on lit les abscisses sur l'axe horizontal. Les antécédents de $${k}$ sont $${u}$ et $${v}$, car $f(${u}) = f(${v}) = ${k}$.`
+      };
+    }
+  },
+  'lec.traduire'() {
+    let a, b; do { a = R.nz(-7, 7); b = R.nz(-9, 9); } while (Math.abs(a) === Math.abs(b));
+    const dire = (x, y) => [L`$f(${x}) = ${y}$`, L`$${y}$ est l'image de $${x}$ par $f$`, L`$${x}$ est un antécédent de $${y}$ par $f$`, L`$${x}$ est une solution de l'équation $f(x) = ${y}$`];
+    if (R.vrai()) {
+      const [i, j] = R.melange([0, 1, 2, 3]), k = R.ent(0, 1), autre = k ? L`$f(0) = ${b}$` : L`$f(${a}) = 0$`;
+      return {
+        type: 'qcm', q: L`La courbe d'une fonction $f$ passe par le point $M${Pt(a, b)}$. Que peut-on affirmer ?`, o: [dire(a, b)[i], dire(b, a)[j], autre, L`$f(x) = ${lin(a, b)}$`],
+        pieges: ['', "Tu as échangé les rôles : l'abscisse est le nombre de départ, l'ordonnée est son image.", k ? L`Cela voudrait dire que la courbe passe par le point $${Pt(0, b)}$, sur l'axe des ordonnées.` : L`Cela voudrait dire que la courbe passe par le point $${Pt(a, 0)}$, sur l'axe des abscisses.`, "Les coordonnées d'un seul point ne donnent pas la formule de la fonction : d'autres courbes passent par ce point."],
+        e: L`Un point de la courbe a pour coordonnées un nombre et son image, dans cet ordre. Dire que $M${Pt(a, b)}$ est sur la courbe, c'est dire que $f(${a}) = ${b}$, que $${b}$ est l'image de $${a}$, ou encore que $${a}$ est un antécédent de $${b}$.`
+      };
+    }
+    return {
+      type: 'qcm', q: L`On sait que ${dire(a, b)[R.ent(0, 2)]}. Quel point est sûrement sur la courbe de $f$ ?`, o: [Pt(a, b), Pt(b, a), Pt(a, 0), Pt(0, b)].map(s => `$${s}$`),
+      pieges: ['', "Tu as échangé les coordonnées : le nombre de départ est l'abscisse, son image est l'ordonnée.", L`Ce point est celui de l'axe horizontal d'où l'on part. Le point de la courbe est à la hauteur $${b}$.`, L`Ce point est celui de l'axe vertical où l'on lit l'image. Le point de la courbe a pour abscisse $${a}$.`],
+      e: L`Le nombre de départ se lit sur l'axe horizontal et son image sur l'axe vertical. Comme $f(${a}) = ${b}$, le point de coordonnées $${Pt(a, b)}$ est sur la courbe.`
+    };
+  },
+  'lec.appartenir'() {
+    for (;;) {
+      const carre = R.vrai(.4), a = carre ? 1 : R.choix([-3, -2, 2, 3, 4]), b = R.nz(-5, 5), f = x => (carre ? x * x : a * x) + b, expr = carre ? polyTex([b, 0, 1]) : lin(a, b);
+      const x = carre ? R.ent(-4, -2) : R.nz(-3, 4), y = f(x), u = carre ? -R.ent(2, 4) : R.nz(-4, 4), v = carre ? -u * u + b : a * u, w = carre ? R.ent(2, 4) : R.nz(-4, 4), z = carre ? 2 * w + b : a * w - b;
+      const pts = [[x, y], [y, x], [u, v], [w, z]], calc = t => (carre ? L`${Pa(t)}^2 ${b < 0 ? '-' : '+'} ${Math.abs(b)}` : L`${a} \times ${Pa(t)} ${b < 0 ? '-' : '+'} ${Math.abs(b)}`);
+      if (Math.abs(y) > 12 || pts.slice(1).some(([s, t]) => f(s) === t || Math.abs(t) > 14) || new Set(pts.map(p => p.join())).size < 4) continue;
+      return {
+        type: 'qcm', q: L`La fonction $f$ est définie par $f(x) = ${expr}$. Lequel de ces points est sur sa courbe ?`, o: pts.map(p => `$${Pt(...p)}$`),
+        pieges: ['', L`Tu as échangé les coordonnées : c'est l'image qui se place en ordonnée. Ici, $f(${y}) = ${f(y)}$, et non $${x}$.`,
+          carre ? L`Un carré est positif : $${Pa(u)}^2 = ${u * u}$, donc $f(${u}) = ${f(u)}$, et non $${v}$.` : L`Tu as oublié le second terme, $${b}$. En fait, $f(${u}) = ${f(u)}$, et non $${v}$.`,
+          carre ? L`$${w}^2$ vaut $${w * w}$ et non $${2 * w}$, donc $f(${w}) = ${f(w)}$.` : L`Regarde le signe du second terme : $f(${w}) = ${f(w)}$, et non $${z}$.`],
+        e: L`Un point est sur la courbe si son ordonnée est l'image de son abscisse. On calcule $f(${x}) = ${calc(x)} = ${y}$, donc le point $${Pt(x, y)}$ est sur la courbe.`
+      };
+    }
+  },
+  'lec.droite'() {
+    for (;;) {
+      const a = Q.lire(R.choix(['-3', '-2', '-1', '1', '2', '3', '0.5', '-0.5'])), b = R.nz(-3, 3), pas = a.entier ? 1 : 2, d = Number(a.fois(2).n) / 2, monte = Number(a.fois(pas).n);
+      if (Math.abs(d) === Math.abs(b) || Math.abs(b + monte) > 4) continue;
+      const inverse = a.entier ? [new Q(b), d] : [new Q(2).fois(a.negatif ? -1 : 1), b], o = [[a, b], inverse, [a.fois(-1), b], [a, -b]].map(([s, t]) => lin(s, t));
+      return {
+        type: 'qcm', fig: { nom: 'repere', ...CADRE, courbes: [droite(d, b)] }, q: L`Cette droite représente une fonction $f$. Quelle est l'expression de $f(x)$ ?`, o: o.map(s => `$f(x) = ${s}$`),
+        pieges: ['', a.entier ? L`Tu as échangé les deux nombres : celui qui multiplie $x$ indique la pente, l'autre se lit sur l'axe des ordonnées.` : L`Tu as inversé la pente : quand $x$ augmente de $2$, $f(x)$ ${monte > 0 ? 'augmente' : 'diminue'} seulement de $1$.`,
+          L`Cette droite-là ${a.negatif ? 'monterait' : 'descendrait'} de gauche à droite.`, L`Cette droite-là couperait l'axe des ordonnées en $${-b}$.`],
+        e: L`La droite coupe l'axe des ordonnées en $${b}$, donc $f(0) = ${b}$ et l'expression est de la forme $ax ${b < 0 ? '-' : '+'} ${Math.abs(b)}$. Quand $x$ augmente de $${pas}$, $f(x)$ ${monte > 0 ? 'augmente' : 'diminue'} de $${Math.abs(monte)}$${a.entier ? '' : L`, soit de $\dfrac{1}{2}$ quand $x$ augmente de $1$`}, donc $a = ${Fr(a)}$. Ainsi $f(x) = ${o[0]}$.`
+      };
+    }
+  },
+  'lec.croisement'() {
+    for (;;) {
+      const m = R.choix([-1, 1]), c = R.choix([-1, 1]), t = R.ent(-2, 2), r = R.ent(-4, 2), s = r + R.choix([2, 3]), f = x => m * x + t, g = x => c * (x - r) * (x - s) + f(x);
+      const p = []; for (let x = r - 2; x <= s + 2; x += .5) if (Math.abs(g(x)) <= 4 && Math.abs(x) <= 5) p.push([x, g(x)]);
+      const suite = p.length > 5 && p.every((n, i) => !i || n[0] - p[i - 1][0] === .5) && p[0][0] < r && p[p.length - 1][0] > s, y = [f(r), f(s)];
+      if (!suite || y.includes(r) || y.includes(s) || Math.max(...y.map(Math.abs)) > 4) continue;
+      const et = (u, v) => (u < v ? L`$${u}$ et $${v}$` : L`$${v}$ et $${u}$`);
+      return {
+        type: 'qcm', fig: { nom: 'repere', ...CADRE, courbes: [{ ...droite(m, t), t: 'f' }, { p, t: 'g', acc: true }] },
+        q: L`Voici les courbes $\mathcal{C}_f$ et $\mathcal{C}_g$ de deux fonctions $f$ et $g$. Quelles sont les solutions de l'équation $f(x) = g(x)$ ?`, o: [et(r, s), et(...y), et(r, y[0]), L`$${s}$ seulement`],
+        pieges: ['', "Tu as lu les ordonnées des points communs. Or on cherche $x$, qui se lit sur l'axe horizontal.", L`Ce sont les deux coordonnées d'un seul point commun. Chaque point commun donne une seule solution, son abscisse.`, L`$${s}$ convient, mais les courbes se coupent aussi ailleurs.`],
+        e: L`Résoudre $f(x) = g(x)$, c'est chercher les nombres qui ont la même image par $f$ et par $g$. Les courbes se coupent en deux points, et leurs abscisses sont les solutions : $x = ${r}$ et $x = ${s}$.`
+      };
+    }
+  },
+  'lec.tarifs'() {
+    const c = R.choix([2, 3, 4]), n0 = 2 * c, u = R.choix([2, 4, 6, 8, 10]), [objet, prix] = R.choix([['un kayak', 'le prix de la location d’un kayak'], ['un vélo électrique', 'le prix de la location d’un vélo électrique'], ['un terrain de tennis', 'le prix de la location d’un terrain de tennis']]);
+    const T1 = x => x * u, T2 = x => (c + x / 2) * u, fig = {
+      nom: 'repere', x: { min: 0, max: 10, pas: 1, ecrit: 1, titre: 'Durée (h)' }, y: { min: 0, max: 9 * u, pas: u, ecrit: 2, titre: 'Prix (€)' },
+      courbes: [{ p: [[0, 0], [9, T1(9)]], droit: true, t: 'Tarif 1' }, { p: [[0, T2(0)], [10, T2(10)]], droit: true, t: 'Tarif 2', acc: true }]
+    };
+    const debut = `Le graphique donne ${prix} selon la durée, avec deux tarifs.`, pairs = [2, 4, 6, 8].filter(x => x !== n0), k = R.choix(pairs), un = L`sur l'axe vertical, un carreau vaut $${u}$ €`;
+    const cas = R.ent(1, 5);
+    if (cas === 1) return {
+      type: 'num', rep: new Q(n0), forme: 'libre', unite: 'h', fig, pieges: [[T1(n0), 'C’est le prix payé à ce moment-là, lu sur l’axe vertical. On demande la durée.']],
+      q: `${debut} Au-delà de quelle durée le tarif 2 devient-il le moins cher ?`,
+      e: L`Les deux droites se coupent au point d'abscisse $${n0}$ : pour $${n0}$ h, les deux tarifs coûtent $${T1(n0)}$ €. Au-delà, la droite du tarif 2 est en dessous de l'autre, donc ce tarif est le moins cher.`
+    };
+    if (cas === 2) {
+      const [a, b, i] = T1(k) < T2(k) ? [T1(k), T2(k), 1] : [T2(k), T1(k), 2];
+      return {
+        type: 'num', rep: new Q(a), forme: 'libre', unite: '€', fig, pieges: [[b, L`C'est le prix du tarif ${3 - i}. Pour $${k}$ h, l'autre droite est plus basse, donc moins chère.`]],
+        q: L`${debut} Combien paie-t-on pour $${k}$ h en choisissant le tarif le moins cher ?`,
+        e: L`À la verticale de $${k}$ h, la droite la plus basse est celle du tarif ${i}. Son point a pour ordonnée $${a}$, donc on paie $${a}$ €. Avec l'autre tarif, on paierait $${b}$ €.`
+      };
+    }
+    if (cas === 3) return {
+      type: 'num', rep: new Q(c * u), forme: 'libre', unite: '€', fig, pieges: [[c, `Tu as compté les carreaux : ${un}.`], [T1(n0), 'C’est le prix au croisement des deux droites. Un montant payé dès le départ se lit pour une durée nulle.']],
+      q: `${debut} Avec le tarif 2, on paie une somme fixe avant même de commencer. Combien vaut-elle ?`,
+      e: L`La somme fixe est le prix pour une durée de $0$ h. La droite du tarif 2 coupe l'axe vertical à la hauteur $${c * u}$, donc la somme fixe est de $${c * u}$ €. La droite du tarif 1 part de l'origine : ce tarif est proportionnel à la durée.`
+    };
+    if (cas === 4) {
+      const e = Math.abs(T1(k) - T2(k)), cher = T1(k) > T2(k) ? 1 : 2;
+      return {
+        type: 'num', rep: new Q(e), forme: 'libre', unite: '€', fig, pieges: [[T1(k), 'C’est le prix du tarif 1. On demande l’écart entre les deux prix.'], [T2(k), 'C’est le prix du tarif 2. On demande l’écart entre les deux prix.'], [e / u, `Tu as compté les carreaux : ${un}.`]].filter(([v]) => v !== e),
+        q: L`${debut} Pour $${k}$ h, quel est l'écart de prix entre les deux tarifs ?`,
+        e: L`Pour $${k}$ h, on lit $${T1(k)}$ € avec le tarif 1 et $${T2(k)}$ € avec le tarif 2. L'écart, visible à la verticale de $${k}$, est de $${Math.max(T1(k), T2(k))} - ${Math.min(T1(k), T2(k))} = ${e}$ €. Le tarif ${cher} est ici le plus cher.`
+      };
+    }
+    const h = R.choix([4, 6, 8]), P = T2(h), autre = P / u;
+    return {
+      type: 'num', rep: new Q(h), forme: 'libre', unite: 'h', fig, pieges: autre === h ? [] : [[autre, 'C’est la durée obtenue avec le tarif 1.']],
+      q: L`${debut} Avec le tarif 2, combien d'heures peut-on louer ${objet} pour $${P}$ € ?`,
+      e: L`On part de $${P}$ sur l'axe des prix, on suit l'horizontale jusqu'à la droite du tarif 2, puis on descend lire la durée. On obtient $${h}$ h.`
+    };
+  },
+  'lec.trajet'() {
+    for (;;) {
+      const [qui, il] = R.choix([['Léa', 'elle'], ['Sami', 'il'], ['Inès', 'elle'], ['Tom', 'il']]), [moyen, u] = R.choix([['à vélo', 4], ['à pied', 1], ['en voiture', 20]]), s = [R.ent(1, 3), R.ent(1, 3), R.ent(1, 3)], n = [R.ent(1, 3), R.ent(1, 3), R.ent(1, 3)];
+      const h1 = s[0] * n[0], h2 = h1 + s[1] * n[2], n4 = h2 / s[2], tri = s.slice().sort((x, y) => y - x);
+      if (h2 > 8 || h2 < 4 || n4 % 1 || n[0] + n[1] + n[2] + n4 > 11 || tri[0] === tri[1]) continue;
+      const t0 = R.ent(8, 14), c = [0, n[0], n[0] + n[1], n[0] + n[1] + n[2], n[0] + n[1] + n[2] + n4], t = c.map(i => t0 + i / 2), km = [0, h1, h1, h2, 0].map(h => h * u);
+      const fig = { nom: 'repere', x: { min: t0, max: t0 + (c[4] % 2 ? c[4] + 1 : c[4]) / 2, pas: .5, ecrit: 2, titre: 'Heure' }, y: { min: 0, max: (h2 + 1) * u, pas: u, ecrit: 2, titre: 'Distance à la maison (km)' }, courbes: [{ p: t.map((x, i) => [x, km[i]]), droit: true }] };
+      const debut = `${qui} fait une sortie ${moyen}. La courbe donne la distance qui sépare ${qui} de sa maison.`, entre = i => `entre ${heure(t[i])} et ${heure(t[i + 1])}`, cas = R.ent(1, 5);
+      if (cas === 1) return {
+        type: 'num', rep: new Q(30 * n[1]), forme: 'libre', unite: 'min', fig, pieges: [[n[1], 'Tu as compté les carreaux : sur l’axe horizontal, chacun vaut 30 minutes.'], ...(km[1] === 30 * n[1] ? [] : [[km[1], 'C’est la distance à la maison pendant la pause. La durée se lit sur l’axe horizontal.']])],
+        q: `${debut} Combien de minutes dure sa pause ?`,
+        e: L`Pendant une pause, la distance à la maison ne change pas : c'est le palier horizontal, ${entre(1)}. Un carreau vaut 30 minutes, donc la pause dure ${n[1] > 1 ? L`$${n[1]} \times 30 = ${30 * n[1]}$` : '$30$'} min.`
+      };
+      if (cas === 2) return {
+        type: 'num', rep: new Q(2 * km[3]), forme: 'libre', unite: 'km', fig, pieges: [[km[3], 'C’est la distance au point le plus éloigné. Il faut encore compter le retour.'], [0, 'À la fin, la distance à la maison est nulle, mais il y a bien eu un trajet, aller et retour.']],
+        q: `${debut} Quelle distance totale ${qui} parcourt-${il} pendant cette sortie ?`,
+        e: L`${qui} s'éloigne jusqu'à $${km[3]}$ km de sa maison, puis y revient. La distance totale est donc $${km[3]} + ${km[3]} = ${2 * km[3]}$ km. La courbe redescend parce que ${qui} se rapproche de sa maison.`
+      };
+      if (cas === 3) {
+        const i = R.choix([2, 3]), d = Math.abs(km[i + 1] - km[i]), du = new Q((c[i + 1] - c[i]), 2), v = new Q(d).div(du), faux = i === 2 ? [[new Q(km[3]).div(du), 'Tu as pris la distance à la maison. Il faut la distance parcourue pendant cette seule partie du trajet.'], [new Q(km[3]).div(new Q(c[3], 2)), 'Tu as compté tout le temps écoulé depuis le départ, pause comprise.']] : [];
+        return {
+          type: 'num', rep: v, forme: 'libre', unite: 'km/h', fig, pieges: faux.concat([[d, 'C’est la distance parcourue pendant cette partie. Il reste à la diviser par la durée, en heures.']]).filter(([x]) => !v.egal(x)),
+          q: L`${debut} Quelle est sa vitesse moyenne ${entre(i)}, en km/h ?`,
+          e: L`${entre(i).replace('e', 'E')}, la distance à la maison passe de $${km[i]}$ km à $${km[i + 1]}$ km : ${qui} parcourt $${d}$ km en $${tq(du)}$ h. La vitesse moyenne est $${d} \div ${tq(du)} = ${tq(v)}$ km/h.${i === 3 ? ' La courbe descend, car la distance à la maison diminue, mais une vitesse reste positive.' : ''}`
+        };
+      }
+      if (cas === 4) {
+        const j = R.choix(Array.from({ length: c[4] - 1 }, (_, k) => k + 1).filter(k => k !== c[1] && k !== c[2])), i = [0, 1, 2, 3].find(k => c[k] <= j && j <= c[k + 1]), h = [0, h1, h1, h2, 0][i] + [s[0], 0, s[1], -s[2]][i] * (j - c[i]);
+        return {
+          type: 'num', rep: new Q(h * u), forme: 'libre', unite: 'km', fig, pieges: u === 1 ? [] : [[h, `Tu as compté les carreaux : sur l’axe vertical, chacun vaut ${u} km.`]],
+          q: `${debut} À quelle distance de sa maison ${qui} se trouve-t-${il} à ${heure(t0 + j / 2)} ?`,
+          e: L`On part de ${heure(t0 + j / 2)} sur l'axe horizontal, on monte jusqu'à la courbe, puis on lit la distance sur l'axe vertical, où un carreau vaut ${u} km. On obtient $${h * u}$ km.`
+        };
+      }
+      const i = [0, 2, 3].find(k => s[[0, 0, 1, 2][k]] === tri[0]), autres = [0, 2, 3].filter(k => k !== i), vit = k => 2 * u * s[[0, 0, 1, 2][k]];
+      return {
+        type: 'qcm', fig, q: `${debut} À quel moment ${qui} se déplace-t-${il} le plus vite ?`, o: [i, ...autres, 1].map(k => entre(k).replace('e', 'E')),
+        pieges: ['', ...autres.map(k => (k === 2 ? 'Ce segment monte plus haut que le premier, mais la hauteur indique la distance, pas la vitesse. La vitesse se voit à la pente.' : i === 3 ? 'Regarde aussi le retour : un segment qui descend peut être le plus pentu.' : 'Compare les pentes : en une demi-heure, quel segment parcourt le plus de kilomètres ?')), 'Le segment est horizontal : la distance ne change pas, c’est la pause.'],
+        e: L`Plus un segment est pentu, plus la distance change vite. En une demi-heure, le segment ${entre(i)} fait gagner ou perdre $${vit(i) / 2}$ km, contre $${vit(autres[0]) / 2}$ km et $${vit(autres[1]) / 2}$ km pour les deux autres.${i === 3 ? ' Il descend parce que le chemin ramène à la maison.' : ''}`
+      };
+    }
+  },
+  'lec.grandeur'() {
+    const S = R.choix([
+      { debut: 'La courbe donne la température relevée pendant une journée de printemps.', la: 'la température', x: { min: 0, max: 24, pas: 2, ecrit: 2, titre: 'Heure' }, y: { min: 0, max: 18, pas: 2, ecrit: 2, titre: 'Température (°C)' }, u: '°C', heures: true,
+        h: R.choix([[3, 2, 1, 2, 3, 6, 7, 8, 7, 5, 4, 3, 2], [3, 2, 1, 2, 5, 6, 7, 8, 6, 5, 4, 3, 2], [3, 2, 1, 2, 3, 4, 7, 8, 7, 6, 5, 4, 3]]) },
+      { debut: 'La courbe donne la hauteur de l’eau dans un port, de minuit à midi.', la: 'la hauteur de l’eau', x: { min: 0, max: 12, pas: 1, ecrit: 2, titre: 'Heure' }, y: { min: 0, max: 4.5, pas: .5, ecrit: 2, titre: 'Hauteur d’eau (m)' }, u: 'm', heures: true,
+        h: R.choix([[3, 2, 1, 2, 3, 4, 6, 7, 8, 7, 5, 4, 3], [4, 3, 2, 1, 2, 3, 5, 6, 7, 8, 7, 5, 4], [3, 2, 1, 2, 3, 5, 6, 7, 8, 7, 5, 4, 3]]) },
+      { debut: 'La courbe donne l’altitude d’une montgolfière pendant un vol d’une heure.', la: 'l’altitude', x: { min: 0, max: 60, pas: 5, ecrit: 2, titre: 'Temps (min)' }, y: { min: 0, max: 900, pas: 100, ecrit: 2, titre: 'Altitude (m)' }, u: 'm',
+        h: R.choix([[0, 1, 2, 5, 6, 7, 8, 6, 5, 4, 3, 1, 0], [0, 1, 4, 5, 6, 7, 6, 5, 4, 3, 2, 1, 0], [0, 1, 2, 3, 4, 7, 8, 7, 5, 4, 3, 1, 0]]) }
+    ]);
+    const { x: X, y: Y, h, u } = S, p = h.map((v, i) => [i * X.pas, v * Y.pas]), top = h.indexOf(Math.max(...h)), M = p[top][1], tM = p[top][0], fig = { nom: 'repere', x: X, y: Y, courbes: [{ p }] };
+    const quand = v => (S.heures ? heure(v) : `${v} min`), uT = S.heures ? 'h' : 'min', d = h.slice(1).map((v, i) => v - h[i]), cas = R.ent(1, 5);
+    if (cas === 1) return {
+      type: 'num', rep: new Q(tM), forme: 'libre', unite: uT, fig, pieges: [[M, 'C’est la plus grande valeur, lue sur l’axe vertical. On demande à quel moment elle est atteinte.']],
+      q: `${S.debut} ${S.heures ? 'À quelle heure' : 'Au bout de combien de minutes'} ${S.la} est-elle la plus élevée ?`,
+      e: L`On repère le point le plus haut de la courbe, puis on lit son abscisse sur l'axe horizontal, soit $${tM}$ ${uT}. Son ordonnée, $${tq(M)}$ ${u}, est la plus grande valeur atteinte.`
+    };
+    if (cas === 2) return {
+      type: 'num', rep: Q.de(M), forme: 'libre', unite: u, fig, pieges: [[tM, 'C’est le moment où cette valeur est atteinte, lu sur l’axe horizontal. On demande la valeur elle-même.'], [h[top], `Tu as compté les carreaux : sur l’axe vertical, chacun vaut ${txtQ(Y.pas, 'dec').replace('.', ',')} ${u}.`]].filter(([v]) => v !== M),
+      q: `${S.debut} Quelle est la plus grande valeur atteinte par ${S.la} ?`,
+      e: L`On repère le point le plus haut de la courbe, puis on lit son ordonnée sur l'axe vertical, soit $${tq(M)}$ ${u}. Son abscisse indique à quel moment : ${S.heures ? 'à' : 'au bout de'} ${quand(tM)}.`
+    };
+    if (cas === 3) {
+      const ks = Array.from({ length: 6 }, (_, i) => i + 2).filter(k => { const a = atteint(p, k * Y.pas); return a && a.length === 2 && h[0] < k && a[1] - a[0] > X.pas; }), k = R.choix(ks) * Y.pas, [a, b] = atteint(p, k), rep = b - a;
+      return {
+        type: 'num', rep: new Q(rep), forme: 'libre', unite: uT, fig, pieges: [[b, 'C’est le moment où la période se termine. Il faut encore enlever celui où elle commence.'], [a, 'C’est le moment où la période commence. On demande combien de temps elle dure.'], [rep / X.pas, `Tu as compté les carreaux : sur l’axe horizontal, chacun vaut ${X.pas} ${uT}.`]].filter(([v]) => v !== rep),
+        q: L`${S.debut} Pendant combien ${S.heures ? "d'heures" : 'de minutes'} ${S.la} dépasse-t-elle $${tq(k)}$ ${u} ?`,
+        e: L`On suit l'horizontale de hauteur $${tq(k)}$. Elle coupe la courbe aux abscisses $${a}$ et $${b}$, et la courbe est au-dessus entre les deux. La durée est $${b} - ${a} = ${rep}$ ${uT}.`
+      };
+    }
+    const vite = d.indexOf(Math.max(...d)), chute = d.indexOf(Math.min(...d)), entre = i => `Entre ${quand(p[i][0])} et ${quand(p[i + 1][0])}`, sommet = top - 1;
+    if (cas === 4) {
+      const lent = R.choix(d.map((v, i) => i).filter(i => d[i] > 0 && i !== vite && i !== sommet));
+      return {
+        type: 'qcm', fig, q: `${S.debut} À quel moment ${S.la} augmente-t-elle le plus vite ?`, o: [vite, sommet, chute, lent].map(entre),
+        pieges: ['', `À ce moment, ${S.la} approche de son maximum, mais elle augmente plus lentement. « Le plus haut » ne veut pas dire « le plus vite ».`, 'La courbe descend : la valeur diminue vite, elle n’augmente pas.', 'La courbe monte, mais moins vite qu’ailleurs : cherche l’endroit où elle est le plus pentue.'],
+        e: L`On cherche l'endroit où la courbe monte avec la plus forte pente. ${entre(vite)}, ${S.la} passe de $${tq(p[vite][1])}$ à $${tq(p[vite + 1][1])}$ ${u} : aucun autre intervalle de même durée ne connaît une telle hausse. La vitesse de variation se voit à la pente, pas à la hauteur.`
+      };
+    }
+    const lo = h.indexOf(Math.min(...h.slice(0, top))), i = R.ent(lo, top - 2), j = R.ent(i + 2, top), ec = p[j][1] - p[i][1];
+    return {
+      type: 'num', rep: Q.de(ec), forme: 'libre', unite: u, fig, pieges: [[p[j][1], 'C’est la valeur à la fin. Il faut encore enlever la valeur du début.'], [h[j] - h[i], `Tu as compté les carreaux : sur l’axe vertical, chacun vaut ${txtQ(Y.pas, 'dec').replace('.', ',')} ${u}.`]].filter(([v]) => v !== ec),
+      q: `${S.debut} De combien ${S.la} augmente-t-elle entre ${quand(p[i][0])} et ${quand(p[j][0])} ?`,
+      e: L`On lit la valeur au début, $${tq(p[i][1])}$ ${u}, puis à la fin, $${tq(p[j][1])}$ ${u}. L'augmentation est $${tq(p[j][1])} - ${tq(p[i][1])} = ${tq(ec)}$ ${u}.`
+    };
+  },
+  'lec.recit'() {
+    const [texte, y, bon, e, faux] = R.choix(RECITS), noms = [bon, ...Object.keys(faux)], ordre = R.melange([0, 1, 2, 3]), num = i => ordre.indexOf(i) + 1;
+    return {
+      type: 'qcm', trier: true, fig: { nom: 'vignettes', y, v: ordre.map(i => noms[i]) }, q: `${texte} Quel graphique peut représenter la ${y} en fonction du temps ?`,
+      o: noms.map((_, i) => `Graphique ${num(i)}`), pieges: ['', ...Object.values(faux)], e: `${e} C’est le graphique ${num(0)}.`
+    };
+  },
+  'lec.barres'() {
+    const S = R.choix([
+      { debut: 'On a demandé aux élèves de 3e combien de livres ils ont lus pendant l’été.', x: 'Nombre de livres lus', y: 'Nombre d’élèves', qui: 'élèves', quoi: ['livre', 'livres'], combien: t => `Combien d’élèves ont lu ${t} ?`, total: 'Combien d’élèves ont répondu ?', tout: 'Combien de livres ces élèves ont-ils lus en tout ?' },
+      { debut: 'Une équipe a noté le nombre de buts marqués à chaque match.', x: 'Nombre de buts marqués', y: 'Nombre de matchs', qui: 'matchs', quoi: ['but', 'buts'], combien: t => `Dans combien de matchs a-t-elle marqué ${t} ?`, total: 'Combien de matchs a-t-elle joués ?', tout: 'Combien de buts a-t-elle marqués en tout ?' },
+      { debut: 'Un club a noté le nombre d’entraînements suivis par chaque adhérent cette semaine.', x: 'Nombre d’entraînements suivis', y: 'Nombre d’adhérents', qui: 'adhérents', quoi: ['entraînement', 'entraînements'], combien: t => `Combien d’adhérents ont suivi ${t} ?`, total: 'Combien d’adhérents ce club compte-t-il ?', tout: 'Si l’on additionne les entraînements suivis par chacun, combien en trouve-t-on ?' }
+    ]), pas = S.qui === 'matchs' ? 2 : R.choix([2, 5]), h = Array.from({ length: 5 }, () => R.ent(1, 7)), v = h.map(x => x * pas), fig = { nom: 'barres', cats: ['0', '1', '2', '3', '4'], v, pas, ecrit: 2, x: S.x, y: S.y };
+    const somme = t => t.reduce((a, b) => a + b, 0), T = somme(v), dit = k => `${k} ${S.quoi[k > 1 ? 1 : 0]}`, un = `Tu as compté les carreaux : sur l’axe vertical, chacun vaut ${pas} ${S.qui}.`, cas = R.ent(1, 4);
+    if (cas === 1) { const k = R.ent(1, 4); return { type: 'num', rep: new Q(v[k]), forme: 'entier', fig, pieges: [[h[k], un]], q: `${S.debut} ${S.combien(`exactement ${dit(k)}`)}`, e: L`On repère la barre du ${k} sur l'axe horizontal, puis on lit sa hauteur sur l'axe vertical, où un carreau vaut $${pas}$. On obtient $${h[k]} \times ${pas} = ${v[k]}$ ${S.qui}.` }; }
+    if (cas === 2) return { type: 'num', rep: new Q(T), forme: 'entier', fig, controle: v.join('+'), pieges: [[somme(h), un], [5, `Tu as compté les barres. Chaque barre représente plusieurs ${S.qui}.`]], q: `${S.debut} ${S.total}`, e: L`On ajoute les hauteurs de toutes les barres : $${v.join(' + ')} = ${T}$ ${S.qui}.` };
+    if (cas === 3) {
+      const k = R.choix([2, 3]), g = v.slice(k), rep = somme(g);
+      return { type: 'num', rep: new Q(rep), forme: 'entier', fig, controle: g.join('+'), pieges: [[v[k], `Tu as lu une seule barre. « Au moins ${k} » veut dire ${k} ou plus.`], [rep - v[k], `« Au moins ${k} » comprend aussi « exactement ${k} ».`], [somme(v.slice(0, k + 1)), `Tu as calculé « au plus ${k} ». « Au moins ${k} » veut dire ${k} ou plus.`], [rep / pas, un]].filter(([x]) => x !== rep), q: `${S.debut} ${S.combien(`au moins ${dit(k)}`)}`, e: L`« Au moins ${k} » signifie ${k} ou plus. On ajoute les barres à partir de ${k}, ce qui donne $${g.join(' + ')} = ${rep}$ ${S.qui}.` };
+    }
+    const rep = somme(v.map((x, i) => x * i));
+    return { type: 'num', rep: new Q(rep), forme: 'entier', fig, controle: v.map((x, i) => `${x}*${i}`).join('+'), pieges: [[T, `Tu as compté les ${S.qui}, et non les ${S.quoi[1]}.`], [10, 'Tu as ajouté les nombres écrits sous les barres, sans tenir compte de leurs hauteurs.']].filter(([x]) => x !== rep), q: `${S.debut} ${S.tout}`, e: L`Chaque barre compte des ${S.qui}, pas des ${S.quoi[1]}. On multiplie donc chaque hauteur par le nombre écrit dessous, ce qui donne $${v.map((x, i) => L`${x} \times ${i}`).join(' + ')} = ${rep}$ ${S.quoi[1]}.` };
+  },
+  'lec.secteurs'() {
+    const [debut, noms] = R.choix([['Des élèves ont indiqué comment ils viennent au collège.', ['Bus', 'Vélo', 'Marche', 'Voiture']], ['Des élèves ont choisi leur sport préféré.', ['Foot', 'Danse', 'Judo', 'Natation']], ['Des élèves ont choisi une activité pour la fête du collège.', ['Quiz', 'Théâtre', 'Musique', 'Jeux']]]);
+    const deg = R.choix([[180, 90, 54, 36], [144, 108, 72, 36], [126, 108, 90, 36], [162, 90, 72, 36]]), i = R.ent(0, 3), g = deg[i], pc = new Q(g * 100, 360), fig = { nom: 'secteurs', parts: R.melange(noms).map((t, j) => [t, deg[j]]) }, nom = fig.parts[i][0];
+    if (R.vrai(.4)) return { type: 'num', rep: pc, forme: 'libre', unite: '%', controle: `${g}*100/360`, fig, pieges: [[g, 'C’est l’angle du secteur, en degrés. Le disque entier mesure 360°, et non 100°.']], q: `${debut} Quel pourcentage des réponses le secteur « ${nom} » représente-t-il ?`, e: L`Le disque entier mesure 360 degrés et représente toutes les réponses. Le secteur en occupe $\dfrac{${g}}{360} = ${tq(pc.div(100), 'dec')}$, soit $${tq(pc)}\,\%$.` };
+    let N; do { N = R.choix([20, 40, 60, 80, 100, 120, 160, 200, 240]); } while (N * g % 360);
+    const rep = N * g / 360;
+    return { type: 'num', rep: new Q(rep), forme: 'entier', controle: `${N}*${g}/360`, fig, pieges: [[g, 'C’est l’angle du secteur, en degrés, et non un nombre d’élèves.'], [new Q(N * g, 100), 'Tu as lu l’angle comme un pourcentage. Le disque entier mesure 360°, et non 100°.']].filter(([x]) => !new Q(rep).egal(x)), q: L`${debut} On compte ${N} réponses en tout. Combien d'élèves ont répondu « ${nom} » ?`, e: L`Le disque entier mesure 360 degrés et représente les ${N} réponses. Le secteur « ${nom} » en occupe $\dfrac{${g}}{360}${360 % g ? '' : L` = \dfrac{1}{${360 / g}}`}$, donc le nombre d'élèves est $${N} \times \dfrac{${g}}{360} = ${rep}$.` };
+  },
+
   /* =========== MONDE 4 : STATISTIQUES ET PROBABILITÉS =========== */
   'sta.moyenne'() {
     const n = R.choix([4, 5, 6]); let v, s; do { v = Array.from({ length: n }, () => R.ent(6, 19)); s = v.reduce((t, x) => t + x, 0); } while (s % n !== 0);
@@ -703,5 +1068,9 @@ const NOMS_GEN = {
   'thales.longueur': 'Thalès : calculer une longueur', 'thales.cote': "Thalès : calculer la longueur d'un côté", 'agr.mesure': 'Agrandir ou réduire : longueurs, aires, volumes',
   'agr.rapport': "Rapport d'agrandissement ou de réduction",
   'tra.image': "Image d'une figure : symétries, translation", 'tra.reconnaitre': 'Reconnaître une transformation', 'tra.coordonnees': 'Symétries dans un repère',
-  'tra.mesure': 'Ce que les transformations conservent', 'tra.rotation': 'Rotations', 'tra.homothetie': 'Homothéties'
+  'tra.mesure': 'Ce que les transformations conservent', 'tra.rotation': 'Rotations', 'tra.homothetie': 'Homothéties',
+  'lec.coordonnees': "Lire les coordonnées d'un point", 'lec.placer': 'Repérer un point par ses coordonnées', 'lec.image': 'Lire une image sur une courbe', 'lec.antecedent': 'Lire des antécédents sur une courbe',
+  'lec.traduire': 'Point de la courbe, image et antécédent', 'lec.appartenir': 'Un point est-il sur la courbe ?', 'lec.droite': "Droite et expression d'une fonction affine", 'lec.croisement': 'Résoudre f(x) = g(x) sur un graphique',
+  'lec.tarifs': 'Comparer deux tarifs sur un graphique', 'lec.trajet': 'Graphique distance et temps', 'lec.grandeur': "Lire l'évolution d'une grandeur", 'lec.recit': 'Du récit au graphique',
+  'lec.barres': 'Lire un diagramme en barres', 'lec.secteurs': 'Lire un diagramme circulaire'
 };

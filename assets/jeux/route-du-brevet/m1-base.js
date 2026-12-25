@@ -43,7 +43,7 @@ function typo(s) {
     .replace(/ ([;!?])/g, '\u202F$1')
     .replace(/ :/g, '\u00A0:')
     .replace(/« /g, '«\u00A0').replace(/ »/g, '\u00A0»')
-    .replace(/(\d) (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%)(?![\p{L}\d])/gu, '$1\u00A0$2')
+    .replace(/(\d) (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%|°C)(?![\p{L}\d])/gu, '$1\u00A0$2')
     .replace(/\b(\d+)(re|e)\b/g, '$1<sup>$2</sup>');
 }
 function texRepli(t) {
@@ -62,7 +62,7 @@ function tex(t) {
   if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }); return t.length <= 44 ? `<span class="m-nb">${h}</span>` : h; } catch (e) { /* repli */ } }
   return `<span class="tex-repli">${texRepli(t)}</span>`;
 }
-const UNITE = /^ (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%)(?![\p{L}\d])/u;
+const UNITE = /^ (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%|°C)(?![\p{L}\d])/u;
 const fmt = s => String(s).split(/(\$[^$]+\$)/g).map((p, i, t) => (i % 2 ? tex(p.slice(1, -1)) : typo(i && UNITE.test(p) ? '\u00A0' + p.slice(1) : p))).join('');
 const brut = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\$([^$]+)\$/g, (m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 
@@ -231,9 +231,75 @@ function figPolygone({ n }) {
   const P = S.map(u => plus(O, fois(u, 84))), a = V2(O.x + 34 * Math.cos(-2.3), O.y + 34 * Math.sin(-2.3)), b = V2(O.x + 34 * Math.cos(-.7), O.y + 34 * Math.sin(-.7));
   return `<svg class="fig" viewBox="0 0 260 236" role="img" aria-label="Polygone régulier de centre O ; la flèche tourne dans le sens des aiguilles d’une montre"><path class="trait" d="M${P.map(PT).join('L')}Z"/>${P.map(point).join('')}${point(O)}<text x="${O.x}" y="${O.y + 17}">O</text>${S.map((u, i) => etiq(plus(O, fois(u, 101)), 'MNPQRSTU'[i], 0, 0)).join('')}<path class="code" d="M${PT(a)}A34 34 0 0 1 ${PT(b)}M${PT(b)}l-10 -1M${PT(b)}l.5 -10"/></svg>`;
 }
+/* ---------- Graphiques ---------- */
+const nbFr = v => String(v).replace('-', '−').replace('.', ',');
+const lettres = (x, y, t, cls) => `<text class="${cls}" x="${f1(x)}" y="${f1(y)}">${t}</text>`;
+const enCarreaux = (n, plus, moins) => `${Math.abs(n)} carreau${Math.abs(n) > 1 ? 'x' : ''} ${n < 0 ? moins : plus}`;
+const ditAxe = (A, nom) => `Axe ${nom}${A.titre ? `, ${A.titre}` : ''} : de ${nbFr(A.min)} à ${nbFr(A.max)}, un carreau vaut ${nbFr(A.pas)}.`;
+/* Tracé d'une courbe : droit = segments ; sinon, arcs qui passent par tous les nœuds (bezier, generateurs.js). */
+const cheminCourbe = ({ p, droit, repos }, P) => (droit ? `M${p.map(P).map(PT).join('L')}` : `M${PT(P(p[0]))}${bezier(p, repos).map(([, b, c, d]) => `C${[b, c, d].map(P).map(PT).join(' ')}`).join('')}`);
+const pointsCourbe = (c, P) => (c.droit ? c.p.slice(1).map((b, i) => [c.p[i], c.p[i], b, b]) : bezier(c.p, c.repos)).map(a => a.map(P)).flatMap(([a, b, d, e]) => Array.from({ length: 13 }, (_, k) => entre(entre(entre(a, b, k / 12), entre(b, d, k / 12), k / 12), entre(entre(b, d, k / 12), entre(d, e, k / 12), k / 12), k / 12)));
+/* Place d'une étiquette de courbe : près d'un de ses bouts, là où elle gêne le moins. */
+function placeNom(pts, tous, demi, gauche, W, H) {
+  let mieux = null, score = -1;
+  for (const e of [pts[0], pts[pts.length - 1], pts[Math.floor(pts.length * .12)], pts[Math.floor(pts.length * .88)]]) for (let a = 0; a < 16; a++) {
+    const q = V2(e.x + Math.cos(a * Math.PI / 8) * (demi + 8), e.y + Math.sin(a * Math.PI / 8) * 17); if (q.x < gauche + demi + 2 || q.x > W - demi - 2 || q.y < 10 || q.y > H - 10) continue;
+    const s = Math.min(...tous.map(t => Math.hypot(Math.max(0, Math.abs(t.x - q.x) - demi), t.y - q.y))); if (s > score + .5) { score = s; mieux = q; }
+  }
+  return mieux || pts[0];
+}
+/* Repère quadrillé. x et y : { min, max, pas (valeur d'un carreau), ecrit (un nombre tous les … carreaux), titre } ;
+   courbes : [{ p: nœuds, droit, n: nœuds à décrire, t: nom, acc, bouts }] ; points : { nom: [x, y] }. */
+function figRepere({ x: X, y: Y, courbes = [], points = {} }) {
+  const W = 340, croise = X.min < 0, crans = (A, base) => Array.from({ length: Math.round((A.max - A.min) / A.pas) + 1 }, (_, i) => +(A.min + i * A.pas).toFixed(6)).filter(v => Math.round((v - base) / A.pas) % A.ecrit === 0);
+  const x0 = croise ? 0 : X.min, gx = crans(X, x0), gy = crans(Y, 0), nx = Math.round((X.max - X.min) / X.pas), ny = Math.round((Y.max - Y.min) / Y.pas);
+  const G = croise ? 12 : 13 + 8.5 * Math.max(...gy.map(v => nbFr(v).length)), haut = Y.titre ? 38 : 18, bas = X.titre ? 48 : croise ? 12 : 28, c = (W - G - 20) / nx, k = croise ? c : Math.min(c, 190 / ny);
+  const P = ([x, y]) => V2(G + (x - X.min) / X.pas * c, haut + (Y.max - y) / Y.pas * k), A = P([X.min, Y.min]), B = P([X.max, Y.max]), O = P([x0, 0]), H = f1(A.y + bas);
+  let s = ''; for (let i = 0; i <= nx; i++) s += `M${f1(A.x + i * c)} ${f1(B.y)}V${f1(A.y)}`; for (let j = 0; j <= ny; j++) s += `M${f1(A.x)} ${f1(B.y + j * k)}H${f1(B.x)}`;
+  s = `<path class="quad" d="${s}"/><path class="axe" d="M${f1(A.x)} ${f1(O.y)}H${f1(B.x + 13)}m-7 -4l7 4l-7 4M${f1(O.x)} ${f1(A.y)}V${f1(B.y - 13)}m-4 7l4 -7l4 7"/>`;
+  /* Les nombres : d'abord leur halo, sous les courbes ; puis eux-mêmes, par-dessus, pour rester lisibles sans couper une courbe. */
+  const nombres = net => [...gx.filter(v => v || !croise).map(v => lettres(P([v, 0]).x, O.y + 14, nbFr(v), 'gr' + net)), ...gy.filter(v => v).map(v => lettres(O.x - 6, P([0, v]).y, nbFr(v), 'gr gauche' + net)), lettres(O.x - 6, O.y + (croise ? 13 : 0), '0', 'gr gauche' + net)].join('');
+  s += nombres('');
+  for (const g of courbes) s += `<path class="courbe${g.acc ? ' seconde' : ''}" d="${cheminCourbe(g, P)}"/>${g.bouts ? [g.p[0], g.p[g.p.length - 1]].map(n => point(P(n))).join('') : ''}`;
+  if (courbes.length) s += nombres(' net');
+  if (Y.titre) s += lettres(2, 11, Y.titre, 'titre debut'); if (X.titre) s += lettres(W - 4, O.y + 36, X.titre, 'titre gauche');
+  const tous = courbes.flatMap(g => pointsCourbe(g, P));
+  for (const g of courbes) if (g.t) {
+    const q = placeNom(pointsCourbe(g, P), tous, g.t.length > 1 ? 4 * g.t.length : 11, croise ? 0 : O.x, W, croise ? A.y : O.y); tous.push(q);
+    s += g.t.length > 1 ? lettres(q.x, q.y, g.t, `titre nom${g.acc ? ' seconde' : ''}`) : `<text class="nom${g.acc ? ' seconde' : ''}" x="${f1(q.x)}" y="${f1(q.y)}"><tspan class="cal">C</tspan><tspan class="ind" dy="5">${g.t}</tspan></text>`;
+  }
+  for (const [nom, p] of Object.entries(points)) { const q = P(p); s += `<circle class="pt-acc" cx="${f1(q.x)}" cy="${f1(q.y)}" r="4.5"/>${lettres(q.x + 12, q.y + (p[1] < 0 ? 13 : -12), nom, 'nom')}`; }
+  const alt = [ditAxe(X, 'horizontal'), ditAxe(Y, 'vertical'), ...courbes.map(g => `${g.t ? (g.t.length > 1 ? g.t : `Courbe de ${g.t}`) : 'La courbe'} passe par ${(g.n || g.p).map(([x, y]) => `(${nbFr(+x.toFixed(2))} ; ${nbFr(+y.toFixed(2))})`).join(', ')}.`),
+    ...Object.entries(points).map(([nom, [x, y]]) => `Point ${nom} : depuis l’origine, ${enCarreaux(x / X.pas, 'vers la droite', 'vers la gauche')} et ${enCarreaux(y / Y.pas, 'vers le haut', 'vers le bas')}.`)].join(' ');
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique. ${alt}">${s}</svg>`;
+}
+/* Quatre petits graphiques numérotés : y = grandeur en ordonnée, v = noms des allures (ALLURES, generateurs.js) ; x = grandeur en abscisse. */
+function figVignettes({ x = 'temps', y, v }) {
+  const s = v.map((nom, i) => {
+    const a = ALLURES[nom], gx = i % 2 * 178 + 14, gy = Math.floor(i / 2) * 142 + 115, P = ([u, w]) => (a.echange ? V2(gx + w * 13, gy - u * 8.4) : V2(gx + u * 13, gy - w * 8.4));
+    return `<path class="axe" d="M${gx} ${gy}H${gx + 142}m-6 -4l6 4l-6 4M${gx} ${gy}V${gy - 90}m-4 6l4 -6l4 6"/>${a.rond ? `<circle class="courbe" cx="${P(a.p[0]).x}" cy="${P(a.p[0]).y}" r="33"/>` : `<path class="courbe" d="${cheminCourbe(a, P)}"/>`}${lettres(gx - 8, gy - 102, y, `${y.length > 1 ? 'titre ' : ''}debut`)}${lettres(gx + 142, gy + 14, x, `${x.length > 1 ? 'titre ' : ''}gauche`)}<circle class="numero" cx="${gx + 138}" cy="${gy - 100}" r="12"/>${lettres(gx + 138, gy - 100, i + 1, 'titre num')}`;
+  }).join('');
+  return `<svg class="fig" viewBox="0 0 340 284" role="img" aria-label="Quatre graphiques, avec ${x === 'temps' ? 'le temps' : x} en abscisse et ${y} en ordonnée. ${v.map((nom, i) => `Graphique ${i + 1} : ${ALLURES[nom].dit}.`).join(' ')}">${s}</svg>`;
+}
+/* Diagramme en barres : cats = noms, v = valeurs, pas = valeur d'un carreau, ecrit = un nombre tous les … carreaux, min = début de l'axe vertical. */
+function figBarres({ cats, v, pas, ecrit, x, y, min = 0 }) {
+  const W = 340, max = Math.max(...v) + pas, n = Math.round((max - min) / pas), k = Math.min(26, 200 / n), G = 14 + 8.5 * nbFr(max).length, haut = 34, bas = haut + n * k, large = (W - G - 12) / cats.length;
+  let g = '', s = ''; for (let i = 0; i <= n; i++) { g += `M${G} ${f1(bas - i * k)}H${W - 12}`; if (i % ecrit === 0) s += lettres(G - 6, bas - i * k, nbFr(min + i * pas), 'gr gauche'); }
+  cats.forEach((c, i) => { const h = (v[i] - min) / pas * k, m = G + (i + .5) * large; s += `<rect class="barre" x="${f1(m - large * .31)}" y="${f1(bas - h)}" width="${f1(large * .62)}" height="${f1(h)}"/>${lettres(m, bas + 15, c, 'gr')}`; });
+  return `<svg class="fig" viewBox="0 0 ${W} ${f1(bas + (x ? 48 : 28))}" role="img" aria-label="Diagramme en barres. ${ditAxe({ min, max, pas, titre: y }, 'vertical')} ${x ? `En bas, ${x}. ` : ''}${cats.map((c, i) => `Barre ${c} : ${(v[i] - min) / pas} carreau${(v[i] - min) / pas > 1 ? 'x' : ''} de haut.`).join(' ')}"><path class="quad" d="${g}"/>${s}<path class="axe" d="M${G} ${f1(bas)}H${W - 12}M${G} ${f1(bas)}V${haut - 6}"/>${lettres(2, 11, y, 'titre debut')}${x ? lettres(W - 12, bas + 36, x, 'titre gauche') : ''}</svg>`;
+}
+/* Diagramme circulaire : parts = [[nom, angle en degrés], …], à partir du haut, dans le sens des aiguilles d'une montre. */
+function figSecteurs({ parts }) {
+  const O = V2(170, 118), r = 88, dir = a => { const t = (a - 90) * Math.PI / 180; return V2(Math.cos(t), Math.sin(t)); }; let a = 0, s = '';
+  parts.forEach(([nom, g], i) => {
+    const m = dir(a + g / 2), p = plus(O, fois(dir(a), r)), q = plus(O, fois(dir(a + g), r)), t = plus(O, fois(m, r * (g < 60 ? .74 : .6))), e = plus(O, fois(m, r + 13));
+    s += `<path class="secteur s${i}" d="M${PT(O)}L${PT(p)}A${r} ${r} 0 ${g > 180 ? 1 : 0} 1 ${PT(q)}Z"/>${lettres(t.x, t.y, `${g}°`, 'gr net')}${lettres(e.x, e.y, nom, `titre${m.x > .2 ? ' debut' : m.x < -.2 ? ' gauche' : ''}`)}`; a += g;
+  });
+  return `<svg class="fig" viewBox="0 0 340 236" role="img" aria-label="Diagramme circulaire. ${parts.map(([nom, g]) => `${nom} : ${g} degrés.`).join(' ')}">${s}</svg>`;
+}
 /* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
 const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
-const FIGURES = { quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
+const FIGURES = { repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

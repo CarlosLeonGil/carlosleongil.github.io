@@ -25,5 +25,5 @@ Les brevets blancs reprennent le format de la première partie de l’épreuve, 
 - **Progression.** Elle est enregistrée dans le navigateur de l’appareil, sans compte et sans envoi de données. Changer d’appareil ou de navigateur, c’est donc repartir de zéro ; sur un ordinateur partagé, l’élève suivant retrouve la partie en cours, sauf si l’on choisit « Tout effacer, nom compris » dans les réglages (« Recommencer à zéro »).
 - **Révision espacée.** Une question ratée revient dès le lendemain dans les énigmes du jour, une question réussie de plus en plus tard.
 - **Lecture confortable.** Les réglages proposent un texte plus grand et plus espacé.
-- **Bientôt.** Scratch, la lecture graphique et la trigonométrie sont annoncés sur la carte, mais pas encore jouables.
+- **Bientôt.** Scratch et la trigonométrie sont annoncés sur la carte, mais pas encore jouables.
 - **Adresse courte.** `carlosleongil.github.io/fr/brevet/` mène directement au jeu.
