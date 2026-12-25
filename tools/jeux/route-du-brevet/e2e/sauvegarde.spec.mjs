@@ -1,4 +1,4 @@
-import { test, expect, ouvrir, demarrer, partie, modale, lue, avancee, CLE } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, lieu, partie, modale, lue, avancee, CLE } from './aides.mjs';
 
 const ABIMEES = {
   'texte illisible': '{"etapes":', 'null': 'null', 'tableau': '[1,2]',
@@ -33,7 +33,7 @@ test('effacer la progression garde le nom et les réglages', async ({ page }) =>
 
 test('tout effacer retire aussi le nom, les réglages et le diplôme affiché', async ({ page }) => {
   await ouvrir(page, { sauvegarde: JOUEUR() }); await demarrer(page);
-  await page.locator('#carte .lieu[data-id="finale"]').press('Enter'); await page.locator('#fiche [data-act="tresor"]').click();
+  await lieu(page, 'finale', 'tresor');
   await expect(page.locator('#diplome')).toContainText('Emmy');
   await recommencer(page, 'tout');
   await expect(page.locator('#accueil')).toBeVisible();
