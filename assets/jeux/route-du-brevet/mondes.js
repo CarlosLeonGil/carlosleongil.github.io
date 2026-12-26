@@ -598,8 +598,8 @@ const PLAN_BREVET = [
   { nom: 'Nombres relatifs', etapes: ['relatifs'] },
   { nom: 'Équation', gens: ['eq.lineaire', 'eq.probleme'] },
   { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'lit.traduire', 'pc.expression'] },
-  { nom: 'Géométrie', etapes: ['pythagore', 'thales', 'droites', 'agrandissements', 'transformations'] },
-  { nom: "Thalès ou suite d'instructions", gens: ['thales.longueur', 'thales.cote', 'scr.polygone', 'scr.figure', 'scr.deplacement', 'pc.valeur'] },
+  { nom: "Géométrie ou suite d'instructions", etapes: ['pythagore', 'droites', 'agrandissements', 'transformations'], gens: ['scr.polygone', 'scr.figure', 'scr.deplacement', 'pc.valeur'] },
+  { nom: 'Thalès', etapes: ['thales'] },
   { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites'] }
 ];
 

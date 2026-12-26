@@ -70,6 +70,17 @@ test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ pag
   await expect(page.locator('.j-dernier')).toContainText('4 sur 6');
 });
 
+test('brevet blanc : Thalès à chaque fois, une suite d’instructions de temps en temps, jamais de question en plus', async ({ page }) => {
+  await ouvrir(page); await demarrer(page);
+  const { thales, suites, plus, tailles } = await page.evaluate(() => {
+    const r = { thales: 0, suites: 0, plus: 0, tailles: new Set() };
+    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.plus += qs.filter(q => q.plus).length; }
+    return { ...r, tailles: [...r.tailles] };
+  });
+  expect(tailles).toEqual([9]); expect(thales).toBe(200); expect(plus).toBe(0);
+  expect(suites).toBeGreaterThan(10); expect(suites).toBeLessThan(80);
+});
+
 test('temps écoulé : la copie est ramassée', async ({ page }) => {
   await ouvrir(page, { query: '?vue=journal' });
   await page.locator('#journal [data-act="blanc"]').click(); await modale(page, 'go').click();

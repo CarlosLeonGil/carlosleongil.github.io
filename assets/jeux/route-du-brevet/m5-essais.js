@@ -19,7 +19,7 @@ function solution() {
 
 /* État, solution, partie construite à partir de questions choisies : un générateur (« fon.image ») ou le rang d'un élément d'une étape (« graphiques#14 »). */
 window.__route = {
-  get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, solution, Q, txtQ,
+  get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, epreuve: tirerEpreuve, solution, Q, txtQ,
   essai(gens, mode = 'etape') {
     const ou = g => (g.includes('#') ? g.split('#')[0] : GEN_ETAPE[g]);
     const qs = gens.map(g => fabriquer(g.includes('#') ? itemsEtape(etape(ou(g)))[+g.split('#')[1]] : { gen: g, poids: 1, comp: g, e: etape(ou(g)) })), examen = mode !== 'etape';

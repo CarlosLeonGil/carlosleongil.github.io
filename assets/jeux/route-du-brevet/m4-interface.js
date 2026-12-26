@@ -33,10 +33,7 @@ function quitterPartie() {
 
 /* ---------- Journal de bord ---------- */
 const jourBrevet = () => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(DATE_BREVET + 'T00:00:00'));
-function compsSlot(slot) {
-  if (slot.gens) return slot.gens.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g])));
-  return [...new Set((slot.etapes || []).map(etape).filter(jouable).flatMap(e => itemsEtape(e).filter(x => !x.horsPlan).map(x => x.comp)))];
-}
+const compsSlot = slot => [...new Set(lotsSlot(slot).flat().map(it => it.comp))];
 function intervalle(c) { const s = S.comp[c]; if (!s || !s.n) return [0, 1]; const m = .45 / Math.sqrt(s.n); return [Math.max(0, s.ew - m), Math.min(1, s.ew + m)]; }
 /* Estimation de la partie 1 (sur 6) : chaque question du plan vaut 6/9 de point ;
    une compétence jamais travaillée compte pour « entre 0 et 1 », ce qui élargit la fourchette. */

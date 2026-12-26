@@ -82,13 +82,15 @@ function tirerJour() {
   for (const x of cands) { if (qs.length >= NB_JOUR) break; const q = tirerUn(itemsEtape(x.e).filter(it => it.comp === x.c), ctx, 1); if (q) qs.push(q); }
   return melange(qs);
 }
+/* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans sa liste de générateurs. */
+function lotsSlot(slot) {
+  const g = (slot.gens || []).filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) }));
+  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(it => !it.horsPlan)), ...(g.length ? [g] : [])];
+}
 function tirerEpreuve() {
   const ctx = nouveauCtx(), toutes = ETAPES.filter(jouable);
   return PLAN_BREVET.map(slot => {
-    let items = [];
-    if (slot.gens) items = slot.gens.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) }));
-    else { const es = (slot.etapes || []).map(etape).filter(jouable); if (es.length) items = itemsEtape(hasard(es)); }
-    if (!items.length && toutes.length) items = itemsEtape(hasard(toutes));
+    const lots = lotsSlot(slot), items = lots.length ? hasard(lots) : toutes.length ? itemsEtape(hasard(toutes)) : [];
     const q = tirerUn(items.filter(it => !it.horsPlan), ctx, .8); if (q) q.slot = slot.nom; return q;
   }).filter(Boolean);
 }
