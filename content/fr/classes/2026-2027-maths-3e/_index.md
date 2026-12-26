@@ -22,7 +22,7 @@ tips:
   - "**Version aérée.** Police plus grande, lignes espacées, pas d’italique, cases-réponses encadrées. Pensée pour les élèves dyslexiques, elle convient à tous ceux qui la préfèrent, et garde la même numérotation que la version de la classe ; pour les exercices, elle en propose une sélection."
   - "**Difficulté.** Les exercices portent une, deux ou trois étoiles : je m’entraîne, je réfléchis, je vais plus loin."
   - "**Calculatrice.** Dans les fiches d’exercices, elle est interdite, sauf indication contraire dans l’énoncé."
-  - "**Réviser le brevet en jouant.** [La Route du Brevet](/fr/ressources/route-du-brevet/) entraîne à la première partie de l’épreuve, celle des automatismes, un peu chaque jour."
+  - "**Réviser le brevet en jouant.** [La Route du Brevet](/fr/ressources/route-du-brevet/) entraîne un peu chaque jour aux automatismes, la première partie de l’épreuve, et propose cinq problèmes à rédiger pour la seconde."
 ---
 
 Bienvenue dans l’espace de la classe de 3e. Chaque chapitre s’y travaille en trois temps : on découvre, on comprend, on s’entraîne. Tous les documents se téléchargent et s’impriment, et chacun existe aussi en version aérée.
