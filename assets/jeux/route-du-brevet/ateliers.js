@@ -10,12 +10,13 @@
 /* ---------- Le décor commun : la fenêtre du phare et son rebord ---------- */
 const CIEL_F = [[30, 40], [62, 22], [96, 58], [262, 30], [300, 62], [228, 18], [318, 24], [44, 84], [282, 96]];
 const VOILIER = '<path d="M-17 4H17L11 13H-12Z" fill="#A8321D"/><path d="M0 4V-24" stroke="#2B1D12" stroke-width="2"/><path d="M2 -22C11 -14 12 -6 13 0H2ZM-2 -17C-9 -11 -10 -5 -11 0H-2Z" fill="#F3EAD0"/>';
+/* Ciel, mer et côte s'arrêtent sous le cadre : au bord même du dessin, l'arrondi des pixels les ferait dépasser d'un filet clair. */
 function fenetre(titre, corps, { jour = false, loin = '', mer = true } = {}) {
   const ciel = jour
-    ? '<rect width="340" height="236" fill="#A9CBE0"/><circle cx="284" cy="46" r="17" fill="#FFE9A8"/><path d="M40 62q10 -12 22 -4q14 -10 24 4zM196 34q8 -9 17 -3q11 -8 19 3z" fill="#F4F8FA"/>'
-    : `<rect width="340" height="236" fill="#1B2C55"/>${CIEL_F.map(e => `<circle cx="${e[0]}" cy="${e[1]}" r="1.4" fill="#F3EAD0"/>`).join('')}<path d="M286 44a17 17 0 1 0 14 25a14 14 0 0 1-14-25z" fill="#F3EAD0"/>`;
+    ? '<rect x="2" y="2" width="336" height="208" fill="#A9CBE0"/><circle cx="284" cy="46" r="17" fill="#FFE9A8"/><path d="M40 62q10 -12 22 -4q14 -10 24 4zM196 34q8 -9 17 -3q11 -8 19 3z" fill="#F4F8FA"/>'
+    : `<rect x="2" y="2" width="336" height="208" fill="#1B2C55"/>${CIEL_F.map(e => `<circle cx="${e[0]}" cy="${e[1]}" r="1.4" fill="#F3EAD0"/>`).join('')}<path d="M286 44a17 17 0 1 0 14 25a14 14 0 0 1-14-25z" fill="#F3EAD0"/>`;
   return `<svg viewBox="0 0 340 236" role="img" aria-label="${echap(titre)}">${ciel}${loin}
-    ${mer ? `<path d="M0 153Q170 145 340 153V212H0Z" fill="${jour ? '#2F6A92' : '#122042'}"/><path d="M20 172q8-5 16 0t16 0M250 186q8-5 16 0t16 0M66 192q8-5 16 0t16 0" fill="none" stroke="${jour ? '#8FC0DC' : '#5E79B0'}" stroke-width="1.5"/>` : ''}
+    ${mer ? `<path d="M2 153Q170 145 338 153V210H2Z" fill="${jour ? '#2F6A92' : '#122042'}"/><path d="M20 172q8-5 16 0t16 0M250 186q8-5 16 0t16 0M66 192q8-5 16 0t16 0" fill="none" stroke="${jour ? '#8FC0DC' : '#5E79B0'}" stroke-width="1.5"/>` : ''}
     ${corps}<path d="M3 0V206M337 0V206M0 3H340" stroke="#6B4A2C" stroke-width="7"/></svg>`;
 }
 const REBORD = '<path d="M0 206h340v30H0z" fill="#6B4A2C"/><path d="M0 206h340" stroke="#2B1D12" stroke-width="3"/>';
@@ -300,7 +301,7 @@ const ATELIERS = {
       scene(r) {
         const i = !r || r.e !== 1 ? 6 : r.at.i, dedans = i <= CIBLE, k = f1((1.5 - .075 * Math.min(i, CIBLE)) * 100) / 100, x = 96 + i * 8;
         const y = dedans ? 200 - (200 - 141) * i / CIBLE : 141 + (i - CIBLE) * 5.2, b = `<g transform="translate(${x} ${f1(y)}) scale(${k})">${VOILIER}</g>`;
-        const cote = '<path d="M296 206C292 176 300 160 318 152L340 148V206Z" fill="#6E8A5A"/><path d="M0 206V184Q20 180 34 206Z" fill="#6E8A5A"/>';
+        const cote = '<path d="M296 206C292 176 300 160 318 152L338 148V206Z" fill="#6E8A5A"/><path d="M2 206V184Q20 180 34 206Z" fill="#6E8A5A"/>';
         return fenetre(dedans ? "Depuis la fenêtre du phare, en plein jour, un voilier s'éloigne sur la mer." : 'Depuis la fenêtre du phare, le bas du voilier a disparu derrière la mer.', `${dedans ? b : ''}${cote}${REBORD}<g transform="translate(60 196) rotate(-14)"><rect x="-26" y="-7" width="34" height="14" rx="2" fill="#B8892B" stroke="#2B1D12" stroke-width="1.5"/><rect x="6" y="-5" width="24" height="10" fill="#D9AE4E" stroke="#2B1D12" stroke-width="1.5"/><rect x="28" y="-3.5" width="14" height="7" fill="#B8892B" stroke="#2B1D12" stroke-width="1.5"/></g>`, { jour: true, loin: dedans ? '' : b });
       },
       etat0: () => ({ i: 4, ok: false, droit: '', msg: '' }),
