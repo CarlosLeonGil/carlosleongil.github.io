@@ -39,7 +39,8 @@ test('tout effacer retire aussi le nom, les réglages et le diplôme affiché', 
   await expect(page.locator('#accueil')).toBeVisible();
   await expect(page.locator('#acc-nom')).toHaveValue('');
   await expect(page.locator('body')).toHaveClass(/theme-archipel/);
-  expect(await page.content()).not.toContain('Emmy');
+  // Le grain du papier, image tirée au hasard et codée en base64, peut contenir n'importe quelle suite de lettres.
+  expect((await page.content()).replace(/data:image[^)"']*/g, '')).not.toContain('Emmy');
   expect(await page.evaluate(c => localStorage.getItem(c), CLE)).toBeNull();
   await page.reload();
   await expect(page.locator('#acc-nom')).toHaveValue('');
