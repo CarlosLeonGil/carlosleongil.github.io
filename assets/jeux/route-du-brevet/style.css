@@ -14,7 +14,8 @@ button { cursor: pointer; }
 sup { font-size: .68em; line-height: 0; }
 .katex { font-size: 1.08em; }
 .katex .katex-base:has(.mfrac) { padding-block: .13em; } /* deux lignes de suite avec des fractions ne se touchent pas */
-.m-nb { white-space: nowrap; }
+/* Une formule courte reste d'un seul tenant ; elle ne se coupe que si elle est plus large que la carte. */
+.m-nb { display: inline-block; max-width: 100%; }
 .tex-repli { font-family: 'Times New Roman', serif; font-style: italic; }
 
 /* ---------- Univers : Archipel (portulan) ---------- */

@@ -69,7 +69,7 @@ export function verifieTrigo(nom, o, { Q }, err) {
   if (nom === 'tri.ordre') { for (const x of o.items) { const m = x.tex.match(/\\(cos|sin)\((\d+)°\)/); if (Math.abs(x.val.v - (m ? Math[m[1]](m[2] * rad) : +x.tex)) > 1e-5) e('valeur de rangement', { x: x.tex }); } return; }
   if (nom === 'tri.hauteur') { const [d, b, h] = [...q.matchAll(/\$([\d.]+)\$ ?(?:m|°)/g)].map(m => +m[1]); if (!proche(rep, h + d * Math.tan(b * rad), .03)) e('hauteur loin de la vraie'); if (f.a !== b || parseFloat(f.d) !== d || parseFloat(f.h.replace(',', '.')) !== h) e('figure et énoncé différents', { fig: f }); return; }
   if (nom === 'tri.pente') {
-    if (f) { const [[x0, y0], [x1, y1]] = f.courbes[0].p, [, [X, Y]] = f.courbes[0].n; if (!proche(rep, (y1 - y0) / (x1 - x0)) || !proche(rep, Y / X) || Y > 5 || X > 6) e('pente de la droite dessinée', { fig: f }); return; }
+    if (f) { const [[x0, y0], [x1, y1]] = f.courbes[0].p, [, [X, Y]] = f.courbes[0].n; if (!f.norme || !proche(rep, (y1 - y0) / (x1 - x0)) || !proche(rep, Y / X) || Y > 5 || X > 6) e('pente de la droite dessinée', { fig: f }); return; }
     const m = q.match(/s'élève de \$([\d.]+)\$ m pour \$(\d+)\$ m/); if (m) { if (!proche(rep / 100, m[1] / m[2])) e('pente'); return; }
     const [, p, d] = q.match(/pente de \$(\d+)\$ %.*pour \$(\d+)\$ m/); if (!proche(Math.atan2(rep, +d), Math.atan(p / 100))) e('montée');
   }

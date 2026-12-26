@@ -326,7 +326,7 @@ function texReponse(q) {
 function reponseHTML(q) {
   if (q.type === 'qcm') return fmt(q.o[0]);
   if (q.type === 'vf') return q.rep ? 'Vrai' : 'Faux';
-  return tex(texReponse(q)) + (q.unite ? `\u00A0${echap(q.unite)}` : '');
+  return tex(texReponse(q), q.unite ? `\u00A0${echap(q.unite)}` : '');
 }
 const texSaisie = v => apercuTex(String(v || '').trim()) || '\\square';
 function gabaritTex(q, vals) {
@@ -343,7 +343,7 @@ function reponseEleveHTML(q, rep) {
   if (q.type === 'ordre') return rep && rep.length ? rep.map(i => tex(q.items[i].tex)).join(' <span class="c-inf">&lt;</span> ') : vide;
   if (q.type === 'gabarit') return rep && rep.some(v => String(v).trim()) ? tex(gabaritTex(q, rep)) : vide;
   if (!rep || !String(rep).trim()) return vide;
-  const t = apercuTex(rep); return (t ? tex(t) : `<code>${echap(rep)}</code>`) + (q.unite ? `\u00A0${echap(q.unite)}` : '');
+  const t = apercuTex(rep), unite = q.unite ? `\u00A0${echap(q.unite)}` : ''; return t ? tex(t, unite) : `<code>${echap(rep)}</code>${unite}`;
 }
 
 /* ---------- Parties avec correction immédiate ---------- */

@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect, ouvrir, demarrer, lieu, partie, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
 
 test('une étape réussie, enregistrée et retrouvée au rechargement', async ({ page }) => {
@@ -77,16 +78,22 @@ test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acce
   }
 });
 
-test('trigonométrie : figures et tableau tiennent sur un petit téléphone, avant et après la réponse', async ({ page }) => {
+test('petit téléphone : formules, figures et tableaux restent dans la carte, avant et après la réponse', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await ouvrir(page); await demarrer(page);
-  for (const g of ['tri.cotes', 'tri.cosinus', 'tri.rapport', 'tri.choisir', 'tri.longueur', 'tri.diviser', 'tri.angle', 'tri.pythagore', 'tri.complementaire', 'tri.ordre', 'tri.pente', 'tri.hauteur']) for (const juste of [true, false]) {
-    await partie(page, [g]);
-    const tient = () => page.evaluate(() => { const c = document.querySelector('#carte-question'), d = c.getBoundingClientRect().right; return document.documentElement.scrollWidth <= innerWidth && [...c.querySelectorAll('.katex-html, table, svg.fig, svg.fig text')].every(e => e.getBoundingClientRect().right <= d); });
-    expect(await tient(), g).toBe(true);
-    await repondre(page, juste);
-    expect(await tient(), `${g}, après la réponse`).toBe(true);
-  }
+  await ouvrir(page); await demarrer(page); await page.evaluate(() => document.fonts.ready);
+  const source = fs.readFileSync(new URL('../../../../assets/jeux/route-du-brevet/generateurs.js', import.meta.url), 'utf8');
+  const familles = [...source.match(/^const NOMS_GEN = \{[\s\S]*?^\};/m)[0].matchAll(/'([a-z]+\.[a-z]+)':/g)].map(m => m[1]);
+  expect(familles.length).toBeGreaterThan(130);
+  const dehors = await page.evaluate(gens => gens.flatMap(g => {
+    window.__route.essai([g]);
+    const c = document.querySelector('#carte-question'), opt = c.querySelector('.opt'), champ = c.querySelector('#s-champ');
+    const sort = quand => [...c.querySelectorAll('.katex-html, table, svg.fig')].filter(e => e.getBoundingClientRect().right > c.getBoundingClientRect().right).map(e => `${g}, ${quand} : ${e.textContent.slice(0, 60)}`);
+    const avant = sort('avant');
+    if (opt) opt.click(); else if (champ) { champ.value = '7/3'; champ.dispatchEvent(new Event('input', { bubbles: true })); c.querySelector('#b-valider').click(); }
+    else if (c.querySelector('.o-reserve')) { for (let k = 0; k < 6; k++) c.querySelector('.o-reserve .o-puce:not([disabled])')?.click(); c.querySelector('#b-valider').click(); }
+    return [...avant, ...sort('après')];
+  }), familles);
+  expect(dehors).toEqual([]);
 });
 
 test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ page }) => {

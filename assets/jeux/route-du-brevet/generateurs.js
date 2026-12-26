@@ -1577,12 +1577,12 @@ const GEN = {
         e: L`La tangente de l'angle vaut $\dfrac{${p}}{100}$ : c'est le quotient de la hauteur gagnée par la distance horizontale. La hauteur est donc $${d} \times \dfrac{${p}}{100} = ${tq(rep)}$ m.`
       };
     }
-    const m = R.choix([[1, 2], [3, 2], [2], [3], [4], [3, 4], [2, 5], [5, 2]]), rep = new Q(...m), [X, Y] = [rep.d, rep.n].map(Number), fig = { nom: 'repere', x: { min: 0, max: 6, pas: 1, ecrit: 1 }, y: { min: 0, max: 5, pas: 1, ecrit: 1 }, courbes: [{ p: [[0, 0], Y / X > 5 / 6 ? [5 * X / Y, 5] : [6, 6 * Y / X]], n: [[0, 0], [X, Y]], droit: true, t: '(d)' }] };
+    const m = R.choix([[1, 2], [3, 2], [2], [3], [4], [3, 4], [2, 5], [5, 2]]), rep = new Q(...m), [X, Y] = [rep.d, rep.n].map(Number), fig = { nom: 'repere', norme: true, x: { min: 0, max: 8, pas: 1, ecrit: 1 }, y: { min: 0, max: 5, pas: 1, ecrit: 1 }, courbes: [{ p: [[0, 0], Y / X > 5 / 8 ? [5 * X / Y, 5] : [8, 8 * Y / X]], n: [[0, 0], [X, Y]], droit: true, t: '(d)' }] };
     return {
       type: 'num', rep, forme: 'libre', fig,
       pieges: fautes(rep, [new Q(X, Y), "Le quotient est à l'envers : on divise la montée par le déplacement horizontal."]),
       essai: x => (x.egal(45) || x.cmp(10) > 0 ? "C'est la tangente de l'angle que l'on demande, pas sa mesure en degrés." : ''),
-      q: `La droite $(d)$ passe par l'origine du repère. Quelle est la tangente de l'angle qu'elle forme avec l'axe horizontal ?`,
+      q: `Ce repère est orthonormé : l'unité est la même sur les deux axes. La droite $(d)$ passe par l'origine. Quelle est la tangente de l'angle qu'elle forme avec l'axe horizontal ?`,
       e: L`Depuis l'origine, avance de $${X}$ à l'horizontale : la droite monte de $${Y}$. Dans ce triangle rectangle, la tangente de l'angle est $\dfrac{${Y}}{${X}}${X > 1 ? (decimales(rep) ? ` = ${tq(rep, 'dec')}` : '') : ` = ${Y}`}$. C'est aussi le coefficient directeur de la droite : elle représente la fonction $x \mapsto ${mono(rep)}$.`
     };
   },
@@ -1594,7 +1594,7 @@ const GEN = {
         ...autres.flatMap(g => { const x = trigo(g, a).fois(d), s = L`${maj(LE_RAPPORT[g])} fait intervenir l'hypoténuse : la distance entre les yeux et le sommet, que l'on ne connaît pas.`; return [[x.plus(oeil), s], [x, s]]; }),
         [new Q(d).div(w).plus(oeil), L`$${d}$ a été divisé par la tangente. Or $\tan(${a}°) = \dfrac{\text{hauteur}}{${d}}$ : on multiplie.`]),
       essai: x => (x.cmp(oeil) <= 0 ? L`Le sommet est plus haut que les yeux, qui sont déjà à $${tq(oeil)}$ m du sol.` : ''),
-      q: L`À $${d}$ m du pied ${quoi}, on vise le sommet. La ligne de visée fait un angle de $${a}$° avec l'horizontale, et les yeux sont à $${tq(oeil)}$ m du sol. ${valeurs(a)} Quelle est, environ, la hauteur ${haut} ?`,
+      q: L`À $${d}$ m du pied ${quoi}, sur un sol horizontal, on vise le sommet. La ligne de visée fait un angle de $${a}$° avec l'horizontale, et les yeux sont à $${tq(oeil)}$ m du sol. ${valeurs(a)} Quelle est, environ, la hauteur ${haut} ?`,
       e: L`Dans le triangle rectangle de la visée, le côté adjacent à l'angle mesure $${d}$ m et le côté opposé est la hauteur au-dessus des yeux : $${d} \times \tan(${a}°) \approx ${d} \times ${tq(w, 'dec')} = ${tq(mont)}$ m. On ajoute la hauteur des yeux : $${tq(mont)} + ${tq(oeil)} = ${tq(rep)}$ m.`
     };
   },
@@ -1629,7 +1629,7 @@ const GEN = {
       [new Q(1).div(k), L`Le rapport est pris à l'envers. Pour ${grand ? 'un agrandissement' : 'une réduction'}, $k$ est plus ${grand ? 'grand' : 'petit'} que $1$ : on divise la nouvelle longueur par l'ancienne.`],
       [b.moins(a).abs(), "C'est la différence des deux longueurs. Un rapport est un quotient."], [b.moins(a), "C'est la différence des deux longueurs. Un rapport est un quotient."],
       [b, "C'est la nouvelle longueur. Le rapport dit par combien l'ancienne a été multipliée."], [k.fois(k), L`C'est $k^2$, le rapport des aires. On demande celui des longueurs.`], [k.fois(100), 'C’est le rapport en pourcentage. On demande le nombre par lequel les longueurs sont multipliées.']);
-    return { type: 'num', pieges, rep: k, forme: 'libre', q: L`Un segment de $${a}$ cm mesure $${tq(b)}$ cm sur une figure ${k.cmp(1) > 0 ? 'agrandie' : 'réduite'}. Quel est le rapport $k$ de ${k.cmp(1) > 0 ? "l'agrandissement" : 'la réduction'} ?`, e: L`$k = \dfrac{\text{longueur sur la nouvelle figure}}{\text{longueur d'origine}} = \dfrac{${tq(b)}}{${a}} = ${tq(k)}$.` };
+    return { type: 'num', pieges, rep: k, forme: 'libre', q: L`Un segment de $${a}$ cm mesure $${tq(b)}$ cm sur une figure ${k.cmp(1) > 0 ? 'agrandie' : 'réduite'}. Quel est le rapport $k$ de ${k.cmp(1) > 0 ? "l'agrandissement" : 'la réduction'} ?`, e: L`$k = \dfrac{\text{nouvelle longueur}}{\text{longueur d'origine}} = \dfrac{${tq(b)}}{${a}} = ${tq(k)}$.` };
   },
   'tra.image'() {
     const type = R.choix(['axiale', 'centrale', 'translation']), { T, depart, image, leurres, tours } = scene(type, 3);
@@ -2217,10 +2217,10 @@ const GEN = {
       pieges: fautes(rep, [new Q(b * c, 2), L`Cette formule donnerait l'aire d'un triangle rectangle en $${X}$. Ici, l'angle $${S}$ mesure $${a}$° : $[${X}${Y}]$ n'est pas une hauteur.`],
         [s.fois(b * c), "C'est l'aire d'un parallélogramme : la base multipliée par la hauteur. Pour un triangle, il reste à diviser par 2."],
         [trigo('cos', a).fois(b * c).div(2), L`Le cosinus donne la distance de $${X}$ au pied de la hauteur. La hauteur est en face de l'angle $${S}$ : c'est le sinus qu'il faut.`],
-        [trigo('tan', a).fois(b * c).div(2), L`Dans le petit triangle rectangle, $[${X}${Y}]$ est l'hypoténuse : la tangente ne convient pas.`], [b * c, 'Les deux longueurs ont été multipliées : ce serait l’aire d’un rectangle.']),
+        [trigo('tan', a).fois(b * c).div(2), L`Dans le triangle rectangle formé par la hauteur, $[${X}${Y}]$ est l'hypoténuse : la tangente ne convient pas.`], [b * c, 'Les deux longueurs ont été multipliées : ce serait l’aire d’un rectangle.']),
       essai: x => (x.cmp(new Q(b * c, 2)) > 0 ? L`Avec un angle droit en $${X}$, l'aire serait de $${tq(new Q(b * c, 2))}$ cm². Ici, le triangle est moins haut : son aire est plus petite.` : ''),
       q: L`Dans le triangle $${X}${Y}${Z}$, qui n'est pas forcément rectangle, $${X}${Y} = ${c}$ cm, $${X}${Z} = ${b}$ cm et $${S} = ${a}°$. ${valeurs(a)} Calcule l'aire du triangle${exact ? '' : ' (valeur approchée)'}.`,
-      e: L`Traçons la hauteur issue de $${Y}$ ; notons $H$ son pied, sur $(${X}${Z})$. Le triangle $${X}${Y}H$ est rectangle en $H$ et son hypoténuse est $[${X}${Y}]$, donc $${Y}H = ${c} \times \sin(${a}°)$, soit ${exact ? '' : 'environ '}$${tq(h)}$ cm. L'aire est $\dfrac{${X}${Z} \times ${Y}H}{2} ${signeTrigo('sin', a)} \dfrac{${b} \times ${tq(h)}}{2} = ${tq(rep)}$ cm². La même idée marche dans tout triangle : la moitié du produit de deux côtés, multipliée par le sinus de l'angle qu'ils forment.`
+      e: L`Traçons la hauteur issue de $${Y}$ ; notons $H$ son pied, sur $(${X}${Z})$. Le triangle $${X}${Y}H$ est rectangle en $H$ et son hypoténuse est $[${X}${Y}]$, donc $${Y}H = ${c} \times \sin(${a}°)$, soit ${exact ? '' : 'environ '}$${tq(h)}$ cm. L'aire est $\dfrac{${X}${Z} \times ${Y}H}{2} ${signeTrigo('sin', a)} \dfrac{${b} \times ${tq(h)}}{2} = ${tq(rep)}$ cm². La même idée marche pour tout angle aigu : l'aire est la moitié du produit de deux côtés, multipliée par le sinus de l'angle qu'ils forment.`
     };
   },
   'tri.visees'() {

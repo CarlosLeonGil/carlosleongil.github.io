@@ -58,12 +58,32 @@ function texRepli(t) {
   ];
   let s = t; for (const [a, b] of R) s = s.replace(a, b); return s;
 }
-function tex(t) {
-  if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }).replace(/<mi mathvariant="script">C<\/mi>/g, '<mi>𝒞</mi>'); /* MathML actuel : la lettre ronde elle-même, l'attribut est abandonné */ return t.length <= 44 && t.split(' < ').length < 4 ? `<span class="m-nb">${h}</span>` : h; /* un rangement de quatre nombres peut passer à la ligne */ } catch (e) { /* repli */ } }
-  return `<span class="tex-repli">${texRepli(t)}</span>`;
+/* Coupe « a = b = c » après chaque relation (=, ≈, <…) écrite hors des accolades : « a = », « b = », « c ». */
+function bouts(t) {
+  let n = 0, i = 0; const l = [], r = /[{}]|\\left|\\right|(?:=|<|>|\\to|\\approx|\\neq|\\leqslant|\\geqslant)(?= )/g;
+  for (let m; (m = r.exec(t));) { if (m[0] === '{' || m[0] === '\\left') n++; else if (m[0] === '}' || m[0] === '\\right') n--; else if (!n) { l.push(t.slice(i, r.lastIndex) + '{}'); i = r.lastIndex; } }
+  return [...l, t.slice(i)];
+}
+/* Une formule courte (44 signes de LaTeX au plus) forme un bloc, coupé seulement s'il est plus large que la carte. Une suite d'égalités
+   se coupe après un signe =, jamais au milieu d'un calcul ; les lecteurs d'écran la reçoivent en entier.
+   suite : signe ou unité qui suit la formule et ne doit pas passer seul à la ligne. */
+function formule(t, suite) {
+  const rendu = (x, output) => window.katex.renderToString(x, { throwOnError: false, output }).replace(/<mi mathvariant="script">C<\/mi>/g, '<mi>𝒞</mi>'); /* MathML actuel : la lettre ronde elle-même, l'attribut est abandonné */
+  const bloc = x => `<span class="m-nb">${x}</span>`, court = t.length <= 44, l = bouts(t), h = rendu(t, 'htmlAndMathml');
+  if (l.length < (court ? 3 : 2)) return court ? bloc(h + suite) : h + suite;
+  const coupe = h.slice(0, h.indexOf('<span class="katex-html"')) + '</span>' + l.map((x, i) => bloc(rendu(x, 'html') + (i === l.length - 1 ? suite : ''))).join('');
+  return court ? bloc(coupe) : coupe;
+}
+function tex(t, suite = '') {
+  if (window.katex) { try { return formule(t, suite); } catch (e) { /* repli */ } }
+  return `<span class="tex-repli">${texRepli(t)}</span>${suite}`;
 }
 const UNITE = /^ (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%|°C)(?![\p{L}\d])/u;
-const fmt = s => String(s).split(/(\$[^$]+\$)/g).map((p, i, t) => (i % 2 ? tex(p.slice(1, -1)) : typo(i && UNITE.test(p) ? '\u00A0' + p.slice(1) : p))).join('');
+const SUITE = /^[\u00A0\u202F°%.,;:!?)»][^ <]*/;
+const fmt = s => {
+  const p = String(s).split(/(\$[^$]+\$)/g).map((x, i) => (i % 2 ? x.slice(1, -1) : typo(i && UNITE.test(x) ? '\u00A0' + x.slice(1) : x)));
+  return p.map((x, i) => (i % 2 ? tex(x, (p[i + 1].match(SUITE) || [''])[0]) : i ? x.replace(SUITE, '') : x)).join('');
+};
 const brut = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\$([^$]+)\$/g, (m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 
 /* ---------- État et sauvegarde ---------- */
@@ -316,10 +336,10 @@ function placeNom(pts, tous, demi, gauche, W, H) {
 }
 /* Repère quadrillé. x et y : { min, max, pas (valeur d'un carreau), ecrit (un nombre tous les … carreaux), titre } ;
    courbes : [{ p: nœuds, droit, n: nœuds à décrire, t: nom, acc, bouts }] ; points : { nom: [x, y] }. */
-function figRepere({ x: X, y: Y, courbes = [], points = {} }) {
+function figRepere({ x: X, y: Y, courbes = [], points = {}, norme = false }) {
   const W = 340, croise = X.min < 0, crans = (A, base) => Array.from({ length: Math.round((A.max - A.min) / A.pas) + 1 }, (_, i) => +(A.min + i * A.pas).toFixed(6)).filter(v => Math.round((v - base) / A.pas) % A.ecrit === 0);
   const x0 = croise ? 0 : X.min, gx = crans(X, x0), gy = crans(Y, 0), nx = Math.round((X.max - X.min) / X.pas), ny = Math.round((Y.max - Y.min) / Y.pas);
-  const G = croise ? 12 : 13 + 8.5 * Math.max(...gy.map(v => nbFr(v).length)), bord = v => Object.values(points).some(p => p[1] === v), haut = Y.titre ? 38 : bord(Y.max) ? 26 : 18, bas = X.titre ? 48 : !croise ? 28 : bord(Y.min) ? 26 : 12, c = (W - G - 20) / nx, k = croise ? c : Math.min(c, 190 / ny);
+  const G = croise ? 12 : 13 + 8.5 * Math.max(...gy.map(v => nbFr(v).length)), bord = v => Object.values(points).some(p => p[1] === v), haut = Y.titre ? 38 : bord(Y.max) ? 26 : 18, bas = X.titre ? 48 : !croise ? 28 : bord(Y.min) ? 26 : 12, c = (W - G - 20) / nx, k = croise || norme ? c : Math.min(c, 190 / ny);
   const P = ([x, y]) => V2(G + (x - X.min) / X.pas * c, haut + (Y.max - y) / Y.pas * k), A = P([X.min, Y.min]), B = P([X.max, Y.max]), O = P([x0, 0]), H = f1(A.y + bas);
   let s = ''; for (let i = 0; i <= nx; i++) s += `M${f1(A.x + i * c)} ${f1(B.y)}V${f1(A.y)}`; for (let j = 0; j <= ny; j++) s += `M${f1(A.x)} ${f1(B.y + j * k)}H${f1(B.x)}`;
   s = `<path class="quad" d="${s}"/><path class="axe" d="M${f1(A.x)} ${f1(O.y)}H${f1(B.x + 13)}m-7 -4l7 4l-7 4M${f1(O.x)} ${f1(A.y)}V${f1(B.y - 13)}m-4 7l4 -7l4 7"/>`;
@@ -337,7 +357,7 @@ function figRepere({ x: X, y: Y, courbes = [], points = {} }) {
   for (const [nom, p] of Object.entries(points)) { const q = P(p); s += `<circle class="pt-acc" cx="${f1(q.x)}" cy="${f1(q.y)}" r="4.5"/>${lettres(q.x + 12, q.y + (p[1] < 0 ? 13 : -12), nom, 'nom')}`; }
   const alt = [ditAxe(X, 'horizontal'), ditAxe(Y, 'vertical'), ...courbes.map(g => `${g.t ? (g.t.length > 1 ? g.t : `Courbe de ${g.t}`) : 'La courbe'} passe par ${(g.n || g.p).map(([x, y]) => `(${nbFr(+x.toFixed(2))} ; ${nbFr(+y.toFixed(2))})`).join(', ')}.`),
     ...Object.entries(points).map(([nom, [x, y]]) => `Point ${nom} : depuis l’origine, ${enCarreaux(x / X.pas, 'vers la droite', 'vers la gauche')} et ${enCarreaux(y / Y.pas, 'vers le haut', 'vers le bas')}.`)].join(' ');
-  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graphique. ${alt}">${s}</svg>`;
+  return `<svg class="fig" viewBox="0 0 ${W} ${H}" role="img" aria-label="${norme ? 'Repère orthonormé' : 'Graphique'}. ${alt}">${s}</svg>`;
 }
 /* Quatre petits graphiques numérotés : y = grandeur en ordonnée, v = noms des allures (ALLURES, generateurs.js) ; x = grandeur en abscisse. */
 function figVignettes({ x = 'temps', y, v }) {
