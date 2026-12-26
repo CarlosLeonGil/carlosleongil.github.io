@@ -36,10 +36,10 @@
 {{- /* Tout est enfermé dans une fonction, pour ne rien laisser d'accessible depuis la page. Le moteur a la
        sienne, à l'intérieur : ses constantes ont parfois le même nom que celles des données.
        m5-essais.js, l'accès des tests automatisés, n'entre que dans l'environnement « essais ». */}}
-{{- $moteur := slice "m1-base" "m2-carte" "m3-jeu" "m4-interface" }}
+{{- $moteur := slice "m1-base" "m2-carte" "m3-jeu" "ateliers" "raisonnement" "m4-interface" }}
 {{- if eq hugo.Environment "essais" }}{{ $moteur = $moteur | append "m5-essais" }}{{ end }}
 {{ $js := slice (resources.FromString (printf "%souverture.js" $d) "(() => {\n'use strict';\n") }}
-{{- range slice "noyau" "generateurs" "mondes" "etat" }}{{ $js = $js | append (resources.Get (printf "%s%s.js" $d .)) }}{{ end }}
+{{- range slice "noyau" "generateurs" "mondes" "situations" "etat" }}{{ $js = $js | append (resources.Get (printf "%s%s.js" $d .)) }}{{ end }}
 {{- $js = $js | append (resources.FromString (printf "%sdebut.js" $d) "(() => {\n") }}
 {{- range $moteur }}{{ $js = $js | append (resources.Get (printf "%s%s.js" $d .)) }}{{ end }}
 {{- $js = $js | append (resources.FromString (printf "%sfin.js" $d) "\n})();\n})();\n") }}
@@ -129,6 +129,10 @@
           <button class="btn primaire" id="ep-rendre">Rendre ma copie</button>
         </nav>
       </div>
+    </section>
+
+    <section class="ecran" id="ecran-raison" aria-label="Raisonnement">
+      <div class="raison" id="raison"></div>
     </section>
 
     <section class="ecran" id="ecran-copie" aria-label="Copie corrigée">

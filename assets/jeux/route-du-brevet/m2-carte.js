@@ -24,6 +24,12 @@ function lieuxVue(D) {
   });
   return liste;
 }
+/* Dans chaque monde, la question de Lina (mode Raisonnement) flotte à l'écart de la route, jamais verrouillée ;
+   sur une carte en hauteur, elle est sous la route, et la carte s'allonge pour lui faire une place. */
+function lieuMessage(D) {
+  const s = vue !== 'route' && situationMonde(vue); if (!s) return null;
+  return { id: 'raison:' + s.id, type: 'message', ...(D.w > D.h ? { x: 98, y: 276 } : { x: 78, y: 900 }) };
+}
 function positionRose(D, L) {
   if (D.w > D.h) return D.rose;
   const fin = L[L.length - 1];
@@ -60,6 +66,7 @@ function etiquette(nom, sous, extra, r, D) {
 }
 function ariaLieu(p) {
   const u = U();
+  if (p.type === 'message') { const s = situation(p.id.slice(7)); return `${u.message}. Raisonnement : ${s.titre}. ${raisonFaite(s.id) ? 'Terminé.' : 'Question à résoudre.'}`; }
   if (p.type === 'finale') return finaleOuverte() ? `${u.finale.nom}, ${u.finale.titre}${S.finale.faite ? ', réussie' : ''}` : `${u.finale.inconnu} : ${u.finale.requis(enLettres(MONDES.length))}`;
   if (p.type === 'monde' || p.type === 'ferme') { const m = monde(p.id), es = etapesJouables(m); return `${nomMonde(m)}, ${m.titre}. ${es.filter(e => progE(e.id).faite).length} étape${pl(es.length)} franchie${pl(es.length)} sur ${es.length}. ${progM(m.id).relique ? 'Relique trouvée.' : 'Relique à trouver.'}`; }
   if (p.type === 'defi') { const m = monde(vue); return `${nomDefi(m)}, défi ${m.lieux[S.univers].de}. ${progM(m.id).relique ? 'Relique trouvée.' : defiOuvert(m) ? 'Défi ouvert.' : 'Défi verrouillé.'}`; }
@@ -71,6 +78,13 @@ function attrsLieu(p, cls) { return `class="lieu ${cls}" data-id="${p.id}" data-
 function medaille(nom, R, cls = '') { return `<g class="medaille ${cls}"><circle class="fond" r="${f1(R)}"/><g class="glyphe-g" transform="scale(${f1(R * .85 / 20 * 100) / 100})">${glyphe(nom)}</g></g>`; }
 function cadenas(R) { return `<g class="cadenas" transform="translate(${f1(-R * .42)} ${f1(-R * .52)}) scale(${f1(R * .035 * 100) / 100})">${ICONE.verrou.replace(/<\/?svg[^>]*>/g, '')}</g>`; }
 
+/* Bouteille à la mer ou signal de la Terre ; nom dessous, ou à côté sur une carte en hauteur. */
+function messageLina(p, D) {
+  const u = U(), s = situation(p.id.slice(7)), [t1, t2] = D.police, r = 34, cote = D.w < D.h;
+  const nom = cote ? `<g class="etiquette cote"><text class="nom" x="52" y="0" font-size="${t1}">${txtSVG(u.message)}</text><text class="sous" x="52" y="${t2 + 7}" font-size="${t2}">${txtSVG(s.titre)}</text></g>` : etiquette(u.message, s.titre, null, r - 10, D);
+  return `<g ${attrsLieu(p, 'message' + (raisonFaite(s.id) ? ' fait' : ''))}><circle class="zone" r="${r * 1.3}"/><g class="ra-flotte">${S.univers === 'archipel' ? BOUTEILLE : EMETTEUR}</g>${raisonFaite(s.id) ? '<g class="ra-coche" transform="translate(25 -21)"><circle r="11"/><path d="M-5 .5L-1.4 4.2L5.2 -4"/></g>' : ''}<circle class="anneau" r="${r * 1.24}"/>${nom}</g>`;
+}
+
 /* ---------- Archipel ---------- */
 function rhumbs(D, rose) {
   let s = '<g class="rhumb" aria-hidden="true">'; const [cx, cy] = D.centre, L = 1900;
@@ -81,8 +95,8 @@ function rhumbs(D, rose) {
 }
 function vagues(D, L, rose) {
   const rnd = graine(hache(vue) + (D.w > D.h ? 4242 : 4249)); let s = '<g aria-hidden="true">', n = 0, essais = 0;
-  const obst = L.map(p => [p.x, p.y, D.r * 1.75]).concat([[D.depart[0], D.depart[1], 48], [rose[0], rose[1], D.roseR * 1.5]]);
-  const zones = L.map(p => [p.x - 150, p.y + D.r, p.x + 150, p.y + D.r + 82]);
+  const obst = L.map(p => [p.x, p.y, p.type === 'message' ? 52 : D.r * 1.75]).concat([[D.depart[0], D.depart[1], 48], [rose[0], rose[1], D.roseR * 1.5]]);
+  const zones = L.map(p => (p.type === 'message' && D.w < D.h ? [p.x, p.y - 34, p.x + 250, p.y + 34] : [p.x - 150, p.y + (p.type === 'message' ? 30 : D.r), p.x + 150, p.y + D.r + 82]));
   while (n < 40 && essais < 1200) {
     essais++; const x = -160 + rnd() * (D.w + 320), y = -70 + rnd() * (D.h + 140);
     if (obst.some(([ox, oy, r]) => Math.hypot(x - ox, y - oy) < r) || zones.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)) continue;
@@ -244,7 +258,8 @@ function titreCarte(D) {
 }
 function dessinerCarte() {
   if (vue !== 'route' && !monde(vue)) vue = 'route';
-  const nomD = quelleDispo(), D = DISPOS[nomD], L = lieuxVue(D), svg = $('#carte'), rose = positionRose(D, L);
+  const nomD = quelleDispo(), D = { ...DISPOS[nomD] }, L = lieuxVue(D), message = lieuMessage(D), svg = $('#carte'), rose = positionRose(D, L);
+  if (message && nomD === 'portrait') D.h = 950;
   svg.setAttribute('viewBox', `0 0 ${D.w} ${D.h}`);
   svg.setAttribute('aria-label', vue === 'route' ? 'Carte de la route du brevet' : `Carte : ${nomMonde(monde(vue))}`);
   const defs = '<defs><radialGradient id="or" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#F7DE8E"/><stop offset=".6" stop-color="#C99A35"/><stop offset="1" stop-color="#8A6318"/></radialGradient><filter id="brume" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9"/></filter><radialGradient id="ombre-astre" cx="36%" cy="30%" r="80%"><stop offset=".55" stop-color="#050819" stop-opacity="0"/><stop offset="1" stop-color="#050819" stop-opacity=".62"/></radialGradient><radialGradient id="halo-station"><stop offset=".3" stop-color="#4FD1C5" stop-opacity=".35"/><stop offset="1" stop-color="#4FD1C5" stop-opacity="0"/></radialGradient></defs>';
@@ -254,9 +269,9 @@ function dessinerCarte() {
     return { monde: systemeMonde, ferme: systemeMonde, etape: planeteEtape, bientot: planeteBientot, defi: stationDefi, finale: stationFinale }[p.type](p, D);
   };
   let s = defs;
-  if (S.univers === 'archipel') s += rhumbs(D, rose) + vagues(D, L, rose) + route + roseDesVents(rose[0], rose[1], D.roseR);
+  if (S.univers === 'archipel') s += rhumbs(D, rose) + vagues(D, message ? [...L, message] : L, rose) + route + roseDesVents(rose[0], rose[1], D.roseR);
   else s += grille(D) + route;
-  s += L.map(rendu).join('');
+  s += L.map(rendu).join('') + (message ? messageLina(message, D) : '');
   if (nomD === 'paysage') s += titreCarte(D);
   svg.innerHTML = s + navireSVG(D, L);
   svg.dataset.dispo = nomD; svg.dataset.vue = vue;
@@ -297,7 +312,7 @@ function changerVue(nouvelle, focus) {
   const svg = $('#carte'), apres = () => {
     vue = nouvelle; S.vue = vue; sauver(); fermerFiche(true); dessinerCarte(); majRetour();
     svg.classList.remove('zoom-sortie'); if (!reduit()) { svg.classList.add('zoom-entree'); setTimeout(() => svg.classList.remove('zoom-entree'), 420); }
-    if (vue !== 'route' && quelleDispo() === 'portrait') setTimeout(() => toast(U().indiceMonde, 3200), 380);
+    if (vue !== 'route' && quelleDispo() === 'portrait') setTimeout(() => toast(U().indiceMonde, 3200, true), 380);
     const cible = focus ? $(`#carte .lieu[data-id="${focus}"]`) : $('#carte .lieu');
     setTimeout(() => cible?.focus({ preventScroll: true }), 60);
   };
@@ -329,6 +344,14 @@ function ouvrirFiche(id, silence) {
       ${ouverte ? `<p class="fiche-info"><span class="etiq">Format :</span> ${fmt(`9 questions, ${dureeTexte(duree)}, note sur 20`)}</p>` : ''}
       ${S.finale.essais ? `<p class="fiche-info"><span class="etiq">Meilleure note :</span> <strong>${virgule(S.finale.meilleure)} sur 20</strong> ${etoilesHTML(etoilesFinale())}</p>` : ''}
       ${ouverte ? `<div class="fiche-actions"><button class="btn primaire" data-act="finale">${fmt(u.entrer)}</button>${S.finale.faite ? '<button class="btn" data-act="tresor">Revoir mon diplôme</button>' : ''}</div>` : ''}`;
+  } else if (id.startsWith('raison:')) {
+    const s = situation(id.slice(7)), faite = raisonFaite(s.id);
+    h += `<div class="fiche-tete"><span class="fiche-sceau">${LINA}</span><div><h2>${fmt(s.titre)}</h2><p class="fiche-chap">${fmt(`${u.message} : raisonnement`)}</p></div></div>
+      <p class="fiche-recit">${fmt(u.messageRecit)}</p>
+      <p class="fiche-info fil"><span class="etiq">Notions :</span> ${fmt(s.notions)}</p>
+      <p class="fiche-info fil"><span class="etiq">Prépare :</span> ${fmt('la partie 2 du brevet, où la rédaction compte')}</p>
+      <p class="fiche-info fil"><span class="etiq">Prévois :</span> ${fmt('une demi-heure et ta calculatrice')}${faite ? ' <span class="pastille">terminé</span>' : ''}</p>
+      <div class="fiche-actions"><button class="btn primaire" data-act="raison">${fmt(brouillonsR()[s.id] ? 'Reprendre' : u.messageOuvrir)}</button></div>`;
   } else if (id.startsWith('defi:')) {
     const m = monde(id.slice(5)), pr = progM(m.id), ouvert = defiOuvert(m) || pr.relique, reste = etapesJouables(m).filter(e => !progE(e.id).faite);
     h += tete(m.glyphe, pr.relique, nomDefi(m), `Défi ${m.lieux[S.univers].de}`)
@@ -362,6 +385,7 @@ function ouvrirFiche(id, silence) {
     else if (a === 'explorer') { fermerFiche(true); Son.depart(); voyager(id, () => changerVue(id)); }
     else if (a === 'etape') partir(id, () => lancer('etape', id));
     else if (a === 'defi') partir(id, () => lancer('defi', id.slice(5)));
+    else if (a === 'raison') { fermerFiche(true); Son.depart(); ouvrirRaison(id.slice(7)); }
     else if (a === 'finale') { fermerFiche(true); voyager('finale', () => introEpreuve('finale')); }
     else if (a === 'tresor') { fermerFiche(true); afficherTresor(false); }
   };
