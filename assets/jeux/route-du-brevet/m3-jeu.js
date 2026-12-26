@@ -38,7 +38,7 @@ function fabriquer(it) {
     if (q.type === 'num') { q.rep = f.rep instanceof Q ? f.rep : evaluer(analyser(String(f.rep))); q.forme = f.forme || 'libre'; }
     if (q.type === 'expr') { q.rep = String(f.rep); q.forme = f.forme || 'libre'; q.repTex = f.repTex || apercuTex(q.rep); }
   }
-  q.comp = it.comp; q.etape = it.e.id; q.monde = it.e.monde;
+  q.comp = it.comp; q.etape = it.e.id; q.monde = it.e.monde; q.plus = !!it.horsPlan;
   if (q.type === 'qcm') { q.ordre = melange(q.o.map((_, i) => i)); if (q.trier) q.ordre.sort((i, j) => (q.o[i] < q.o[j] ? -1 : 1)); q.bonne = q.ordre.indexOf(0); }
   if (q.type === 'ordre') q.items = melange(q.items);
   return q;
@@ -58,11 +58,13 @@ function tirerUn(items, ctx, pGen = .65) {
   }
   return null;
 }
-function tirerEtape(e, n, pGen = .65, ctx = nouveauCtx()) { const items = itemsEtape(e), qs = []; for (let k = 0; k < n; k++) { const q = tirerUn(items, ctx, pGen); if (q) qs.push(q); } return qs; }
+function tirerEtape(e, n, pGen = .65, ctx = nouveauCtx()) { const items = itemsEtape(e).filter(it => !it.horsPlan), qs = []; for (let k = 0; k < n; k++) { const q = tirerUn(items, ctx, pGen); if (q) qs.push(q); } return qs; }
+/* « Pour aller plus loin » : une question horsPlan, ajoutée à la fin. Elle ne compte pas et ne coûte rien. */
+function tirerPlus(es, ctx) { const q = tirerUn(es.flatMap(itemsEtape).filter(it => it.horsPlan), ctx); return q ? [q] : []; }
 function tirerDefi(m) {
   const es = etapesJouables(m), ctx = nouveauCtx(), suite = melange(es);
   while (suite.length < NB_DEFI) suite.push(hasard(es));
-  return melange(suite.slice(0, NB_DEFI).flatMap(e => tirerEtape(e, 1, .7, ctx)));
+  return [...melange(suite.slice(0, NB_DEFI).flatMap(e => tirerEtape(e, 1, .7, ctx))), ...tirerPlus(es, ctx)];
 }
 function tirerJour() {
   const ctx = nouveauCtx(), t = Date.now(), cands = [], vus = new Set();
@@ -101,11 +103,18 @@ function titrePartie(p) {
   if (p.mode === 'blanc') return 'Brevet blanc';
   return u.finale.nom;
 }
+/* base : nombre de questions qui comptent ; la question « Pour aller plus loin » vient après elles. */
+function nouvellePartie(mode, id, qs, { avecVies, examen, origine }) {
+  const base = avecVies ? qs.filter(q => !q.plus).length : qs.length;
+  return { mode, id, qs, base, i: 0, vies: avecVies ? NB_VIES : 0, avecVies, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine };
+}
+const surPlus = p => p.i >= p.base;
 function lancer(mode, id) {
-  const qs = mode === 'etape' ? tirerEtape(etape(id), NB_ETAPE) : mode === 'defi' ? tirerDefi(monde(id)) : mode === 'jour' ? tirerJour() : tirerEpreuve();
+  const ctx = nouveauCtx();
+  const qs = mode === 'etape' ? [...tirerEtape(etape(id), NB_ETAPE, .65, ctx), ...tirerPlus([etape(id)], ctx)] : mode === 'defi' ? tirerDefi(monde(id)) : mode === 'jour' ? tirerJour() : tirerEpreuve();
   if (!qs.length) { toast('Aucune question disponible pour le moment.'); return; }
   const examen = mode === 'blanc' || mode === 'finale', avecVies = mode === 'etape' || mode === 'defi';
-  partie = { mode, id, qs, i: 0, vies: avecVies ? NB_VIES : 0, avecVies, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine: ecranActif };
+  partie = nouvellePartie(mode, id, qs, { avecVies, examen, origine: ecranActif });
   afficherEcran('quiz'); preparerQuiz(); afficherQuestion();
   if (examen) demarrerEpreuve();
 }
@@ -127,6 +136,7 @@ function preparerQuiz() {
 }
 function ariaVies() { const u = U(); $('#quiz-vies').setAttribute('aria-label', `${cap(partie.vies > 1 ? u.vies : u.vie)} : ${partie.vies} sur ${NB_VIES}`); }
 const repondue = k => { const r = partie.reponses[k]; return r !== null && r !== undefined && (Array.isArray(r) ? r.some(x => String(x).trim() !== '') : String(r).trim() !== ''); };
+const PLUS = 'Pour aller plus loin';
 function enTete() {
   const u = U(), p = partie, q = p.qs[p.i], pips = $('#quiz-pips');
   if (p.examen) {
@@ -136,8 +146,9 @@ function enTete() {
     majNavEpreuve();
   } else {
     pips.className = 'pips'; pips.setAttribute('aria-label', 'Progression');
-    pips.innerHTML = p.qs.map((_, k) => { const etat = k < p.res.length ? (p.res[k] ? 'ok' : 'ko') : k === p.i ? 'actuel' : ''; return `<li class="pip ${etat}" aria-label="${u.enigme} ${k + 1} : ${etat === 'ok' ? 'réussi' : etat === 'ko' ? 'raté' : etat ? 'en cours' : 'à venir'}"></li>`; }).join('');
-    let num = `<span>${fmt(u.enigme)} ${p.i + 1} sur ${p.qs.length}</span>`;
+    pips.innerHTML = p.qs.map((_, k) => { const etat = k < p.res.length ? (p.res[k] ? 'ok' : 'ko') : k === p.i ? 'actuel' : ''; return `<li class="pip ${etat}${k >= p.base ? ' plus' : ''}" aria-label="${k >= p.base ? PLUS : `${u.enigme} ${k + 1}`} : ${etat === 'ok' ? 'réussi' : etat === 'ko' ? 'raté' : etat ? 'en cours' : 'à venir'}"></li>`; }).join('');
+    const plus = `<span class="q-plus">${PLUS}</span>`;
+    let num = surPlus(p) ? `${plus}<span>${fmt(`hors score, sans risque pour tes ${u.vies}`)}</span>` : `<span>${fmt(u.enigme)} ${p.i + 1} sur ${p.base}</span>${q.plus ? plus : ''}`;
     if (p.mode !== 'etape') { const e = etape(q.etape); num += `<span class="q-source">${svgGlyphe(e.glyphe)} ${fmt(`${u.venue} ${deLieu(nomEtape(e))}`)}</span>`; }
     $('#q-num').innerHTML = num;
   }
@@ -150,6 +161,7 @@ function afficherQuestion() {
   $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
+  if (surPlus(p)) $('#q-zone').insertAdjacentHTML('beforeend', '<div class="q-passer"><button class="btn" data-act="passer">Passer et voir mon résultat</button></div>');
   const r = $('#q-retour'); r.hidden = true; r.innerHTML = ''; r.className = 'q-retour';
   $('#quiz-defile').scrollTop = 0;
   const champ = $('#q-zone .s-champ, #q-zone .g-champ');
@@ -358,19 +370,20 @@ function marquerZone(q, rep, ok) {
 }
 function conclure(q, r, rep, horsDelai = false) {
   const p = partie; p.verrou = true; arreterChrono();
-  const u = U(), ok = !!r.ok;
+  const u = U(), ok = !!r.ok, plus = surPlus(p);
   noter(q.comp, ok);
-  p.res.push(ok); if (ok) p.bonnes++; else if (p.avecVies) p.vies--;
+  p.res.push(ok); if (plus) p.plus = ok; else if (ok) p.bonnes++; else if (p.avecVies) p.vies--;
+  $('#q-zone .q-passer')?.remove();
   marquerZone(q, rep, ok); enTete();
-  if (!ok && p.avecVies) { const v = $$('#quiz-vies .vie')[p.vies]; if (v) v.classList.add('off', 'perd'); ariaVies(); }
+  if (!ok && !plus && p.avecVies) { const v = $$('#quiz-vies .vie')[p.vies]; if (v) v.classList.add('off', 'perd'); ariaVies(); }
   if (ok) { Son.bon(); gerbeSur($('#q-zone .opt.bonne') || $('#q-zone .saisie, #q-zone .ordre'), { n: 26, vitesse: 4 }); } else Son.faux();
   const fin = (p.avecVies && p.vies === 0) || p.i === p.qs.length - 1;
-  const titre = horsDelai ? u.temps : hasard(ok ? u.bravo : u.rate), motif = ok ? '' : motifTexte(r, q, rep);
+  const titre = horsDelai ? u.temps : plus && !ok ? 'Pas cette fois, et rien n\'est perdu.' : hasard(ok ? u.bravo : u.rate), motif = ok ? '' : motifTexte(r, q, rep);
   let bonne = '';
   if (!ok) bonne = q.type === 'qcm' ? `${fmt(`La bonne réponse était la ${'ABCD'[q.bonne]} : `)}${fmt(q.o[0])}` : `${fmt('Bonne réponse : ')}${reponseHTML(q)}`;
   const box = $('#q-retour');
   box.className = 'q-retour ' + (ok ? 'bon' : 'faux');
-  box.innerHTML = `<p class="r-titre">${ok ? ICONE.v : ICONE.x}<span>${fmt(titre)}</span></p>${motif ? `<p class="r-motif">${fmt(motif)}</p>` : ''}${bonne ? `<p class="r-bonne">${bonne}</p>` : ''}<p class="r-expli">${fmt(q.e)}</p><button class="btn primaire" id="b-suivant">${fin ? 'Voir le résultat' : fmt(u.suivante)}</button>`;
+  box.innerHTML = `<p class="r-titre">${ok ? ICONE.v : ICONE.x}<span>${fmt(titre)}</span></p>${motif ? `<p class="r-motif">${fmt(motif)}</p>` : ''}${bonne ? `<p class="r-bonne">${bonne}</p>` : ''}<p class="r-expli">${fmt(q.e)}</p><button class="btn primaire" id="b-suivant">${fin ? 'Voir le résultat' : p.i + 1 === p.base ? PLUS : fmt(u.suivante)}</button>`;
   box.hidden = false;
   annoncer(ok ? titre : `${titre} ${brut(motif)} ${brut(bonne)}`);
   $('#b-suivant').addEventListener('click', suivante);
@@ -379,13 +392,17 @@ function conclure(q, r, rep, horsDelai = false) {
 function suivante() {
   const p = partie; if (!p || p.examen || !p.verrou) return;
   if ((p.avecVies && p.vies === 0) || p.i === p.qs.length - 1) return terminer();
-  p.i++; afficherQuestion();
+  p.i++; if (surPlus(p)) p.bilan = enregistrer(p); // le score est acquis avant la question en plus
+  afficherQuestion();
 }
 function terminer() {
   arreterChrono();
   const p = partie; partie = null;
   if (p.mode === 'jour') return finJour(p);
-  const N = p.qs.length, reussi = p.vies > 0, etoiles = reussi ? Math.max(1, Math.min(3, p.bonnes - (N - 3))) : 0;
+  modaleResultat(Object.assign(p.bilan || enregistrer(p), { plus: p.plus }));
+}
+function enregistrer(p) {
+  const N = p.base, reussi = p.vies > 0, etoiles = reussi ? Math.max(1, Math.min(3, p.bonnes - (N - 3))) : 0;
   const etapeJouee = p.mode === 'etape', m = etapeJouee ? monde(etape(p.id).monde) : monde(p.id), defiAvant = defiOuvert(m);
   const cible = etapeJouee ? (S.etapes[p.id] = Object.assign({ etoiles: 0, meilleur: 0, essais: 0, faite: false }, S.etapes[p.id])) : (S.mondes[p.id] = Object.assign({ etoiles: 0, meilleur: 0, essais: 0, relique: false }, S.mondes[p.id]));
   cible.essais++;
@@ -394,7 +411,7 @@ function terminer() {
   cible.etoiles = Math.max(cible.etoiles, etoiles);
   if (reussi) { if (etapeJouee) { nouveau = !cible.faite; cible.faite = true; } else { nouveau = !cible.relique; cible.relique = true; } }
   sauver(); majHUD();
-  modaleResultat({ mode: p.mode, id: p.id, reussi, etoiles, bonnes: p.bonnes, repondues: p.res.length, N, record, nouveau, m, defiDebloque: etapeJouee && !defiAvant && defiOuvert(m) });
+  return { mode: p.mode, id: p.id, reussi, etoiles, bonnes: p.bonnes, repondues: p.res.length, N, record, nouveau, m, defiDebloque: etapeJouee && !defiAvant && defiOuvert(m) };
 }
 function modaleResultat(r) {
   const u = U(), gl = r.mode === 'etape' ? etape(r.id).glyphe : r.m.glyphe;
@@ -407,6 +424,7 @@ function modaleResultat(r) {
     h = `<div class="res res-ok"><div class="res-medaille">${svgGlyphe(gl)}</div><h2 id="modale-titre">${fmt(r.mode === 'defi' ? u.defiTitre : u.succesTitre)}</h2><p>${fmt(msg)}</p>
       <div class="res-etoiles" role="img" aria-label="${r.etoiles} étoile${pl(r.etoiles)} sur 3">${[0, 1, 2].map(i => `<span class="et${i < r.etoiles ? ' pleine' : ''}" style="--d:${380 + i * 200}ms">${ICONE.etoile}</span>`).join('')}</div>
       <p class="res-score">${r.bonnes} bonne${pl(r.bonnes)} réponse${pl(r.bonnes)} sur ${r.N}${r.record ? ' : nouveau record !' : ''}</p>
+      ${r.plus === undefined ? '' : `<p class="res-plus"><span class="q-plus">${PLUS}</span> ${fmt(r.plus ? 'question réussie !' : `à revoir : ce point reviendra dans les ${u.defiJour.toLowerCase()}.`)}</p>`}
       <div class="actions"><button class="btn primaire" data-act="carte">Retour à la carte</button><button class="btn" data-act="rejouer">Rejouer</button></div></div>`;
   } else {
     h = `<div class="res res-ko"><div class="res-medaille">${svgGlyphe(gl)}</div><h2 id="modale-titre">${fmt(u.echecTitre)}</h2><p>${fmt(u.echec)}</p>
@@ -439,7 +457,7 @@ function finJour(p) {
 function demarrerChrono() {
   arreterChrono();
   const p = partie;
-  if (!S.chrono || !p || p.verrou || p.examen) { $('#chrono').hidden = !(S.chrono && p && !p.examen); return; }
+  if (!S.chrono || !p || p.verrou || p.examen || surPlus(p)) { $('#chrono').hidden = !(S.chrono && p && !p.examen && !surPlus(p)); return; }
   $('#chrono').hidden = false;
   const q = p.qs[p.i], D = dureeChrono(q), barre = $('#chrono-barre'), t0 = performance.now(); let dernier = D;
   barre.style.transform = 'scaleX(1)'; barre.classList.remove('alerte');

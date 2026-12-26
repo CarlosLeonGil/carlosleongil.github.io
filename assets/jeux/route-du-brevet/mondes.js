@@ -13,7 +13,9 @@
                         forme : 'libre', 'entier', 'decimal', 'irreductible'
      Expression en x  : { type: 'expr', q, rep: 'x^2-9', forme, e }
                         forme : 'libre', 'reduite', 'factorisee'
-     horsPlan: true (facultatif) : jamais dans un brevet blanc ni dans l'épreuve finale
+     horsPlan: true (facultatif) : question « Pour aller plus loin », jamais
+                        dans un brevet blanc ni dans l'épreuve finale ; une par
+                        partie, à la fin, sans compter dans le score
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
                         'thales', 'thales-np', 'papillon', ou une figure
                         décrite par ses données, { nom, … } : 'repere',
