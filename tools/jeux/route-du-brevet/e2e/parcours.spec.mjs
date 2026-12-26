@@ -1,9 +1,10 @@
-import { test, expect, ouvrir, demarrer, lieu, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, lieu, partie, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
 
 test('une étape réussie, enregistrée et retrouvée au rechargement', async ({ page }) => {
   await ouvrir(page); await demarrer(page);
   await lieu(page, 'nombres', 'explorer'); await lieu(page, 'fractions', 'etape');
   await jouer(page, [true, false, true, true, true]);
+  await page.locator('#q-zone [data-act="passer"]').click();
   await expect(page.locator('#modale-boite .res-ok')).toContainText('4 bonnes réponses sur 5');
   await modale(page, 'carte').click();
   await expect(page.locator('#hud-etoiles')).toHaveText(/^2\//);
@@ -58,6 +59,24 @@ test('« Pour aller plus loin » : une question de plus, après un score déjà 
   await expect(page.locator('#modale-boite .res-ok')).toContainText('5 bonnes réponses sur 5');
 });
 
+const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone'];
+test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ouvrir(page); await demarrer(page);
+  const aide = page.locator('#q-aide details'), texte = aide.locator('p');
+  for (const g of PLUS) {
+    await partie(page, ['frac.somme', '+' + g]);
+    await expect(aide).toHaveCount(0);
+    await jouer(page, [true]);
+    await expect(page.locator('#q-num')).toContainText('hors score, sans risque pour tes');
+    await expect(aide.locator('summary')).toHaveText(/^Un coup de pouce\s\?$/);
+    await expect(texte).toBeHidden(); await aide.locator('summary').click(); await expect(texte).toBeVisible();
+    expect(await page.evaluate(() => { const c = document.querySelector('#carte-question'); return [document.documentElement.scrollWidth <= innerWidth, c.scrollWidth <= c.clientWidth]; }), g).toEqual([true, true]);
+    await repondre(page, true);
+    await expect(aide).toHaveCount(0);
+  }
+});
+
 test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ page }) => {
   await ouvrir(page, { query: '?vue=journal' });
   await page.locator('#journal [data-act="blanc"]').click();
@@ -68,6 +87,17 @@ test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ pag
   await expect(page.locator('#copie .c-item.c-ok')).toHaveCount(6);
   await page.locator('#copie .c-tete [data-act="journal"]').click();
   await expect(page.locator('.j-dernier')).toContainText('4 sur 6');
+});
+
+test('brevet blanc : Thalès à chaque fois, une suite d’instructions de temps en temps, jamais de question en plus', async ({ page }) => {
+  await ouvrir(page); await demarrer(page);
+  const { thales, suites, plus, tailles } = await page.evaluate(() => {
+    const r = { thales: 0, suites: 0, plus: 0, tailles: new Set() };
+    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.plus += qs.filter(q => q.plus).length; }
+    return { ...r, tailles: [...r.tailles] };
+  });
+  expect(tailles).toEqual([9]); expect(thales).toBe(200); expect(plus).toBe(0);
+  expect(suites).toBeGreaterThan(10); expect(suites).toBeLessThan(80);
 });
 
 test('temps écoulé : la copie est ramassée', async ({ page }) => {
@@ -104,8 +134,25 @@ test('épreuve finale manquée, avec tiers-temps', async ({ page }) => {
 test('énigmes du jour : série commencée, erreurs annoncées pour le lendemain', async ({ page }) => {
   await ouvrir(page, { query: '?vue=journal' });
   await page.locator('#journal [data-act="jour"]').click();
+  await expect(page.locator('#quiz-pips .pip')).toHaveCount(6);
   await jouer(page, [false, true, true, true, true]);
+  // La série du jour est acquise avant la question en plus, qui ne change pas le score.
+  await expect(page.locator('#q-num')).toContainText('Pour aller plus loin'); await expect(page.locator('#q-num')).not.toContainText('sans risque');
+  expect((await lue(page)).jour).toMatchObject({ bonnes: 4, n: 5 });
+  await jouer(page, [false]);
+  await expect(page.locator('#modale-titre')).toContainText('4 sur 5');
   await expect(page.locator('#modale-boite .res-liste li')).toHaveCount(1);
+  await expect(page.locator('#modale-boite .res-plus')).toContainText('reviendra demain');
   await modale(page, 'journal').click();
   await expect(page.locator('.j-serie')).toContainText('1 jour');
+});
+
+test('énigmes du jour : la question en plus vient d’une étape déjà travaillée, celle qui a été ratée d’abord', async ({ page }) => {
+  const faite = { etoiles: 1, meilleur: 3, essais: 1, faite: true }, comp = { b: 1, due: Date.now() + 1e7, n: 1, ok: 0, der: Date.now(), dr: 0, ew: 0 };
+  await ouvrir(page, { sauvegarde: { etapes: { fonctions: faite, thales: faite }, comp: { 'plus:thales': comp } } });
+  const series = await page.evaluate(() => Array.from({ length: 40 }, () => window.__route.jour().map(q => [q.comp, q.plus])));
+  for (const s of series) {
+    expect(s).toHaveLength(6); expect(s.map(q => q[1])).toEqual([false, false, false, false, false, true]);
+    expect(s[5][0]).toBe('plus:thales');
+  }
 });

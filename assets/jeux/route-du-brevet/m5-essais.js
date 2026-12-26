@@ -17,15 +17,17 @@ function solution() {
   }
 }
 
-/* État, solution, partie construite à partir de questions choisies : un générateur (« fon.image ») ou le rang d'un élément d'une étape (« graphiques#14 »). */
+/* État, solution, partie construite à partir de questions choisies : un générateur (« fon.image ») ou le rang d'un élément d'une étape (« graphiques#14 »).
+   Une question « Pour aller plus loin » y est posée comme une autre, sauf si elle porte un « + » (« +eq.carre »). */
 window.__route = {
-  get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, solution, Q, txtQ,
+  get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, epreuve: tirerEpreuve, jour: tirerJour, solution, Q, txtQ,
   essai(gens, mode = 'etape') {
-    const ou = g => (g.includes('#') ? g.split('#')[0] : GEN_ETAPE[g]);
-    const qs = gens.map(g => fabriquer(g.includes('#') ? itemsEtape(etape(ou(g)))[+g.split('#')[1]] : { gen: g, poids: 1, comp: g, e: etape(ou(g)) })), examen = mode !== 'etape';
+    const ou = g => (g.includes('#') ? g.split('#')[0] : GEN_ETAPE[g]), examen = mode !== 'etape';
+    const item = g => { const its = itemsEtape(etape(ou(g))); return g.includes('#') ? its[+g.split('#')[1]] : its.find(it => it.gen === g); };
+    const qs = gens.map(g => { const plus = g.startsWith('+'), q = fabriquer(item(plus ? g.slice(1) : g)); q.plus = plus; return q; });
     if (examen) qs.forEach(q => { q.slot = nomComp(q.comp); });
     fermerAccueil(); fermerFiche(true);
-    partie = nouvellePartie(mode, ou(gens[0]), qs, { avecVies: !examen, examen, origine: 'carte' });
+    partie = nouvellePartie(mode, ou(gens[0].replace('+', '')), qs, { avecVies: !examen, examen, origine: 'carte' });
     afficherEcran('quiz'); preparerQuiz(); afficherQuestion(); if (examen) demarrerEpreuve();
   }
 };

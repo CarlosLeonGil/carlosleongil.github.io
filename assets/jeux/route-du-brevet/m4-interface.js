@@ -33,10 +33,7 @@ function quitterPartie() {
 
 /* ---------- Journal de bord ---------- */
 const jourBrevet = () => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(DATE_BREVET + 'T00:00:00'));
-function compsSlot(slot) {
-  if (slot.gens) return slot.gens.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g])));
-  return [...new Set((slot.etapes || []).map(etape).filter(jouable).flatMap(e => itemsEtape(e).filter(x => !x.horsPlan).map(x => x.comp)))];
-}
+const compsSlot = slot => [...new Set(lotsSlot(slot).flat().map(it => it.comp))];
 function intervalle(c) { const s = S.comp[c]; if (!s || !s.n) return [0, 1]; const m = .45 / Math.sqrt(s.n); return [Math.max(0, s.ew - m), Math.min(1, s.ew + m)]; }
 /* Estimation de la partie 1 (sur 6) : chaque question du plan vaut 6/9 de point ;
    une compétence jamais travaillée compte pour « entre 0 et 1 », ce qui élargit la fourchette. */
@@ -83,7 +80,7 @@ function afficherJournal() {
         <div class="j-actions"><button class="btn primaire" data-act="blanc">${fmt(`Brevet blanc, ${dureeTexte(dureeEpreuve())}`)}</button></div>
         ${histo ? `<ol class="j-histo" aria-label="Derniers brevets blancs">${histo}</ol>` : ''}</section>
       <section class="j-carte j-jour"><h3>${ICONE.feu}${fmt(u.defiJour)}</h3>
-        <p>${fmt(fait ? `Fait aujourd'hui : ${S.jour.bonnes} sur ${S.jour.n}. Tu peux recommencer pour t'entraîner.` : `${cap(enLettres(NB_JOUR))} questions choisies pour toi : ce que tu as raté revient le lendemain, ce que tu réussis revient de plus en plus tard.`)}</p>
+        <p>${fmt(fait ? `Fait aujourd'hui : ${S.jour.bonnes} sur ${S.jour.n}. Tu peux recommencer pour t'entraîner.` : `${cap(enLettres(NB_JOUR))} questions choisies pour toi : ce que tu as raté revient le lendemain, ce que tu réussis revient de plus en plus tard. À la fin, une question facultative pour aller plus loin.`)}</p>
         <p class="j-serie">${fmt(S.serie.n ? `Série : ${S.serie.n} jour${pl(S.serie.n)} d'affilée${S.serie.dernier === auj || S.serie.dernier === veille() ? '' : ' (interrompue)'}` : 'Aucune série en cours.')}</p>
         ${aRevoir.length ? `<p class="j-sous">${fmt('À revoir en priorité :')}</p><ul class="j-revoir">${aRevoir.map(c => `<li>${fmt(nomComp(c))}</li>`).join('')}</ul>` : ''}
         <div class="j-actions"><button class="btn${fait ? '' : ' primaire'}" data-act="jour">${fmt(fait ? 'Rejouer les énigmes du jour' : `Lancer les ${u.defiJour.toLowerCase()}`)}</button></div></section>

@@ -86,14 +86,21 @@ const etape = id => ETAPES.find(e => e.id === id);
 function mondeOuvert(m) { const o = OUVERTURE[m.id]; if (o === undefined || o === true) return true; if (!o) return false; return joursAvant(o) <= 0; }
 const jouable = e => !!e && !e.bientot && Array.isArray(e.items) && e.items.length > 0 && mondeOuvert(monde(e.monde));
 const etapesJouables = m => m.etapes.filter(jouable);
+/* comp : la compétence suivie, soit un générateur, soit les questions de cours de l'étape (« fixe: »), soit ses questions de raisonnement (« plus: »). */
 function itemsEtape(e) {
-  return (e.items || []).filter(it => !it.gen || GEN[it.gen])
-    .map(it => (it.gen ? { gen: it.gen, poids: it.poids || 1, comp: it.gen, e, horsPlan: !!it.horsPlan } : { fixe: it, poids: it.poids || 1, comp: 'fixe:' + e.id, e, horsPlan: !!it.horsPlan }));
+  return (e.items || []).filter(it => !it.gen || GEN[it.gen]).map(it => {
+    const commun = { poids: it.poids || 1, e, horsPlan: !!it.horsPlan, aide: it.aide };
+    return it.gen ? { ...commun, gen: it.gen, comp: it.gen } : { ...commun, fixe: it, comp: `${it.horsPlan ? 'plus' : 'fixe'}:${e.id}` };
+  });
 }
-const compsEtape = e => [...new Set(itemsEtape(e).map(x => x.comp))];
+/* Compétences du brevet travaillées dans une étape : sans « Pour aller plus loin », qui reste facultatif. */
+const compsEtape = e => [...new Set(itemsEtape(e).filter(it => !it.horsPlan).map(it => it.comp))];
 const GEN_ETAPE = {};
 for (const e of ETAPES) for (const it of e.items || []) if (it.gen && !GEN_ETAPE[it.gen]) GEN_ETAPE[it.gen] = e.id;
-function nomComp(c) { if (c.startsWith('fixe:')) { const e = etape(c.slice(5)); return e ? `${e.titre} : questions de cours` : c; } return NOMS_GEN[c] || c; }
+function nomComp(c) {
+  const [genre, id] = c.split(':'), e = id && etape(id);
+  return e ? `${e.titre} : ${genre === 'plus' ? 'raisonnement' : 'questions de cours'}` : NOMS_GEN[c] || c;
+}
 
 const progE = id => S.etapes[id] || { etoiles: 0, meilleur: 0, essais: 0, faite: false };
 const progM = id => S.mondes[id] || { etoiles: 0, meilleur: 0, essais: 0, relique: false };
@@ -121,6 +128,7 @@ const ICONE = {
   croix: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   v: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+  pouce: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11l3.4-7.4c1.5 0 2.5 1.1 2.5 2.6v3.4h4.6c1.3 0 2.2 1.2 1.9 2.4l-1.5 6.2c-.2.9-1 1.5-1.9 1.5H8zM8 11H4v8.7h4" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   sablier: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12M6 21h12M7.2 3c0 5 4.8 6 4.8 9s-4.8 4-4.8 9M16.8 3c0 5-4.8 6-4.8 9s4.8 4 4.8 9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M9.4 18.6c1.1-1.7 4.1-1.7 5.2 0z" fill="currentColor"/></svg>',
   verrou: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="1.5" fill="currentColor"/><path d="M8 10.5V7.6a4 4 0 0 1 8 0v2.9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
   suppr: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5.5h11v13H9l-6-6.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
@@ -206,6 +214,18 @@ function figThales(tM, tN) {
 function figPapillon() {
   const A = V2(160, 122), B = V2(56, 198), C = V2(292, 198), k = .58, M = plus(A, fois(moins(A, B), k)), N = plus(A, fois(moins(A, C), k));
   return figSVG('0 0 340 216', `${trait(M, B)}${trait(N, C)}${trait(B, C)}${trait(M, N, 'acc-plein')}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', 0, 20)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', 15, -6)}${etiq(N, 'N', -15, -6)}`);
+}
+/* Triangle ABC, M milieu de [BC], N sur [AM] avec AN = p/k AM ; le triangle ABN est coloré. */
+function figAires({ p, k }) {
+  const A = V2(118, 30), B = V2(26, 180), C = V2(294, 180), M = entre(B, C, .5), N = entre(A, M, p / k), u = unite(moins(C, B));
+  return figSVG('0 0 320 212', `<path class="forme depart" d="M${PT(A)}L${PT(B)}L${PT(N)}Z"/><path class="trait" d="M${PT(A)}L${PT(B)}L${PT(C)}Z"/>${trait(A, M)}${egaux(entre(B, M, .5), u)}${egaux(entre(M, C, .5), u)}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', -4, -15)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', 0, 21)}${etiq(N, 'N', 14, 8)}`);
+}
+/* Pavé droit en perspective cavalière, avec une tige qui relie deux sommets opposés. */
+function figPave() {
+  const P = ([x, y, z]) => V2(34 + 186 * x + 72 * z, 184 - 100 * y - 54 * z), arete = (a, b, cls) => trait(P(a), P(b), cls), D = [0, 0, 0], E = [1, 1, 1];
+  const visibles = [[D, [1, 0, 0]], [[1, 0, 0], [1, 1, 0]], [[1, 1, 0], [0, 1, 0]], [[0, 1, 0], D], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], E], [[0, 1, 0], [0, 1, 1]], [[1, 0, 1], E], [E, [0, 1, 1]]];
+  const cachees = [[D, [0, 0, 1]], [[0, 0, 1], [1, 0, 1]], [[0, 0, 1], [0, 1, 1]]];
+  return figSVG('0 0 320 212', `${cachees.map(([a, b]) => arete(a, b, 'trait cache')).join('')}${visibles.map(([a, b]) => arete(a, b)).join('')}${arete(D, E, 'acc-plein')}${point(P(D))}${point(P(E))}`);
 }
 /* Droite graduée : reperes = nombres écrits (ASCII), n = intervalles entre deux repères, k = rang du point A. */
 function figGraduee({ reperes, n, k }) {
@@ -297,9 +317,68 @@ function figSecteurs({ parts }) {
   });
   return `<svg class="fig" viewBox="0 0 340 236" role="img" aria-label="Diagramme circulaire. ${parts.map(([nom, g]) => `${nom} : ${g} degrés.`).join(' ')}">${s}</svg>`;
 }
+/* ---------- Scripts Scratch ----------
+   { s: instructions, def: [nom du bloc, instructions], dessins: [{ s, dit }] } ; format des instructions : generateurs.js.
+   Les blocs sont du texte dans des listes imbriquées : ils se lisent à voix haute, s'agrandissent et passent à la ligne. */
+const SR = t => `<span class="sr">${t}</span>`;
+const FLECHE = { droite: 'M4.5 14.5A7 7 0 1 1 16 13.6M12.4 14.2l3.8 .4l.2 -4', gauche: 'M15.5 14.5A7 7 0 1 0 4 13.6M7.6 14.2l-3.8 .4l-.2 -4' };
+const icSc = d => `<svg class="sc-ic" viewBox="0 0 20 20" aria-hidden="true">${d}</svg>`;
+const DRAPEAU = icSc('<path d="M5 18V3" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/><path d="M5 3.5C8 1.5 11 6 16.5 3.5V11.5C11 14 8 9.5 5 11.5Z" fill="#2F9E44" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>');
+const SIGNE = { '+': 'plus', '-': 'moins', '*': 'fois', '<': 'est plus petit que', '>': 'est plus grand que', '=': 'est égal à' };
+const signe = o => `<span aria-hidden="true">${{ '-': '−', '<': '&lt;', '>': '&gt;' }[o] || o}</span>${SR(SIGNE[o])}`;
+/* Une expression : ovale blanc pour ce qui est écrit, ovale de couleur pour une variable, une réponse ou un calcul. */
+function exprSc(e) {
+  if (e === TROU) return `<span class="sc-val sc-trou"><span aria-hidden="true">. . . .</span>${SR('nombre à compléter')}</span>`;
+  if (typeof e === 'number') return `<span class="sc-val">${nbFr(e)}</span>`;
+  if (typeof e === 'string') return `<span class="sc-rond ${e === 'réponse' ? 'sc-capteur' : 'sc-variable'}">${e}</span>`;
+  if (e.t) return `<span class="sc-val">${e.t}</span>`;
+  if (e[0] === 'alea') return `<span class="sc-rond sc-calcul">nombre aléatoire entre ${exprSc(e[1])} et ${exprSc(e[2])}</span>`;
+  return `<span class="sc-rond sc-calcul">${SR('(')}${exprSc(e[1])} ${signe(e[0])} ${exprSc(e[2])}${SR(')')}</span>`;
+}
+const condSc = ([o, a, b]) => `<span class="sc-test"><span>${exprSc(a)} ${signe(o)} ${exprSc(b)}</span></span>`;
+const menuSc = v => `<span class="sc-menu">${v}</span>`;
+const virage = (sens, a) => ['mouvement', `tourner ${icSc(`<path d="${FLECHE[sens]}" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`)}${SR(`à ${sens}`)} de ${exprSc(a)} degrés`];
+/* Blocs simples : [catégorie, texte]. Mots de Scratch 3 en français. */
+const BLOCS = {
+  drapeau: () => ['evenement sc-chapeau', `quand ${DRAPEAU}${SR('le drapeau vert')} est cliqué`],
+  stylo: () => ['stylo', 'stylo en position d’écriture'],
+  avancer: n => ['mouvement', `avancer de ${exprSc(n)} pas`],
+  droite: a => virage('droite', a), gauche: a => virage('gauche', a),
+  orienter: a => ['mouvement', `s’orienter à ${exprSc(a)}`],
+  aller: (x, y) => ['mouvement', `aller à x : ${exprSc(x)} y : ${exprSc(y)}`],
+  ajouterX: n => ['mouvement', `ajouter ${exprSc(n)} à x`], ajouterY: n => ['mouvement', `ajouter ${exprSc(n)} à y`],
+  mettre: (v, e) => ['variable', `mettre ${menuSc(v)} à ${exprSc(e)}`],
+  ajouter: (v, e) => ['variable', `ajouter ${exprSc(e)} à ${menuSc(v)}`],
+  dire: e => ['apparence', `dire ${exprSc(e)}`],
+  demander: t => ['capteur', `demander <span class="sc-val">${t}</span> et attendre`],
+  bloc: nom => ['perso', nom]
+};
+const listeSc = (s, cls = '') => `<ol class="script${cls}" role="list">${s.map(blocSc).join('')}</ol>`;
+const boucle = (tete, corps, fin) => `<li class="sc sc-controle sc-c"><div class="sc-tete">${tete}</div>${corps}<div class="sc-pied">${SR(fin)}</div></li>`;
+function blocSc([nom, u, v, w]) {
+  if (nom === 'repeter') return boucle(`répéter ${exprSc(u)} fois`, listeSc(v, ' sc-dans'), 'fin de la boucle');
+  if (nom === 'jusqua') return boucle(`répéter jusqu’à ce que ${condSc(u)}`, listeSc(v, ' sc-dans'), 'fin de la boucle');
+  if (nom === 'si') return boucle(`si ${condSc(u)} alors`, listeSc(v, ' sc-dans') + (w ? `<div class="sc-tete">sinon</div>${listeSc(w, ' sc-dans')}` : ''), 'fin du bloc si');
+  const [cat, t] = BLOCS[nom](u, v); return `<li class="sc sc-${cat}">${t}</li>`;
+}
+/* Tracés du lutin, tous à la même échelle : un seul (la figure à obtenir) ou quatre, numérotés. Le point marque le départ ; le chevron, le sens. */
+function tracesSc(dessins, def) {
+  const seul = dessins.length === 1, L = seul ? 340 : 166, H = seul ? 180 : 122, haut = seul ? 14 : 34, T = dessins.map(d => tortue(d.s, def).p);
+  const B = T.map(p => [0, 1].map(k => [Math.min(...p.map(q => q[k])), Math.max(...p.map(q => q[k]))])), k = Math.min(...B.map(([x, y]) => Math.min((L - 28) / (x[1] - x[0] || 1), (H - haut - 14) / (y[1] - y[0] || 1))));
+  const s = T.map((p, i) => {
+    const [x, y] = B[i], gx = seul ? 0 : i % 2 * 174, gy = seul ? 0 : Math.floor(i / 2) * 130, P = p.map(q => V2(gx + L / 2 + (q[0] - (x[0] + x[1]) / 2) * k, gy + haut + (H - haut - 14) / 2 + (q[1] - (y[0] + y[1]) / 2) * k));
+    const m = entre(P[0], P[1], .55), d = unite(moins(P[1], P[0])), n = V2(-d.y, d.x), aile = c => plus(plus(m, fois(d, -7)), fois(n, c));
+    return `${seul ? '' : `<rect class="cadre" x="${gx + 1}" y="${gy + 1}" width="${L - 2}" height="${H - 2}" rx="6"/>${lettres(gx + 9, gy + 14, `Figure ${i + 1}`, 'titre num debut')}`}<path class="courbe" d="M${P.map(PT).join('L')}"/><path class="chevron" d="M${PT(aile(6))}L${PT(m)}L${PT(aile(-6))}"/>${point(P[0]).replace('2.6', '4.6')}`;
+  }).join('');
+  return `<svg class="fig sc-traces" viewBox="0 0 340 ${seul ? H : 2 * H + 8}" role="img" aria-label="${seul ? `Figure à obtenir : ${dessins[0].dit}.` : dessins.map((d, i) => `Figure ${i + 1} : ${d.dit}.`).join(' ')}">${s}</svg>`;
+}
+function figScript({ s, def, dessins }) {
+  const pile = (nom, corps) => `<div role="group" aria-label="${nom}">${corps}</div>`;
+  return `<div class="sc-planche"><div class="sc-piles">${def ? pile(`Définition du bloc ${def[0]}`, `<ol class="script" role="list"><li class="sc sc-perso sc-chapeau">définir <span class="sc-nom">${def[0]}</span></li>${def[1].map(blocSc).join('')}</ol>`) : ''}${pile('Script', listeSc(s))}</div></div>${dessins ? tracesSc(dessins, def) : ''}`;
+}
 /* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
 const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
-const FIGURES = { repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
+const FIGURES = { script: figScript, repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, aires: figAires, pave: figPave, graduee: figGraduee };
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

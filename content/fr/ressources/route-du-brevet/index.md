@@ -14,7 +14,7 @@ draft: false
 
 ## Le principe
 
-Cinq mondes à traverser, en archipel ou en galaxie : nombres et calculs, calcul littéral et équations, proportionnalité et fonctions, statistiques et probabilités, géométrie et grandeurs. Chaque étape pose cinq questions, à choisir ou à écrire avec un clavier mathématique, et chaque réponse est expliquée. Certaines étapes se terminent par une question « Pour aller plus loin », qui ne compte pas dans le score. Les cinq reliques gagnées ouvrent l’épreuve finale.
+Cinq mondes à traverser, en archipel ou en galaxie : nombres et calculs, calcul littéral et équations, proportionnalité et fonctions, statistiques et probabilités, géométrie et grandeurs. Chaque étape pose cinq questions, à choisir ou à écrire avec un clavier mathématique, et chaque réponse est expliquée. Chaque série se termine par une question « Pour aller plus loin », plus exigeante : un problème à plusieurs étapes, une preuve, un contre-exemple. L’élève peut demander un coup de pouce ou passer cette question, qui ne compte pas dans le score. Les cinq reliques gagnées ouvrent l’épreuve finale.
 
 ## Comme au brevet
 
@@ -25,5 +25,5 @@ Les brevets blancs reprennent le format de la première partie de l’épreuve, 
 - **Progression.** Elle est enregistrée dans le navigateur de l’appareil, sans compte et sans envoi de données. Changer d’appareil ou de navigateur, c’est donc repartir de zéro ; sur un ordinateur partagé, l’élève suivant retrouve la partie en cours, sauf si l’on choisit « Tout effacer, nom compris » dans les réglages (« Recommencer à zéro »).
 - **Révision espacée.** Une question ratée revient dès le lendemain dans les énigmes du jour, une question réussie de plus en plus tard.
 - **Lecture confortable.** Les réglages proposent un texte plus grand et plus espacé.
-- **Bientôt.** Scratch et la trigonométrie sont annoncés sur la carte, mais pas encore jouables.
+- **Bientôt.** La trigonométrie est annoncée sur la carte, mais pas encore jouable.
 - **Adresse courte.** `carlosleongil.github.io/fr/brevet/` mène directement au jeu.

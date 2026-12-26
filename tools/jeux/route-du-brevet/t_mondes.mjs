@@ -1,19 +1,20 @@
 // Vérifie la banque : générateurs référencés, questions fixes (structure + KaTeX), plan du brevet, libellés.
 import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module';
+import { verifieConstat } from './scripts.mjs';
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(['noyau', 'generateurs', 'mondes'].map(f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8')).join('\n') +
   ';Object.assign(globalThis,{Q,GEN,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ,diagnostic});', ctx);
 const { GEN, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ, diagnostic } = ctx;
 let err = 0; const E = (...a) => { err++; console.log('ERREUR', ...a); };
-const FIGS = ['hauteur', 'mediane', 'mediatrice', 'bissectrice', 'thales', 'thales-np', 'papillon', 'repere', 'vignettes', 'barres'];
+const FIGS = ['hauteur', 'mediane', 'mediatrice', 'bissectrice', 'thales', 'thales-np', 'papillon', 'repere', 'vignettes', 'barres', 'script'];
 function tex(s, ou) {
   if (typeof s !== 'string') return E(ou, 'non textuel');
   if ((s.match(/\$/g) || []).length % 2) E(ou, '$ impair', s);
   if (/\$ : (\$|[-\d])/.test(s)) E(ou, 'deux-points entre deux écritures (se lit comme une division)', s);
   for (const m of s.matchAll(/\$([^$]+)\$/g)) { try { katex.renderToString(m[1], { throwOnError: true, strict: 'error' }); } catch (e) { E(ou, m[1], e.message); } }
 }
-const ids = new Set(); let nbFixes = 0, nbGen = 0; const parType = {};
+const ids = new Set(); let nbFixes = 0, nbGen = 0, nbPlus = 0; const parType = {};
 for (const m of MONDES) {
   for (const k of ['archipel', 'galaxie']) { if (!m.lieux[k] || !m.defi[k]) E(m.id, 'lieux/défi', k); }
   for (const e of m.etapes) {
@@ -21,12 +22,15 @@ for (const m of MONDES) {
     for (const k of ['archipel', 'galaxie']) if (!e.lieux[k] || !e.lieux[k].nom) E(e.id, 'nom de lieu', k);
     if (e.bientot) continue;
     if (!e.items || !e.items.length) E(e.id, 'aucun item');
+    if (e.items.filter(it => it.horsPlan).length < 2) E(e.id, 'chaque étape doit avoir au moins deux questions « Pour aller plus loin »');
     for (const [i, it] of e.items.entries()) {
       const ou = `${e.id}#${i}`;
+      if (it.horsPlan) { nbPlus++; if (!it.aide) E(ou, 'question « Pour aller plus loin » sans coup de pouce'); else tex(it.aide, ou + ' aide'); } else if (it.aide) E(ou, 'coup de pouce jamais affiché');
       if (it.gen) { nbGen++; if (!GEN[it.gen]) E(ou, 'générateur inconnu', it.gen); if (!NOMS_GEN[it.gen]) E(ou, 'libellé manquant', it.gen); continue; }
       nbFixes++; const t = it.type || 'qcm'; parType[t] = (parType[t] || 0) + 1;
       tex(it.q, ou + ' q'); tex(it.e, ou + ' e');
       if (it.fig && !FIGS.includes(it.fig.nom || it.fig)) E(ou, 'figure inconnue', it.fig);
+      if (it.fig && it.fig.nom === 'script') verifieConstat(it, m => E(ou, m));
       if (t === 'qcm') { if (!it.pieges || it.pieges.length !== 4 || it.pieges[0]) E(ou, 'pièges : quatre textes, vide pour la bonne réponse'); else it.pieges.slice(1).forEach((p, j) => { if (!p) E(ou, 'piège vide', j + 1); tex(p, `${ou} piège ${j + 1}`); if (diagnostic({ ...it, type: t }, j + 1) !== p) E(ou, 'piège non reconnu', j + 1); }); }
       else if (t === 'num') for (const [v, p] of it.pieges || []) { const q = { ...it, rep: evaluer(analyser(it.rep)) }; tex(p, `${ou} piège ${v}`); if (corrigerNombre(String(v), q).motif !== 'valeur' || diagnostic(q, String(v)) !== p) E(ou, 'piège non reconnu', v); }
       if (t === 'qcm') { if (!Array.isArray(it.o) || it.o.length !== 4 || new Set(it.o).size !== 4) E(ou, 'options'); else it.o.forEach((o, j) => tex(o, `${ou} o${j}`)); }
@@ -42,5 +46,5 @@ for (const s of PLAN_BREVET) { for (const e of s.etapes || []) if (!ids.has(e)) 
 if (PLAN_BREVET.length !== 9) E('le plan doit compter 9 questions');
 const cles = o => Object.keys(o).sort().join(',');
 if (cles(UNIVERS.archipel) !== cles(UNIVERS.galaxie)) E('UNIVERS : clés différentes', cles(UNIVERS.archipel), '|', cles(UNIVERS.galaxie));
-console.log(`${MONDES.length} mondes, ${ids.size} étapes, ${nbGen} entrées de générateurs, ${nbFixes} questions fixes`, JSON.stringify(parType), `: ${err} erreur(s).`);
+console.log(`${MONDES.length} mondes, ${ids.size} étapes, ${nbGen} entrées de générateurs, ${nbFixes} questions fixes, dont ${nbPlus} « Pour aller plus loin »`, JSON.stringify(parType), `: ${err} erreur(s).`);
 process.exit(err ? 1 : 0);

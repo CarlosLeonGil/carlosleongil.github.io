@@ -295,7 +295,7 @@ function constat(q, lu) {
   if (q.type === 'decomp') return court(lu) ? L`Ce calcul donne $${texQ(lu)}$, et non $${texQ(q.rep)}$. Multiplie tes facteurs pour vérifier.` : '';
   if (q.type === 'expr') {
     const bon = analyser(q.rep);
-    for (const x of [1, 2, 0, -1, 10].map(n => new Q(n))) { let v; try { v = evaluer(lu, x); } catch (e) { continue; } const w = evaluer(bon, x); if (!v.egal(w) && court(v)) return L`Teste avec un nombre : pour $x = ${texQ(x)}$, ton expression vaut $${texQ(v)}$ alors qu'on doit trouver $${texQ(w)}$.`; }
+    for (const x of [...(q.tester || []), 1, 2, 0, -1, 10].map(n => new Q(n))) { let v; try { v = evaluer(lu, x); } catch (e) { continue; } const w = evaluer(bon, x); if (!v.egal(w) && court(v)) return L`Teste avec un nombre : pour $x = ${texQ(x)}$, ton expression vaut $${texQ(v)}$ alors qu'on doit trouver $${texQ(w)}$.`; }
     return '';
   }
   return q.essai && court(lu) ? q.essai(lu) : '';
