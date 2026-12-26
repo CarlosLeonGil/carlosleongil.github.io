@@ -22,7 +22,8 @@
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
                         'thales', 'thales-np', 'papillon', ou une figure
                         décrite par ses données, { nom, … } : 'repere',
-                        'script', 'vignettes', 'barres' (format dans m1-base.js)
+                        'script', 'vignettes', 'barres', 'rectangle' (triangle
+                        rectangle), 'cercle' (format dans m1-base.js)
      pieges : ce que révèle chaque mauvaise réponse ; affiché à l'élève.
                         QCM (obligatoire) : ['', texte 2, texte 3, texte 4]
                         Nombre (facultatif) : [[valeur fausse, texte], …]
@@ -643,7 +644,74 @@ const MONDES = [
             e: L`Si l'on allonge de $d$ mètres un côté du carré de $10$ m, l'autre raccourcit d'autant. L'aire devient $(10 + d)(10 - d) = 100 - d^2$ : elle est plus petite que $100$ m² dès que $d$ n'est pas nul. À périmètre égal, c'est donc le carré qui a la plus grande aire.` }
         ]
       },
-      { id: 'trigonometrie', titre: 'Trigonométrie', niveau: '3e', glyphe: 'trigo', bientot: true, lieux: { archipel: { nom: 'Île des Angles' }, galaxie: { nom: 'Trigona', planete: 'glace' } } },
+      {
+        id: 'trigonometrie', titre: 'Trigonométrie', niveau: '3e', glyphe: 'trigo',
+        lieux: {
+          archipel: { nom: 'Île des Angles', recit: "Les falaises de l'île sont trop hautes pour une corde. Ici, on les mesure sans y grimper : un angle, une distance, et le bon rapport fait le reste." },
+          galaxie: { nom: 'Trigona', planete: 'glace', recit: 'Personne n’escalade les pics de glace de Trigona. Depuis ton module, un angle et une distance suffisent pour connaître leur hauteur.' }
+        },
+        items: [
+          { gen: 'tri.cotes' }, { gen: 'tri.cosinus', poids: 2 }, { gen: 'tri.rapport' }, { gen: 'tri.choisir' }, { gen: 'tri.longueur', poids: 2 }, { gen: 'tri.diviser', poids: 2 }, { gen: 'tri.angle', poids: 2 },
+          { gen: 'tri.pythagore' }, { gen: 'tri.complementaire' }, { gen: 'tri.ordre' }, { gen: 'tri.pente' }, { gen: 'tri.hauteur' },
+          { type: 'vf', q: "On agrandit un triangle rectangle : toutes ses longueurs sont multipliées par 3. Le cosinus de chacun de ses angles aigus est aussi multiplié par 3.", rep: false,
+            e: L`Faux : le côté adjacent et l'hypoténuse sont tous deux multipliés par 3, donc leur quotient ne change pas. Le cosinus dépend de l'angle, pas de la taille du triangle. C'est pour cela qu'une calculatrice donne le cosinus d'un angle sans connaître le triangle.` },
+          { type: 'vf', q: L`Dans un triangle rectangle, l'angle passe de $30$° à $60$°. Son sinus double.`, rep: false,
+            e: L`Faux : $\sin(30°) = 0{,}5$, dont le double est $1$. Mais un sinus ne peut pas valoir $1$ dans un triangle rectangle : le côté opposé serait aussi long que l'hypoténuse. En fait, $\sin(60°) \approx 0{,}87$. Le sinus n'est pas proportionnel à l'angle.` },
+          { type: 'vf', fig: { nom: 'rectangle', s: ['A', 'B', 'C'], a: 36, r: 0 }, q: L`Dans le triangle $ABC$, rectangle en $A$, on a $\sin(\widehat{ABC}) = \cos(\widehat{ACB})$.`, rep: true,
+            e: L`Vrai : ces deux quotients sont égaux à $\dfrac{AC}{BC}$. Le côté $[AC]$ est opposé à l'angle $\widehat{ABC}$, et adjacent à l'angle $\widehat{ACB}$. C'est pour cela que $\sin(30°) = \cos(60°)$.` },
+          { q: L`En calculant $\cos(\widehat{ABC})$ dans un triangle rectangle en $A$, Lina trouve $1{,}25$. Que peut-on en dire ?`,
+            o: ["Il y a une erreur : ce cosinus est forcément plus petit que 1", "C'est possible si l'hypoténuse est très longue", L`L'angle $\widehat{ABC}$ mesure $1{,}25$°`, L`L'angle $\widehat{ABC}$ est plus grand qu'un angle droit`],
+            pieges: ['', "Si l'hypoténuse s'allonge, le quotient « adjacent sur hypoténuse » devient plus petit, pas plus grand.", "Le cosinus d'un angle est un quotient de longueurs. Ce n'est pas la mesure de l'angle.", L`L'angle droit est en $A$. Les deux autres angles du triangle sont donc aigus.`],
+            e: L`$\cos(\widehat{ABC}) = \dfrac{AB}{BC}$, et l'hypoténuse $[BC]$ est le plus long côté : le quotient est plus petit que 1. Lina l'a sans doute calculé à l'envers : $\dfrac{BC}{AB} = 1{,}25$ donne $\dfrac{AB}{BC} = 0{,}8$.` },
+          { q: L`On sait que $\cos(60°) = 0{,}5$. Qu'est-ce que cela signifie ?`,
+            o: [L`Si un triangle rectangle a un angle de $60$°, le côté adjacent à cet angle mesure la moitié de l'hypoténuse`, L`Si un triangle rectangle a un angle de $60$°, le côté adjacent à cet angle mesure $0{,}5$ cm`, L`Si un triangle rectangle a un angle de $60$°, son autre angle aigu en est la moitié`, L`Si un triangle rectangle a un angle de $60$°, ses deux petits côtés sont égaux`],
+            pieges: ['', "Un cosinus n'est pas une longueur : c'est un quotient de deux longueurs, sans unité.", L`L'autre angle mesure bien $30$°, mais le cosinus compare des longueurs, pas des angles.`, L`Les deux petits côtés sont égaux quand les angles aigus mesurent $45$°.`],
+            e: L`$\cos(60°)$ est le quotient du côté adjacent par l'hypoténuse. Il vaut $0{,}5$ dans tous les triangles rectangles qui ont un angle de $60$°, petits ou grands : si l'hypoténuse mesure $10$ cm, le côté adjacent mesure $5$ cm.` },
+          { q: L`Dans un triangle $ABC$, quand peut-on écrire $\cos(\widehat{ABC}) = \dfrac{AB}{BC}$ ?`,
+            o: [L`Quand le triangle est rectangle en $A$`, 'Dans tous les triangles', L`Quand le triangle est rectangle en $B$`, L`Quand le triangle est rectangle en $C$`],
+            pieges: ['', "Le côté adjacent et l'hypoténuse n'existent que dans un triangle rectangle. Cherche où doit être l'angle droit.", L`Si l'angle droit est en $B$, l'angle $\widehat{ABC}$ mesure $90$° : ce n'est plus un angle aigu.`, L`Si l'angle droit est en $C$, l'hypoténuse est $[AB]$ : le quotient serait $\dfrac{BC}{AB}$.`],
+            e: L`Dans ce quotient, $BC$ joue le rôle de l'hypoténuse. L'angle droit doit donc lui faire face : il est en $A$. Avant d'écrire un cosinus, un sinus ou une tangente, on cite toujours le triangle rectangle utilisé.` },
+          { q: "On connaît les longueurs de deux côtés d'un triangle rectangle et on cherche la troisième. Quel outil est le plus direct ?",
+            o: ['Le théorème de Pythagore', 'Le cosinus', 'Le théorème de Thalès', "La somme des angles d'un triangle"],
+            pieges: ['', "On pourrait calculer un angle, puis la longueur. Mais ce détour oblige à arrondir : une égalité entre les trois longueurs suffit.", 'Il faudrait deux droites parallèles et un second triangle.', 'Elle ne donne que des angles, jamais de longueur.'],
+            e: "Le théorème de Pythagore relie les trois longueurs d'un triangle rectangle. Le cosinus, le sinus et la tangente relient deux longueurs et un angle : on les utilise quand un angle est connu ou cherché." },
+          { q: L`Un triangle rectangle a un angle de $45$°. Que vaut la tangente de cet angle ?`,
+            o: ['1', '0,5', '45', 'On ne peut pas savoir sans connaître les longueurs'],
+            pieges: ['', L`$45$° est la moitié de $90$°, mais la tangente n'est pas proportionnelle à l'angle. Dessine le triangle : que dire de ses petits côtés ?`, L`$45$ est la mesure de l'angle en degrés. La tangente est un quotient de longueurs.`, "Le quotient ne dépend pas de la taille du triangle. Dessine-le : il a une propriété particulière."],
+            e: L`L'autre angle aigu mesure aussi $45$° : le triangle est isocèle. Le côté opposé et le côté adjacent ont la même longueur, donc leur quotient vaut $1$.` },
+          { q: L`Une échelle de $4$ m est posée contre un mur vertical. Elle fait un angle de $75$° avec le sol. Sans calculatrice, quelle hauteur est plausible ?`,
+            o: ['Un peu moins de 4 m', 'Un peu plus de 4 m', 'Environ 2 m', 'Environ 1 m'],
+            pieges: ['', "L'échelle est l'hypoténuse du triangle rectangle : elle est plus longue que la hauteur atteinte.", L`Une échelle qui monte à la moitié de sa longueur fait un angle de $30$° avec le sol, puisque $\sin(30°) = 0{,}5$. Celle-ci est bien plus raide.`, "C'est plutôt la distance entre le mur et le pied de l'échelle."],
+            e: L`Avec un angle de $75$°, l'échelle est presque verticale : la hauteur est un peu plus petite que sa longueur. Le calcul le confirme : $4 \times \sin(75°) \approx 4 \times 0{,}97 = 3{,}88$ m. Prévoir un ordre de grandeur permet de repérer une erreur de touche.` },
+          { q: L`Avec sa calculatrice, Nino calcule le cosinus de $60$° et lit environ $-0{,}95$. Que s'est-il passé ?`,
+            o: ["Sa calculatrice n'est pas réglée en degrés", "Rien d'anormal : c'est la bonne valeur", 'Il suffit de retirer le signe moins', L`Un angle de $60$° est trop grand pour avoir un cosinus`],
+            pieges: ['', "Dans un triangle rectangle, un cosinus est un quotient de longueurs : il ne peut pas être négatif.", L`$0{,}95$ ne convient pas non plus : $\cos(60°) = 0{,}5$.`, L`Tous les angles aigus ont un cosinus, et $60$° est un angle aigu.`],
+            e: L`Elle est réglée en radians, une autre unité d'angle que tu découvriras au lycée. Avant un exercice, teste-la : en degrés, elle doit afficher $0{,}5$ pour le cosinus de $60$.` },
+          { q: L`On sait que $\cos(\widehat{ABC}) = 0{,}3$. Avec une calculatrice réglée en degrés, comment obtenir la mesure de l'angle $\widehat{ABC}$ ?`,
+            o: [L`Avec la touche $\arccos$ (ou $\cos^{-1}$) appliquée à $0{,}3$`, L`Avec la touche $\cos$ appliquée à $0{,}3$`, L`En calculant $\dfrac{1}{\cos(0{,}3)}$`, L`En calculant $0{,}3 \times 90$`],
+            pieges: ['', L`On obtiendrait le cosinus d'un angle de $0{,}3$°. Or $0{,}3$ est déjà le cosinus : on cherche l'angle.`, L`Sur la touche, l'exposant $-1$ ne veut pas dire « inverse du nombre » : il signale que l'on revient du cosinus à l'angle.`, "Le cosinus n'est pas proportionnel à l'angle, et il diminue quand l'angle augmente."],
+            e: L`La touche $\cos$ part d'un angle et donne un quotient. La touche $\arccos$ fait le chemin inverse : c'est comme chercher un antécédent de $0{,}3$. On trouve $\widehat{ABC} \approx 73$°, un grand angle aigu, ce qui est cohérent avec un petit cosinus.` },
+          { gen: 'tri.identite', horsPlan: true, aide: "Dessine un triangle rectangle qui convient. Tu peux choisir sa taille : seuls les quotients comptent. Quel théorème donne le côté qui manque ?" },
+          { gen: 'tri.roue', horsPlan: true, aide: "De quel angle la roue a-t-elle tourné ? Place la nacelle, puis trace un triangle rectangle dont le rayon est l'hypoténuse et dont un côté est vertical." },
+          { gen: 'tri.aire', horsPlan: true, aide: "Une aire de triangle demande une hauteur. Trace-la : dans quel triangle rectangle est-elle un côté ?" },
+          { gen: 'tri.visees', horsPlan: true, aide: L`Que peux-tu dire du triangle $BHS$, avec son angle de $45$° ? Note $h$ la hauteur et exprime $AH$ en fonction de $h$.` },
+          { horsPlan: true, fig: { nom: 'cercle', a: 50 }, aide: L`Le rayon $[OM]$ mesure $1$. Dans quel triangle rectangle est-il l'hypoténuse ?`,
+            q: L`Dans un repère orthonormé d'origine $O$, on trace le cercle de centre $O$ et de rayon $1$. Sur la figure, $M$ est un point de ce cercle et le rayon $[OM]$ forme un angle de $50$° avec l'axe horizontal. Quelles sont les coordonnées de $M$ ?`,
+            o: [L`Abscisse $\cos(50°)$, ordonnée $\sin(50°)$`, L`Abscisse $\sin(50°)$, ordonnée $\cos(50°)$`, L`Abscisse $\cos(50°)$, ordonnée $\tan(50°)$`, L`Abscisse $1$, ordonnée $50$`],
+            pieges: ['', "Les deux coordonnées sont échangées. L'abscisse se lit sur l'axe horizontal : c'est le côté adjacent à l'angle.", L`La tangente de $50$° est plus grande que $1$, alors que $M$ est à moins de $1$ de l'axe horizontal.`, L`$1$ est la distance $OM$ et $50$ la mesure de l'angle. L'ordonnée de $M$ se lit sur l'axe vertical.`],
+            e: L`Le rayon est l'hypoténuse d'un triangle rectangle. Comme elle mesure $1$, le côté adjacent mesure $1 \times \cos(50°)$ : c'est l'abscisse de $M$. Le côté opposé mesure $1 \times \sin(50°)$ : c'est son ordonnée. Au lycée, c'est ainsi que l'on définit le cosinus et le sinus d'un angle quelconque, même obtus.` },
+          { horsPlan: true, aide: L`Écris $\cos(\widehat{B})$ et $\sin(\widehat{B})$ avec les longueurs $AB$, $AC$ et $BC$, puis calcule la somme de leurs carrés.`,
+            q: L`Dans tout triangle $ABC$ rectangle en $A$, la somme des carrés du cosinus et du sinus de l'angle $\widehat{B}$ est égale à $1$. Quel argument le prouve ?`,
+            o: [L`On divise par $BC^2$ chaque terme de l'égalité de Pythagore`, L`Le cosinus et le sinus ont pour somme $1$ : il suffit d'élever au carré`, "On l'a vérifié à la calculatrice pour dix angles différents", L`Les deux angles aigus du triangle ont pour somme $90$°`],
+            pieges: ['', L`Cette somme n'est pas égale à $1$ : pour $60$°, on trouve environ $0{,}5 + 0{,}87 = 1{,}37$. De plus, le carré d'une somme n'est pas la somme des carrés.`, "Des exemples rendent la propriété crédible, mais ne la prouvent pas pour tous les angles.", "C'est vrai, mais cela porte sur les angles. Il faut une égalité entre les longueurs."],
+            e: L`En divisant l'égalité de Pythagore par $BC^2$, on obtient $\left(\dfrac{AB}{BC}\right)^2 + \left(\dfrac{AC}{BC}\right)^2 = 1$. Or $\dfrac{AB}{BC} = \cos(\widehat{B})$ et $\dfrac{AC}{BC} = \sin(\widehat{B})$. Cette égalité, valable pour tout angle aigu, est le théorème de Pythagore écrit autrement.` },
+          { horsPlan: true, aide: L`Dessine un triangle équilatéral de côté $2$ et trace une hauteur. Que mesurent les angles et les côtés des deux moitiés ?`,
+            q: L`Quelle est la valeur exacte de $\sin(60°)$ ?`,
+            o: [L`$\dfrac{\sqrt{3}}{2}$`, L`$0{,}87$`, L`$\dfrac{2}{3}$`, L`$\sqrt{3}$`],
+            pieges: ['', L`C'est une valeur approchée au centième. La valeur exacte s'écrit avec une racine carrée.`, L`$60$° représente les deux tiers d'un angle droit, mais le sinus n'est pas proportionnel à l'angle.`, L`$\sqrt{3}$ est plus grand que $1$ : c'est la hauteur du triangle de côté $2$. Il reste à la diviser par l'hypoténuse.`],
+            e: L`Une hauteur partage un triangle équilatéral de côté $2$ en deux triangles rectangles. L'hypoténuse mesure $2$, un côté mesure $1$ et le carré de la hauteur vaut $2^2 - 1^2 = 3$. La hauteur mesure donc $\sqrt{3}$ ; elle est en face d'un angle de $60$°, d'où $\sin(60°) = \dfrac{\sqrt{3}}{2}$.` }
+        ]
+      },
       { id: 'transformations', titre: 'Transformations', niveau: '3e', glyphe: 'transformations',
         lieux: {
           archipel: { nom: 'Île des Reflets', recit: 'Le lagon renvoie chaque palmier, chaque voile, chaque étoile. Mais certaines images ne sont pas des reflets : elles ont glissé, ou tourné. À toi de les démasquer.' },
@@ -680,7 +748,8 @@ const MONDES = [
 const OUVERTURE = { nombres: true, litteral: true, proportions: true, hasard: true, geometrie: true };
 
 /* Plan du brevet blanc : 9 questions, comme la partie 1 de l'épreuve.
-   Chaque case pioche dans une liste d'étapes (ou de générateurs). */
+   Chaque case pioche dans une liste d'étapes (ou de générateurs, en une ou plusieurs listes : chacune a la même chance qu'une étape).
+   Trigonométrie : seul le cosinus figure dans la liste des automatismes, donc dans la partie 1. */
 const PLAN_BREVET = [
   { nom: 'Calcul fractionnaire', etapes: ['fractions'] },
   { nom: 'Puissances', etapes: ['puissances'] },
@@ -688,7 +757,7 @@ const PLAN_BREVET = [
   { nom: 'Nombres relatifs', etapes: ['relatifs'] },
   { nom: 'Équation', gens: ['eq.lineaire', 'eq.probleme'] },
   { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'lit.traduire', 'pc.expression'] },
-  { nom: "Géométrie ou suite d'instructions", etapes: ['pythagore', 'droites', 'agrandissements', 'transformations'], gens: ['scr.polygone', 'scr.figure', 'scr.deplacement', 'pc.valeur'] },
+  { nom: "Géométrie ou suite d'instructions", etapes: ['pythagore', 'droites', 'agrandissements', 'transformations'], gens: [['scr.polygone', 'scr.figure', 'scr.deplacement', 'pc.valeur'], ['tri.cosinus']] },
   { nom: 'Thalès', etapes: ['thales'] },
   { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites'] }
 ];

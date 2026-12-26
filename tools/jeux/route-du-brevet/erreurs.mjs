@@ -13,6 +13,14 @@ function coefs(t, { analyser, evaluer, Q }) {
   return [c, (u - w) / 2, (u + w) / 2 - c];
 }
 const P = (c0, c1 = 0, c2 = 0, c3 = 0, c4 = 0) => x => c0 + c1 * x + c2 * x ** 2 + c3 * x ** 3 + c4 * x ** 4;
+/* Trigonométrie : triangle rectangle lu dans l'énoncé (la troisième longueur vient du théorème de Pythagore), et valeurs « cos(40°) ≈ 0,77 » données. */
+function triangle(q) {
+  const s = net(q), [, X] = s.match(/rectangle en \$([A-Z])\$/), [, a, Y, c] = s.match(/widehat\{([A-Z])([A-Z])([A-Z])\}/), Z = a === X ? c : a, l = Object.fromEntries([...s.matchAll(/\$([A-Z]{2}) = ([\d.]+)\$/g)].map(m => [m[1], +m[2]])), cote = (u, v) => l[[u, v].sort().join('')];
+  let adj = cote(X, Y), opp = cote(X, Z), hyp = cote(Y, Z); hyp ??= Math.hypot(adj, opp); adj ??= Math.sqrt(hyp ** 2 - opp ** 2); opp ??= Math.sqrt(hyp ** 2 - adj ** 2);
+  return { adj, opp, hyp, quotients: { cos: adj / hyp, sin: opp / hyp, tan: opp / adj }, f: (s.match(/exacte de \$\\(cos|sin|tan)/) || [])[1] };
+}
+const donnees = q => Object.fromEntries([...net(q).matchAll(/\\(cos|sin|tan)\(\d+°\) (?:\\approx|=) ([\d.]+)/g)].map(m => [m[1], +m[2]]));
+const TRIG = ['cos', 'sin', 'tan'], LE = { cos: 'le cosinus', sin: 'le sinus', tan: 'la tangente' }, exp = (...t) => new RegExp(t.join('')), ecrit = v => String(v).replace('.', '\\{,\\}');
 /* Une ligne par démarche : [début ou fragment du texte, calcul refait]. n : nombres lus ; q : énoncé ; o : question. */
 const D = {
   'rel.somme': (n, q, [a, b, c] = n, s = /\) - |\d - /.test(q) ? -1 : 1) => [[/Le début est juste/, a + b - s * c], [/opposé du résultat/, -(a + b + s * c)], [/à la place de/, a - b + s * c]],
@@ -91,6 +99,19 @@ const D = {
     : /pyramide|cône/.test(q) ? [[/C'est le volume du/, a * b], [/mais par 3/, a * b / 2], [/puis diviser par 3/, a + b, (a + b) / 3]] : [[/Le tiers/, a * b / 3], [/ont été ajoutées/, a + b], [/diviser par 2/, a * b / 2], [/déjà l'aire/, a * a * b]]),
   'pyth.hyp': (n, q, [a, b] = n, c2 = a * a + b * b) => [[/deux longueurs ont été/, a + b], [/^C'est \$..\^2/, c2], [/moitié de/, c2 / 2], [/Attention/, 2 * a + 2 * b], [/différence/, Math.abs(a * a - b * b)], [/aire/, a * b / 2]],
   'pyth.cote': (n, q, [c, a] = n, b2 = c * c - a * a) => [[/ont été soustraites/, c - a], [/^C'est \$..\^2/, b2], [/moitié de/, b2 / 2], [/carrés ont été/, c * c + a * a], [/longueurs ont été aj/, c + a], [/Attention/, 2 * c - 2 * a]],
+  'tri.rapport': (n, q, t = triangle(q)) => [[/envers/, 1 / t.quotients[t.f]], ...TRIG.map(g => [exp(`C'est ${LE[g]} de`), t.quotients[g]])],
+  'tri.pythagore': (n, q, t = triangle(q)) => [[/envers/, 1 / t.quotients[t.f]], [/pas la somme/, (t.f === 'cos' ? t.adj : t.opp) / (t.adj + t.opp)], ...TRIG.map(g => [exp(`C'est ${LE[g]} de`), t.quotients[g]])],
+  'tri.longueur': (n, q, c = donnees(q), k = +net(q).match(/([\d.]+)\$ c?m\b/)[1]) => TRIG.flatMap(g => [[exp('\\\\times \\\\', g), k * c[g]], [exp('divisée par \\$', ecrit(c[g]), '\\$'), k / c[g]]]),
+  'tri.diviser': (n, q, c = donnees(q), k = +net(q).match(/([\d.]+)\$ cm/)[1]) => TRIG.flatMap(g => [[exp('multiplié par \\$', ecrit(c[g]), '\\$'), k * c[g]], [exp('a été divisé par \\$\\\\', g), k / c[g]], [exp("^C'est \\$[\\d{},]+ \\\\times \\\\", g), k * c[g]]]),
+  'tri.angle': (n, q, [a, b] = [...net(q).matchAll(/= ([\d.]+)\$ cm/g)].map(m => +m[1]), T = net(q).split('<tr>').slice(1).map(l => [...l.matchAll(/<td>\$?([\d.]+)/g)].map(m => +m[1]))) => [...TRIG.map((g, i) => [exp(`l'angle dont ${LE[g]} vaut`), T[0][T[i + 1].findIndex(v => proche(v, a / b))]]), [/pas sa mesure/, a / b], [/même multiplié/, 100 * a / b]],
+  'tri.complementaire': (n, q, c = donnees(q), f = q.match(/approchée de \$\\(cos|sin)/)[1]) => [[/n'est plus la même/, c[f]], [/1 - \\cos/, 1 - c.cos], [/1 - \\sin/, 1 - c.sin]],
+  'tri.pente': (n, q, o, [a, b] = n) => (o.fig ? [[/envers/, o.fig.courbes[0].n[1][0] / o.fig.courbes[0].n[1][1]]] : /panneau/.test(q) ? [[/centièmes/, a * b], [/Ici, la distance/, a], [/a été divisée/, b / a]] : [[/tangente de l'angle\./, a / b], [/gagnée, en mètres/, a], [/envers/, 100 * b / a]]),
+  'tri.hauteur': (n, q, [d, , e] = n, c = donnees(q)) => [[/au-dessus des yeux/, d * c.tan], [/a été retirée/, d * c.tan - e], [/Le sinus fait/, d * c.sin + e, d * c.sin], [/Le cosinus fait/, d * c.cos + e, d * c.cos], [/a été divisé/, d / c.tan + e]],
+  'tri.identite': (n, q, m = net(q).match(/\\(cos|sin|tan)\(\\widehat\{A\}\) = (?:\\dfrac\{(\d+)\}\{(\d+)\}|([\d.]+))/), v = m[4] ? +m[4] : m[2] / m[3], w = Math.sqrt(1 - v * v)) => (m[1] === 'tan' ? [[/sinus de l'angle/, v / Math.hypot(1, v)], [/inverse de la tangente/, 1 / v], [/somme des deux/, 1 / (1 + v)]]
+    : [[/C'est \$1 -/, 1 - v], [/carré du/, 1 - v * v], [/ne sont égaux que/, v], [/inverse du/, 1 / v], [/tangente/, w / v]]),
+  'tri.roue': (n, q, [r, H, T, t] = n, h = H - r * Math.cos(2 * Math.PI * t / T), j = Math.min(t, T - t) / (T / 2)) => [[/proportionnelle/, H - r + 2 * r * j], [/d'un quart|passé le sommet|presque fini/, 2 * H - h], [/écart de hauteur/, r / 2], [/au départ/, H - r], [/hauteur du centre de/, H]],
+  'tri.aire': (n, q, [c, b] = n, v = donnees(q)) => [[/triangle rectangle en/, b * c / 2], [/parallélogramme/, b * c * v.sin], [/Le cosinus donne/, b * c * v.cos / 2], [/la tangente ne/, b * c * v.tan / 2], [/d’un rectangle/, b * c]],
+  'tri.visees': (n, q, [, d] = n, t = donnees(q).tan) => [[/On a multiplié/, d * t], [/entre les deux points/, d], [/la distance \$AH/, d * t / (1 - t) + d], [/On a pris/, (d + d * t) * t]],
   'thales.longueur': (n, q, [m, b, c] = n) => [[/envers/, c * b / m], [/comparé \$AM\$/, c * m / (b - m)], [/MB\}\{AB/, c * (b - m) / b], [/reportée/, c - (b - m)], [/rapport de réduction/, m / b], [/même longueur/, c]],
   'thales.cote': (n, q, [m, b, k] = n) => [[/envers/, k * m / b], [/longueur \$NC/, k * b / m - k], [/reportée/, k + b - m], [/rapport d'agr/, b / m], [/isocèle/, b]],
   'agr.mesure': (n, q, m = n.length > 2 ? n.filter(x => x !== 2 && x !== 3) : n) => { const [a, k] = nombres(q); return /segment/.test(q) ? (([k, l] = nombres(q)) => [[/a été divisé/, l / k], [/a été ajouté/, l + k], [/k\^2/, l * k * k], [/a été soustrait/, l - k]])()
@@ -121,7 +142,8 @@ const ppcm = (a, b) => a * b / pgcd(a, b), divis = N => { let k = 0; for (let i 
 const proche = (x, y) => Math.abs(x - y) <= 1e-9 * Math.max(1, Math.abs(x), Math.abs(y));
 /* Rangements : la clé annoncée par le texte doit ranger la suite proposée. */
 const croissant = t => t.every((x, i) => !i || t[i - 1] <= x + 1e-12);
-const RANGS = [[/ordre décroissant/, v => croissant(v.map(x => -x.v))], [/distance à zéro/, v => croissant(v.map(x => Math.abs(x.v)))], [/leur signe ne comptait pas/, v => { const g = v.filter(x => x.negatif), i = v.findIndex(x => !x.negatif); return croissant(g.map(x => -x.v)) && (i < 0 || v.slice(i).every(x => !x.negatif)); }],
+const RANGS = [[/rangés comme les angles|traité comme un cosinus/, v => croissant(v.slice(0, 3).map(x => -x.v)) && v[3].v === 1], [/toujours plus petit que 1/, v => v[0].v === 1 && croissant(v.slice(1).map(x => x.v))],
+  [/ordre décroissant/, v => croissant(v.map(x => -x.v))], [/distance à zéro/, v => croissant(v.map(x => Math.abs(x.v)))], [/leur signe ne comptait pas/, v => { const g = v.filter(x => x.negatif), i = v.findIndex(x => !x.negatif); return croissant(g.map(x => -x.v)) && (i < 0 || v.slice(i).every(x => !x.negatif)); }],
   [/partie décimale/, v => v.filter(x => String(x.v).endsWith('.05')).every(x => v.findIndex(y => y === x) < v.findIndex(y => Math.abs(y.v - x.v + .45) < 1e-9))], [/numérateurs qui/, v => croissant(v.map(x => Number(x.n)))], [/dénominateurs qui/, v => croissant(v.map(x => Number(x.d)))], [/plus grand dénominateur/, v => croissant(v.map(x => -Number(x.d)))]];
 export const vus = {};
 export function verifieErreurs(nom, o, ctx, err) {

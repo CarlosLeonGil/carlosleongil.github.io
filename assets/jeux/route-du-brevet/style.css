@@ -13,7 +13,9 @@ button { cursor: pointer; }
 [hidden] { display: none !important; }
 sup { font-size: .68em; line-height: 0; }
 .katex { font-size: 1.08em; }
-.m-nb { white-space: nowrap; }
+.katex .katex-base:has(.mfrac) { padding-block: .13em; } /* deux lignes de suite avec des fractions ne se touchent pas */
+/* Une formule courte reste d'un seul tenant ; elle ne se coupe que si elle est plus large que la carte. */
+.m-nb { display: inline-block; max-width: 100%; }
 .tex-repli { font-family: 'Times New Roman', serif; font-style: italic; }
 
 /* ---------- Univers : Archipel (portulan) ---------- */
@@ -851,6 +853,8 @@ input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
 .donnees { margin: 10px 0 12px; border-collapse: collapse; font-size: .9em; }
 .donnees th, .donnees td { border: 1px solid currentColor; padding: 5px 10px; text-align: center; }
 .donnees th { text-align: left; font-weight: 600; }
+.donnees.trigo td, .donnees.trigo th { padding-inline: 8px; }
+@media (max-width: 400px) { .donnees.trigo td, .donnees.trigo th { padding-inline: 5px; } }
 .theme-archipel .programme { background: rgba(43,29,18,.06); border-left: 3px solid var(--vermillon); }
 .theme-galaxie .programme { background: rgba(79,209,197,.07); border-left: 3px solid var(--sarcelle); }
 .r-motif { margin: 0 0 6px; font-weight: 700; }

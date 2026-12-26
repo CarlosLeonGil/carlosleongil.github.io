@@ -27,6 +27,10 @@ const BONNES = {
   'dro.aires': ([S, p, k]) => { const A = [1, 7], B = [-3, 0], C = [8, 2], M = [2.5, 1], N = [0, 1].map(i => A[i] + (M[i] - A[i]) * p / k); return S * aire(A, B, N) / aire(A, B, C); },
   'pyth.espace': d => { const s = suite(0, 7).map(i => d.map((x, j) => (i >> j & 1) * x)); return Math.max(...s.flatMap(u => s.map(v => Math.hypot(...u.map((x, i) => x - v[i]))))); },
   'thales.equation': ([MB, MN, BC]) => zero(AM => BC * AM / (AM + MB) - MN, 1e-9, 1e4),
+  'tri.identite': (n, q) => { const [, f, a, b, v] = q.replace('{,}', '.').match(/\\(cos|sin|tan)\(\\widehat\{A\}\) = (?:\\dfrac\{(\d+)\}\{(\d+)\}|([\d.]+))/), angle = Math['a' + f](v ? +v : a / b); return Math[q.match(/exacte de \$\\(cos|sin)/)[1]](angle); },
+  'tri.roue': ([r, H, T, t]) => H - r * Math.cos(2 * Math.PI * t / T),
+  'tri.aire': ([c, b], q) => { const s = +q.replace(/\{,\}/g, '.').match(/\\sin\(\d+°\) (?:=|\\approx) ([\d.]+)/)[1]; return aire([0, 0], [b, 0], [c * Math.sqrt(1 - s * s), c * s]); },
+  'tri.visees': ([, d], q) => { const t = +q.replace('{,}', '.').match(/\\approx ([\d.]+)/)[1]; return zero(h => h - t * (h + d), 0, 1e4); },
   /* Volume par tranches horizontales : l'aire d'une tranche à la hauteur z est proportionnelle à z² (point milieu, puis correction exacte de Simpson). */
   'agr.cone': ([V, p, q]) => { const v = h => h / 6 * (0 + 4 * (h / 2) ** 2 + h ** 2); return V * v(p) / v(q); }
 };

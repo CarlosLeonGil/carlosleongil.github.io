@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { test, expect, ouvrir, demarrer, lieu, partie, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
 
 test('une étape réussie, enregistrée et retrouvée au rechargement', async ({ page }) => {
@@ -59,12 +60,12 @@ test('« Pour aller plus loin » : une question de plus, après un score déjà 
   await expect(page.locator('#modale-boite .res-ok')).toContainText('5 bonnes réponses sur 5');
 });
 
-const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone'];
-test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse', async ({ page }) => {
+const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone', 'tri.identite', 'tri.roue', 'tri.aire', 'tri.visees', 'trigonometrie#27', 'trigonometrie#28', 'trigonometrie#29'];
+for (let lot = 0; lot < 3; lot++) test(`« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse (${lot + 1}/3)`, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await ouvrir(page); await demarrer(page);
   const aide = page.locator('#q-aide details'), texte = aide.locator('p');
-  for (const g of PLUS) {
+  for (const g of PLUS.filter((_, i) => i % 3 === lot)) {
     await partie(page, ['frac.somme', '+' + g]);
     await expect(aide).toHaveCount(0);
     await jouer(page, [true]);
@@ -75,6 +76,25 @@ test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acce
     await repondre(page, true);
     await expect(aide).toHaveCount(0);
   }
+});
+
+test('petit téléphone : formules, figures et tableaux restent dans la carte, avant et après la réponse', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ouvrir(page); await demarrer(page);
+  await page.evaluate(() => Promise.all([...document.fonts].map(f => f.load()))); // les largeurs dépendent des polices de KaTeX, chargées à la première formule
+  const source = fs.readFileSync(new URL('../../../../assets/jeux/route-du-brevet/generateurs.js', import.meta.url), 'utf8');
+  const familles = [...source.match(/^const NOMS_GEN = \{[\s\S]*?^\};/m)[0].matchAll(/'([a-z]+\.[a-z.]+)':/g)].map(m => m[1]);
+  expect(familles.length).toBeGreaterThan(130);
+  const dehors = await page.evaluate(gens => gens.flatMap(g => {
+    window.__route.essai([g]);
+    const c = document.querySelector('#carte-question'), opt = c.querySelector('.opt'), champ = c.querySelector('#s-champ');
+    const sort = quand => [...c.querySelectorAll('.katex-html, table, svg.fig')].filter(e => e.getBoundingClientRect().right > c.getBoundingClientRect().right).map(e => `${g}, ${quand} : ${e.textContent.slice(0, 60)}`);
+    const avant = sort('avant');
+    if (opt) opt.click(); else if (champ) { champ.value = '7/3'; champ.dispatchEvent(new Event('input', { bubbles: true })); c.querySelector('#b-valider').click(); }
+    else if (c.querySelector('.o-reserve')) { for (let k = 0; k < 6; k++) c.querySelector('.o-reserve .o-puce:not([disabled])')?.click(); c.querySelector('#b-valider').click(); }
+    return [...avant, ...sort('après')];
+  }), familles);
+  expect(dehors).toEqual([]);
 });
 
 test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ page }) => {
@@ -89,15 +109,16 @@ test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ pag
   await expect(page.locator('.j-dernier')).toContainText('4 sur 6');
 });
 
-test('brevet blanc : Thalès à chaque fois, une suite d’instructions de temps en temps, jamais de question en plus', async ({ page }) => {
+test('brevet blanc : Thalès à chaque fois, une suite d’instructions ou un cosinus de temps en temps, jamais de question en plus', async ({ page }) => {
   await ouvrir(page); await demarrer(page);
-  const { thales, suites, plus, tailles } = await page.evaluate(() => {
-    const r = { thales: 0, suites: 0, plus: 0, tailles: new Set() };
-    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.plus += qs.filter(q => q.plus).length; }
+  const { thales, suites, cosinus, trigo, plus, tailles } = await page.evaluate(() => {
+    const r = { thales: 0, suites: 0, cosinus: 0, trigo: 0, plus: 0, tailles: new Set() };
+    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.cosinus += qs.some(q => q.comp === 'tri.cosinus'); r.trigo += qs.some(q => q.etape === 'trigonometrie' && q.comp !== 'tri.cosinus'); r.plus += qs.filter(q => q.plus).length; }
     return { ...r, tailles: [...r.tailles] };
   });
   expect(tailles).toEqual([9]); expect(thales).toBe(200); expect(plus).toBe(0);
   expect(suites).toBeGreaterThan(10); expect(suites).toBeLessThan(80);
+  expect(cosinus).toBeGreaterThan(10); expect(cosinus).toBeLessThan(80); expect(trigo).toBe(0);
 });
 
 test('temps écoulé : la copie est ramassée', async ({ page }) => {

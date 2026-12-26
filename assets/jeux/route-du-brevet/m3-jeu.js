@@ -86,10 +86,10 @@ function tirerJour() {
   const ctx = nouveauCtx(), es = ETAPES.filter(jouable), vues = es.filter(e => progE(e.id).essais);
   return [...melange(tirerUrgent(es, NB_JOUR, false, ctx)), ...tirerUrgent(vues.length ? vues : es, 1, true, ctx)];
 }
-/* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans sa liste de générateurs. */
+/* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans une de ses listes de générateurs. */
 function lotsSlot(slot) {
-  const g = (slot.gens || []).filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) }));
-  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(it => !it.horsPlan)), ...(g.length ? [g] : [])];
+  const G = slot.gens || [], listes = (Array.isArray(G[0]) ? G : [G]).map(l => l.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) })));
+  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(it => !it.horsPlan)), ...listes.filter(l => l.length)];
 }
 function tirerEpreuve() {
   const ctx = nouveauCtx(), toutes = ETAPES.filter(jouable);
@@ -326,7 +326,7 @@ function texReponse(q) {
 function reponseHTML(q) {
   if (q.type === 'qcm') return fmt(q.o[0]);
   if (q.type === 'vf') return q.rep ? 'Vrai' : 'Faux';
-  return tex(texReponse(q)) + (q.unite ? `\u00A0${echap(q.unite)}` : '');
+  return tex(texReponse(q), q.unite ? `\u00A0${echap(q.unite)}` : '');
 }
 const texSaisie = v => apercuTex(String(v || '').trim()) || '\\square';
 function gabaritTex(q, vals) {
@@ -343,7 +343,7 @@ function reponseEleveHTML(q, rep) {
   if (q.type === 'ordre') return rep && rep.length ? rep.map(i => tex(q.items[i].tex)).join(' <span class="c-inf">&lt;</span> ') : vide;
   if (q.type === 'gabarit') return rep && rep.some(v => String(v).trim()) ? tex(gabaritTex(q, rep)) : vide;
   if (!rep || !String(rep).trim()) return vide;
-  const t = apercuTex(rep); return (t ? tex(t) : `<code>${echap(rep)}</code>`) + (q.unite ? `\u00A0${echap(q.unite)}` : '');
+  const t = apercuTex(rep), unite = q.unite ? `\u00A0${echap(q.unite)}` : ''; return t ? tex(t, unite) : `<code>${echap(rep)}</code>${unite}`;
 }
 
 /* ---------- Parties avec correction immédiate ---------- */

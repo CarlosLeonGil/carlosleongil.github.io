@@ -69,7 +69,7 @@ export async function epreuve(page, verdicts) {
   await page.locator('#ep-rendre').click(); await modale(page, 'rendre').click();
   await expect(page.locator('#ecran-copie')).toHaveClass(/actif/);
 }
-const ETAPES = ['relatifs', 'fractions', 'puissances', 'arithmetique', 'expressions', 'programmes', 'scratch', 'pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites', 'droites', 'pythagore', 'thales', 'agrandissements', 'transformations'];
+const ETAPES = ['relatifs', 'fractions', 'puissances', 'arithmetique', 'expressions', 'programmes', 'scratch', 'pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites', 'droites', 'pythagore', 'thales', 'agrandissements', 'transformations', 'trigonometrie'];
 export const avancee = (plus = {}) => ({
   etapes: Object.fromEntries(ETAPES.map(e => [e, { etoiles: 2, meilleur: 4, essais: 1, faite: true }])),
   mondes: Object.fromEntries(['nombres', 'litteral', 'proportions', 'hasard', 'geometrie'].map(m => [m, { etoiles: 2, meilleur: 5, essais: 1, relique: true }])), ...plus
