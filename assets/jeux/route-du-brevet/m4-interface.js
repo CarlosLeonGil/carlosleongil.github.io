@@ -23,6 +23,7 @@ function afficherCarte() {
 }
 function quitterPartie() {
   const p = partie, enCours = !p.verrou; arreterChrono();
+  if (p.bilan) return terminer();
   ouvrirModale(`<h2 id="modale-titre">${p.examen ? 'Quitter l’épreuve ?' : 'Retour à la carte ?'}</h2><p>${fmt(p.examen ? 'Ta copie ne sera pas corrigée et cette épreuve ne comptera pas.' : U().quitter)}</p><div class="actions"><button class="btn primaire" data-act="rester">${p.examen ? 'Continuer l’épreuve' : 'Continuer la partie'}</button><button class="btn" data-act="quitter">${p.examen ? 'Quitter l’épreuve' : 'Retour à la carte'}</button></div>`, act => {
     fermerModale();
     if (act === 'quitter') { const o = p.origine; afficherCarte(); if (o === 'journal') afficherJournal(); }
@@ -175,6 +176,7 @@ function modaleAide() {
   ouvrirModale(`<h2 id="modale-titre">Comment jouer</h2><ol class="aide">
     <li>${fmt(`Choisis un ${u.monde} sur la route, puis une ${u.lieu} : ${enLettres(NB_ETAPE)} questions t'y attendent. Certaines se jouent en choisissant une réponse, d'autres en l'écrivant avec le clavier mathématique.`)}</li>
     <li>${fmt(`Chaque erreur te coûte ${u.uneVie}. À la ${ORDINAUX[NB_VIES]} erreur, la partie s'arrête. Avec au moins ${NB_ETAPE - NB_VIES + 1} bonnes réponses, l'étape est franchie : une étoile pour ${NB_ETAPE - NB_VIES + 1}, deux pour ${NB_ETAPE - NB_VIES + 2}, trois pour un sans-faute.`)}</li>
+    <li>${fmt(`Certaines étapes se terminent par une question « ${PLUS} » : elle ne compte pas dans ton score et ne te coûte rien.`)}</li>
     <li>${fmt(`Franchis toutes les étapes d'un ${u.monde} pour ouvrir son défi : ${NB_DEFI} questions mêlées. Réussis-le pour gagner la relique.`)}</li>
     <li>${fmt(`Les ${enLettres(MONDES.length)} reliques ouvrent l'épreuve finale : 9 questions en 20 minutes, comme la partie 1 du brevet, notées sur 20 avec une mention.`)}</li>
     <li>${fmt(`Le ${u.journal.toLowerCase()} estime ta partie 1, propose des brevets blancs et des énigmes du jour : ce que tu rates revient le lendemain, ce que tu réussis revient de plus en plus tard.`)}</li>
@@ -322,6 +324,7 @@ function init() {
     const c = e.target.closest('.o-puce'); if (c) { if (!c.disabled) ordreClic(c); return; }
     const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
     if (a.dataset.act === 'valider') valider();
+    else if (a.dataset.act === 'passer') terminer();
     else if (a.dataset.act === 'raz-ordre' && partie) { placement = []; majOrdre(partie.qs[partie.i]); stocker(); }
   });
   z.addEventListener('focusin', e => { if (e.target.matches('.s-champ, .g-champ')) champActif = e.target; });

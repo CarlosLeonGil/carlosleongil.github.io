@@ -414,10 +414,12 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .theme-archipel .pip.actuel { background: rgba(243,234,208,.55); }
 .theme-galaxie .pip { background: rgba(233,231,242,.12); }
 .theme-galaxie .pip.actuel { background: rgba(255,179,71,.6); }
+.pip.plus { flex: 0 0 26px; margin-left: 6px; }
 .pip.ok { background: var(--ok) !important; }
 .pip.ko { background: var(--ko) !important; }
 .theme-archipel .pip.ok { background: #6FA58F !important; }
 .theme-archipel .pip.ko { background: #D0573C !important; }
+.pips .pip.plus.ko { background: rgba(150,150,150,.75) !important; }
 
 .chrono { height: 6px; margin: -6px 0 12px; border-radius: 1px; overflow: hidden; background: rgba(255,255,255,.1); }
 .chrono-barre { height: 100%; width: 100%; transform-origin: left center; background: var(--ok); }
@@ -439,6 +441,8 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .q-num { margin: 0 0 8px; font-size: 15px; color: var(--encre-2); display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .q-source { display: inline-flex; gap: 6px; align-items: center; }
 .q-source svg { width: 18px; height: 18px; }
+.q-plus { font-size: 14px; font-weight: 700; padding: 1px 10px; border: 1px solid currentColor; border-radius: 99px; color: var(--encre); white-space: nowrap; }
+.q-passer { grid-column: 1 / -1; margin-top: 12px; display: flex; justify-content: flex-end; }
 .q-texte { font-size: clamp(19px, 2.4vw, 22px); line-height: 1.5; outline: none; }
 .q-texte:focus-visible { outline: 2px dashed var(--focus); outline-offset: 4px; }
 .q-fig { margin: 12px auto 0; max-width: 360px; }
@@ -554,6 +558,7 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .res-etoiles .et.pleine { animation: pop .5s var(--d, 0ms) cubic-bezier(.2,1.6,.4,1) both; }
 @keyframes pop { from { transform: scale(0) rotate(-90deg); opacity: 0; } }
 .res-score { color: var(--encre-2); }
+.res-plus .q-plus { margin-right: 4px; }
 
 /* Réglages */
 .reglage { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(127,127,127,.25); }

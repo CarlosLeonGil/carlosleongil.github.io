@@ -25,7 +25,7 @@ window.__route = {
     const qs = gens.map(g => fabriquer(g.includes('#') ? itemsEtape(etape(ou(g)))[+g.split('#')[1]] : { gen: g, poids: 1, comp: g, e: etape(ou(g)) })), examen = mode !== 'etape';
     if (examen) qs.forEach(q => { q.slot = nomComp(q.comp); });
     fermerAccueil(); fermerFiche(true);
-    partie = { mode, id: ou(gens[0]), qs, i: 0, vies: examen ? 0 : NB_VIES, avecVies: !examen, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine: 'carte' };
+    partie = nouvellePartie(mode, ou(gens[0]), qs, { avecVies: !examen, examen, origine: 'carte' });
     afficherEcran('quiz'); preparerQuiz(); afficherQuestion(); if (examen) demarrerEpreuve();
   }
 };

@@ -352,6 +352,7 @@ function ouvrirFiche(id, silence) {
     else h += `<p class="fiche-recit">${fmt(lieu.recit)}</p>
       <p class="fiche-info fiche-maitrise"><span class="etiq">Compétences :</span> ${barreMaitrise(compsEtape(e))}</p>
       ${pr.essais ? `<p class="fiche-info"><span class="etiq">Meilleur score :</span> ${pr.meilleur} sur ${NB_ETAPE} ${etoilesHTML(pr.etoiles)}</p>` : ''}
+      ${itemsEtape(e).some(it => it.horsPlan) ? `<p class="fiche-info"><span class="q-plus">${PLUS}</span> une question bonus</p>` : ''}
       <div class="fiche-actions"><button class="btn primaire" data-act="etape">${fmt(u.entrer)}</button></div>`;
   }
   f.innerHTML = h; f.classList.add('ouverte'); f.setAttribute('aria-label', 'Détails du lieu choisi'); f.scrollTop = 0;

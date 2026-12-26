@@ -1,4 +1,4 @@
-import { test, expect, ouvrir, demarrer, lieu, jouer, epreuve, modale, lue, avancee, N } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, lieu, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
 
 test('une étape réussie, enregistrée et retrouvée au rechargement', async ({ page }) => {
   await ouvrir(page); await demarrer(page);
@@ -25,8 +25,37 @@ test('le défi d’un monde donne sa relique', async ({ page }) => {
   await expect(page.locator('#hud-reliques')).toHaveAttribute('aria-label', 'Reliques : 0 sur 5');
   await lieu(page, 'geometrie', 'explorer'); await lieu(page, 'defi:geometrie', 'defi');
   await jouer(page, N(6));
-  await expect(page.locator('#modale-boite .res-ok')).toBeVisible();
+  await page.locator('#q-zone [data-act="passer"]').click();
+  await expect(page.locator('#modale-boite .res-ok')).toContainText('6 bonnes réponses sur 6');
+  await expect(page.locator('#modale-boite .res-plus')).toHaveCount(0);
   await expect(page.locator('#hud-reliques')).toHaveAttribute('aria-label', 'Reliques : 1 sur 5');
+});
+
+test('« Pour aller plus loin » : une question de plus, après un score déjà acquis', async ({ page }) => {
+  const plus = '#q-num .q-plus', bilan = { etoiles: 3, meilleur: 5, essais: 1, faite: true };
+  await ouvrir(page, { query: '?etape=graphiques' });
+  await expect(page.locator('#fiche .q-plus')).toHaveText('Pour aller plus loin');
+  await page.locator('#fiche [data-act="etape"]').click();
+  await expect(page.locator('#q-num')).toContainText('1 sur 5');
+  await expect(page.locator('#quiz-pips .pip')).toHaveCount(6);
+  await expect(page.locator(plus)).toHaveCount(0);
+  await jouer(page, N(5));
+  await expect(page.locator(plus)).toBeVisible();
+  expect(await page.evaluate(() => ['lec.droite', 'lec.croisement'].includes(window.__route.partie.qs[5].comp))).toBe(true);
+  expect((await lue(page)).etapes.graphiques).toEqual(bilan);
+  // Une erreur ne coûte ni torche, ni étoile, ni score.
+  await repondre(page, false);
+  expect(await page.evaluate(() => window.__route.partie.vies)).toBe(3);
+  await page.locator('#b-suivant').click();
+  await expect(page.locator('#modale-boite .res-ok')).toContainText('5 bonnes réponses sur 5');
+  await expect(page.locator('#modale-boite .res-plus')).toContainText('à revoir');
+  expect((await lue(page)).etapes.graphiques).toEqual(bilan);
+  // Réussie, elle est saluée sans changer le score ; quitter pendant cette question mène au résultat.
+  await modale(page, 'rejouer').click(); await jouer(page, [true, true, false, true, true, true]);
+  await expect(page.locator('#modale-boite .res-ok')).toContainText('4 bonnes réponses sur 5');
+  await expect(page.locator('#modale-boite .res-plus')).toContainText('question réussie');
+  await modale(page, 'rejouer').click(); await jouer(page, N(5)); await page.locator('#b-retour').click();
+  await expect(page.locator('#modale-boite .res-ok')).toContainText('5 bonnes réponses sur 5');
 });
 
 test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ page }) => {
