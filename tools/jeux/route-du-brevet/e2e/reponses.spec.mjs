@@ -71,6 +71,22 @@ test('erreur reconnue : son explication s’affiche, à l’écran et dans la co
   await expect(page.locator('#copie .c-fig svg')).toHaveCount(1);
 });
 
+test('erreur reconnue : nombres, expressions, rangements et questions à choix', async ({ page }) => {
+  await ouvrir(page);
+  const motif = page.locator('#q-retour .r-motif'), champ = async t => { await page.locator('#s-champ').click(); await taper(page, t); await page.locator('#b-valider').click(); };
+  const lire = f => page.evaluate(`(${f})(window.__route.partie.qs[0], window.__route)`);
+  await partie(page, ['frac.quotient']);
+  await champ(await lire((q, { txtQ }) => txtQ(q.pieges[0][0]))); await expect(motif).toContainText('produit des deux fractions');
+  await partie(page, ['lit.identite']);
+  const [faux, texte] = await lire(q => q.pieges[0]); await champ(faux);
+  await expect(motif).toContainText(texte.split('$')[0].trim().replaceAll("'", '’'));
+  await partie(page, ['lit.developper']); await champ('x'); await expect(motif).toContainText('Teste avec un nombre');
+  await partie(page, ['ari.decomp']); await champ('2*3'); await expect(motif).toContainText('Ce calcul donne');
+  await partie(page, ['eq.lineaire']); await champ('99'); await expect(motif).toContainText('le membre de gauche vaut');
+  await partie(page, ['rel.ordre']); await repondre(page, false); await expect(motif).toContainText('ordre décroissant');
+  await partie(page, ['thales#2']); await repondre(page, false); await expect(motif).not.toBeEmpty();
+});
+
 test('valeur juste mais forme refusée, avec son explication', async ({ page }) => {
   await ouvrir(page);
   const motif = page.locator('#q-retour .r-motif');

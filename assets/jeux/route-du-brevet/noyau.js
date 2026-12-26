@@ -279,13 +279,36 @@ const MOTIFS = {
   ordre: "L'ordre n'est pas le bon."
 };
 
-/* Erreur reconnue dans une réponse fausse : le texte prévu par la question (pieges), ou ''.
-   QCM : pieges[i] répond à la proposition o[i]. Réponse à saisir : pieges = [[valeur, texte], …], ou [[[valeurs], texte], …] pour plusieurs cases. */
+/* Deux réponses sont-elles la même ? Nombre, liste de nombres (cases, rangement) ou expression en x écrite en ASCII. */
+const enListe = v => (Array.isArray(v) ? v : [v]);
+function memeReponse(v, w) {
+  if (typeof v === 'string' && typeof w === 'string') { const a = analyser(v), b = analyser(w); return POINTS_TEST.every(x => evaluer(a, x).egal(evaluer(b, x))); }
+  const s = enListe(v), t = enListe(w); return s.length === t.length && s.every((x, i) => Q.de(x).egal(t[i]));
+}
+/* Réponse fausse que la question n'avait pas prévue : un fait vérifiable, qui montre pourquoi elle ne convient pas. */
+const court = v => v.n < 100000n && v.n > -100000n && v.d < 1000n;
+function constat(q, lu) {
+  if (q.type === 'ordre') { // le premier nombre placé avant un plus petit que lui
+    const i = lu.findIndex((x, k) => k && lu[k - 1].val.cmp(x.val) > 0);
+    return i > 0 ? L`Regarde $${lu[i - 1].tex}$ et $${lu[i].tex}$, placés l'un après l'autre. Or $${lu[i - 1].tex} > ${lu[i].tex}$.` : '';
+  }
+  if (q.type === 'decomp') return court(lu) ? L`Ce calcul donne $${texQ(lu)}$, et non $${texQ(q.rep)}$. Multiplie tes facteurs pour vérifier.` : '';
+  if (q.type === 'expr') {
+    const bon = analyser(q.rep);
+    for (const x of [1, 2, 0, -1, 10].map(n => new Q(n))) { let v; try { v = evaluer(lu, x); } catch (e) { continue; } const w = evaluer(bon, x); if (!v.egal(w) && court(v)) return L`Teste avec un nombre : pour $x = ${texQ(x)}$, ton expression vaut $${texQ(v)}$ alors qu'on doit trouver $${texQ(w)}$.`; }
+    return '';
+  }
+  return q.essai && court(lu) ? q.essai(lu) : '';
+}
+/* Explication propre à une réponse fausse : le texte prévu par la question (pieges), sinon un constat, sinon ''.
+   QCM : pieges[i] répond à la proposition o[i]. Autres types : pieges = [[réponse, texte], …], où réponse est un nombre, la liste des
+   nombres (cases, ou rangement proposé) ou une expression en x. essai (facultatif) : fonction de la valeur saisie, qui en montre l'échec. */
 function diagnostic(q, rep) {
-  if (!q.pieges || rep == null) return '';
-  if (q.type === 'qcm') return q.pieges[q.ordre ? q.ordre[rep] : rep] || '';
+  if (rep == null || q.type === 'vf') return '';
+  if (q.type === 'qcm') return (q.pieges && q.pieges[q.ordre ? q.ordre[rep] : rep]) || '';
   try {
-    const lu = [].concat(rep).map(t => evaluer(analyser(String(t)))), p = q.pieges.find(([v]) => [].concat(v).every((x, i) => lu[i].egal(x)));
-    return p ? p[1] : '';
+    const lu = q.type === 'expr' ? analyser(String(rep)) : q.type === 'ordre' ? rep.map(i => q.items[i].val) : enListe(rep).map(t => evaluer(analyser(String(t))));
+    const p = (q.pieges || []).find(([v]) => memeReponse(v, q.type === 'expr' ? String(rep) : lu));
+    return p ? p[1] : q.type === 'ordre' ? constat(q, rep.map(i => q.items[i])) : q.type === 'expr' ? constat(q, lu) : q.type === 'num' || q.type === 'decomp' ? constat(q, lu[0]) : '';
   } catch (e) { return ''; }
 }
