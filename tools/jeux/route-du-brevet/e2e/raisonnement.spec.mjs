@@ -86,7 +86,8 @@ for (const [id, S] of Object.entries(SITUATIONS)) test(`${id} : du pari au Défi
   await clic(page, `d-${s.chemin.faux}`); await retour(page, 0); await expect(page.locator('#ra-suite')).toHaveCount(0);
   await clic(page, `d-${s.chemin.juste}`); await retour(page, 1); await tient(page); await clic(page, 'ra-suite');
 
-  // 4. Rédiger : ni copie vide, ni résultat oublié.
+  // 4. Rédiger : ni copie vide, ni résultat oublié. Une propriété hors programme est donnée, comme dans un sujet.
+  await expect(page.locator('#ra-etape .ra-retour.t2')).toHaveCount(id === 'phare' ? 1 : 0);
   await clic(page, 'ra-suite'); await expect(page.locator('#ra-msg')).toContainText('trop courte');
   await page.locator('#t1').fill("Je pars des données de l'énoncé. Je calcule ensuite étape par étape, en gardant les unités. Donc voici ma conclusion.");
   await clic(page, 'ra-suite'); await expect(page.locator('#ra-msg')).toContainText('manque un résultat');

@@ -11,6 +11,7 @@
      comprendre [{ id, q, o: [[réponse, retour, 1 si juste], …] }]
      lecture                          une question de plus, posée quand le dessin est terminé
      demarches [{ id, ok, t, s, f, aides }]   quatre démarches, dont deux valables (ok: 1, avec trois indices)
+     propriete                        (facultatif) propriété hors programme, donnée au moment de rédiger, comme dans un sujet
      amorces [débuts de phrase], symboles
      resultats [{ id, type: 'nombre' | 'choix' | 'liste' | 'proba', label, o, unites, quand(r) }]
      verdict(r)                       [[ton, texte], …] ; ton : 1 juste, 0 à revoir, 2 neutre
@@ -162,7 +163,7 @@ const RAISONNEMENTS = [
         [L`Beaucoup de nombres $n$ pour lesquels cela échoue.`, 'Un seul suffit. « Tous les cygnes sont blancs » devient faux au premier cygne noir.'],
         ['Une erreur dans les dix calculs de Lina.', 'Ses dix calculs sont justes. Il faut chercher ailleurs, parmi les nombres qu’elle n’a pas essayés.']] }
     ],
-    lecture: { id: 'lecture', q: L`Quand $n = 40$, combien de carreaux y a-t-il en tout ?`, o: [
+    lecture: { id: 'lecture', q: L`Quand $n = 40$, combien de carreaux en tout ?`, o: [
       [L`$40 \times 41$`, "C'est le rectangle sans la bande. Ajoute-la : elle fait une rangée de plus."],
       [L`$41 \times 41$`, "Oui : 41 rangées de 41 carreaux. Or un nombre premier de carreaux ne se range qu'en une seule ligne. Le dessin te souffle la réponse ; il reste à l'écrire avec des calculs.", 1],
       [L`$40 + 41$`, "On compte les carreaux, pas les côtés. Combien de rangées, et combien de carreaux dans chacune ?"]] },
@@ -396,8 +397,9 @@ const RAISONNEMENTS = [
       { id: 'rep', type: 'choix', label: 'Leibniz a raison :', o: ['Oui', 'Non'] }
     ],
     verdict({ p11: a, p12: b, rep }) {
-      const est = (x, y) => Math.abs(x - y) < .0009, v = [], ok11 = est(a, 2 / 36), ok12 = est(b, 1 / 36);
+      const est = (x, y) => Math.abs(x - y) < .0009, v = [], ok11 = est(a, 2 / 36), ok12 = est(b, 1 / 36), arrondi = (x, y) => Math.round(y * 100) / 100 === x;
       if (ok11 && ok12) v.push([1, "Tes deux probabilités sont justes : 11 a deux fois plus de chances que 12."]);
+      else if ((ok11 || arrondi(a, 2 / 36)) && (ok12 || arrondi(b, 1 / 36))) v.push([2, "Tu y es, à l'arrondi près. Donne plutôt deux fractions : elles sont exactes, et faciles à comparer."]);
       else if (est(a, 1 / 36) && ok12) v.push([0, "C'est exactement l'argument de Leibniz : tu as compté 5 et 6 une seule fois. Rouge 5 et bleu 6, ou rouge 6 et bleu 5 : combien de cases ? La copie A fait la même erreur."]);
       else if (est(a, 1 / 11) || est(b, 1 / 11)) v.push([0, "Tu as compté onze sommes. Mais elles n'ont pas toutes la même chance : ce sont les 36 cases qui l'ont. La copie B fait la même erreur."]);
       else if (est(a, 1 / 21) || est(b, 1 / 21) || est(a, 2 / 21)) v.push([0, "Tu as compté 21 paires, sans distinguer les deux dés. Elles n'ont pas toutes la même chance : 5 et 6 sort deux fois plus souvent que le double 6."]);
@@ -448,7 +450,7 @@ const RAISONNEMENTS = [
     etsi: {
       q: 'Et si on lançait vraiment les dés ?',
       consigne: "Le jeu lance les deux dés à ta place. Commence par 100 lancers et recommence plusieurs fois : 11 gagne-t-il toujours contre 12 ? Passe ensuite à 10 000.",
-      bilan: 'Avec 100 lancers, 12 gagne parfois : le hasard fait encore ce qu’il veut. Avec 10 000, les barres se rapprochent toujours des repères : ce sont les probabilités que tu as calculées.'
+      bilan: 'Avec 100 lancers, 12 gagne parfois : le hasard fait encore ce qu’il veut. Avec 10 000, les barres viennent presque se poser sur les repères : ce sont les probabilités que tu as calculées.'
     },
     histoire: {
       t: "Leibniz n'est pas le seul",
@@ -497,6 +499,7 @@ const RAISONNEMENTS = [
         f: "La démarche est juste, mais délicate : l'angle est minuscule, et le moindre arrondi se paie cher. Garde tous les chiffres de la calculatrice.",
         aides: [L`Pourquoi le triangle $OMC$ est-il rectangle, et en quel point ?`, L`$\cos \widehat{C} = \dfrac{MC}{OC}$ : quel angle trouves-tu ?`, L`$\tan \widehat{C} = \dfrac{OM}{MC}$ : tu connais l'angle et $MC$. Garde l'angle en mémoire dans la calculatrice.`] }
     ],
+    propriete: 'Tu peux utiliser cette propriété sans la démontrer : une droite tangente à un cercle est perpendiculaire au rayon qui arrive au point de contact.',
     amorces: ['Le triangle OMC est rectangle en ', "D'après le théorème de ", '50 m = ', 'Je calcule OM² = ', 'Lina voit la mer '],
     symboles: '²√×−=≈',
     resultats: [{ id: 'd', type: 'nombre', label: "Lina voit la mer jusqu'à environ", unites: ['km', 'm'] }],

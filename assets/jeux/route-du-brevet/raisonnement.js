@@ -133,7 +133,7 @@ const VUES_R = [
   /* 4. Rédiger : comme sur une copie ; des indices si l'on bloque ; les résultats à part. */
   () => {
     const d = demR(R.dem) || RS.demarches.find(x => x.ok);
-    return `<p>${ftx("Écris comme sur ta copie : quelqu'un qui n'a pas fait l'exercice doit pouvoir te suivre. Au brevet, une piste inachevée compte aussi.")}</p>
+    return `<p>${ftx("Écris comme sur ta copie : quelqu'un qui n'a pas fait l'exercice doit pouvoir te suivre. Au brevet, une piste inachevée compte aussi.")}</p>${RS.propriete ? retourR(RS.propriete, 2, 'Une propriété à ta disposition') : ''}
       <div class="ra-bloc"><label class="ra-consigne" for="t1">Ma réponse, rédigée</label><textarea id="t1" class="ra-ecrit" spellcheck="true" maxlength="4000">${echap(R.texte)}</textarea>
       <div class="ra-rang ra-signes" role="group" aria-label="Signes à insérer">${[...RS.symboles].map((c, i) => `<button class="btn" id="sy-${i}" data-ra="signe" data-v="${echap(c)}" aria-label="Insérer ${echap({ '√': 'racine carrée', '²': 'au carré' }[c] || c)}">${echap(c)}</button>`).join('')}</div>
       <p class="ra-sous">Pour démarrer une phrase :</p><div class="ra-rang">${RS.amorces.map((a, i) => `<button class="btn ra-amorce" id="am-${i}" data-ra="amorce" data-v="${i}">${ftx(a.replace(/[ ,:]+$/, '') + '…')}</button>`).join('')}</div>
