@@ -238,7 +238,7 @@ const RAISONNEMENTS = [
     },
     histoire: {
       t: 'Celui que personne ne croyait',
-      p: ["Leonhard Euler a signalé cette suite de quarante nombres premiers dans une lettre publiée en 1774. Restait une question : un nombre plus grand que 41 ferait-il encore mieux ?",
+      p: [L`Leonhard Euler a signalé cette suite de quarante nombres premiers dans une lettre publiée en 1774. Avec 41, la formule tient aussi longtemps que possible : elle n'échoue qu'en arrivant à $41 \times 41$. Un nombre plus grand que 41 en est-il capable, lui aussi ?`,
         "En 1952, Kurt Heegner, un Berlinois spécialiste de radio, publie la preuve que non. On n'y croit pas. On ne reconnaît qu'il avait raison qu'à la fin des années 1960, quelques années après sa mort."],
       source: 'Euler, Nouveaux mémoires de l’Académie de Berlin, 1774'
     }
@@ -561,9 +561,10 @@ const RAISONNEMENTS = [
     },
     histoire: {
       t: 'Le même triangle, à l’envers',
-      p: ["Il y a mille ans, le savant Al-Biruni a utilisé ce triangle dans l'autre sens. Du haut d'une montagne du Pendjab, il a mesuré l'angle sous lequel il voyait l'horizon, et il en a tiré le rayon de la Terre, à 2 % près.",
+      p: ["Il y a mille ans, le savant Al-Biruni prend ce triangle dans l'autre sens. Du haut d'une montagne du Pendjab, le regard s'abaisse un peu pour toucher l'horizon. Cet angle et la hauteur de la montagne suffisent pour calculer le rayon de la Terre.",
+        "Son résultat est très proche du nôtre. Trop proche ? L'angle est minuscule, à peine plus d'un demi-degré : un soixantième de degré en plus, et le rayon perd près de 400 km. L'historien Raymond Mercier pense qu'Al-Biruni ne l'a pas mesuré, mais calculé à partir d'une valeur déjà connue. La méthode, elle, reste juste.",
         L`Les marins, eux, utilisent une formule rapide : $2{,}1 \times \sqrt{h}$, avec $h$ en mètres et le résultat en milles marins. Pour 50 m, elle donne 27,5 km : un peu plus que toi, car l'air courbe légèrement la lumière.`],
-      source: 'Al-Biruni, fort de Nandana ; portée géographique des phares'
+      source: 'Mercier, The History of Cartography, vol. 2, 1992 ; portée géographique des phares'
     }
   }
 ];

@@ -211,6 +211,9 @@ function verdict(id, r, juste, mot) {
   const vue = h => { const o = RT + h / 1000, t = Math.acos(RT / o), M = [RT * Math.sin(t), RT * Math.cos(t)], v = [M[0], M[1] - o]; vrai(Math.abs(v[0] * M[0] + v[1] * M[1]) < 1e-4, 'angle droit en M', h); return Math.hypot(...v); };
   const d = vue(50); vrai(Math.abs(d - 25.2389) < 1e-3 && Math.abs(d - OM) < 1e-3, 'distance', d); for (const h of [5, 50, 200, 450, 500]) vrai(Math.abs(ATELIERS.phare.distance(h) - vue(h)) < 1e-3, 'variation', h);
   vrai(Math.abs(vue(200) / d - 2) < 1e-3 && Math.abs(vue(450) / d - 3) < 1e-3, 'quatre fois plus haut, deux fois plus loin'); vrai(Math.abs(2.1 * Math.sqrt(50) * 1.852 - 27.5) < .05, 'formule des marins'); vrai(Math.abs(640 * 50 / 6370000 - .005) < 1e-4, 'cinq millièmes de millimètre'); vrai(Math.abs(d * 1000 / 50 - 500) < 10, 'cinq cents fois la hauteur');
+  /* Al-Biruni (Mercier, 1992) : une montagne de 652 coudées 3' 18'', soit 321,5 m, un angle de 34' et un rayon de 12 851 370 coudées. */
+  const rayon = m => { const a = m / 60 * Math.PI / 180; return .3215 * Math.cos(a) / (1 - Math.cos(a)); }, perte = rayon(34) - rayon(35);
+  vrai(perte > 360 && perte < 400 && 34 / 60 > .5 && 34 / 60 < .6, 'Al-Biruni : un soixantième de degré en plus', perte); vrai(Math.abs(12851370 * .3215 / 652.055 / RT - 1) < .01, 'Al-Biruni : un rayon très proche du nôtre');
   const D = (v, u, j, m) => verdict('phare', { d: v, d_u: u }, j, m);
   for (const v of [25, 25.2, 25.24, 25.239]) D(v, 'km', true); D(25239, 'm', true); D(Math.sqrt(6420 ** 2 - RT ** 2), 'km', false, 'copie A'); D(Math.sqrt(OC ** 2 + RT ** 2), 'km', false, 'copie B'); D(637.0025, 'km', false, 'racine'); D(Math.sqrt(6370.5 ** 2 - RT ** 2), 'km', false, 'conversion'); D(25.2, 'm', false, "pas l'unité"); D(23, 'km', false, 'chiffres en route'); for (const v of [0, 50, 100, 6370]) D(v, 'km', false);
   /* Le dessin : le triangle tracé est rectangle en M, et le bateau y est visible jusqu'à M, pas au-delà. */
