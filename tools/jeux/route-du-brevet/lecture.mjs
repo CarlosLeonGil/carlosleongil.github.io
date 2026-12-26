@@ -54,7 +54,7 @@ export function verifieLecture(nom, o, { bezier, ALLURES, evaluer, analyser, Q }
     });
   }
   switch (nom) {
-    case 'lec.coordonnees': { const p = Object.values(f.points)[0]; o.champs.forEach((c, i) => { if (!proche(Number(c.rep.n) / Number(c.rep.d), p[i])) err(nom, 'coordonnées fausses', o.repTex); if (!proche(p[i] / [f.x, f.y][i].pas % 1, 0)) err(nom, 'point hors du quadrillage'); }); break; }
+    case 'lec.coordonnees': { const p = Object.values(f.points)[0]; if (Math.abs(p[0]) === Math.abs(p[1])) err(nom, 'échange des coordonnées indétectable', o.repTex); o.champs.forEach((c, i) => { if (!proche(Number(c.rep.n) / Number(c.rep.d), p[i])) err(nom, 'coordonnées fausses', o.repTex); if (!proche(p[i] / [f.x, f.y][i].pas % 1, 0)) err(nom, 'point hors du quadrillage'); }); break; }
     case 'lec.placer': { const [x, y] = couple(q); bonne(s => { const p = f.points[s.replace(/\$/g, '')]; return p[0] === x && p[1] === y; }); if (new Set(Object.values(f.points).map(String)).size !== 4) err(nom, 'points confondus'); break; }
     case 'lec.image': { const a = n(q.replace(/Voici la courbe[^.]*\. /, '').match(/-?\d+/)[0]); dit(lit(C[0], a)); break; }
     case 'lec.antecedent': {

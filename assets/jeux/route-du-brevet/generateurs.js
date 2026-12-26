@@ -585,7 +585,7 @@ const GEN = {
   /* ----- Lecture graphique : pieges dit quelle erreur se cache derrière chaque réponse fausse attendue ----- */
   'lec.coordonnees'() {
     const sx = R.choix([1, 1, 2]), sy = R.choix(sx === 1 ? [1, 2, 5, 10, 0.5] : [1, 2, 5]), nom = R.choix(['E', 'F', 'M', 'P']); let cx, cy;
-    do { cx = R.ent(-4, 4); cy = R.ent(-3, 3); } while (Math.abs(cx) === Math.abs(cy) || (!cx || !cy) && R.vrai(.6));
+    do { cx = R.ent(-4, 4); cy = R.ent(-3, 3); } while (Math.abs(cx) === Math.abs(cy) || Math.abs(cx * sx) === Math.abs(cy * sy) || (!cx || !cy) && R.vrai(.6)); // ni (a ; a) ni (a ; −a) : l'échange des coordonnées doit se voir
     const ech = (c, s) => new Q(c * s * 2, 2), x = ech(cx, sx), y = ech(cy, sy), axe = (n, s) => ({ min: -n * s, max: n * s, pas: s, ecrit: s === 1 ? 1 : 2 });
     const un = [sx === 1 ? '' : L`sur l'axe horizontal, un carreau vaut $${tq(ech(1, sx))}$`, sy === 1 ? '' : L`sur l'axe vertical, un carreau vaut $${tq(ech(1, sy))}$`].filter(Boolean).join(' ; ');
     const pieges = [[[y, x], L`Tu as échangé les deux coordonnées : l'abscisse, lue sur l'axe horizontal, s'écrit en premier.`]];
