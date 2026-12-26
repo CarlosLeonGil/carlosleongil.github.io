@@ -27,3 +27,17 @@ test('l’adresse courte et la fiche mènent au jeu, et une étape se joue jusqu
   }
   await expect(resultat).toBeVisible();
 });
+
+test('le mode Raisonnement s’ouvre par son adresse, et une question bien comprise mène au dessin', async ({ page }) => {
+  await page.goto(JEU + '?raison=phare'); await page.locator('#pari-0').click();
+  const suite = page.locator('#ra-suite');
+  // Sans accès aux réponses : on essaie chaque proposition, jusqu'à la bonne.
+  for (let q = 1; q < 6 && !(await suite.isVisible()); q++) {
+    const bloc = page.locator('#ra-etape .ra-bloc').nth(q);
+    for (const o of await bloc.locator('.opt').all()) if (!(await bloc.locator('.opt.bonne').count())) await o.click();
+    await expect(bloc.locator('.opt.bonne')).toHaveCount(1);
+  }
+  await suite.click();
+  await expect(page.locator('#ra-titre')).toHaveText('Représenter la situation'); await expect(page.locator('#at-dessin')).toBeVisible();
+  await expect(page.locator('.tex-repli')).toHaveCount(0);
+});

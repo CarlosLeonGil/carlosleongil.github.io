@@ -781,7 +781,7 @@ const UNIVERS = {
     echecTitre: 'Expédition interrompue',
     echec: "Ta dernière torche s'est éteinte. Le temple te renvoie à l'entrée.",
     indice: 'Touche un archipel pour le visiter.',
-    indiceMonde: "Touche une île pour l'explorer.",
+    indiceMonde: 'Touche une île ou la bouteille à la mer.',
     quitter: 'Quitter le temple ? Les réponses données ici ne seront pas comptées.',
     bientot: "Cette île n'est pas encore cartographiée. Elle arrive bientôt.",
     defiVerrou: n => `Franchis les ${n} îles de l'archipel pour atteindre le défi.`,
@@ -794,6 +794,8 @@ const UNIVERS = {
     relever: 'Relever le défi', ouvrir: 'Ouvrir le coffre',
     sansNom: "à l'équipage qui a su lire la carte",
     venue: 'Venue',
+    message: 'Bouteille à la mer', messageOuvrir: 'Ouvrir la bouteille',
+    messageRecit: "Une bouteille flotte près du rivage. À l'intérieur, une question de Lina, onze ans, qui habite un phare. Elle ne veut pas seulement la réponse : elle veut comprendre.",
     grades: { admis: 'Moussaillon', ab: 'Quartier-maître', b: 'Second', tb: 'Capitaine', tbf: 'Amiral des Sept Mers' }, nomChamp: 'Ton nom (facultatif)'
   },
   galaxie: {
@@ -813,7 +815,7 @@ const UNIVERS = {
     echecTitre: 'Mission interrompue',
     echec: 'Boucliers à zéro : retour en orbite.',
     indice: 'Touche un système pour y entrer.',
-    indiceMonde: "Touche une planète pour l'explorer.",
+    indiceMonde: 'Touche une planète ou le signal de la Terre.',
     quitter: 'Redécoller maintenant ? Les codes déjà saisis ici ne seront pas comptés.',
     bientot: "Cette planète n'est pas encore cartographiée. Elle arrive bientôt.",
     defiVerrou: n => `Valide les ${n} planètes du système pour débloquer la station.`,
@@ -826,6 +828,8 @@ const UNIVERS = {
     relever: 'Forcer le verrou', ouvrir: "Ouvrir l'archive",
     sansNom: "à l'équipage qui a su lire les étoiles",
     venue: 'Venu',
+    message: 'Signal de la Terre', messageOuvrir: 'Écouter le signal',
+    messageRecit: "Un signal faible arrive de la Terre. C'est une question de Lina, onze ans, qui habite un phare. Elle ne veut pas seulement la réponse : elle veut comprendre.",
     grades: { admis: "Cadet de l'espace", ab: 'Pilote', b: 'Lieutenant', tb: 'Commandant', tbf: 'Amiral galactique' }, nomChamp: 'Ton indicatif de pilote (facultatif)'
   }
 };
