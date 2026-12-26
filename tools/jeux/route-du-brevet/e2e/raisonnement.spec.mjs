@@ -159,6 +159,17 @@ test('au clavier seul, la bougie se joue sans perdre le focus', async ({ page })
   await expect(page.locator('#t1')).toHaveValue(/^\p{Lu}.* elle brûle toujours à la même vitesse\.$/u);
 });
 
+test('à l’ouverture d’une étape, le titre prend le focus, mais jamais à un champ déjà touché', async ({ page }) => {
+  await ouvrir(page, { query: '?raison=phare' }); await expect(page.locator('#ra-titre')).toBeFocused();
+  await page.evaluate(k => sessionStorage.setItem(k, JSON.stringify({ phare: { e: 3, max: 3, pari: 1, dem: 'pythagore', vue: 'pythagore' } })), BROUILLON);
+  await page.addInitScript(() => {
+    const guet = new MutationObserver(() => { const c = document.querySelector('#t1'); if (c) { guet.disconnect(); c.focus(); setTimeout(() => { window.passe = true; }, 200); } });
+    guet.observe(document, { childList: true, subtree: true });
+  });
+  await page.reload(); await page.waitForFunction(() => window.passe);
+  await expect(page.locator('#t1')).toBeFocused();
+});
+
 test('le texte de l’élève reste dans l’onglet : retrouvé au rechargement, absent ailleurs', async ({ page, context }) => {
   await ouvrir(page, { query: '?raison=phare' });
   await page.evaluate(k => sessionStorage.setItem(k, JSON.stringify({ phare: { e: 3, max: 3, pari: 1, dem: 'pythagore', vue: 'pythagore' } })), BROUILLON);

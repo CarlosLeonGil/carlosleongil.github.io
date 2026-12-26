@@ -70,7 +70,7 @@ function rendreR(nouvelle) {
   if (R.e === 1) ATELIERS[RS.id].dessin(z, R.at);
   if (R.e === DEFI_R && R.fait) ATELIERS[RS.id].siDessin?.(z, R.si);
   garderR();
-  if (nouvelle) { boite.scrollTop = 0; setTimeout(() => $('#ra-titre')?.focus({ preventScroll: true }), 60); }
+  if (nouvelle) { boite.scrollTop = 0; setTimeout(() => { if (!z.contains(document.activeElement)) $('#ra-titre')?.focus({ preventScroll: true }); }, 60); } // sauf si l'élève a déjà touché un champ
   else if (actif) { const a = document.getElementById(actif); if (a && !a.disabled) a.focus({ preventScroll: true }); else if (document.activeElement === document.body) $('#ra-titre').focus({ preventScroll: true }); }
 }
 /* Un retour qui vient de s'afficher : dit aux lecteurs d'écran, et ramené dans l'écran s'il est tombé sous le bord. */
