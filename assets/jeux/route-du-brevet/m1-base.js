@@ -335,7 +335,8 @@ function placeNom(pts, tous, demi, gauche, W, H) {
   return mieux || pts[0];
 }
 /* Repère quadrillé. x et y : { min, max, pas (valeur d'un carreau), ecrit (un nombre tous les … carreaux), titre } ;
-   courbes : [{ p: nœuds, droit, n: nœuds à décrire, t: nom, acc, bouts }] ; points : { nom: [x, y] }. */
+   courbes : [{ p: nœuds, droit, n: nœuds à décrire, t: nom, acc, bouts }] ; points : { nom: [x, y] }.
+   norme: true : carreaux carrés, pour un repère orthonormé (même pas sur les deux axes). */
 function figRepere({ x: X, y: Y, courbes = [], points = {}, norme = false }) {
   const W = 340, croise = X.min < 0, crans = (A, base) => Array.from({ length: Math.round((A.max - A.min) / A.pas) + 1 }, (_, i) => +(A.min + i * A.pas).toFixed(6)).filter(v => Math.round((v - base) / A.pas) % A.ecrit === 0);
   const x0 = croise ? 0 : X.min, gx = crans(X, x0), gy = crans(Y, 0), nx = Math.round((X.max - X.min) / X.pas), ny = Math.round((Y.max - Y.min) / Y.pas);

@@ -2206,7 +2206,7 @@ const GEN = {
         [autre, ou], [new Q(r, 2), "C'est l'écart de hauteur entre la nacelle et le centre de la roue. On demande la hauteur au-dessus du sol."], [bas, "C'est la hauteur au départ, au point le plus bas."], [H, "C'est la hauteur du centre de la roue."]),
       essai: x => (x.cmp(bas) < 0 || x.cmp(H + r) > 0 ? L`La nacelle est toujours entre $${bas}$ m et $${H + r}$ m du sol.` : ''),
       q: L`Une grande roue a un rayon de $${r}$ m, et son centre est à $${H}$ m du sol. Elle tourne régulièrement et fait un tour en $${T}$ minutes. Tu montes dans une nacelle au point le plus bas. À quelle hauteur es-tu $${t}$ ${pl(t, 'minute')} plus tard ? On rappelle que $\cos(60°) = 0{,}5$.`,
-      e: L`En $${t}$ min, la roue tourne de $360 \times \dfrac{${t}}{${T}} = ${deg}$ degrés. ${vert} Dans le triangle rectangle dont ce rayon est l'hypoténuse, le côté vertical mesure $${r} \times \cos(60°) = ${tq(new Q(r, 2))}$ m : c'est l'écart de hauteur avec le centre. La nacelle est ${haut ? 'au-dessus' : 'au-dessous'} du centre, donc à $${H} ${haut ? '+' : '-'} ${tq(new Q(r, 2))} = ${tq(new Q(rep))}$ m du sol.`
+      e: L`En $${t}$ min, la roue tourne de $360 \times \dfrac{${t}}{${T}} = ${deg}$ degrés. ${vert} Trace le rayon qui mène à la nacelle : dans le triangle rectangle dont il est l'hypoténuse, le côté vertical mesure $${r} \times \cos(60°) = ${tq(new Q(r, 2))}$ m : c'est l'écart de hauteur avec le centre. La nacelle est ${haut ? 'au-dessus' : 'au-dessous'} du centre, donc à $${H} ${haut ? '+' : '-'} ${tq(new Q(r, 2))} = ${tq(new Q(rep))}$ m du sol.`
     };
   },
   'tri.aire'() {
