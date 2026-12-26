@@ -443,6 +443,9 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .q-source svg { width: 18px; height: 18px; }
 .q-plus { font-size: 14px; font-weight: 700; padding: 1px 10px; border: 1px solid currentColor; border-radius: 99px; color: var(--encre); white-space: nowrap; }
 .q-passer { grid-column: 1 / -1; margin-top: 12px; display: flex; justify-content: flex-end; }
+.q-aide { margin: 12px 0 0; padding: 0 14px; border: 1px solid currentColor; border-radius: 6px; color: var(--encre); font-size: 17px; line-height: 1.5; }
+.q-aide summary { padding: 10px 0; min-height: 44px; box-sizing: border-box; font-weight: 700; cursor: pointer; }
+.q-aide p { margin: 0 0 12px; }
 .q-texte { font-size: clamp(19px, 2.4vw, 22px); line-height: 1.5; outline: none; }
 .q-texte:focus-visible { outline: 2px dashed var(--focus); outline-offset: 4px; }
 .q-fig { margin: 12px auto 0; max-width: 360px; }
@@ -457,6 +460,7 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .q-fig:empty { display: none; }
 .fig { width: 100%; height: auto; display: block; color: var(--fig-encre); overflow: visible; }
 .fig .trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.fig .trait.cache { stroke-width: 1.4; stroke-dasharray: 5 5; opacity: .65; }
 .fig .acc { fill: none; stroke: var(--fig-acc); stroke-width: 2.4; stroke-dasharray: 7 6; stroke-linecap: round; }
 .fig .acc-plein { fill: none; stroke: var(--fig-acc); stroke-width: 2.4; stroke-linecap: round; }
 .fig .code { fill: none; stroke: var(--fig-acc); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }

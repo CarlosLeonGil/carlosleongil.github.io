@@ -38,7 +38,7 @@ function fabriquer(it) {
     if (q.type === 'num') { q.rep = f.rep instanceof Q ? f.rep : evaluer(analyser(String(f.rep))); q.forme = f.forme || 'libre'; }
     if (q.type === 'expr') { q.rep = String(f.rep); q.forme = f.forme || 'libre'; q.repTex = f.repTex || apercuTex(q.rep); }
   }
-  q.comp = it.comp; q.etape = it.e.id; q.monde = it.e.monde; q.plus = !!it.horsPlan;
+  q.comp = it.comp; q.etape = it.e.id; q.monde = it.e.monde; q.plus = !!it.horsPlan; q.aide = it.aide;
   if (q.type === 'qcm') { q.ordre = melange(q.o.map((_, i) => i)); if (q.trier) q.ordre.sort((i, j) => (q.o[i] < q.o[j] ? -1 : 1)); q.bonne = q.ordre.indexOf(0); }
   if (q.type === 'ordre') q.items = melange(q.items);
   return q;
@@ -59,28 +59,32 @@ function tirerUn(items, ctx, pGen = .65) {
   return null;
 }
 function tirerEtape(e, n, pGen = .65, ctx = nouveauCtx()) { const items = itemsEtape(e).filter(it => !it.horsPlan), qs = []; for (let k = 0; k < n; k++) { const q = tirerUn(items, ctx, pGen); if (q) qs.push(q); } return qs; }
-/* « Pour aller plus loin » : une question horsPlan, ajoutée à la fin. Elle ne compte pas et ne coûte rien. */
+/* « Pour aller plus loin » : une question horsPlan, plus exigeante, ajoutée à la fin de chaque série. Elle ne compte pas et ne coûte rien. */
 function tirerPlus(es, ctx) { const q = tirerUn(es.flatMap(itemsEtape).filter(it => it.horsPlan), ctx); return q ? [q] : []; }
 function tirerDefi(m) {
   const es = etapesJouables(m), ctx = nouveauCtx(), suite = melange(es);
   while (suite.length < NB_DEFI) suite.push(hasard(es));
   return [...melange(suite.slice(0, NB_DEFI).flatMap(e => tirerEtape(e, 1, .7, ctx))), ...tirerPlus(es, ctx)];
 }
+/* Ce qui presse le plus : ce qui a été raté, puis les révisions dues, puis le nouveau. */
+function urgence(comp, t) {
+  const c = S.comp[comp];
+  if (!c || !c.n) return 20 + Math.random() * 10;
+  if (!c.dr) return 100 + Math.min(30, (t - c.der) / 864e5);
+  if (t >= c.due) return 50 + Math.min(40, (t - c.due) / 864e5) - c.b * 2;
+  return 10 - c.b * 2 + Math.random() * 3;
+}
+/* Les n compétences les plus pressées des étapes es, une question pour chacune ; plus : seulement parmi « Pour aller plus loin », ou jamais. */
+function tirerUrgent(es, n, plus, ctx) {
+  const t = Date.now(), cands = new Map(), qs = [];
+  for (const it of es.flatMap(itemsEtape)) if (it.horsPlan === plus) { const c = cands.get(it.comp); if (c) c.items.push(it); else cands.set(it.comp, { items: [it], u: urgence(it.comp, t) }); }
+  for (const c of [...cands.values()].sort((x, y) => y.u - x.u)) { if (qs.length >= n) break; const q = tirerUn(c.items, ctx, 1); if (q) qs.push(q); }
+  return qs;
+}
+/* La question en plus vient d'une étape déjà travaillée, s'il y en a une. */
 function tirerJour() {
-  const ctx = nouveauCtx(), t = Date.now(), cands = [], vus = new Set();
-  for (const e of ETAPES.filter(jouable)) for (const c of compsEtape(e)) {
-    if (vus.has(c)) continue; vus.add(c);
-    const s = S.comp[c]; let u;
-    if (!s || !s.n) u = 20 + Math.random() * 10;
-    else if (!s.dr) u = 100 + Math.min(30, (t - s.der) / 864e5);
-    else if (t >= s.due) u = 50 + Math.min(40, (t - s.due) / 864e5) - s.b * 2;
-    else u = 10 - s.b * 2 + Math.random() * 3;
-    cands.push({ c, e, u });
-  }
-  cands.sort((a, b) => b.u - a.u);
-  const qs = [];
-  for (const x of cands) { if (qs.length >= NB_JOUR) break; const q = tirerUn(itemsEtape(x.e).filter(it => it.comp === x.c), ctx, 1); if (q) qs.push(q); }
-  return melange(qs);
+  const ctx = nouveauCtx(), es = ETAPES.filter(jouable), vues = es.filter(e => progE(e.id).essais);
+  return [...melange(tirerUrgent(es, NB_JOUR, false, ctx)), ...tirerUrgent(vues.length ? vues : es, 1, true, ctx)];
 }
 /* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans sa liste de générateurs. */
 function lotsSlot(slot) {
@@ -107,7 +111,7 @@ function titrePartie(p) {
 }
 /* base : nombre de questions qui comptent ; la question « Pour aller plus loin » vient après elles. */
 function nouvellePartie(mode, id, qs, { avecVies, examen, origine }) {
-  const base = avecVies ? qs.filter(q => !q.plus).length : qs.length;
+  const base = examen ? qs.length : qs.filter(q => !q.plus).length;
   return { mode, id, qs, base, i: 0, vies: avecVies ? NB_VIES : 0, avecVies, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine };
 }
 const surPlus = p => p.i >= p.base;
@@ -149,8 +153,7 @@ function enTete() {
   } else {
     pips.className = 'pips'; pips.setAttribute('aria-label', 'Progression');
     pips.innerHTML = p.qs.map((_, k) => { const etat = k < p.res.length ? (p.res[k] ? 'ok' : 'ko') : k === p.i ? 'actuel' : ''; return `<li class="pip ${etat}${k >= p.base ? ' plus' : ''}" aria-label="${k >= p.base ? PLUS : `${u.enigme} ${k + 1}`} : ${etat === 'ok' ? 'réussi' : etat === 'ko' ? 'raté' : etat ? 'en cours' : 'à venir'}"></li>`; }).join('');
-    const plus = `<span class="q-plus">${PLUS}</span>`;
-    let num = surPlus(p) ? `${plus}<span>${fmt(`hors score, sans risque pour tes ${u.vies}`)}</span>` : `<span>${fmt(u.enigme)} ${p.i + 1} sur ${p.base}</span>${q.plus ? plus : ''}`;
+    let num = surPlus(p) ? `<span class="q-plus">${PLUS}</span><span>${fmt(`hors score${p.avecVies ? `, sans risque pour tes ${u.vies}` : ''}`)}</span>` : `<span>${fmt(u.enigme)} ${p.i + 1} sur ${p.base}</span>`;
     if (p.mode !== 'etape') { const e = etape(q.etape); num += `<span class="q-source">${svgGlyphe(e.glyphe)} ${fmt(`${u.venue} ${deLieu(nomEtape(e))}`)}</span>`; }
     $('#q-num').innerHTML = num;
   }
@@ -164,6 +167,7 @@ function afficherQuestion() {
   $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
   $('#q-corps').classList.toggle('avec-script', estScript(q));
+  $('#q-aide').innerHTML = surPlus(p) && q.aide ? `<details class="q-aide"><summary>${fmt('Un indice ?')}</summary><p>${fmt(q.aide)}</p></details>` : '';
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
   if (surPlus(p)) $('#q-zone').insertAdjacentHTML('beforeend', '<div class="q-passer"><button class="btn" data-act="passer">Passer et voir mon résultat</button></div>');
   const r = $('#q-retour'); r.hidden = true; r.innerHTML = ''; r.className = 'q-retour';
@@ -377,7 +381,7 @@ function conclure(q, r, rep, horsDelai = false) {
   const u = U(), ok = !!r.ok, plus = surPlus(p);
   noter(q.comp, ok);
   p.res.push(ok); if (plus) p.plus = ok; else if (ok) p.bonnes++; else if (p.avecVies) p.vies--;
-  $('#q-zone .q-passer')?.remove();
+  $('#q-zone .q-passer')?.remove(); $('#q-aide').innerHTML = '';
   marquerZone(q, rep, ok); enTete();
   if (!ok && !plus && p.avecVies) { const v = $$('#quiz-vies .vie')[p.vies]; if (v) v.classList.add('off', 'perd'); ariaVies(); }
   if (ok) { Son.bon(); gerbeSur($('#q-zone .opt.bonne') || $('#q-zone .saisie, #q-zone .ordre'), { n: 26, vitesse: 4 }); } else Son.faux();
@@ -396,15 +400,16 @@ function conclure(q, r, rep, horsDelai = false) {
 function suivante() {
   const p = partie; if (!p || p.examen || !p.verrou) return;
   if ((p.avecVies && p.vies === 0) || p.i === p.qs.length - 1) return terminer();
-  p.i++; if (surPlus(p)) p.bilan = enregistrer(p); // le score est acquis avant la question en plus
+  p.i++; if (surPlus(p)) p.bilan = bilanDe(p); // le score est acquis avant la question en plus
   afficherQuestion();
 }
 function terminer() {
   arreterChrono();
   const p = partie; partie = null;
-  if (p.mode === 'jour') return finJour(p);
-  modaleResultat(Object.assign(p.bilan || enregistrer(p), { plus: p.plus }));
+  const r = Object.assign(p.bilan || bilanDe(p), { plus: p.plus });
+  if (p.mode === 'jour') modaleJour(r); else modaleResultat(r);
 }
+const bilanDe = p => (p.mode === 'jour' ? enregistrerJour(p) : enregistrer(p));
 function enregistrer(p) {
   const N = p.base, reussi = p.vies > 0, etoiles = reussi ? Math.max(1, Math.min(3, p.bonnes - (N - 3))) : 0;
   const etapeJouee = p.mode === 'etape', m = etapeJouee ? monde(etape(p.id).monde) : monde(p.id), defiAvant = defiOuvert(m);
@@ -417,6 +422,7 @@ function enregistrer(p) {
   sauver(); majHUD();
   return { mode: p.mode, id: p.id, reussi, etoiles, bonnes: p.bonnes, repondues: p.res.length, N, record, nouveau, m, defiDebloque: etapeJouee && !defiAvant && defiOuvert(m) };
 }
+const lignePlus = (plus, quand) => (plus === undefined ? '' : `<p class="res-plus"><span class="q-plus">${PLUS}</span> ${fmt(plus ? 'question réussie !' : `à revoir : ce point reviendra ${quand}.`)}</p>`);
 function modaleResultat(r) {
   const u = U(), gl = r.mode === 'etape' ? etape(r.id).glyphe : r.m.glyphe;
   let h;
@@ -428,7 +434,7 @@ function modaleResultat(r) {
     h = `<div class="res res-ok"><div class="res-medaille">${svgGlyphe(gl)}</div><h2 id="modale-titre">${fmt(r.mode === 'defi' ? u.defiTitre : u.succesTitre)}</h2><p>${fmt(msg)}</p>
       <div class="res-etoiles" role="img" aria-label="${r.etoiles} étoile${pl(r.etoiles)} sur 3">${[0, 1, 2].map(i => `<span class="et${i < r.etoiles ? ' pleine' : ''}" style="--d:${380 + i * 200}ms">${ICONE.etoile}</span>`).join('')}</div>
       <p class="res-score">${r.bonnes} bonne${pl(r.bonnes)} réponse${pl(r.bonnes)} sur ${r.N}${r.record ? ' : nouveau record !' : ''}</p>
-      ${r.plus === undefined ? '' : `<p class="res-plus"><span class="q-plus">${PLUS}</span> ${fmt(r.plus ? 'question réussie !' : `à revoir : ce point reviendra dans les ${u.defiJour.toLowerCase()}.`)}</p>`}
+      ${lignePlus(r.plus, `dans les ${u.defiJour.toLowerCase()}`)}
       <div class="actions"><button class="btn primaire" data-act="carte">Retour à la carte</button><button class="btn" data-act="rejouer">Rejouer</button></div></div>`;
   } else {
     h = `<div class="res res-ko"><div class="res-medaille">${svgGlyphe(gl)}</div><h2 id="modale-titre">${fmt(u.echecTitre)}</h2><p>${fmt(u.echec)}</p>
@@ -443,15 +449,19 @@ function modaleResultat(r) {
   }, false);
   if (r.reussi) { if (r.mode === 'defi') Son.relique(); else Son.etape(); setTimeout(() => gerbeSur($('.res-medaille'), { n: r.mode === 'defi' ? 90 : 50, vitesse: 6 }), 260); }
 }
-function finJour(p) {
-  const u = U(), auj = jourISO(), deja = S.jour.date === auj;
-  S.jour = { date: auj, bonnes: Math.max(deja ? S.jour.bonnes : 0, p.bonnes), n: p.qs.length };
+function enregistrerJour(p) {
+  const auj = jourISO(), deja = S.jour.date === auj;
+  S.jour = { date: auj, bonnes: Math.max(deja ? S.jour.bonnes : 0, p.bonnes), n: p.base };
   if (!deja) { S.serie.n = S.serie.dernier === veille() ? S.serie.n + 1 : 1; S.serie.dernier = auj; }
   sauver();
-  const ratees = [...new Set(p.qs.filter((q, i) => !p.res[i]).map(q => nomComp(q.comp)))];
-  const h = `<div class="res res-ok res-jour"><div class="res-medaille">${ICONE.feu}</div><h2 id="modale-titre">${fmt(`${u.defiJour} : ${p.bonnes} sur ${p.qs.length}`)}</h2>
+  return { bonnes: p.bonnes, N: p.base, ratees: [...new Set(p.qs.slice(0, p.base).filter((q, i) => !p.res[i]).map(q => nomComp(q.comp)))] };
+}
+function modaleJour(r) {
+  const u = U();
+  const h = `<div class="res res-ok res-jour"><div class="res-medaille">${ICONE.feu}</div><h2 id="modale-titre">${fmt(`${u.defiJour} : ${r.bonnes} sur ${r.N}`)}</h2>
     <p>${fmt(S.serie.n > 1 ? `Série en cours : ${S.serie.n} jours d'affilée.` : 'Premier jour de ta série. Reviens demain pour la prolonger.')}</p>
-    ${ratees.length ? `<p>${fmt('Ces points reviendront demain :')}</p><ul class="res-liste">${ratees.map(n => `<li>${fmt(n)}</li>`).join('')}</ul>` : `<p>${fmt('Sans faute ! Ces compétences reviendront plus tard, à intervalles de plus en plus longs.')}</p>`}
+    ${r.ratees.length ? `<p>${fmt('Ces points reviendront demain :')}</p><ul class="res-liste">${r.ratees.map(n => `<li>${fmt(n)}</li>`).join('')}</ul>` : `<p>${fmt('Sans faute ! Ces compétences reviendront plus tard, à intervalles de plus en plus longs.')}</p>`}
+    ${lignePlus(r.plus, 'demain')}
     <div class="actions"><button class="btn primaire" data-act="journal">${fmt(u.journal)}</button><button class="btn" data-act="carte">Retour à la carte</button></div></div>`;
   ouvrirModale(h, act => { fermerModale(); if (act === 'journal') afficherJournal(); else afficherCarte(); }, false);
   Son.etape();

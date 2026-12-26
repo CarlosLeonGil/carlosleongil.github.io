@@ -13,9 +13,12 @@
                         forme : 'libre', 'entier', 'decimal', 'irreductible'
      Expression en x  : { type: 'expr', q, rep: 'x^2-9', forme, e }
                         forme : 'libre', 'reduite', 'factorisee'
-     horsPlan: true (facultatif) : question « Pour aller plus loin », jamais
-                        dans un brevet blanc ni dans l'épreuve finale ; une par
-                        partie, à la fin, sans compter dans le score
+     horsPlan: true (facultatif) : question « Pour aller plus loin », plus
+                        exigeante, jamais dans un brevet blanc ni dans l'épreuve
+                        finale ; une par partie, à la fin, sans compter dans le
+                        score. Chaque étape en a au moins deux
+     aide (avec horsPlan) : indice que l'élève ouvre s'il le souhaite ; il
+                        lance la recherche sans donner la méthode entière
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
                         'thales', 'thales-np', 'papillon', ou une figure
                         décrite par ses données, { nom, … } : 'repere',
@@ -60,7 +63,13 @@ const MONDES = [
           { type: 'vf', q: L`Quel que soit le nombre $a$, le nombre $-a$ est négatif.`, rep: false, e: L`Faux : $-a$ est l'opposé de $a$. Pour $a = -3$, on a $-a = 3$, qui est positif.` },
           { type: 'vf', q: 'La somme de deux nombres négatifs est toujours négative.', rep: true, e: L`Vrai : par exemple $-3 + (-5) = -8$. On ajoute les distances à zéro et on garde le signe $-$.` },
           { type: 'vf', q: 'Le produit de cinq nombres négatifs est positif.', rep: false, e: L`Faux : un nombre impair de facteurs négatifs donne un produit négatif. Par exemple $(-1)^5 = -1$.` },
-          { type: 'vf', q: L`$-(-7) = -7$`, rep: false, e: L`Faux : l'opposé de $-7$ est $7$, donc $-(-7) = 7$.` }
+          { type: 'vf', q: L`$-(-7) = -7$`, rep: false, e: L`Faux : l'opposé de $-7$ est $7$, donc $-(-7) = 7$.` },
+          { gen: 'rel.enquete', horsPlan: true, aide: "Écris d'abord toutes les façons d'obtenir le produit avec deux entiers. Cherche ensuite celle qui donne la bonne somme, sans oublier les signes." },
+          { horsPlan: true, aide: 'Que dit le signe du produit ? Et celui de la somme ? Teste avec des nombres de ton choix.',
+            q: L`$a$ et $b$ sont deux nombres relatifs. On sait que $a \times b < 0$ et que $a + b > 0$. Que peut-on affirmer ?`,
+            o: ['Ils sont de signes contraires, et le positif est le plus éloigné de zéro.', 'Ils sont de signes contraires, et le négatif est le plus éloigné de zéro.', 'Ils sont tous les deux positifs.', L`$a$ est positif et $b$ est négatif.`],
+            pieges: ['', L`Leur somme serait alors négative : par exemple, $-5 + 2 = -3$.`, 'Leur produit serait alors positif.', L`C'est possible, mais pas certain : avec $a = -2$ et $b = 5$, le produit est négatif et la somme est positive.`],
+            e: L`Le produit est négatif, donc les deux nombres sont de signes contraires. La somme prend le signe de celui qui est le plus éloigné de zéro : elle est positive, donc c'est le positif. Mais rien ne dit lequel des deux, $a$ ou $b$, est positif.` }
         ]
       },
       {
@@ -74,7 +83,13 @@ const MONDES = [
           { gen: 'frac.quantite' }, { gen: 'frac.priorite' }, { gen: 'frac.decimale' }, { gen: 'frac.ordre' }, { gen: 'frac.ecritures' },
           { type: 'vf', q: L`Il n'existe aucun nombre entre $0{,}3$ et $0{,}4$.`, rep: false, e: L`Faux : il y en a une infinité, par exemple $0{,}35$ ou $\dfrac{1}{3}$.` },
           { type: 'vf', q: L`$\dfrac{2}{3} + \dfrac{1}{4} = \dfrac{3}{7}$`, rep: false, e: L`Faux : on n'additionne ni les numérateurs ni les dénominateurs. $\dfrac{2}{3} + \dfrac{1}{4} = \dfrac{8}{12} + \dfrac{3}{12} = \dfrac{11}{12}$.` },
-          { q: L`Quelle fraction est égale à $0{,}75$ ?`, o: [L`$\dfrac{3}{4}$`, L`$\dfrac{7}{5}$`, L`$\dfrac{75}{10}$`, L`$\dfrac{3}{5}$`], pieges: ['', L`$\dfrac{7}{5}$ est plus grand que $1$, car $7 > 5$. Les chiffres après la virgule ne donnent pas le numérateur et le dénominateur.`, L`$\dfrac{75}{10}$ vaut $7{,}5$. Deux chiffres après la virgule indiquent des centièmes, pas des dixièmes.`, L`$\dfrac{3}{5} = \dfrac{6}{10} = 0{,}6$. Trois quarts, c'est la moitié de la moitié, prise trois fois.`], e: L`$0{,}75 = \dfrac{75}{100} = \dfrac{3}{4}$ (on divise par 25). Attention, $\dfrac{75}{10} = 7{,}5$.` }
+          { q: L`Quelle fraction est égale à $0{,}75$ ?`, o: [L`$\dfrac{3}{4}$`, L`$\dfrac{7}{5}$`, L`$\dfrac{75}{10}$`, L`$\dfrac{3}{5}$`], pieges: ['', L`$\dfrac{7}{5}$ est plus grand que $1$, car $7 > 5$. Les chiffres après la virgule ne donnent pas le numérateur et le dénominateur.`, L`$\dfrac{75}{10}$ vaut $7{,}5$. Deux chiffres après la virgule indiquent des centièmes, pas des dixièmes.`, L`$\dfrac{3}{5} = \dfrac{6}{10} = 0{,}6$. Trois quarts, c'est la moitié de la moitié, prise trois fois.`], e: L`$0{,}75 = \dfrac{75}{100} = \dfrac{3}{4}$ (on divise par 25). Attention, $\dfrac{75}{10} = 7{,}5$.` },
+          { gen: 'frac.reste', horsPlan: true, aide: 'La seconde fraction porte sur ce qui reste, pas sur le livre entier. Quelle fraction du livre reste-t-il samedi soir, puis dimanche soir ? Un dessin en barre aide beaucoup.' },
+          { horsPlan: true, aide: L`Combien manque-t-il à chacune de ces fractions pour faire $1$ ?`,
+            q: L`Laquelle de ces deux fractions est la plus grande : $\dfrac{2026}{2027}$ ou $\dfrac{2027}{2028}$ ?`,
+            o: [L`$\dfrac{2027}{2028}$, car il lui manque moins pour faire $1$`, L`$\dfrac{2026}{2027}$, car ses parts sont plus grandes`, 'Elles sont égales, car il manque une part à chacune', 'On ne peut pas savoir sans poser les divisions'],
+            pieges: ['', L`Ses parts sont bien plus grandes, mais il y en a une de moins. Compare plutôt ce qui manque à chaque fraction pour faire $1$.`, L`Il manque bien une part à chacune, mais ces parts n'ont pas la même taille : $\dfrac{1}{2027}$ pour l'une et $\dfrac{1}{2028}$ pour l'autre.`, L`Un raisonnement suffit : chaque fraction est très proche de $1$. Laquelle en est la plus proche ?`],
+            e: L`Il manque $\dfrac{1}{2027}$ à la première pour faire $1$, et $\dfrac{1}{2028}$ à la seconde. Or $\dfrac{1}{2028} < \dfrac{1}{2027}$, car plus on partage, plus les parts sont petites. La seconde fraction est donc plus proche de $1$ : c'est la plus grande.` }
         ]
       },
       {
@@ -135,7 +150,13 @@ const MONDES = [
                 { q: L`On pose 1 grain de riz sur la 1re case d'un échiquier, 2 sur la 2e, 4 sur la 3e, et l'on double à chaque case. Combien de grains sur la 10e case ?`,
                   o: [L`$2^9 = 512$`, L`$2^{10} = 1\,024$`, L`$2 \times 10 = 20$`, L`$10^2 = 100$`],
                   pieges: ['', L`C'est le nombre de grains de la 11e case : la première case porte 1 grain, donc on ne double que 9 fois.`, L`On ajouterait 2 grains à chaque case. Ici, on double : on multiplie par 2.`, L`La base et l'exposant sont échangés : on multiplie par 2 à chaque case, pas par 10.`], 
-                  e: L`Sur la case 1, il y a $2^0$ grain ; sur la case 2, $2^1$ ; sur la case 3, $2^2$… et sur la case $n$, $2^{n-1}$. Sur la 10e case : $2^9 = 512$. Sur la 64e : $2^{63}$, soit environ $9{,}2 \times 10^{18}$ grains !` }
+                  e: L`Sur la case 1, il y a $2^0$ grain ; sur la case 2, $2^1$ ; sur la case 3, $2^2$… et sur la case $n$, $2^{n-1}$. Sur la 10e case : $2^9 = 512$. Sur la 64e : $2^{63}$, soit environ $9{,}2 \times 10^{18}$ grains !` },
+          { gen: 'pui.chiffres', horsPlan: true, aide: L`$2 \times 5 = 10$. Combien de fois peux-tu former ce produit avec les facteurs dont tu disposes ? Que reste-t-il ?` },
+          { horsPlan: true, aide: L`$30 = 3 \times 10$ et $20 = 2 \times 10$. Regroupe les facteurs de chaque nombre en dix paquets égaux.`,
+            q: L`On compare $2^{30}$ et $3^{20}$. Quelle réponse est juste et bien justifiée ?`,
+            o: [L`$3^{20}$ est le plus grand, car $9^{10} > 8^{10}$.`, L`$3^{20}$ est le plus grand, car $3 > 2$.`, L`$2^{30}$ est le plus grand, car $30 > 20$.`, L`Ils sont égaux, car $2 \times 30 = 3 \times 20$.`],
+            pieges: ['', L`C'est bien le plus grand, mais cette raison ne suffit pas : $3 > 2$ aussi dans $3^2$ et $2^5$, et pourtant $9 < 32$.`, L`Un exposant plus grand ne suffit pas : par exemple, $2^3 = 8$ est plus petit que $3^2 = 9$.`, L`$2^{30}$ est un produit de trente facteurs égaux à $2$, et non $2 \times 30$.`],
+            e: L`On écrit les deux nombres avec le même exposant : $2^{30} = (2^3)^{10} = 8^{10}$ et $3^{20} = (3^2)^{10} = 9^{10}$. Un produit de dix facteurs égaux à $9$ est plus grand qu'un produit de dix facteurs égaux à $8$.` }
         ]
       },
       {
@@ -149,7 +170,13 @@ const MONDES = [
           { type: 'vf', q: 'Un nombre entier divisible par 2 et par 4 est toujours divisible par 8.', rep: false, e: 'Faux : 12 est divisible par 2 et par 4, mais pas par 8. Un seul contre-exemple suffit.' },
           { type: 'vf', q: '1 est un nombre premier.', rep: false, e: "Faux : un nombre premier a exactement deux diviseurs, 1 et lui-même. Or 1 n'en a qu'un." },
           { type: 'vf', q: 'La somme de deux nombres impairs est toujours paire.', rep: true, e: L`Vrai : $(2a + 1) + (2b + 1) = 2(a + b + 1)$, qui est un multiple de 2.` },
-          { type: 'vf', q: L`$\sqrt{9 + 16} = \sqrt{9} + \sqrt{16}$`, rep: false, e: L`Faux : $\sqrt{9 + 16} = \sqrt{25} = 5$, alors que $\sqrt{9} + \sqrt{16} = 3 + 4 = 7$.` }
+          { type: 'vf', q: L`$\sqrt{9 + 16} = \sqrt{9} + \sqrt{16}$`, rep: false, e: L`Faux : $\sqrt{9 + 16} = \sqrt{25} = 5$, alors que $\sqrt{9} + \sqrt{16} = 3 + 4 = 7$.` },
+          { gen: 'ari.partage', horsPlan: true, aide: "Le nombre cherché doit-il diviser les deux nombres de l'énoncé, ou être un multiple des deux ?" },
+          { horsPlan: true, aide: "Des exemples ne suffisent pas pour prouver « toujours ». Comment écrire trois nombres entiers qui se suivent quand on ne connaît pas le premier ?",
+            q: '« La somme de trois nombres entiers qui se suivent est toujours un multiple de 3. » Quel argument le prouve ?',
+            o: [L`$n + (n + 1) + (n + 2) = 3n + 3 = 3(n + 1)$`, L`$1 + 2 + 3 = 6$, $4 + 5 + 6 = 15$ et $7 + 8 + 9 = 24$`, 'Parmi trois nombres entiers qui se suivent, il y a toujours un multiple de 3.', 'On ajoute trois nombres, donc la somme est un multiple de 3.'],
+            pieges: ['', "Ces trois exemples sont justes, mais ils ne disent rien des autres cas. On en aurait une infinité à vérifier.", "C'est vrai, mais cela prouve que leur produit est un multiple de 3. Pour la somme, il faut un autre argument.", L`Avec cet argument, $1 + 2 + 4 = 7$ serait aussi un multiple de $3$.`],
+            e: L`Si $n$ est le premier, les deux suivants sont $n + 1$ et $n + 2$. Leur somme est $3(n + 1)$ : c'est $3$ fois un nombre entier. La lettre $n$ représente n'importe quel entier : tous les cas sont traités d'un seul coup.` }
         ]
       }
     ]
@@ -178,7 +205,13 @@ const MONDES = [
           { gen: 'lit.valeur' }, { gen: 'eq.lineaire', poids: 2 }, { gen: 'eq.produit' }, { gen: 'eq.probleme' }, { gen: 'lit.traduire' },
           { type: 'vf', q: L`L'équation $x^2 = 49$ a pour seule solution $7$.`, rep: false, e: L`Faux : $(-7)^2 = 49$ aussi. Cette équation a deux solutions, $7$ et $-7$.` },
           { type: 'vf', q: L`Pour tout nombre $x$, $(x + 3)^2 = x^2 + 9$.`, rep: false, e: L`Faux : $(x + 3)^2 = x^2 + 6x + 9$. Contre-exemple : pour $x = 1$, $(1 + 3)^2 = 16$ mais $1^2 + 9 = 10$.` },
-          { type: 'vf', q: L`$2x \times 3x = 6x$`, rep: false, e: L`Faux : $2x \times 3x = 2 \times 3 \times x \times x = 6x^2$.` }
+          { type: 'vf', q: L`$2x \times 3x = 6x$`, rep: false, e: L`Faux : $2x \times 3x = 2 \times 3 \times x \times x = 6x^2$.` },
+          { gen: 'eq.carre', horsPlan: true, aide: "Dessine le carré de départ dans le carré agrandi. Note $x$ le côté de départ : comment s'écrivent les deux aires ?" },
+          { horsPlan: true, aide: L`Développe $3(x + 2)$, puis compare les deux membres de chaque équation.`,
+            q: "Laquelle de ces équations n'a aucune solution ?",
+            o: [L`$3(x + 2) = 3x + 5$`, L`$3(x + 2) = 3x + 6$`, L`$3(x + 2) = 2x + 6$`, L`$3(x + 2) = 0$`],
+            pieges: ['', 'En développant, on trouve la même expression des deux côtés : tous les nombres sont solutions.', L`Elle a une solution : $0$. Avoir $0$ pour solution, ce n'est pas la même chose que n'avoir aucune solution.`, L`Elle a une solution : $-2$, car $-2 + 2 = 0$.`],
+            e: L`On développe : $3(x + 2) = 3x + 6$. L'équation $3x + 6 = 3x + 5$ demanderait que $6 = 5$ : c'est faux, quel que soit $x$. Elle n'a donc aucune solution.` }
         ]
       },
       {
@@ -187,7 +220,15 @@ const MONDES = [
           archipel: { nom: 'Île des Recettes', recit: "Les cuisiniers de l'île suivent des recettes de nombres : choisis un nombre, multiplie, ajoute… Et si tu écrivais la recette avec une lettre ?" },
           galaxie: { nom: 'Algora', planete: 'anneaux', recit: "Les robots d'Algora exécutent des programmes de calcul. Prévois leur résultat, puis écris leur formule." }
         },
-        items: [{ gen: 'pc.valeur', poids: 2 }, { gen: 'pc.expression', poids: 2 }, { gen: 'lit.valeur' }]
+        items: [
+          { gen: 'pc.valeur', poids: 2 }, { gen: 'pc.expression', poids: 2 }, { gen: 'lit.valeur' },
+          { gen: 'pc.egalite', horsPlan: true, aide: 'Appelle $x$ le nombre de départ. Qu’obtient-on avec chaque programme ?' },
+          { horsPlan: true, aide: 'Appelle $x$ le nombre de départ et écris ce que l’on obtient après les trois premières étapes.',
+            q: 'On veut qu’un programme de calcul donne toujours le triple du nombre de départ. Il commence ainsi :<ol class="programme"><li>Choisir un nombre.</li><li>Lui ajouter 4.</li><li>Multiplier le résultat par 3.</li></ol>Quelle étape faut-il ajouter à la fin ?',
+            o: ['Soustraire 12.', 'Soustraire 4.', 'Soustraire 3.', 'Soustraire le nombre choisi au départ.'],
+            pieges: ['', L`Le $4$ ajouté au début a ensuite été multiplié par $3$. Avec $1$, on obtiendrait $(1 + 4) \times 3 - 4 = 11$, et non $3$.`, L`Soustraire $3$ n'annule pas une multiplication par $3$. Avec $1$, on obtiendrait $(1 + 4) \times 3 - 3 = 12$, et non $3$.`, L`On obtiendrait $3(x + 4) - x = 2x + 12$ : ce n'est pas le triple de $x$.`],
+            e: L`Après les trois premières étapes, on a $3(x + 4) = 3x + 12$. Pour obtenir $3x$, quel que soit $x$, il faut soustraire $12$.` }
+        ]
       },
       {
         id: 'scratch', titre: 'Algorithmique et Scratch', niveau: '3e', glyphe: 'scratch',
@@ -198,7 +239,8 @@ const MONDES = [
         items: [
           { gen: 'scr.polygone', poids: 3 }, { gen: 'scr.figure', poids: 3 }, { gen: 'scr.deplacement', poids: 2 }, { gen: 'scr.affectation', poids: 2 }, { gen: 'scr.boucle', poids: 2 }, { gen: 'scr.jusqua', poids: 2 },
           { gen: 'scr.si', poids: 2 }, { gen: 'scr.calcul', poids: 3 }, { gen: 'scr.hasard' }, { gen: 'scr.motif', poids: 2 },
-          { gen: 'scr.compteur', horsPlan: true }, { gen: 'scr.echange', horsPlan: true },
+          { gen: 'scr.compteur', horsPlan: true, aide: 'Fais un tableau : une ligne par passage dans la boucle, une colonne pour « i » et une pour « total ».' },
+          { gen: 'scr.echange', horsPlan: true, aide: 'Exécute les instructions une par une et note, après chacune, la valeur de toutes les variables.' },
           { type: 'vf', q: "Les instructions « mettre score à 5 » et « ajouter 5 à score » ont toujours le même effet.", rep: false, e: L`Faux : « mettre » efface l'ancienne valeur, « ajouter » s'en sert. Si « score » vaut $10$, la première donne $5$ et la seconde $15$.` },
           { type: 'vf', q: 'Ce script trace un triangle équilatéral.', fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', 3, [['avancer', 50], ['droite', 60]]]] }, rep: false, e: L`Faux : $60$° est bien l'angle entre deux côtés du triangle, mais le lutin doit tourner de $180 - 60 = 120$ degrés après chaque côté. On le vérifie avec le tour complet : $3 \times 120 = 360$.` },
           { type: 'vf', q: 'À la fin de ce script, le lutin a retrouvé sa position et sa direction de départ.', fig: { nom: 'script', s: [['drapeau'], ['repeter', 4, [['avancer', 50], ['droite', 90]]]] }, rep: true, e: L`Vrai : il a fait le tour d'un carré et tourné de $4 \times 90 = 360$ degrés. C'est ce qui permet de répéter ce motif pour tracer une rosace.` },
@@ -256,7 +298,13 @@ const MONDES = [
           { gen: 'prop.quatrieme' }, { gen: 'prop.evolution', poids: 2 }, { gen: 'prop.coef' }, { gen: 'prop.pourcentage' }, { gen: 'prop.vitesse' }, { gen: 'prop.echelle' },
           { gen: 'prop.part', poids: 2 }, { gen: 'prop.reconnaitre' }, { gen: 'prop.initial' }, { gen: 'prop.successives' },
           { type: 'vf', q: L`$18\,\%$ de $50$ et $50\,\%$ de $18$, c'est le même nombre.`, rep: true, e: L`Vrai : $\dfrac{18}{100} \times 50 = \dfrac{50}{100} \times 18 = 9$. Prendre la moitié de $18$ est plus rapide.` },
-          { type: 'vf', q: 'Une hausse de 10 % suivie d’une baisse de 10 % ramène au prix de départ.', rep: false, e: L`Faux : on multiplie par $1{,}1$ puis par $0{,}9$, soit par $0{,}99$. On perd $1\,\%$ du prix de départ.` }
+          { type: 'vf', q: 'Une hausse de 10 % suivie d’une baisse de 10 % ramène au prix de départ.', rep: false, e: L`Faux : on multiplie par $1{,}1$ puis par $0{,}9$, soit par $0{,}99$. On perd $1\,\%$ du prix de départ.` },
+          { gen: 'prop.retour', horsPlan: true, aide: 'Choisis un prix simple, par exemple 100 €, et suis-le étape par étape.' },
+          { horsPlan: true, aide: "Choisis une longueur de montée commode, par exemple 30 km, puis calcule la durée de chaque trajet.",
+            q: 'Un cycliste monte un col à 10 km/h, puis redescend par la même route à 30 km/h. Quelle est sa vitesse moyenne sur tout le trajet ?',
+            o: ['15 km/h', '20 km/h', '40 km/h', 'On ne peut pas le savoir sans la longueur de la montée.'],
+            pieges: ['', "C'est la moyenne des deux vitesses. Or le cycliste passe trois fois plus de temps à monter qu'à descendre.", 'Les deux vitesses ont été ajoutées. Il ne roule jamais à plus de 30 km/h.', 'Essaie avec deux longueurs différentes : le résultat est le même.'],
+            e: L`Avec une montée de $30$ km, il met $3$ h pour monter et $1$ h pour descendre : $60$ km en $4$ h, soit $60 \div 4 = 15$ km/h. Si la montée est deux fois plus longue, la distance et la durée doublent toutes les deux : la vitesse moyenne ne change pas.` }
         ]
       },
       {
@@ -273,7 +321,13 @@ const MONDES = [
           { type: 'num', q: L`La fonction $f$ est définie par $f(x) = x^2 - 1$. Calcule $f(-3)$.`, rep: '8', forme: 'entier', pieges: [[-10, L`C'est $-3^2 - 1$. Quand on remplace $x$ par $-3$, on garde des parenthèses : $(-3)^2$ est positif.`], [-7, L`$(-3)^2$ a été remplacé par le double de $-3$. Un carré, c'est un nombre multiplié par lui-même.`], [16, L`C'est $(-3 - 1)^2$. L'exposant ne porte que sur $x$ : on calcule le carré avant de soustraire $1$.`], [9, 'C’est le carré seul. Il reste à soustraire 1.'], [5, L`Le carré a été compté comme un double, sans le signe : $(-3)^2 = (-3) \times (-3)$.`]], e: L`$f(-3) = (-3)^2 - 1 = 9 - 1 = 8$. Attention : $(-3)^2 = 9$, alors que $-3^2 = -9$.` },
           { q: L`L'écriture $f(3) = 7$ signifie :`, o: [L`$7$ est l'image de $3$ par $f$`, L`$3$ est l'image de $7$ par $f$`, L`$7$ a pour antécédent $f$`, L`$f$ vaut $\dfrac{7}{3}$`], pieges: ['', L`Les rôles sont échangés : le nombre de départ est entre les parenthèses, l'image est après le signe égal.`, L`$f$ est le nom de la fonction, pas un nombre. L'antécédent de $7$ est ici $3$.`, L`$f(3)$ n'est pas un produit : les parenthèses signifient « image de $3$ par $f$ ».`], e: L`On lit « $f$ de $3$ égale $7$ » : la fonction transforme $3$ en $7$. $7$ est l'image de $3$, et $3$ est un antécédent de $7$.` },
           { type: 'vf', q: 'Une fonction affine est toujours linéaire.', rep: false, e: L`Faux : c'est l'inverse. Une fonction linéaire $x \mapsto ax$ est affine (avec $b = 0$), mais $x \mapsto 2x + 1$ est affine sans être linéaire.` },
-          { type: 'vf', q: "La représentation graphique d'une fonction linéaire passe par l'origine du repère.", rep: true, e: L`Vrai : $f(0) = a \times 0 = 0$, donc le point $(0\,;\,0)$ est sur la droite.` }
+          { type: 'vf', q: "La représentation graphique d'une fonction linéaire passe par l'origine du repère.", rep: true, e: L`Vrai : $f(0) = a \times 0 = 0$, donc le point $(0\,;\,0)$ est sur la droite.` },
+          { gen: 'fon.points', horsPlan: true, aide: L`De combien $x$ augmente-t-il entre les deux nombres donnés ? Et de combien varie $f(x)$ ?` },
+          { horsPlan: true, aide: L`Calcule les images de $1$ et de $2$ par chacune des fonctions.`,
+            q: "Quand on double un nombre, son image double toujours. Pour laquelle de ces fonctions est-ce vrai ?",
+            o: [L`$f(x) = -3x$`, L`$f(x) = 2x + 1$`, L`$f(x) = x^2$`, L`$f(x) = x + 2$`],
+            pieges: ['', L`$f(1) = 3$ et $f(2) = 5$ : l'image n'a pas doublé. Le terme $+ 1$, lui, ne double pas.`, L`$f(1) = 1$ et $f(2) = 4$ : l'image est multipliée par $4$, et non par $2$.`, L`$f(1) = 3$ et $f(2) = 4$ : l'image n'a pas doublé. Ajouter $2$, ce n'est pas doubler.`],
+            e: L`Pour tout nombre $x$, l'image de $2x$ est $-3 \times 2x = 2 \times (-3x)$ : c'est le double de l'image de $x$. Toutes les fonctions linéaires ont cette propriété, car elles traduisent une situation de proportionnalité.` }
         ]
       },
       {
@@ -285,7 +339,8 @@ const MONDES = [
         items: [
           { gen: 'lec.coordonnees' }, { gen: 'lec.placer' }, { gen: 'lec.image', poids: 2 }, { gen: 'lec.antecedent', poids: 2 }, { gen: 'lec.traduire' }, { gen: 'lec.appartenir' },
           { gen: 'lec.trajet', poids: 2 }, { gen: 'lec.grandeur', poids: 2 }, { gen: 'lec.recit', poids: 2 }, { gen: 'lec.tarifs' }, { gen: 'lec.barres' }, { gen: 'lec.secteurs' },
-          { gen: 'lec.droite', horsPlan: true }, { gen: 'lec.croisement', horsPlan: true },
+          { gen: 'lec.droite', horsPlan: true, aide: L`Où la droite coupe-t-elle l'axe vertical ? Et de combien $f(x)$ varie-t-il quand $x$ augmente de $1$ ou de $2$ ?` },
+          { gen: 'lec.croisement', horsPlan: true, aide: L`Aux points communs des deux courbes, les images $f(x)$ et $g(x)$ sont égales. Où lit-on $x$ ?` },
           { trier: true, fig: { nom: 'vignettes', x: 'x', y: 'y', v: ['cercle', 'verticale', 'vagues', 'couchee'] }, q: 'Lequel de ces tracés peut être la courbe d’une fonction ?',
             o: ['Graphique 3', 'Graphique 1', 'Graphique 2', 'Graphique 4'],
             pieges: ['', 'Une droite verticale coupe ce cercle en deux points : un même nombre aurait deux images.', 'Tous les points de ce trait ont la même abscisse : un seul nombre aurait une infinité d’images.', 'Une droite verticale peut couper ce tracé en deux points : un même nombre aurait deux images.'],
@@ -339,7 +394,12 @@ const MONDES = [
           { gen: 'sta.moyenne', poids: 2 }, { gen: 'sta.mediane', poids: 2 }, { gen: 'sta.etendue' }, { gen: 'sta.effectifs', poids: 2 },
           { type: 'vf', q: L`Dans la série $2$ ; $5$ ; $8$ ; $9$ ; $11$, on remplace $11$ par $100$. La médiane change.`, rep: false, e: L`Faux : la valeur du milieu reste $8$. La moyenne, elle, augmente beaucoup : la médiane est moins sensible aux valeurs extrêmes.` },
           { type: 'num', q: L`Un élève a obtenu $12$ et $15$ à deux contrôles de même coefficient. Quelle note doit-il avoir au troisième pour obtenir une moyenne de $14$ ?`, rep: '15', forme: 'libre', pieges: [['14.5', L`C'est la note qui donnerait une moyenne de $14$ avec la seule moyenne des deux premières, $13{,}5$. Or cette moyenne compte pour deux notes.`], [14, L`Avec $14$, la moyenne reste au-dessous de $14$, car les deux premières notes ont une moyenne de $13{,}5$. Il faut compenser.`], [42, 'C’est la somme des trois notes. Il reste à enlever les deux premières.'], ['13.5', 'C’est la moyenne des deux premières notes. On cherche la troisième.'], [16, 'La moyenne serait alors un peu supérieure à 14. Cherche la somme que doivent faire les trois notes.']], e: L`Pour une moyenne de $14$ sur trois notes, la somme doit valoir $3 \times 14 = 42$. Il manque $42 - 12 - 15 = 15$.` },
-          { type: 'vf', q: "La médiane d'une série est toujours égale à sa moyenne.", rep: false, e: L`Faux : pour la série $1$ ; $2$ ; $9$, la médiane vaut $2$ et la moyenne $4$.` }
+          { type: 'vf', q: "La médiane d'une série est toujours égale à sa moyenne.", rep: false, e: L`Faux : pour la série $1$ ; $2$ ; $9$, la médiane vaut $2$ et la moyenne $4$.` },
+          { gen: 'sta.groupes', horsPlan: true, aide: "Une moyenne, c'est un total partagé en parts égales. Reviens aux totaux de points : effectif × moyenne." },
+          { type: 'num', horsPlan: true, aide: 'Calcule la somme des cinq nombres, puis range-les dans l’ordre croissant. Que sais-tu du troisième ? Et du quatrième ?',
+            q: L`Cinq nombres entiers, tous supérieurs ou égaux à $1$, ont pour moyenne $6$ et pour médiane $8$. Quelle est la plus grande valeur que puisse prendre le plus grand d'entre eux ?`, rep: '12', forme: 'entier',
+            pieges: [[26, L`C'est ce que l'on trouve avec quatre nombres égaux à $1$. Mais la médiane serait alors $1$, et non $8$.`], [20, L`Un nombre a été oublié : le quatrième. Il vient après la médiane, donc il est au moins égal à $8$.`], [19, L`Avec $1$ ; $1$ ; $1$ ; $8$ ; $19$, la somme est juste, mais la médiane est $1$.`], [11, L`Avec $1$ ; $1$ ; $8$ ; $9$ ; $11$, tout est juste, mais on peut faire mieux : deux nombres peuvent être égaux.`], [10, L`Avec $1$ ; $2$ ; $8$ ; $9$ ; $10$, tout est juste, mais on peut faire mieux : deux nombres peuvent être égaux.`], [30, "C'est la somme des cinq nombres. Il faut en retirer les quatre autres."]],
+            e: L`La somme des cinq nombres est $5 \times 6 = 30$. Rangés dans l'ordre, le troisième est $8$, donc le quatrième vaut au moins $8$ et les deux premiers au moins $1$. Pour que le dernier soit le plus grand possible, on prend les plus petites valeurs permises, $1\,;\,1\,;\,8\,;\,8$. Il reste $30 - 18 = 12$.` }
         ]
       },
       {
@@ -352,7 +412,13 @@ const MONDES = [
           { gen: 'pro.urne', poids: 2 }, { gen: 'pro.de', poids: 2 }, { gen: 'pro.contraire' }, { gen: 'pro.contenu' }, { gen: 'pro.deux' },
           { type: 'vf', q: L`La probabilité d'un évènement peut être égale à $1{,}2$.`, rep: false, e: L`Faux : une probabilité est toujours comprise entre $0$ (évènement impossible) et $1$ (évènement certain).` },
           { type: 'vf', q: 'Une pièce équilibrée est tombée cinq fois de suite sur pile. Au lancer suivant, elle a plus de chances de tomber sur face.', rep: false, e: L`Faux : la pièce n'a pas de mémoire. Chaque lancer est indépendant des précédents, et la probabilité de face reste $\dfrac{1}{2}$.` },
-          { q: 'On lance deux pièces équilibrées. Quelle est la probabilité d’obtenir deux fois face ?', o: [L`$\dfrac{1}{4}$`, L`$\dfrac{1}{2}$`, L`$\dfrac{1}{3}$`, L`$\dfrac{3}{4}$`], pieges: ['', L`C'est la probabilité d'obtenir face avec une seule pièce.`, L`Il y a trois résultats (deux faces, deux piles, une de chaque), mais ils n'ont pas les mêmes chances : « une de chaque » arrive de deux façons.`, L`C'est la probabilité d'obtenir au moins une fois pile, l'évènement contraire.`], e: L`Les quatre issues PP, PF, FP et FF sont équiprobables. Une seule est favorable : $\dfrac{1}{4}$.` }
+          { q: 'On lance deux pièces équilibrées. Quelle est la probabilité d’obtenir deux fois face ?', o: [L`$\dfrac{1}{4}$`, L`$\dfrac{1}{2}$`, L`$\dfrac{1}{3}$`, L`$\dfrac{3}{4}$`], pieges: ['', L`C'est la probabilité d'obtenir face avec une seule pièce.`, L`Il y a trois résultats (deux faces, deux piles, une de chaque), mais ils n'ont pas les mêmes chances : « une de chaque » arrive de deux façons.`, L`C'est la probabilité d'obtenir au moins une fois pile, l'évènement contraire.`], e: L`Les quatre issues PP, PF, FP et FF sont équiprobables. Une seule est favorable : $\dfrac{1}{4}$.` },
+          { gen: 'pro.aumoins', horsPlan: true, aide: "Décris avec des mots l'évènement contraire de « obtenir au moins une boule rouge »." },
+          { horsPlan: true, aide: 'Imagine un dé bleu et un dé vert. Pour chaque somme, compte les couples (dé bleu ; dé vert) qui la donnent.',
+            q: 'On lance deux dés équilibrés à six faces et on ajoute les deux nombres obtenus. Quelle somme a le plus de chances de sortir ?',
+            o: ['7', '6', '12', 'Toutes les sommes ont la même probabilité.'],
+            pieges: ['', L`Cinq couples donnent $6$, de $(1\,;\,5)$ à $(5\,;\,1)$. Une autre somme en a davantage.`, L`Un seul couple donne $12$, c'est $(6\,;\,6)$. La plus grande somme est aussi l'une des plus rares.`, 'Un seul couple donne 2, alors que cinq couples donnent 6. Les sommes ne sont donc pas équiprobables.'],
+            e: L`Il y a $6 \times 6 = 36$ couples équiprobables. Six d'entre eux donnent $7$, car à chaque nombre du premier dé correspond un seul nombre du second, de $(1\,;\,6)$ à $(6\,;\,1)$. Aucune autre somme n'en a autant. La probabilité d'obtenir $7$ est $\dfrac{6}{36} = \dfrac{1}{6}$.` }
         ]
       }
     ]
@@ -428,7 +494,13 @@ const MONDES = [
                 { q: L`Dans un triangle équilatéral $ABC$, la hauteur issue de $A$ est aussi :`,
                   o: [L`la médiane issue de $A$, la médiatrice de $[BC]$ et la bissectrice de $\widehat{BAC}$`, L`seulement la médiane issue de $A$`, L`seulement la médiatrice de $[BC]$`, L`aucune autre droite remarquable`],
                   pieges: ['', L`C'est bien la médiane, mais pas seulement : elle est perpendiculaire à $[BC]$ en son milieu.`, L`C'est bien la médiatrice, mais pas seulement : elle passe aussi par le sommet $A$.`, L`Les trois côtés sont égaux : plie le triangle le long de cette hauteur, les deux moitiés se superposent.`], 
-                  e: L`Le triangle équilatéral est symétrique par rapport à cette droite : elle passe par $A$, coupe $[BC]$ en son milieu à angle droit et partage l'angle $\widehat{BAC}$ en deux. Les quatre droites sont confondues.` }
+                  e: L`Le triangle équilatéral est symétrique par rapport à cette droite : elle passe par $A$, coupe $[BC]$ en son milieu à angle droit et partage l'angle $\widehat{BAC}$ en deux. Les quatre droites sont confondues.` },
+          { gen: 'dro.aires', horsPlan: true, aide: L`Compare d'abord les aires des triangles $ABM$ et $ACM$ : ils ont des bases de même longueur. Et leurs hauteurs ?` },
+          { horsPlan: true, aide: "Que sait-on des distances entre un point de la médiatrice d'un segment et les extrémités de ce segment ?",
+            q: L`Dans un triangle $ABC$, les médiatrices de $[AB]$ et de $[BC]$ se coupent en $O$. Quel argument prouve que $O$ est aussi sur la médiatrice de $[AC]$ ?`,
+            o: [L`$OA = OB$ et $OB = OC$, donc $OA = OC$.`, L`$O$ est à la même distance des trois côtés.`, 'On le voit sur une figure bien faite.', 'Chaque médiatrice passe par le milieu d’un côté.'],
+            pieges: ['', "C'est la propriété du point d'intersection des bissectrices. Une médiatrice donne des distances égales aux sommets, pas aux côtés.", "Une figure aide à deviner la propriété. Elle ne montre qu'un seul triangle, et à l'épaisseur du trait près.", "C'est vrai, mais cela ne suffit pas : trois droites qui passent par les milieux des côtés ne se coupent pas toujours en un même point."],
+            e: L`Un point de la médiatrice de $[AB]$ est à la même distance de $A$ et de $B$, donc $OA = OB$. De même, $OB = OC$. Donc $OA = OC$. Le point $O$ est à la même distance de $A$ et de $C$ : il est sur la médiatrice de $[AC]$. C'est ainsi que l'on prouve que les trois médiatrices se coupent en un même point.` }
         ]
       },
       {
@@ -477,7 +549,13 @@ const MONDES = [
                 { q: L`Parmi ces triangles, lequel est rectangle ? (longueurs des côtés en cm)`,
                   o: [L`9 ; 12 ; 15`, L`2 ; 3 ; 4`, L`5 ; 6 ; 7`, L`1 ; 2 ; 3`],
                   pieges: ['', L`Compare $4^2 = 16$ à $2^2 + 3^2 = 13$. Des nombres qui se suivent ne suffisent pas.`, L`Compare $7^2 = 49$ à $5^2 + 6^2 = 61$. Des nombres qui se suivent ne suffisent pas.`, L`L'égalité $1 + 2 = 3$ porte sur les longueurs, pas sur leurs carrés : les trois points sont alignés.`], 
-                  e: L`$15^2 = 225$ et $9^2 + 12^2 = 81 + 144 = 225$ : égalité, il est donc rectangle. Pour les autres, $16 \neq 13$ et $49 \neq 61$ ; quant à 1 ; 2 ; 3, ce n'est même pas un vrai triangle, car $1 + 2 = 3$ : il est aplati.` }
+                  e: L`$15^2 = 225$ et $9^2 + 12^2 = 81 + 144 = 225$ : égalité, il est donc rectangle. Pour les autres, $16 \neq 13$ et $49 \neq 61$ ; quant à 1 ; 2 ; 3, ce n'est même pas un vrai triangle, car $1 + 2 = 3$ : il est aplati.` },
+          { gen: 'pyth.espace', horsPlan: true, aide: 'Commence par la diagonale du fond de la boîte. Son carré suffit : inutile de chercher sa valeur exacte.' },
+          { horsPlan: true, aide: "Imagine que l'angle entre les côtés de 5 cm et de 6 cm soit droit. Quel serait le carré du troisième côté ?",
+            q: 'Un triangle a des côtés de 5 cm, 6 cm et 9 cm. Que peut-on dire de l’angle formé par les côtés de 5 cm et de 6 cm ?',
+            o: ['Il est obtus.', 'Il est aigu.', 'Il est droit.', 'On ne peut rien dire sans le mesurer.'],
+            pieges: ['', L`Si l'angle était aigu, le troisième côté serait plus court qu'avec un angle droit : son carré serait plus petit que $5^2 + 6^2 = 61$. Or $9^2 = 81$.`, L`Avec un angle droit, le carré du troisième côté serait $5^2 + 6^2 = 61$. Or $9^2 = 81$.`, L`Les trois longueurs fixent la forme du triangle, donc ses angles. Compare $9^2$ à $5^2 + 6^2$.`],
+            e: L`Avec un angle droit, le carré du troisième côté serait $5^2 + 6^2 = 61$. Ici, ce carré est $9^2 = 81$ : le troisième côté est plus long. Pour éloigner les extrémités des côtés de $5$ cm et de $6$ cm, il a fallu ouvrir l'angle : il est obtus.` }
         ]
       },
       {
@@ -537,7 +615,13 @@ const MONDES = [
                 { q: L`Au même instant, un bâton vertical de 1 m projette une ombre de 2 m, et un arbre une ombre de 12 m. Quelle est la hauteur de l'arbre ?`,
                   o: [L`6 m`, L`24 m`, L`11 m`, L`13 m`],
                   pieges: ['', L`L'ombre a été multipliée par 2. Regarde le bâton : l'objet est plus petit que son ombre.`, L`On a enlevé 1 m, l'écart entre le bâton et son ombre. C'est le rapport qui est le même, pas l'écart.`, L`On a ajouté 1 m, l'écart entre le bâton et son ombre. C'est le rapport qui est le même, pas l'écart.`], 
-                  e: L`Les rayons du soleil sont parallèles : les deux triangles « objet et ombre » sont proportionnels. Ici, la hauteur vaut la moitié de l'ombre, donc l'arbre mesure $\dfrac{12}{2} = 6$ m. C'est la méthode que la légende prête à Thalès pour mesurer une pyramide.` }
+                  e: L`Les rayons du soleil sont parallèles : les deux triangles « objet et ombre » sont proportionnels. Ici, la hauteur vaut la moitié de l'ombre, donc l'arbre mesure $\dfrac{12}{2} = 6$ m. C'est la méthode que la légende prête à Thalès pour mesurer une pyramide.` },
+          { gen: 'thales.equation', horsPlan: true, aide: L`Note $x$ la longueur $AM$. Comment s'écrit alors la longueur $AB$ ?` },
+          { horsPlan: true, aide: "Trace une diagonale du quadrilatère : elle le partage en deux triangles. Que dit Thalès de la droite qui joint les milieux de deux côtés d'un triangle ?",
+            q: 'On dessine un quadrilatère quelconque, dont les côtés ne se croisent pas, puis on joint les milieux de ses côtés, dans l’ordre. Quelle figure obtient-on ?',
+            o: ['Toujours un parallélogramme', 'Toujours un rectangle', 'Un parallélogramme, mais seulement si la figure de départ en est un', 'Rien de particulier'],
+            pieges: ['', "Essaie avec un rectangle : en joignant les milieux de ses côtés, on obtient un losange, qui n'est en général pas un rectangle.", 'Dessine un quadrilatère très irrégulier et joins les milieux : les côtés opposés sont quand même parallèles.', 'Dessine deux ou trois quadrilatères très différents et joins les milieux : une même propriété apparaît à chaque fois.'],
+            e: L`Une diagonale partage le quadrilatère en deux triangles. Dans chacun, la droite qui joint les milieux de deux côtés est parallèle à cette diagonale, et le segment obtenu mesure la moitié de celle-ci : c'est Thalès, avec le rapport $\dfrac{1}{2}$. La figure a donc deux côtés opposés parallèles et de même longueur : c'est un parallélogramme.` }
         ]
       },
       {
@@ -550,7 +634,13 @@ const MONDES = [
           { gen: 'agr.mesure', poids: 3 }, { gen: 'agr.rapport' }, { gen: 'ang.triangle' }, { gen: 'gra.conversion' }, { gen: 'gra.duree' }, { gen: 'gra.aire' }, { gen: 'gra.volume' },
           { type: 'vf', q: 'Deux rectangles qui ont le même périmètre ont forcément la même aire.', rep: false, e: L`Faux : un rectangle de $5$ cm sur $1$ cm et un carré de $3$ cm de côté ont tous deux un périmètre de $12$ cm, mais leurs aires sont $5$ cm² et $9$ cm².` },
           { type: 'vf', q: "Si l'on double toutes les longueurs d'un cube, son volume double.", rep: false, e: L`Faux : les volumes sont multipliés par $k^3 = 2^3 = 8$.` },
-          { type: 'vf', q: 'Dans une réduction de rapport 0,5, les aires sont divisées par 4.', rep: true, e: L`Vrai : elles sont multipliées par $0{,}5^2 = 0{,}25 = \dfrac{1}{4}$.` }
+          { type: 'vf', q: 'Dans une réduction de rapport 0,5, les aires sont divisées par 4.', rep: true, e: L`Vrai : elles sont multipliées par $0{,}5^2 = 0{,}25 = \dfrac{1}{4}$.` },
+          { gen: 'agr.cone', horsPlan: true, aide: 'Le liquide forme lui-même un petit cône : c’est une réduction du verre. Que devient un volume dans une réduction ?' },
+          { horsPlan: true, aide: "Calcule l'aire de chaque terrain. Puis demande-toi ce qui se passe quand on ajoute à un côté du carré ce que l'on retire à l'autre.",
+            q: 'Avec 40 m de clôture, on veut entourer un terrain rectangulaire dont l’aire soit la plus grande possible. Quelles dimensions choisir ?',
+            o: ['10 m sur 10 m', '12 m sur 8 m', '15 m sur 5 m', "Peu importe : avec la même clôture, l'aire est toujours la même."],
+            pieges: ['', L`L'aire serait de $12 \times 8 = 96$ m². On peut faire mieux.`, L`L'aire serait de $15 \times 5 = 75$ m². On peut faire mieux.`, L`Le périmètre est le même, mais pas l'aire : $12 \times 8 = 96$ m² et $15 \times 5 = 75$ m².`],
+            e: L`Si l'on allonge de $d$ mètres un côté du carré de $10$ m, l'autre raccourcit d'autant. L'aire devient $(10 + d)(10 - d) = 100 - d^2$ : elle est plus petite que $100$ m² dès que $d$ n'est pas nul. À périmètre égal, c'est donc le carré qui a la plus grande aire.` }
         ]
       },
       { id: 'trigonometrie', titre: 'Trigonométrie', niveau: '3e', glyphe: 'trigo', bientot: true, lieux: { archipel: { nom: 'Île des Angles' }, galaxie: { nom: 'Trigona', planete: 'glace' } } },
@@ -561,7 +651,7 @@ const MONDES = [
         },
         items: [
           { gen: 'tra.image', poids: 4 }, { gen: 'tra.reconnaitre', poids: 2 }, { gen: 'tra.coordonnees' }, { gen: 'tra.mesure' }, { gen: 'tra.rotation', poids: 2 },
-          { gen: 'tra.homothetie', horsPlan: true },
+          { gen: 'tra.homothetie', horsPlan: true, aide: 'Une homothétie agrandit ou réduit la figure. Que devient une longueur ? Et une aire ?' },
           { q: L`$A$ et $B$ sont deux points distincts, symétriques par rapport au point $O$. Laquelle de ces affirmations est vraie ?`,
             o: [L`$O$ est le milieu de $[AB]$.`, L`$A$ est le milieu de $[OB]$.`, L`$OA = 2 \times OB$`, L`Le triangle $OAB$ est rectangle en $O$.`],
             pieges: ['', L`C'est $O$, le centre de symétrie, qui est au milieu, pas un des deux points.`, L`Une symétrie conserve les longueurs : $O$ est à la même distance de $A$ et de $B$.`, L`Les points $A$, $O$ et $B$ sont alignés : ils ne forment pas un triangle.`], 
@@ -579,7 +669,7 @@ const MONDES = [
           { type: 'vf', q: 'Par une symétrie centrale, l’image d’une droite est toujours une droite qui lui est parallèle.', rep: true, e: 'Vrai : c’est une propriété de la symétrie centrale. Si la droite passe par le centre, elle est sa propre image.' },
           { type: 'vf', q: L`La translation qui transforme $A$ en $B$ transforme $C$ en $D$. Si $A$, $B$ et $C$ ne sont pas alignés, alors $ABCD$ est un parallélogramme.`, rep: false,
             e: L`Faux : c'est $ABDC$ qui est un parallélogramme. $[AB]$ et $[CD]$ sont parallèles, de même longueur et parcourus dans le même sens : $D$ est donc relié à $B$, et non à $A$.` },
-          { type: 'vf', horsPlan: true, q: L`Par une homothétie de rapport $3$, l'aire d'une figure est multipliée par 3.`, rep: false, e: L`Faux : les longueurs sont multipliées par 3, donc l'aire est multipliée par $3^2 = 9$.` }
+          { type: 'vf', horsPlan: true, aide: 'Fais l’essai avec un carré de 1 cm de côté.', q: L`Par une homothétie de rapport $3$, l'aire d'une figure est multipliée par 3.`, rep: false, e: L`Faux : les longueurs sont multipliées par 3, donc l'aire est multipliée par $3^2 = 9$.` }
         ]
       }
     ]

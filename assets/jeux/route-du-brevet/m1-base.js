@@ -86,14 +86,21 @@ const etape = id => ETAPES.find(e => e.id === id);
 function mondeOuvert(m) { const o = OUVERTURE[m.id]; if (o === undefined || o === true) return true; if (!o) return false; return joursAvant(o) <= 0; }
 const jouable = e => !!e && !e.bientot && Array.isArray(e.items) && e.items.length > 0 && mondeOuvert(monde(e.monde));
 const etapesJouables = m => m.etapes.filter(jouable);
+/* comp : la compétence suivie, soit un générateur, soit les questions de cours de l'étape (« fixe: »), soit ses questions de raisonnement (« plus: »). */
 function itemsEtape(e) {
-  return (e.items || []).filter(it => !it.gen || GEN[it.gen])
-    .map(it => (it.gen ? { gen: it.gen, poids: it.poids || 1, comp: it.gen, e, horsPlan: !!it.horsPlan } : { fixe: it, poids: it.poids || 1, comp: 'fixe:' + e.id, e, horsPlan: !!it.horsPlan }));
+  return (e.items || []).filter(it => !it.gen || GEN[it.gen]).map(it => {
+    const commun = { poids: it.poids || 1, e, horsPlan: !!it.horsPlan, aide: it.aide };
+    return it.gen ? { ...commun, gen: it.gen, comp: it.gen } : { ...commun, fixe: it, comp: `${it.horsPlan ? 'plus' : 'fixe'}:${e.id}` };
+  });
 }
-const compsEtape = e => [...new Set(itemsEtape(e).map(x => x.comp))];
+/* Compétences du brevet travaillées dans une étape : sans « Pour aller plus loin », qui reste facultatif. */
+const compsEtape = e => [...new Set(itemsEtape(e).filter(it => !it.horsPlan).map(it => it.comp))];
 const GEN_ETAPE = {};
 for (const e of ETAPES) for (const it of e.items || []) if (it.gen && !GEN_ETAPE[it.gen]) GEN_ETAPE[it.gen] = e.id;
-function nomComp(c) { if (c.startsWith('fixe:')) { const e = etape(c.slice(5)); return e ? `${e.titre} : questions de cours` : c; } return NOMS_GEN[c] || c; }
+function nomComp(c) {
+  const [genre, id] = c.split(':'), e = id && etape(id);
+  return e ? `${e.titre} : ${genre === 'plus' ? 'raisonnement' : 'questions de cours'}` : NOMS_GEN[c] || c;
+}
 
 const progE = id => S.etapes[id] || { etoiles: 0, meilleur: 0, essais: 0, faite: false };
 const progM = id => S.mondes[id] || { etoiles: 0, meilleur: 0, essais: 0, relique: false };
@@ -206,6 +213,18 @@ function figThales(tM, tN) {
 function figPapillon() {
   const A = V2(160, 122), B = V2(56, 198), C = V2(292, 198), k = .58, M = plus(A, fois(moins(A, B), k)), N = plus(A, fois(moins(A, C), k));
   return figSVG('0 0 340 216', `${trait(M, B)}${trait(N, C)}${trait(B, C)}${trait(M, N, 'acc-plein')}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', 0, 20)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', 15, -6)}${etiq(N, 'N', -15, -6)}`);
+}
+/* Triangle ABC, M milieu de [BC], N sur [AM] avec AN = p/k AM ; le triangle ABN est coloré. */
+function figAires({ p, k }) {
+  const A = V2(118, 30), B = V2(26, 180), C = V2(294, 180), M = entre(B, C, .5), N = entre(A, M, p / k), u = unite(moins(C, B));
+  return figSVG('0 0 320 212', `<path class="forme depart" d="M${PT(A)}L${PT(B)}L${PT(N)}Z"/><path class="trait" d="M${PT(A)}L${PT(B)}L${PT(C)}Z"/>${trait(A, M)}${egaux(entre(B, M, .5), u)}${egaux(entre(M, C, .5), u)}${[A, B, C, M, N].map(point).join('')}${etiq(A, 'A', -4, -15)}${etiq(B, 'B', -14, 6)}${etiq(C, 'C', 14, 6)}${etiq(M, 'M', 0, 21)}${etiq(N, 'N', 14, 8)}`);
+}
+/* Pavé droit en perspective cavalière, avec une tige qui relie deux sommets opposés. */
+function figPave() {
+  const P = ([x, y, z]) => V2(34 + 186 * x + 72 * z, 184 - 100 * y - 54 * z), arete = (a, b, cls) => trait(P(a), P(b), cls), D = [0, 0, 0], E = [1, 1, 1];
+  const visibles = [[D, [1, 0, 0]], [[1, 0, 0], [1, 1, 0]], [[1, 1, 0], [0, 1, 0]], [[0, 1, 0], D], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], E], [[0, 1, 0], [0, 1, 1]], [[1, 0, 1], E], [E, [0, 1, 1]]];
+  const cachees = [[D, [0, 0, 1]], [[0, 0, 1], [1, 0, 1]], [[0, 0, 1], [0, 1, 1]]];
+  return figSVG('0 0 320 212', `${cachees.map(([a, b]) => arete(a, b, 'trait cache')).join('')}${visibles.map(([a, b]) => arete(a, b)).join('')}${arete(D, E, 'acc-plein')}${point(P(D))}${point(P(E))}`);
 }
 /* Droite graduée : reperes = nombres écrits (ASCII), n = intervalles entre deux repères, k = rang du point A. */
 function figGraduee({ reperes, n, k }) {
@@ -358,7 +377,7 @@ function figScript({ s, def, dessins }) {
 }
 /* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
 const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
-const FIGURES = { script: figScript, repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
+const FIGURES = { script: figScript, repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, aires: figAires, pave: figPave, graduee: figGraduee };
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

@@ -14,7 +14,7 @@ function tex(s, ou) {
   if (/\$ : (\$|[-\d])/.test(s)) E(ou, 'deux-points entre deux écritures (se lit comme une division)', s);
   for (const m of s.matchAll(/\$([^$]+)\$/g)) { try { katex.renderToString(m[1], { throwOnError: true, strict: 'error' }); } catch (e) { E(ou, m[1], e.message); } }
 }
-const ids = new Set(); let nbFixes = 0, nbGen = 0; const parType = {};
+const ids = new Set(); let nbFixes = 0, nbGen = 0, nbPlus = 0; const parType = {};
 for (const m of MONDES) {
   for (const k of ['archipel', 'galaxie']) { if (!m.lieux[k] || !m.defi[k]) E(m.id, 'lieux/défi', k); }
   for (const e of m.etapes) {
@@ -22,8 +22,10 @@ for (const m of MONDES) {
     for (const k of ['archipel', 'galaxie']) if (!e.lieux[k] || !e.lieux[k].nom) E(e.id, 'nom de lieu', k);
     if (e.bientot) continue;
     if (!e.items || !e.items.length) E(e.id, 'aucun item');
+    if (e.items.filter(it => it.horsPlan).length < 2) E(e.id, 'chaque étape doit avoir au moins deux questions « Pour aller plus loin »');
     for (const [i, it] of e.items.entries()) {
       const ou = `${e.id}#${i}`;
+      if (it.horsPlan) { nbPlus++; if (!it.aide) E(ou, 'question « Pour aller plus loin » sans indice'); else tex(it.aide, ou + ' aide'); } else if (it.aide) E(ou, 'indice jamais affiché');
       if (it.gen) { nbGen++; if (!GEN[it.gen]) E(ou, 'générateur inconnu', it.gen); if (!NOMS_GEN[it.gen]) E(ou, 'libellé manquant', it.gen); continue; }
       nbFixes++; const t = it.type || 'qcm'; parType[t] = (parType[t] || 0) + 1;
       tex(it.q, ou + ' q'); tex(it.e, ou + ' e');
@@ -44,5 +46,5 @@ for (const s of PLAN_BREVET) { for (const e of s.etapes || []) if (!ids.has(e)) 
 if (PLAN_BREVET.length !== 9) E('le plan doit compter 9 questions');
 const cles = o => Object.keys(o).sort().join(',');
 if (cles(UNIVERS.archipel) !== cles(UNIVERS.galaxie)) E('UNIVERS : clés différentes', cles(UNIVERS.archipel), '|', cles(UNIVERS.galaxie));
-console.log(`${MONDES.length} mondes, ${ids.size} étapes, ${nbGen} entrées de générateurs, ${nbFixes} questions fixes`, JSON.stringify(parType), `: ${err} erreur(s).`);
+console.log(`${MONDES.length} mondes, ${ids.size} étapes, ${nbGen} entrées de générateurs, ${nbFixes} questions fixes, dont ${nbPlus} « Pour aller plus loin »`, JSON.stringify(parType), `: ${err} erreur(s).`);
 process.exit(err ? 1 : 0);

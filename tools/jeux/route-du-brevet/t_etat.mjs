@@ -13,7 +13,7 @@ const etapes = MONDES.flatMap(m => m.etapes);
 const plein = { ...ETAT0(), univers: 'galaxie', nom: 'Zoé d’Île-de-Ré', son: false, chrono: true, confort: true, tiers: true, clavierAppareil: true,
   etapes: Object.fromEntries(etapes.map(e => [e.id, { etoiles: 3, meilleur: 5, essais: 4, faite: true }])),
   mondes: Object.fromEntries(MONDES.map(m => [m.id, { etoiles: 2, meilleur: 5, essais: 1, relique: true }])),
-  comp: Object.fromEntries([...Object.keys(GEN), ...etapes.map(e => 'fixe:' + e.id)].map(c => [c, { b: 5, due: t + 30 * JOUR, n: 7, ok: 6, der: t - 5, dr: 0, ew: .8125 }])),
+  comp: Object.fromEntries([...Object.keys(GEN), ...etapes.flatMap(e => ['fixe:' + e.id, 'plus:' + e.id])].map(c => [c, { b: 5, due: t + 30 * JOUR, n: 7, ok: 6, der: t - 5, dr: 0, ew: .8125 }])),
   finale: { essais: 2, meilleure: 17.8, faite: true, annoncee: true, date: t - JOUR },
   blancs: Array.from({ length: 12 }, (_, i) => ({ t: t - i, bonnes: i % 10, n: 9, tiers: i % 2 === 0 })),
   jour: { date: '2027-01-15', bonnes: 4, n: 5 }, serie: { n: 12, dernier: '2027-01-15' },

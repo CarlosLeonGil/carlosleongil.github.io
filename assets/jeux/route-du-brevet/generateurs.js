@@ -11,6 +11,7 @@
      trier : (facultatif) propositions d'un QCM dans l'ordre alphabétique, sans mélange
      pieges : erreurs reconnues, expliquées à l'élève (voir diagnostic, noyau.js) ; obligatoire pour un QCM
      essai : (facultatif) valeur fausse non prévue → texte qui montre pourquoi elle ne convient pas
+     tester : (facultatif, 'expr') nombres de l'énoncé avec lesquels vérifier d'abord une expression fausse non prévue
      controle : (facultatif) calcul ASCII recalculé par les tests
    Les nombres sont choisis pour que tout se fasse sans calculatrice.
    ===================================================================== */
@@ -58,6 +59,7 @@ function suiteTermes(liste) {
   }).join('');
 }
 const premierAvec = b => { let a; do { a = R.ent(1, b - 1); } while (pgcdN(a, b) !== 1); return a; };
+const facteursPremiers = n => { const f = []; for (let p = 2; n > 1; p++) while (n % p === 0) { f.push(p); n /= p; } return f; };
 /* Numérateur au moins égal à 2, pour « les 3/4 de » (jamais « les 1/4 de »). */
 const plusieurs = b => { let a; do { a = premierAvec(b); } while (a === 1); return a; };
 /* Erreurs reconnues d'une question : des couples [réponse fausse, texte]. Écarte celles qui tombent par hasard sur la bonne
@@ -1720,6 +1722,216 @@ const GEN = {
         2: L`C garde l'ancienne valeur de A, $${a}$. A prend la valeur de B, $${b}$, puis B prend celle de C, $${a}$. Les valeurs sont échangées, grâce à la troisième variable.`,
         3: L`A devient $${a} + ${b} = ${a + b}$. B devient $${a + b} - ${b} = ${a}$. A devient $${a + b} - ${a} = ${b}$. Les valeurs sont échangées, sans troisième variable.` }[t]
     };
+  },
+
+  /* =========== POUR ALLER PLUS LOIN ===========
+     Un problème par étape, hors score (horsPlan, dans mondes.js) : remonter un raisonnement, en enchaîner plusieurs,
+     choisir soi-même l'outil. L'exigence vient de la réflexion, jamais de la taille des nombres. */
+  'rel.enquete'() {
+    let a, b; do { a = R.ent(-9, -2); b = R.nz(-8, 9); } while (b <= a || Math.abs(b) < 2 || a + b === 0);
+    const S = a + b, P = a * b, n = Math.abs(P), paires = [];
+    for (let d = 1; d * d <= n; d++) if (n % d === 0) paires.push(L`$${d} \times ${n / d}$`);
+    const signes = b < 0 ? 'Le produit est positif et la somme est négative : les deux nombres sont négatifs.'
+      : L`Le produit est négatif : les deux nombres sont de signes contraires. La somme est ${S > 0 ? 'positive : le positif' : 'négative : le négatif'} est le plus éloigné de zéro.`;
+    return {
+      type: 'num', rep: new Q(a), forme: 'entier',
+      pieges: fautes(a, [b, "C'est l'autre nombre, le plus grand des deux."], [-b, L`Avec $${-b}$ et $${-a}$, le produit est bien $${P}$, mais la somme vaut $${-S}$ : les signes sont à revoir.`],
+        [-a, L`La distance à zéro est juste, mais pas le signe : avec $${-a}$ et $${-b}$, la somme vaut $${-S}$.`]),
+      essai: v => L`Si l'un des nombres est $${tq(v)}$, l'autre est $${tq(new Q(S).moins(v))}$ pour que la somme soit juste. Leur produit vaut alors $${tq(new Q(S).moins(v).fois(v))}$, et non $${P}$.`,
+      q: L`Deux nombres entiers relatifs ont pour produit $${P}$ et pour somme $${S}$. Quel est le plus petit des deux ?`,
+      e: L`${signes} Pour les distances à zéro, les produits possibles sont ${paires.join(', ')}. Une seule paire donne la bonne somme : $${a} + ${Pa(b)} = ${S}$. Le plus petit des deux nombres est $${a}$.`
+    };
+  },
+  'frac.reste'() {
+    const F = [[1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5]]; let a, b, c, d, N;
+    do { [a, b] = R.choix(F); [c, d] = R.choix(F); N = b * d * R.ent(3, 40); } while (N < 60 || N > 360);
+    const sam = new Q(b - a, b), dim = new Q(d - c, d), f = sam.fois(dim), r = f.fois(N), somme = new Q(a, b).plus(new Q(c, d));
+    return {
+      type: 'num', rep: new Q(N), forme: 'entier', unite: 'pages',
+      pieges: fautes(N, somme.cmp(1) < 0 && [r.div(new Q(1).moins(somme)), "Les deux fractions ont été ajoutées. Or celle du dimanche porte sur ce qui reste, pas sur le livre entier."],
+        [r.div(dim), "C'est le nombre de pages qui restaient samedi soir. Il faut encore tenir compte de la lecture du samedi."],
+        [r.div(sam), 'La lecture du samedi est prise en compte, mais il manque celle du dimanche.'],
+        [r.div(new Q(a * c, b * d)), L`Ce calcul utilise les fractions lues. Or les $${tq(r)}$ pages sont celles qui restent à lire.`],
+        [r.fois(f), L`Les $${tq(r)}$ pages sont déjà ce qui reste du livre. On cherche le livre entier, qui est plus grand.`]),
+      essai: v => (v.cmp(0) > 0 ? L`Vérifie avec $${tq(v)}$ pages : il en resterait $${tq(v.fois(sam))}$ samedi soir, puis $${tq(v.fois(f))}$ dimanche soir, et non $${tq(r)}$.` : ''),
+      q: L`Samedi, on lit $\dfrac{${a}}{${b}}$ d'un livre. Dimanche, on lit $\dfrac{${c}}{${d}}$ de ce qui reste. Il reste alors $${tq(r)}$ pages à lire. Combien de pages ce livre compte-t-il ?`,
+      e: L`Samedi soir, il reste $${Fr(sam)}$ du livre. Dimanche, on lit $\dfrac{${c}}{${d}}$ de ce reste : il en reste $${Fr(dim)}$. À la fin, il reste donc $${Fr(sam)} \times ${Fr(dim)} = ${Fr(f)}$ du livre, soit $${tq(r)}$ pages. Le livre compte $${tq(r)} \div ${Fr(f)} = ${N}$ pages.`
+    };
+  },
+  'pui.chiffres'() {
+    const deux = R.vrai(.6), m = R.ent(4, 11), d = deux ? R.ent(2, 7) : R.ent(1, 4), K = (deux ? 2 : 5) ** d, n = String(K).length, a = deux ? m + d : m, b = deux ? m : m + d, rep = m + n;
+    return {
+      type: 'num', rep: new Q(rep), forme: 'entier',
+      pieges: fautes(rep, [m, L`C'est le nombre de zéros à la fin. Il faut aussi compter les chiffres écrits devant.`], [m + 1, L`C'est le nombre de chiffres de $10^{${m}}$. Or le nombre cherché est $${K}$ fois plus grand.`],
+        [a + b, L`Les exposants ont été ajoutés. Cette règle ne vaut que pour les puissances d'un même nombre, et $2$ n'est pas $5$.`],
+        [m + d, L`Chaque zéro de la fin vient d'un produit $2 \times 5$. On ne peut en former que $${m}$, car il n'y a que $${m}$ facteurs égaux à $${deux ? 5 : 2}$.`],
+        [m + d + 1, L`C'est le nombre de chiffres de $10^{${m + d}}$. Or il n'y a que $${m}$ facteurs égaux à $${deux ? 5 : 2}$ : on ne peut former que $${m}$ produits $2 \times 5$.`],
+        [n, L`C'est le nombre de chiffres de $${K}$. Il faut aussi compter les zéros qui le suivent.`]),
+      q: L`Combien de chiffres le nombre $2^{${a}} \times 5^{${b}}$ a-t-il ?`,
+      e: L`On regroupe les facteurs par paires : $2 \times 5 = 10$. On peut former $${m}$ paires, et il reste $${d}$ ${pl(d, 'facteur')} ${d > 1 ? 'égaux' : 'égal'} à $${deux ? 2 : 5}$, donc $2^{${a}} \times 5^{${b}} = ${d > 1 ? `${deux ? 2 : 5}^{${d}}` : 5} \times 10^{${m}}${d > 1 ? L` = ${K} \times 10^{${m}}` : ''}$. Ce nombre s'écrit $${K}$ suivi de $${m}$ zéros : il a $${n} + ${m} = ${rep}$ chiffres.`
+    };
+  },
+  'ari.partage'() {
+    const [p, q] = R.choix([[2, 3], [3, 2], [3, 4], [4, 3], [2, 5], [5, 2], [3, 5], [5, 3], [4, 5], [5, 4]]);
+    if (R.vrai()) {
+      const g = R.choix([6, 8, 9, 10, 12, 14, 15, 18]), x = g * p, y = g * q, ecrire = n => facteursPremiers(n).join(L` \times `);
+      return {
+        type: 'num', rep: new Q(g), forme: 'entier', unite: 'bouquets',
+        pieges: fautes(g, [p + q, "C'est le nombre de fleurs de chaque bouquet. On demande le nombre de bouquets."], [g * p * q, L`C'est un multiple commun de $${x}$ et de $${y}$. On cherche un diviseur commun : chaque bouquet contient au moins une rose et une tulipe.`]),
+        essai: v => (!v.entier || v.cmp(0) <= 0 ? '' : [[x, 'roses'], [y, 'tulipes']].map(([n, nom]) => (new Q(n).div(v).entier ? '' : L`On ne peut pas partager $${n}$ ${nom} en $${tq(v)}$ parts égales : $${tq(v)}$ ne divise pas $${n}$.`)).find(Boolean) || L`On peut bien faire $${tq(v)}$ ${pl(Number(v.n), 'bouquet')} avec toutes les fleurs, mais on peut en faire davantage.`),
+        q: L`Un fleuriste a $${x}$ roses et $${y}$ tulipes. Il compose des bouquets tous identiques, en utilisant toutes les fleurs. Combien de bouquets peut-il faire au maximum ?`,
+        e: L`Le nombre de bouquets doit diviser $${x}$ et $${y}$. Or $${x} = ${ecrire(x)}$ et $${y} = ${ecrire(y)}$. En multipliant les facteurs communs, on obtient le plus grand diviseur commun : $${ecrire(g)} = ${g}$. Chacun des $${g}$ bouquets contient $${p}$ roses et $${q}$ tulipes.`
+      };
+    }
+    const g = R.choix([2, 3, 4, 5, 6, 10]), x = g * p, y = g * q, rep = g * p * q, multiples = (n, k) => Array.from({ length: k }, (_, i) => `$${n * (i + 1)}$`).join(' ; ');
+    return {
+      type: 'num', rep: new Q(rep), forme: 'entier', unite: 's',
+      pieges: fautes(rep, [x * y, L`C'est bien un multiple commun, mais pas le premier : les deux phares se sont déjà retrouvés avant.`], [x + y, L`Les deux durées ont été ajoutées. Or $${x + y}$ n'est un multiple ni de $${x}$, ni de $${y}$ : aucun des deux phares n'émet d'éclat à ce moment-là.`],
+        [g, L`C'est un diviseur commun de $${x}$ et de $${y}$. Au bout de $${g}$ s, aucun des deux phares n'a encore émis de nouvel éclat.`]),
+      essai: v => (!v.entier || v.cmp(0) <= 0 ? '' : [[x, 'premier'], [y, 'second']].map(([n, nom]) => (v.div(n).entier ? '' : L`Au bout de $${tq(v)}$ s, le ${nom} phare n'émet pas d'éclat : $${tq(v)}$ n'est pas un multiple de $${n}$.`)).find(Boolean) || 'Les deux phares émettent bien un éclat à ce moment-là, mais ils se sont déjà retrouvés avant.'),
+      q: L`Deux phares émettent un éclat en même temps. Ensuite, le premier en émet un toutes les $${x}$ secondes et le second un toutes les $${y}$ secondes. Au bout de combien de secondes émettront-ils de nouveau un éclat en même temps ?`,
+      e: L`Le premier phare émet un éclat au bout de ${multiples(x, q)} secondes, le second au bout de ${multiples(y, p)} secondes. Le premier multiple commun de $${x}$ et de $${y}$ est $${rep}$ : ils se retrouvent au bout de $${rep}$ s.`
+    };
+  },
+  'eq.carre'() {
+    const a = R.ent(2, 6), x = R.ent(3, 12), A = 2 * a * x + a * a, cote = Math.sqrt(A);
+    return {
+      type: 'num', rep: new Q(x), forme: 'libre', unite: 'cm',
+      pieges: fautes(x, [x + a, "C'est le côté du carré agrandi. On demande celui du carré de départ."], [new Q(A, 2 * a), L`Il manque le petit carré du coin, de $${a}$ cm de côté : ses $${a * a}$ cm² font partie de l'aire ajoutée.`],
+        [2 * x, "Le petit carré du coin est bien enlevé, mais il reste deux bandes rectangulaires, pas une seule."], [new Q(A, a), L`L'aire ajoutée n'est pas un seul rectangle de $${a}$ cm de large : elle borde deux côtés du carré.`],
+        Number.isInteger(cote) && [cote, L`C'est le côté d'un carré de $${A}$ cm². Or $${A}$ cm² est seulement l'aire ajoutée.`]),
+      essai: v => (v.cmp(0) > 0 ? L`Avec un côté de $${tq(v)}$ cm, l'aire passerait de $${tq(v.fois(v))}$ à $${tq(v.plus(a).fois(v.plus(a)))}$ cm² : elle augmenterait de $${tq(v.fois(2 * a).plus(a * a))}$ cm², et non de $${A}$.` : ''),
+      q: L`Quand on augmente de $${a}$ cm la longueur du côté d'un carré, son aire augmente de $${A}$ cm². Quelle est la longueur du côté du carré de départ ?`,
+      e: L`Notons $x$ le côté de départ, en centimètres. L'aire passe de $x^2$ à $(x + ${a})^2 = x^2 + ${2 * a}x + ${a * a}$ : elle augmente de $${2 * a}x + ${a * a}$. On résout $${2 * a}x + ${a * a} = ${A}$, ce qui donne $${2 * a}x = ${A - a * a}$, puis $x = ${x}$. Le côté mesure $${x}$ cm.`
+    };
+  },
+  'pc.egalite'() {
+    let a, c, d, x, b; do { a = R.ent(2, 6); d = R.ent(2, 6); c = R.nz(-5, 6); x = R.nz(-5, 8); b = d * (x + c) - a * x; } while (a === d || b === 0 || Math.abs(b) > 20);
+    const k = a - d, commun = a * x + b, liste = (...t) => `<ol class="programme">${['Choisir un nombre.', ...t].map(s => `<li>${s}</li>`).join('')}</ol>`;
+    return {
+      type: 'num', rep: new Q(x), forme: 'libre',
+      pieges: fautes(x, [commun, "C'est le résultat commun aux deux programmes. On demande le nombre choisi au départ."],
+        [new Q(c - b, k), L`Ce serait juste si le programme B donnait $${lin(d, c)}$. Or la multiplication par $${d}$ porte sur toute la parenthèse : $${d}(${lin(1, c)})$.`],
+        [new Q(d * c + b, k), L`Les termes en $x$ sont bien regroupés, mais $${b}$ a changé de membre sans changer de signe.`],
+        [new Q(d * c - b, a + d), L`Les termes en $x$ ont été ajoutés. Comme ils sont dans deux membres différents, il faut soustraire $${mono(d)}$ de chaque côté.`],
+        [-x, "C'est l'opposé de la solution : une erreur de signe s'est glissée dans le calcul."]),
+      essai: v => L`En choisissant $${tq(v)}$, le programme A donne $${tq(v.fois(a).plus(b))}$ et le programme B donne $${tq(v.plus(c).fois(d))}$ : les résultats sont différents.`,
+      q: `Programme A :${liste(`Le multiplier par ${a}.`, b > 0 ? `Ajouter ${b} au résultat.` : `Soustraire ${-b} au résultat.`)}Programme B :${liste(c > 0 ? `Lui ajouter ${c}.` : `Lui soustraire ${-c}.`, `Multiplier le résultat par ${d}.`)}Avec quel nombre de départ les deux programmes donnent-ils le même résultat ?`,
+      e: L`À partir de $x$, le programme A donne $${lin(a, b)}$ et le programme B donne $${d}(${lin(1, c)}) = ${lin(d, d * c)}$. On résout $${lin(a, b)} = ${lin(d, d * c)}$, ce qui donne ${k === 1 ? '' : L`$${mono(k)} = ${d * c - b}$, puis `}$x = ${x}$. On vérifie : les deux programmes donnent $${commun}$.`
+    };
+  },
+  'prop.retour'() {
+    const hausse = R.vrai(.6), [p, r] = R.choix(hausse ? [[25, 20], [100, 50], [60, 37.5], [300, 75], [150, 60], [400, 80]] : [[20, 25], [50, 100], [60, 150], [75, 300], [80, 400]]), N = hausse ? 100 + p : 100 - p, rep = Q.lire(String(r)), sens = hausse ? 'baisse' : 'hausse';
+    return {
+      type: 'num', rep, forme: 'libre', unite: '%',
+      pieges: fautes(rep, [p, hausse && p >= 100 ? L`Une baisse de $100\,\%$ ramène déjà le prix à zéro, bien en dessous du prix de départ.` : hausse ? L`Une baisse de $${p}\,\%$ se calcule sur le nouveau prix, plus élevé que le premier : elle enlèverait plus que la hausse n'a ajouté.` : L`Une hausse de $${p}\,\%$ se calcule sur le nouveau prix, plus bas que le premier : elle ajouterait moins que la baisse n'a enlevé.`],
+        [new Q(10000, N), L`C'est ce que représente le prix de départ par rapport au nouveau prix. La ${sens} est l'écart avec $100\,\%$.`]),
+      essai: v => (v.cmp(0) >= 0 && (!hausse || v.cmp(100) <= 0) ? L`Prends un prix de départ de $100$ €. Il passe à $${N}$ €, puis une ${sens} de $${tq(v)}\,\%$ le mène à $${tq(new Q(N).fois(new Q(100)[hausse ? 'moins' : 'plus'](v)).div(100))}$ €, et non à $100$ €.` : ''),
+      q: L`Un prix ${hausse ? 'augmente' : 'baisse'} de $${p}\,\%$. Quel pourcentage de ${sens} faut-il appliquer au nouveau prix pour revenir au prix de départ ?`,
+      e: L`Prenons un prix de départ de $100$ €. Après la ${hausse ? 'hausse' : 'baisse'}, il est de $${N}$ €. Pour revenir à $100$ €, il faut ${hausse ? 'enlever' : 'ajouter'} $${p}$ €, soit $\dfrac{${p}}{${N}}${pgcdN(p, N) > 1 ? ` = ${Fr(new Q(p, N))}` : ''} = ${tq(rep)}\,\%$ du nouveau prix.`
+    };
+  },
+  'fon.points'() {
+    let a, b, p, k, m, n; do { a = R.nz(-5, 5); b = R.nz(-9, 9); p = R.nz(-3, 3); k = R.ent(2, 4); m = a * p + b; n = a * (p + k) + b; } while (p + k === 0 || Math.abs(m) > 25 || Math.abs(n) > 25);
+    const q = p + k, res = [b, a], v = n - m;
+    return {
+      type: 'expr', forme: 'reduite', rep: polyTxt(res), repTex: polyTex(res), tester: [p, q],
+      pieges: fautes(polyTxt(res), [polyTxt([m - v * p, v]), L`$${v}$ est la variation de $f(x)$ quand $x$ passe de $${p}$ à $${q}$. Pour trouver le coefficient, on la divise par $${k}$.`],
+        [polyTxt([m, a]), L`Le coefficient est juste. Mais $${m}$ est l'image de $${p}$, et non celle de $0$.`], [polyTxt([n, a]), L`Le coefficient est juste. Mais $${n}$ est l'image de $${q}$, et non celle de $0$.`],
+        [polyTxt([0, a]), L`Le coefficient est juste, mais il manque le terme sans $x$ : avec cette expression, l'image de $${p}$ serait $${a * p}$.`],
+        [polyTxt([a, b]), 'Les deux nombres sont justes, mais leurs rôles sont échangés.'],
+        [polyTxt([m + a * p, -a]), L`Le signe du coefficient est à revoir : quand $x$ augmente de $${k}$, $f(x)$ ${v > 0 ? 'augmente' : 'diminue'}.`]),
+      q: L`La fonction $f$ est affine, avec $f(${p}) = ${m}$ et $f(${q}) = ${n}$. Exprime $f(x)$ en fonction de $x$.`,
+      e: L`Quand $x$ passe de $${p}$ à $${q}$, il augmente de $${k}$ et $f(x)$ varie de $${n} - ${Pa(m)} = ${v}$. Le coefficient est donc $\dfrac{${v}}{${k}} = ${a}$, et $f(x) = ${mono(a)} + b$. Comme $f(${p}) = ${m}$, on a $${a * p} + b = ${m}$, donc $b = ${b}$. Ainsi $f(x) = ${polyTex(res)}$. On vérifie : $f(${q}) = ${a * q} ${b < 0 ? '-' : '+'} ${Math.abs(b)} = ${n}$.`
+    };
+  },
+  'sta.groupes'() {
+    const [n1, n2] = R.choix([[10, 30], [30, 10], [20, 30], [30, 20], [24, 16], [16, 24], [12, 18], [18, 12], [15, 10], [10, 15], [24, 8], [8, 24]]), T = n1 + n2;
+    if (R.vrai()) {
+      let m1, m2; do { m1 = R.ent(8, 16); m2 = R.ent(8, 16); } while (Math.abs(m1 - m2) < 2);
+      const total = n1 * m1 + n2 * m2, rep = new Q(total, T);
+      return {
+        type: 'num', rep, forme: 'libre',
+        pieges: fautes(rep, [new Q(m1 + m2, 2), L`C'est le milieu entre les deux moyennes. Or la classe ${n1 > n2 ? 'A' : 'B'} a plus d'élèves : sa moyenne compte davantage.`], [new Q(n2 * m1 + n1 * m2, T), L`Les effectifs ont été échangés : $${m1}$ est la moyenne des $${n1}$ élèves de la classe A.`],
+          [total, L`C'est le total des points des $${T}$ élèves. Il reste à le diviser par $${T}$.`]),
+        essai: v => (v.cmp(0) >= 0 ? L`Avec une moyenne de $${tq(v)}$, les $${T}$ élèves auraient $${T} \times ${tq(v)} = ${tq(v.fois(T))}$ points en tout. Or les deux classes en ont $${n1 * m1} + ${n2 * m2} = ${total}$.` : ''),
+        q: L`À un même contrôle, les $${n1}$ élèves de la classe A ont $${m1}$ de moyenne et les $${n2}$ élèves de la classe B ont $${m2}$ de moyenne. Quelle est la moyenne de l'ensemble de ces élèves ?`,
+        e: L`On revient au total des points : $${n1} \times ${m1} + ${n2} \times ${m2} = ${total}$. Il y a $${T}$ élèves en tout, donc la moyenne est $${total} \div ${T} = ${tq(rep)}$. Elle est plus proche de $${n1 > n2 ? m1 : m2}$, la moyenne de la classe la plus nombreuse.`
+      };
+    }
+    let m1, m2, M; do { m1 = R.ent(7, 16); m2 = R.ent(7, 17); M = new Q(n1 * m1 + n2 * m2, T); } while (Math.abs(m1 - m2) < 2 || !M.fois(2).entier);
+    const total = T * Number(M.fois(2).n) / 2, autres = total - n1 * m1;
+    return {
+      type: 'num', rep: new Q(m2), forme: 'libre',
+      pieges: fautes(m2, [M.fois(2).moins(m1), L`Ce serait la réponse si les deux groupes avaient le même effectif. Ici, ils ont $${n1}$ et $${n2}$ élèves.`], [autres, L`C'est le total des points des $${n2}$ autres élèves. Il reste à le diviser par $${n2}$.`],
+        [new Q(autres, T), L`Le total des points des autres élèves a été divisé par $${T}$, l'effectif du groupe entier. Ils ne sont que $${n2}$.`]),
+      essai: v => (v.cmp(0) >= 0 ? L`Si les $${n2}$ autres élèves avaient $${tq(v)}$ de moyenne, le total serait $${n1 * m1} + ${tq(v.fois(n2))} = ${tq(v.fois(n2).plus(n1 * m1))}$ points, soit $${tq(v.fois(n2).plus(n1 * m1).div(T))}$ de moyenne pour tous, et non $${tq(M)}$.` : ''),
+      q: L`À un contrôle, un groupe de $${T}$ élèves a $${tq(M)}$ de moyenne. Parmi eux, $${n1}$ élèves ont $${m1}$ de moyenne. Quelle est la moyenne des $${n2}$ autres ?`,
+      e: L`On revient aux totaux de points. Le groupe entier a $${T} \times ${tq(M)} = ${total}$ points. Les $${n1}$ premiers élèves en ont $${n1} \times ${m1} = ${n1 * m1}$. Il reste $${total} - ${n1 * m1} = ${autres}$ points pour $${n2}$ élèves : leur moyenne est $${autres} \div ${n2} = ${m2}$.`
+    };
+  },
+  'pro.aumoins'() {
+    const T = R.choix([3, 4, 5, 6, 10]), r = R.ent(1, T - 1), s = T - r, D = T * T, rep = new Q(D - s * s, D);
+    return {
+      type: 'num', rep, forme: 'libre', controle: `1-(${s}/${T})^2`,
+      pieges: fautes(rep, [new Q(2 * r, T), `Les deux probabilités ont été ajoutées : le cas « rouge, puis rouge » est alors compté deux fois.${2 * r > T ? ' D’ailleurs, une probabilité ne dépasse jamais 1.' : ''}`],
+        [new Q(r * r, D), "C'est la probabilité d'obtenir deux boules rouges. « Au moins une » comprend aussi les cas où une seule est rouge."],
+        [new Q(s * s, D), "C'est la probabilité de n'obtenir aucune boule rouge : l'évènement contraire."],
+        [new Q(2 * r * s, D), "C'est la probabilité d'obtenir exactement une boule rouge. « Au moins une » comprend aussi le cas où les deux sont rouges."],
+        [new Q(r, T), "C'est la probabilité d'obtenir une boule rouge en un seul tirage. Avec deux tirages, on a plus de chances."],
+        [new Q(D - r * r, D), 'C’est la probabilité de ne pas obtenir deux boules rouges. Or le contraire de « au moins une » est « aucune ».']),
+      essai: v => (v.cmp(1) > 0 ? L`Une probabilité ne dépasse jamais $1$.` : v.cmp(new Q(r, T)) < 0 ? L`Avec un seul tirage, la probabilité est déjà $\dfrac{${r}}{${T}}$. Avec deux tirages, elle est plus grande.` : ''),
+      q: `Une urne contient ${T} boules indiscernables au toucher, dont ${r} ${pl(r, 'rouge')}. On tire une boule, on la remet dans l'urne, puis on en tire une seconde. Quelle est la probabilité d'obtenir au moins une boule rouge ?`,
+      e: L`Le contraire de « au moins une rouge » est « aucune rouge ». À chaque tirage, la probabilité de ne pas tirer de rouge est $\dfrac{${s}}{${T}}$. Celle de n'en tirer aucune est donc $\dfrac{${s}}{${T}} \times \dfrac{${s}}{${T}} = \dfrac{${s * s}}{${D}}$, et la probabilité cherchée est $1 - \dfrac{${s * s}}{${D}} = \dfrac{${D - s * s}}{${D}}${pgcdN(D - s * s, D) > 1 ? ` = ${Fr(rep)}` : ''}$.`
+    };
+  },
+  'dro.aires'() {
+    const [p, k] = R.choix([[1, 2], [1, 3], [2, 3], [1, 4], [3, 4]]), u = R.ent(2, Math.floor(36 / k)), S = 2 * k * u, rep = p * u, f = L`\dfrac{${p}}{${k}}`;
+    return {
+      type: 'num', rep: new Q(rep), forme: 'libre', unite: 'cm²', fig: { nom: 'aires', p, k },
+      pieges: fautes(rep, [k * u, L`C'est l'aire du triangle $ABM$, la moitié de celle de $ABC$. Le triangle $ABN$ n'en est qu'une partie.`], [2 * p * u, L`La fraction $${f}$ a été appliquée à l'aire de $ABC$. Or $ABN$ est une partie du triangle $ABM$, qui est deux fois plus petit.`],
+        [(k - p) * u, L`C'est l'aire du triangle $NBM$, l'autre partie du triangle $ABM$.`]),
+      essai: v => (v.cmp(k * u) > 0 ? L`Le triangle $ABN$ est contenu dans $ABM$, dont l'aire est la moitié de $${S}$ cm². Son aire est donc plus petite que $${k * u}$ cm².` : ''),
+      q: L`L'aire du triangle $ABC$ est $${S}$ cm². Le point $M$ est le milieu de $[BC]$, et $N$ est le point de $[AM]$ tel que $AN = ${f} AM$. Quelle est l'aire du triangle $ABN$ ?`,
+      e: L`La médiane $(AM)$ partage $ABC$ en deux triangles de même aire : celle de $ABM$ est $${S} \div 2 = ${k * u}$ cm². Les triangles $ABN$ et $ABM$ ont la même hauteur issue de $B$, et $AN = ${f} AM$. L'aire de $ABN$ est donc $${f} \times ${k * u} = ${rep}$ cm².`
+    };
+  },
+  'pyth.espace'() {
+    const [t, k] = R.choix([[[1, 2, 2, 3], R.ent(2, 5)], [[2, 3, 6, 7], R.ent(1, 2)], [[1, 4, 8, 9], 1], [[4, 4, 7, 9], 1], [[2, 6, 9, 11], 1], [[6, 6, 7, 11], 1], [[3, 4, 12, 13], 1], [[2, 5, 14, 15], 1], [[2, 10, 11, 15], 1]]);
+    const L3 = t[3] * k, [a, b, c] = R.melange(t.slice(0, 3)).map(x => x * k), fond = a * a + b * b, C = L3 * L3;
+    const faces = [[a, b], [a, c], [b, c]].map(([x, y]) => Math.sqrt(x * x + y * y)).filter(Number.isInteger);
+    return {
+      type: 'num', rep: new Q(L3), forme: 'entier', unite: 'cm', fig: 'pave',
+      pieges: fautes(L3, [C, 'C’est le carré de la longueur cherchée. Il reste à prendre sa racine carrée.'], [Math.max(a, b, c), 'C’est la plus longue arête. On peut placer une tige plus longue, en diagonale.'],
+        [a + b + c, 'C’est la longueur d’un chemin qui suit trois arêtes. La tige va tout droit : elle est plus courte.'], ...faces.map(d => [d, 'C’est la diagonale d’une face. La tige peut aussi traverser la boîte, d’un sommet au sommet opposé.']),
+        [a * b * c, 'C’est le volume de la boîte, en cm³.']),
+      essai: v => (v.cmp(0) > 0 ? L`Le carré de $${tq(v)}$ est $${tq(v.fois(v))}$, alors que la somme des carrés des trois dimensions est $${C}$.` : ''),
+      q: L`Une boîte a la forme d'un pavé droit de $${a}$ cm sur $${b}$ cm sur $${c}$ cm. Quelle est la longueur de la plus longue tige, droite et très fine, que l'on peut y ranger ?`,
+      e: L`La plus longue tige relie deux sommets opposés. La diagonale $d$ du fond vérifie $d^2 = ${a}^2 + ${b}^2 = ${fond}$. Elle forme un angle droit avec l'arête de $${c}$ cm, et la tige est l'hypoténuse de ce second triangle rectangle : le carré de sa longueur est $${fond} + ${c}^2 = ${C}$. Or $${L3}^2 = ${C}$, donc la tige mesure $${L3}$ cm.`
+    };
+  },
+  'thales.equation'() {
+    const [p, q] = R.choix([[1, 3], [2, 3], [3, 4], [2, 5], [3, 5], [1, 4], [4, 5]]), u = R.ent(1, 4), w = R.ent(q > 3 ? 1 : 2, 4), k = q - p, AM = p * u, MB = k * u, MN = p * w, BC = q * w, r = L`\dfrac{${p}}{${q}}`;
+    return {
+      type: 'num', rep: new Q(AM), forme: 'libre', unite: 'cm', fig: 'thales',
+      pieges: fautes(AM, [new Q(MB * p, q), L`Le rapport $\dfrac{MN}{BC}$ a été appliqué à $MB$. Or il est égal à $\dfrac{AM}{AB}$ : c'est le côté entier $AB$ qui compte.`], [q * u, L`C'est la longueur $AB$. On demande $AM$.`],
+        [new Q(MB * q, p), L`$MB$ a été multiplié par $\dfrac{BC}{MN}$. Or $[MB]$ n'est pas un côté du petit triangle $AMN$.`], [MB, L`Rien ne dit que $M$ est le milieu de $[AB]$ : il faudrait que $MN$ soit la moitié de $BC$.`]),
+      essai: v => (v.cmp(0) > 0 ? L`Avec $AM = ${tq(v)}$ cm, on aurait $AB = ${tq(v.plus(MB))}$ cm et $\dfrac{AM}{AB} = ${Fr(v.div(v.plus(MB)))}$. Or $\dfrac{MN}{BC} = ${r}$.` : ''),
+      q: L`Sur la figure, $(MN) \parallel (BC)$, $MB = ${MB}$ cm, $MN = ${MN}$ cm et $BC = ${BC}$ cm. Calcule $AM$.`,
+      e: L`Notons $x$ la longueur $AM$, en centimètres : alors $AB = x + ${MB}$. D'après le théorème de Thalès, $\dfrac{x}{x + ${MB}} = \dfrac{${MN}}{${BC}}${w > 1 ? ` = ${r}` : ''}$. Les produits en croix donnent $${mono(q)} = ${p > 1 ? `${p}(x + ${MB})` : `x + ${MB}`}$, donc $${k > 1 ? `${mono(k)} = ${p * MB}` : `x = ${p * MB}`}$${k > 1 ? L` et $x = ${AM}$` : ''}. Ainsi $AM = ${AM}$ cm.`
+    };
+  },
+  'agr.cone'() {
+    const [p, q] = R.choix([[1, 2], [1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5]]), t = R.choix({ 2: [10, 15, 20, 25, 30], 3: [4, 5, 8, 10], 4: [2, 3, 5], 5: [1, 2] }[q]), V = t * q ** 3, rep = t * p ** 3, h = L`\dfrac{${p}}{${q}}`;
+    return {
+      type: 'num', rep: new Q(rep), forme: 'libre', unite: 'mL',
+      pieges: fautes(rep, [new Q(V * p, q), "Le volume a été pris proportionnel à la hauteur. Or le verre est plus étroit vers le bas : le liquide occupe une part bien plus petite."],
+        [new Q(V * p * p, q * q), L`Le volume a été multiplié par $\left(${h}\right)^2$ : c'est ce qu'il faut faire pour une aire. Pour un volume, on multiplie par le cube du rapport.`],
+        [V - rep, "C'est le volume qui reste vide. On demande celui du liquide."], [new Q(3 * V * p, q), L`Le cube de $${h}$ est $${h} \times ${h} \times ${h}$, et non $3 \times ${h}$.`]),
+      essai: v => (v.cmp(V) >= 0 ? L`Le verre plein contient $${V}$ mL : il y a forcément moins de liquide.` : ''),
+      q: L`Un verre a la forme d'un cône, pointe en bas. Plein, il contient $${V}$ mL. Le liquide que l'on y verse atteint $${h}$ de la hauteur. Quel est le volume du liquide ?`,
+      e: L`Le liquide forme un cône : c'est une réduction du verre, de rapport $${h}$. Les volumes sont alors multipliés par le cube de ce rapport. Celui du liquide est donc $${V} \times \left(${h}\right)^3 = ${V} \times \dfrac{${p ** 3}}{${q ** 3}} = ${rep}$ mL.`
+    };
   }
 };
 
@@ -1757,5 +1969,9 @@ const NOMS_GEN = {
   'lec.barres': 'Lire un diagramme en barres', 'lec.secteurs': 'Lire un diagramme circulaire',
   'scr.polygone': 'Scratch : tracer un polygone régulier', 'scr.figure': 'Scratch : du script à la figure', 'scr.deplacement': 'Scratch : déplacements et coordonnées', 'scr.affectation': 'Scratch : « mettre à » et « ajouter à »',
   'scr.boucle': 'Scratch : une variable dans une boucle', 'scr.jusqua': "Scratch : répéter jusqu'à ce que…", 'scr.si': 'Scratch : si… alors… sinon', 'scr.calcul': "Scratch : d'un script à une expression",
-  'scr.hasard': 'Scratch : hasard et probabilités', 'scr.motif': 'Scratch : répéter un motif', 'scr.compteur': 'Algorithmique : additionner avec un compteur', 'scr.echange': 'Algorithmique : échanger deux variables'
+  'scr.hasard': 'Scratch : hasard et probabilités', 'scr.motif': 'Scratch : répéter un motif', 'scr.compteur': 'Algorithmique : additionner avec un compteur', 'scr.echange': 'Algorithmique : échanger deux variables',
+  'rel.enquete': 'Retrouver deux relatifs par leur somme et leur produit', 'frac.reste': "Prendre une fraction d'un reste", 'pui.chiffres': "Compter les chiffres d'un nombre",
+  'ari.partage': 'Partages et rencontres : diviseurs et multiples communs', 'eq.carre': "Mettre un problème d'aire en équation", 'pc.egalite': 'Comparer deux programmes de calcul',
+  'prop.retour': 'Revenir au prix de départ', 'fon.points': 'Fonction affine connue par deux images', 'sta.groupes': 'Moyenne de deux groupes', 'pro.aumoins': 'Probabilités : au moins une fois',
+  'dro.aires': 'Médiane et aires', 'pyth.espace': "Pythagore dans l'espace", 'thales.equation': 'Thalès et équation', 'agr.cone': 'Volume et hauteur dans un cône'
 };

@@ -14,7 +14,7 @@ draft: false
 
 ## Le principe
 
-Cinq mondes à traverser, en archipel ou en galaxie : nombres et calculs, calcul littéral et équations, proportionnalité et fonctions, statistiques et probabilités, géométrie et grandeurs. Chaque étape pose cinq questions, à choisir ou à écrire avec un clavier mathématique, et chaque réponse est expliquée. Certaines étapes se terminent par une question « Pour aller plus loin », qui ne compte pas dans le score. Les cinq reliques gagnées ouvrent l’épreuve finale.
+Cinq mondes à traverser, en archipel ou en galaxie : nombres et calculs, calcul littéral et équations, proportionnalité et fonctions, statistiques et probabilités, géométrie et grandeurs. Chaque étape pose cinq questions, à choisir ou à écrire avec un clavier mathématique, et chaque réponse est expliquée. Chaque série se termine par une question « Pour aller plus loin », plus exigeante : un problème à plusieurs étapes, une preuve, un contre-exemple. L’élève peut ouvrir un indice, ou passer cette question, qui ne compte pas dans le score. Les cinq reliques gagnées ouvrent l’épreuve finale.
 
 ## Comme au brevet
 
