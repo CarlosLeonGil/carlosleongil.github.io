@@ -1,16 +1,16 @@
 // Tire chaque générateur des milliers de fois et vérifie : structure, LaTeX (KaTeX strict),
 // réponse canonique acceptée par le correcteur, calcul de contrôle, options distinctes.
-import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { verifieLecture } from './lecture.mjs';
+import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { verifieLecture } from './lecture.mjs'; import { verifieErreurs, vus } from './erreurs.mjs';
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const lire = f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(lire('noyau') + '\n' + lire('generateurs') +
-  ';Object.assign(globalThis,{Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,diagnostic,bezier,ALLURES,GEN,R});', ctx);
-const { Q, texQ, txtQ, corrigerNombre, corrigerExpr, corrigerDecomp, analyser, evaluer, diagnostic, GEN, R } = ctx;
+  ';Object.assign(globalThis,{Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,diagnostic,memeReponse,bezier,ALLURES,GEN,R});', ctx);
+const { Q, texQ, txtQ, corrigerNombre, corrigerExpr, corrigerDecomp, analyser, evaluer, diagnostic, memeReponse, GEN, R } = ctx;
 function graine(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const N = +process.argv[2] || 600;
 let erreurs = 0, avert = 0, total = 0;
-const err = (g, m, obj) => { erreurs++; if (erreurs < 40) console.log('ERREUR', g, ':', m, obj ? JSON.stringify(obj, (k, v) => typeof v === 'bigint' ? v.toString() : v).slice(0, 400) : ''); };
+const err = (g, m, obj) => { erreurs++; if (erreurs < +(process.env.MAX || 40)) console.log('ERREUR', g, ':', m, obj ? JSON.stringify(obj, (k, v) => typeof v === 'bigint' ? v.toString() : v).slice(0, 500) : ''); };
 function tex(s, g, ou) {
   if (typeof s !== 'string') return err(g, ou + ' non textuel');
   if ((s.match(/\$/g) || []).length % 2) err(g, ou + ' : $ impair', s);
@@ -43,13 +43,16 @@ function verifiePieges(nom, o) {
     o.pieges.forEach((t, i) => { if (i) tex(t, nom, 'piège ' + i); if (diagnostic(o, i) !== t) err(nom, 'diagnostic', i); });
     return;
   }
-  for (const [v, t] of o.pieges) {
-    const vals = [].concat(v).map(x => Q.de(x)), bon = o.type === 'gabarit' ? o.champs.map(c => c.rep) : [o.rep];
-    if (vals.length !== bon.length || vals.every((x, i) => x.egal(bon[i]))) err(nom, 'piège égal à la bonne réponse', { v: String(v), t });
+  const rang = v => v.map(x => o.items.findIndex(y => y.val.egal(x))), saisie = v => (o.type === 'expr' ? v : o.type === 'ordre' ? rang(v) : o.type === 'gabarit' ? v.map(x => txtQ(Q.de(x))) : txtQ(Q.de(v)));
+  const bon = o.type === 'gabarit' ? o.champs.map(c => c.rep) : o.type === 'ordre' ? o.items.map(x => x.val).sort((x, y) => x.cmp(y)) : o.rep;
+  o.pieges.forEach(([v, t], i) => {
+    if (memeReponse(v, bon)) err(nom, 'piège égal à la bonne réponse', { v: String(v), t });
+    const premier = o.pieges.find(([w]) => memeReponse(v, w)); // le jeu affiche le premier texte prévu pour cette réponse
+    if (premier !== o.pieges[i] && !nom.startsWith('lec.')) err(nom, 'deux pièges pour la même réponse', { v: String(v), t });
     if (!t) err(nom, 'piège sans texte'); tex(t, nom, 'piège');
-    if (!diagnostic(o, o.type === 'gabarit' ? vals.map(x => txtQ(x)) : txtQ(vals[0]))) err(nom, 'piège non reconnu', String(v));
-  }
-  if (diagnostic(o, o.type === 'gabarit' ? ['', ''] : '') !== '') err(nom, 'diagnostic sur une réponse vide');
+    if (diagnostic(o, saisie(v)) !== premier[1]) err(nom, 'piège non reconnu', String(v));
+  });
+  if (diagnostic(o, o.type === 'gabarit' ? ['', ''] : o.type === 'ordre' ? [] : '') !== '') err(nom, 'diagnostic sur une réponse vide');
 }
 for (const [nom, f] of Object.entries(GEN)) {
   for (let i = 0; i < N; i++) {
@@ -59,7 +62,8 @@ for (const [nom, f] of Object.entries(GEN)) {
     tex(o.q, nom, 'q'); tex(o.e, nom, 'e');
     if (o.fig && o.fig.nom === 'quadrillage') verifieDessin(nom, o);
     if (nom.startsWith('lec.')) verifieLecture(nom, o, ctx, err);
-    if (o.pieges) verifiePieges(nom, o);
+    if (o.pieges && !nom.startsWith('lec.')) verifieErreurs(nom, o, ctx, err);
+    if (o.pieges) verifiePieges(nom, o); else if (o.type === 'qcm') err(nom, 'QCM sans pièges');
     if (o.repTex) tex('$' + o.repTex + '$', nom, 'repTex');
     if (o.type === 'num') {
       if (!(o.rep instanceof Q)) { err(nom, 'rep non rationnel'); continue; }
@@ -96,5 +100,6 @@ for (const [nom, f] of Object.entries(GEN)) {
     if (o.controle) { try { const v = evaluer(analyser(o.controle)); if (!v.egal(o.rep)) err(nom, `contrôle ${o.controle} = ${txtQ(v)} ≠ ${txtQ(o.rep)}`); } catch (e) { err(nom, 'contrôle illisible ' + o.controle + ' ' + e.message); } }
   }
 }
+console.log(`${Object.values(vus).reduce((s, v) => s + v.size, 0)} erreurs différentes, recalculées à partir de l'énoncé.`);
 console.log(`${Object.keys(GEN).length} générateurs, ${total} tirages, ${erreurs} erreur(s), ${avert} avertissement(s).`);
 process.exit(erreurs ? 1 : 0);

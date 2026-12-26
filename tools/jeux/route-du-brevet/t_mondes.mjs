@@ -3,8 +3,8 @@ import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } fro
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(['noyau', 'generateurs', 'mondes'].map(f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8')).join('\n') +
-  ';Object.assign(globalThis,{Q,GEN,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ});', ctx);
-const { GEN, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ } = ctx;
+  ';Object.assign(globalThis,{Q,GEN,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ,diagnostic});', ctx);
+const { GEN, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ, diagnostic } = ctx;
 let err = 0; const E = (...a) => { err++; console.log('ERREUR', ...a); };
 const FIGS = ['hauteur', 'mediane', 'mediatrice', 'bissectrice', 'thales', 'thales-np', 'papillon', 'repere', 'vignettes', 'barres'];
 function tex(s, ou) {
@@ -27,7 +27,8 @@ for (const m of MONDES) {
       nbFixes++; const t = it.type || 'qcm'; parType[t] = (parType[t] || 0) + 1;
       tex(it.q, ou + ' q'); tex(it.e, ou + ' e');
       if (it.fig && !FIGS.includes(it.fig.nom || it.fig)) E(ou, 'figure inconnue', it.fig);
-      if (it.pieges) { if (t !== 'qcm' || it.pieges.length !== 4 || it.pieges[0]) E(ou, 'pièges'); else it.pieges.slice(1).forEach((p, j) => { if (!p) E(ou, 'piège vide', j + 1); tex(p, `${ou} piège ${j + 1}`); }); }
+      if (t === 'qcm') { if (!it.pieges || it.pieges.length !== 4 || it.pieges[0]) E(ou, 'pièges : quatre textes, vide pour la bonne réponse'); else it.pieges.slice(1).forEach((p, j) => { if (!p) E(ou, 'piège vide', j + 1); tex(p, `${ou} piège ${j + 1}`); if (diagnostic({ ...it, type: t }, j + 1) !== p) E(ou, 'piège non reconnu', j + 1); }); }
+      else if (t === 'num') for (const [v, p] of it.pieges || []) { const q = { ...it, rep: evaluer(analyser(it.rep)) }; tex(p, `${ou} piège ${v}`); if (corrigerNombre(String(v), q).motif !== 'valeur' || diagnostic(q, String(v)) !== p) E(ou, 'piège non reconnu', v); }
       if (t === 'qcm') { if (!Array.isArray(it.o) || it.o.length !== 4 || new Set(it.o).size !== 4) E(ou, 'options'); else it.o.forEach((o, j) => tex(o, `${ou} o${j}`)); }
       else if (t === 'vf') { if (typeof it.rep !== 'boolean') E(ou, 'vf sans booléen'); }
       else if (t === 'num') { const r = evaluer(analyser(it.rep)); const c = corrigerNombre(it.forme === 'decimal' ? txtQ(r, 'dec') : txtQ(r), { rep: r, forme: it.forme || 'libre' }); if (!c.ok) E(ou, 'réponse refusée', it.rep, c.motif); if (!it.e.includes(it.rep)) console.log('avert.', ou, 'réponse absente de l’explication'); }

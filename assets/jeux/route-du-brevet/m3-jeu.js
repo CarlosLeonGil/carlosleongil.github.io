@@ -309,7 +309,7 @@ function corriger(q, rep) {
     default: return { ok: false, motif: 'valeur' };
   }
 }
-const motifTexte = (r, q, rep) => (r.motif === 'forme' ? MOTIFS[r.detail] : r.motif === 'calcul' ? MOTIFS.calcul : r.motif === 'valeur' ? diagnostic(q, rep) : '') || '';
+const motifTexte = (r, q, rep) => (r.motif === 'forme' ? MOTIFS[r.detail] : r.motif === 'calcul' ? MOTIFS.calcul : r.motif === 'valeur' || r.motif === 'ordre' ? diagnostic(q, rep) : '') || '';
 function texReponse(q) {
   if (q.type === 'num') return texQ(q.rep, q.forme === 'decimal' ? 'dec' : q.forme === 'irreductible' ? 'frac' : 'auto');
   if (q.type === 'ordre') return q.items.slice().sort((a, b) => a.val.cmp(b.val)).map(x => x.tex).join(' < ');
