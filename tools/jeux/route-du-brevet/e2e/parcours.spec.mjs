@@ -61,11 +61,11 @@ test('« Pour aller plus loin » : une question de plus, après un score déjà 
 });
 
 const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone', 'tri.identite', 'tri.roue', 'tri.aire', 'tri.visees', 'trigonometrie#27', 'trigonometrie#28', 'trigonometrie#29'];
-test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse', async ({ page }) => {
+for (let lot = 0; lot < 3; lot++) test(`« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse (${lot + 1}/3)`, async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await ouvrir(page); await demarrer(page);
   const aide = page.locator('#q-aide details'), texte = aide.locator('p');
-  for (const g of PLUS) {
+  for (const g of PLUS.filter((_, i) => i % 3 === lot)) {
     await partie(page, ['frac.somme', '+' + g]);
     await expect(aide).toHaveCount(0);
     await jouer(page, [true]);
@@ -80,9 +80,10 @@ test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acce
 
 test('petit téléphone : formules, figures et tableaux restent dans la carte, avant et après la réponse', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
-  await ouvrir(page); await demarrer(page); await page.evaluate(() => document.fonts.ready);
+  await ouvrir(page); await demarrer(page);
+  await page.evaluate(() => Promise.all([...document.fonts].map(f => f.load()))); // les largeurs dépendent des polices de KaTeX, chargées à la première formule
   const source = fs.readFileSync(new URL('../../../../assets/jeux/route-du-brevet/generateurs.js', import.meta.url), 'utf8');
-  const familles = [...source.match(/^const NOMS_GEN = \{[\s\S]*?^\};/m)[0].matchAll(/'([a-z]+\.[a-z]+)':/g)].map(m => m[1]);
+  const familles = [...source.match(/^const NOMS_GEN = \{[\s\S]*?^\};/m)[0].matchAll(/'([a-z]+\.[a-z.]+)':/g)].map(m => m[1]);
   expect(familles.length).toBeGreaterThan(130);
   const dehors = await page.evaluate(gens => gens.flatMap(g => {
     window.__route.essai([g]);
