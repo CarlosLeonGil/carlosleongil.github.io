@@ -167,7 +167,7 @@ function afficherQuestion() {
   $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
   $('#q-corps').classList.toggle('avec-script', estScript(q));
-  $('#q-aide').innerHTML = surPlus(p) && q.aide ? `<details class="q-aide"><summary>${fmt('Un indice ?')}</summary><p>${fmt(q.aide)}</p></details>` : '';
+  $('#q-aide').innerHTML = surPlus(p) && q.aide ? `<details class="q-aide"><summary class="btn">${ICONE.pouce}<span>${fmt('Un coup de pouce ?')}</span></summary><p>${fmt(q.aide)}</p></details>` : '';
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
   if (surPlus(p)) $('#q-zone').insertAdjacentHTML('beforeend', '<div class="q-passer"><button class="btn" data-act="passer">Passer et voir mon résultat</button></div>');
   const r = $('#q-retour'); r.hidden = true; r.innerHTML = ''; r.className = 'q-retour';

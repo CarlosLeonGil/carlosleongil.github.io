@@ -60,7 +60,7 @@ test('« Pour aller plus loin » : une question de plus, après un score déjà 
 });
 
 const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone'];
-test('« Pour aller plus loin » : un indice à ouvrir, une réponse acceptée, rien qui dépasse', async ({ page }) => {
+test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await ouvrir(page); await demarrer(page);
   const aide = page.locator('#q-aide details'), texte = aide.locator('p');
@@ -69,6 +69,7 @@ test('« Pour aller plus loin » : un indice à ouvrir, une réponse acceptée, 
     await expect(aide).toHaveCount(0);
     await jouer(page, [true]);
     await expect(page.locator('#q-num')).toContainText('hors score, sans risque pour tes');
+    await expect(aide.locator('summary')).toHaveText(/^Un coup de pouce\s\?$/);
     await expect(texte).toBeHidden(); await aide.locator('summary').click(); await expect(texte).toBeVisible();
     expect(await page.evaluate(() => { const c = document.querySelector('#carte-question'); return [document.documentElement.scrollWidth <= innerWidth, c.scrollWidth <= c.clientWidth]; }), g).toEqual([true, true]);
     await repondre(page, true);

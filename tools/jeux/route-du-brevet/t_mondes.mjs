@@ -25,7 +25,7 @@ for (const m of MONDES) {
     if (e.items.filter(it => it.horsPlan).length < 2) E(e.id, 'chaque étape doit avoir au moins deux questions « Pour aller plus loin »');
     for (const [i, it] of e.items.entries()) {
       const ou = `${e.id}#${i}`;
-      if (it.horsPlan) { nbPlus++; if (!it.aide) E(ou, 'question « Pour aller plus loin » sans indice'); else tex(it.aide, ou + ' aide'); } else if (it.aide) E(ou, 'indice jamais affiché');
+      if (it.horsPlan) { nbPlus++; if (!it.aide) E(ou, 'question « Pour aller plus loin » sans coup de pouce'); else tex(it.aide, ou + ' aide'); } else if (it.aide) E(ou, 'coup de pouce jamais affiché');
       if (it.gen) { nbGen++; if (!GEN[it.gen]) E(ou, 'générateur inconnu', it.gen); if (!NOMS_GEN[it.gen]) E(ou, 'libellé manquant', it.gen); continue; }
       nbFixes++; const t = it.type || 'qcm'; parType[t] = (parType[t] || 0) + 1;
       tex(it.q, ou + ' q'); tex(it.e, ou + ' e');

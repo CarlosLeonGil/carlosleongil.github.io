@@ -443,9 +443,11 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .q-source svg { width: 18px; height: 18px; }
 .q-plus { font-size: 14px; font-weight: 700; padding: 1px 10px; border: 1px solid currentColor; border-radius: 99px; color: var(--encre); white-space: nowrap; }
 .q-passer { grid-column: 1 / -1; margin-top: 12px; display: flex; justify-content: flex-end; }
-.q-aide { margin: 12px 0 0; padding: 0 14px; border: 1px solid currentColor; border-radius: 6px; color: var(--encre); font-size: 17px; line-height: 1.5; }
-.q-aide summary { padding: 10px 0; min-height: 44px; box-sizing: border-box; font-weight: 700; cursor: pointer; }
-.q-aide p { margin: 0 0 12px; }
+.q-aide { margin: 14px 0 0; color: var(--encre); font-size: 17px; line-height: 1.5; }
+.q-aide summary { list-style: none; cursor: pointer; }
+.q-aide summary::-webkit-details-marker { display: none; }
+.q-aide summary svg { width: 22px; height: 22px; flex: none; }
+.q-aide p { margin: 12px 0 0; padding: 2px 0 2px 14px; border-left: 4px solid currentColor; }
 .q-texte { font-size: clamp(19px, 2.4vw, 22px); line-height: 1.5; outline: none; }
 .q-texte:focus-visible { outline: 2px dashed var(--focus); outline-offset: 4px; }
 .q-fig { margin: 12px auto 0; max-width: 360px; }

@@ -17,7 +17,7 @@
                         exigeante, jamais dans un brevet blanc ni dans l'épreuve
                         finale ; une par partie, à la fin, sans compter dans le
                         score. Chaque étape en a au moins deux
-     aide (avec horsPlan) : indice que l'élève ouvre s'il le souhaite ; il
+     aide (avec horsPlan) : « coup de pouce » que l'élève ouvre s'il veut ; il
                         lance la recherche sans donner la méthode entière
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
                         'thales', 'thales-np', 'papillon', ou une figure
@@ -301,10 +301,10 @@ const MONDES = [
           { type: 'vf', q: 'Une hausse de 10 % suivie d’une baisse de 10 % ramène au prix de départ.', rep: false, e: L`Faux : on multiplie par $1{,}1$ puis par $0{,}9$, soit par $0{,}99$. On perd $1\,\%$ du prix de départ.` },
           { gen: 'prop.retour', horsPlan: true, aide: 'Choisis un prix simple, par exemple 100 €, et suis-le étape par étape.' },
           { horsPlan: true, aide: "Choisis une longueur de montée commode, par exemple 30 km, puis calcule la durée de chaque trajet.",
-            q: 'Un cycliste monte un col à 10 km/h, puis redescend par la même route à 30 km/h. Quelle est sa vitesse moyenne sur tout le trajet ?',
+            q: 'Un cycliste monte un col à 10 km/h, puis redescend par la même route à 30 km/h. À quelle vitesse constante aurait-il parcouru la même distance totale dans le même temps ?',
             o: ['15 km/h', '20 km/h', '40 km/h', 'On ne peut pas le savoir sans la longueur de la montée.'],
             pieges: ['', "C'est la moyenne des deux vitesses. Or le cycliste passe trois fois plus de temps à monter qu'à descendre.", 'Les deux vitesses ont été ajoutées. Il ne roule jamais à plus de 30 km/h.', 'Essaie avec deux longueurs différentes : le résultat est le même.'],
-            e: L`Avec une montée de $30$ km, il met $3$ h pour monter et $1$ h pour descendre : $60$ km en $4$ h, soit $60 \div 4 = 15$ km/h. Si la montée est deux fois plus longue, la distance et la durée doublent toutes les deux : la vitesse moyenne ne change pas.` }
+            e: L`Avec une montée de $30$ km, il met $3$ h pour monter et $1$ h pour descendre : $60$ km en $4$ h, soit $60 \div 4 = 15$ km/h. Si la montée est deux fois plus longue, la distance et la durée doublent toutes les deux : le résultat ne change pas. On l'appelle souvent « vitesse moyenne du trajet » : c'est la distance totale parcourue divisée par la durée totale, sans tenir compte du sens du déplacement.` }
         ]
       },
       {
