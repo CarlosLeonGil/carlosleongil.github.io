@@ -86,10 +86,10 @@ function tirerJour() {
   const ctx = nouveauCtx(), es = ETAPES.filter(jouable), vues = es.filter(e => progE(e.id).essais);
   return [...melange(tirerUrgent(es, NB_JOUR, false, ctx)), ...tirerUrgent(vues.length ? vues : es, 1, true, ctx)];
 }
-/* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans sa liste de générateurs. */
+/* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans une de ses listes de générateurs. */
 function lotsSlot(slot) {
-  const g = (slot.gens || []).filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) }));
-  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(it => !it.horsPlan)), ...(g.length ? [g] : [])];
+  const G = slot.gens || [], listes = (Array.isArray(G[0]) ? G : [G]).map(l => l.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) })));
+  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(it => !it.horsPlan)), ...listes.filter(l => l.length)];
 }
 function tirerEpreuve() {
   const ctx = nouveauCtx(), toutes = ETAPES.filter(jouable);

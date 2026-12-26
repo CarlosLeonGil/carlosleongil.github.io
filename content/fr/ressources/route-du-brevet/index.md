@@ -25,5 +25,5 @@ Les brevets blancs reprennent le format de la première partie de l’épreuve, 
 - **Progression.** Elle est enregistrée dans le navigateur de l’appareil, sans compte et sans envoi de données. Changer d’appareil ou de navigateur, c’est donc repartir de zéro ; sur un ordinateur partagé, l’élève suivant retrouve la partie en cours, sauf si l’on choisit « Tout effacer, nom compris » dans les réglages (« Recommencer à zéro »).
 - **Révision espacée.** Une question ratée revient dès le lendemain dans les énigmes du jour, une question réussie de plus en plus tard.
 - **Lecture confortable.** Les réglages proposent un texte plus grand et plus espacé.
-- **Bientôt.** La trigonométrie est annoncée sur la carte, mais pas encore jouable.
+- **Trigonométrie.** L’étape travaille le cosinus, mais aussi le sinus, la tangente et la recherche d’un angle, qui relèvent de la seconde partie de l’épreuve. Les brevets blancs, eux, ne posent que des questions sur le cosinus, comme la liste officielle des automatismes. Aucune calculatrice n’est nécessaire : les valeurs utiles sont données.
 - **Adresse courte.** `carlosleongil.github.io/fr/brevet/` mène directement au jeu.

@@ -53,13 +53,13 @@ function texRepli(t) {
     [/\\sqrt\{([^{}]*)\}/g, '√($1)'], [/\\widehat\{([^{}]*)\}/g, 'angle $1'],
     [/\^\{([^{}]*)\}/g, '<sup>$1</sup>'], [/\^(\w)/g, '<sup>$1</sup>'],
     [/\\times/g, '×'], [/\\div/g, '÷'], [/\\neq/g, '≠'], [/\\approx/g, '≈'], [/\\leqslant/g, '≤'], [/\\geqslant/g, '≥'],
-    [/\\parallel/g, '∥'], [/\\in\b/g, '∈'], [/\\perp/g, '⊥'], [/\\cdot/g, '·'], [/\\mapsto/g, '↦'],
+    [/\\parallel/g, '∥'], [/\\in\b/g, '∈'], [/\\perp/g, '⊥'], [/\\cdot/g, '·'], [/\\(arccos|arcsin|arctan|cos|sin|tan)\b/g, '$1'], [/\\mapsto/g, '↦'],
     [/\{,\}/g, ','], [/\\,/g, '\u202F'], [/\\;/g, ' '], [/\\%/g, '%'], [/[{}]/g, '']
   ];
   let s = t; for (const [a, b] of R) s = s.replace(a, b); return s;
 }
 function tex(t) {
-  if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }).replace(/<mi mathvariant="script">C<\/mi>/g, '<mi>𝒞</mi>'); /* MathML actuel : la lettre ronde elle-même, l'attribut est abandonné */ return t.length <= 44 ? `<span class="m-nb">${h}</span>` : h; } catch (e) { /* repli */ } }
+  if (window.katex) { try { const h = window.katex.renderToString(t, { throwOnError: false, output: 'htmlAndMathml' }).replace(/<mi mathvariant="script">C<\/mi>/g, '<mi>𝒞</mi>'); /* MathML actuel : la lettre ronde elle-même, l'attribut est abandonné */ return t.length <= 44 && t.split(' < ').length < 4 ? `<span class="m-nb">${h}</span>` : h; /* un rangement de quatre nombres peut passer à la ligne */ } catch (e) { /* repli */ } }
   return `<span class="tex-repli">${texRepli(t)}</span>`;
 }
 const UNITE = /^ (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%|°C)(?![\p{L}\d])/u;
@@ -190,11 +190,11 @@ const etiq = (p, t, dx, dy) => `<text x="${f1(p.x + dx)}" y="${f1(p.y + dy)}">${
 const point = p => `<circle class="pt" cx="${f1(p.x)}" cy="${f1(p.y)}" r="2.6"/>`;
 function angleDroit(H, u, v, s = 10) { const a = plus(H, fois(u, s)), b = plus(a, fois(v, s)), c = plus(H, fois(v, s)); return `<path class="code" d="M${PT(a)}L${PT(b)}L${PT(c)}"/>`; }
 function egaux(m, dir, n = 2) { const nr = V2(-dir.y, dir.x); let s = ''; for (let i = 0; i < n; i++) { const c = plus(m, fois(dir, (i - (n - 1) / 2) * 4.5)); s += `<path class="code" d="M${PT(plus(c, plus(fois(nr, 6.5), fois(dir, 2.5))))}L${PT(plus(c, plus(fois(nr, -6.5), fois(dir, -2.5))))}"/>`; } return s; }
-function arcCode(A, d1, d2, r) {
+function arcCode(A, d1, d2, r, codage = true) {
   const a1 = Math.atan2(d1.y, d1.x); let da = Math.atan2(d2.y, d2.x) - a1;
   while (da <= -Math.PI) da += 2 * Math.PI; while (da > Math.PI) da -= 2 * Math.PI;
-  const p1 = plus(A, fois(d1, r)), p2 = plus(A, fois(d2, r)), am = a1 + da / 2, dm = V2(Math.cos(am), Math.sin(am));
-  return `<path class="code" d="M${PT(p1)}A${r} ${r} 0 0 ${da > 0 ? 1 : 0} ${PT(p2)}"/><path class="code" d="M${PT(plus(A, fois(dm, r - 4.5)))}L${PT(plus(A, fois(dm, r + 4.5)))}"/>`;
+  const am = a1 + da / 2, dm = V2(Math.cos(am), Math.sin(am));
+  return `<path class="code" d="M${PT(plus(A, fois(d1, r)))}A${r} ${r} 0 0 ${da > 0 ? 1 : 0} ${PT(plus(A, fois(d2, r)))}"/>${codage ? `<path class="code" d="M${PT(plus(A, fois(dm, r - 4.5)))}L${PT(plus(A, fois(dm, r + 4.5)))}"/>` : ''}`;
 }
 const figSVG = (vb, corps) => `<svg class="fig" viewBox="${vb}" role="img" aria-label="Figure de l’énoncé">${corps}</svg><p class="fig-note">La figure n’est pas en vraie grandeur.</p>`;
 function figDroite(type) {
@@ -226,6 +226,52 @@ function figPave() {
   const visibles = [[D, [1, 0, 0]], [[1, 0, 0], [1, 1, 0]], [[1, 1, 0], [0, 1, 0]], [[0, 1, 0], D], [[1, 0, 0], [1, 0, 1]], [[1, 1, 0], E], [[0, 1, 0], [0, 1, 1]], [[1, 0, 1], E], [E, [0, 1, 1]]];
   const cachees = [[D, [0, 0, 1]], [[0, 0, 1], [1, 0, 1]], [[0, 0, 1], [0, 1, 1]]];
   return figSVG('0 0 320 212', `${cachees.map(([a, b]) => arete(a, b, 'trait cache')).join('')}${visibles.map(([a, b]) => arete(a, b)).join('')}${arete(D, E, 'acc-plein')}${point(P(D))}${point(P(E))}`);
+}
+/* ---------- Trigonométrie ---------- */
+const figDite = (vb, corps, alt) => figSVG(vb, corps).replace('Figure de l’énoncé', alt);
+/* Mesure d'un angle : arc sans trait de codage, et texte sur la bissectrice, assez loin du sommet pour ne toucher aucun côté. */
+function angleMesure(A, d1, d2, t, r = 28) {
+  const b = unite(plus(d1, d2)), demi = Math.acos(d1.x * b.x + d1.y * b.y), d = Math.max(r + 17, (19 * Math.abs(b.y) + 11 * Math.abs(b.x)) / Math.tan(demi));
+  return arcCode(A, d1, d2, r, false) + (t ? `<text class="nb" x="${f1(A.x + b.x * d)}" y="${f1(A.y + b.y * d)}">${t}</text>` : '');
+}
+/* Triangle rectangle : s = sommets, l'angle droit d'abord ; a = mesure de l'angle au deuxième sommet (le dessin la ramène entre 30° et 60° pour rester lisible) ;
+   r = rotation, miroir ; angle = texte écrit dans cet angle ('' : arc seul ; absent : rien) ; cotes = { AB: '5 cm' }. */
+function figRectangle({ s, a, r = 0, miroir, angle, cotes = {} }) {
+  const b = Math.min(60, Math.max(30, a)) * Math.PI / 180, t = r * Math.PI / 180, brut = [V2(0, 0), V2(Math.cos(b), 0), V2(0, -Math.sin(b))].map(p => V2(miroir ? -p.x : p.x, p.y)).map(p => V2(p.x * Math.cos(t) - p.y * Math.sin(t), p.x * Math.sin(t) + p.y * Math.cos(t)));
+  const x = brut.map(p => p.x), y = brut.map(p => p.y), l = Math.max(...x) - Math.min(...x), h = Math.max(...y) - Math.min(...y), k = Math.min(194 / l, 166 / h), H = h * k + 72;
+  const P = brut.map(p => V2((p.x - Math.min(...x)) * k + (320 - l * k) / 2, (p.y - Math.min(...y)) * k + 36)), G = fois(P.reduce(plus), 1 / 3), [X, Y, Z] = P, vers = (p, q) => unite(moins(q, p));
+  const nomme = P.map((p, i) => { const d = vers(G, p); return etiq(p, s[i], d.x * 17, d.y * 17); }).join('');
+  const longueurs = [[0, 1, 2], [0, 2, 1], [1, 2, 0]].map(([i, j, o]) => {
+    const c = cotes[[s[i], s[j]].sort().join('')]; if (!c) return '';
+    const m = entre(P[i], P[j], .5), d = vers(P[i], P[j]); let n = V2(-d.y, d.x); if (n.x * (P[o].x - m.x) + n.y * (P[o].y - m.y) > 0) n = fois(n, -1);
+    return `<text class="nb" x="${f1(m.x + n.x * (11 + 3.9 * c.length))}" y="${f1(m.y + n.y * 16)}">${c}</text>`;
+  }).join('');
+  const alt = [`Triangle ${s.slice().sort().join('')} rectangle en ${s[0]}.`, angle === undefined ? '' : `L’angle en ${s[1]} est marqué${angle && angle !== '?' ? ` : ${angle}` : ''}.`, ...Object.entries(cotes).map(([c, v]) => `${c} = ${v}.`)].filter(Boolean).join(' ');
+  return figDite(`0 0 320 ${f1(H)}`, `<path class="trait" d="M${P.map(PT).join('L')}Z"/>${angleDroit(X, vers(X, Y), vers(X, Z), 12)}${angle === undefined ? '' : angleMesure(Y, vers(Y, X), vers(Y, Z), angle)}${P.map(point).join('')}${nomme}${longueurs}`, alt);
+}
+/* Quart de cercle de rayon 1 : M est à a degrés de l'axe horizontal. */
+function figCercle({ a }) {
+  const O = V2(62, 196), k = 150, t = a * Math.PI / 180, M = V2(O.x + k * Math.cos(t), O.y - k * Math.sin(t)), I = V2(O.x + k, O.y), J = V2(O.x, O.y - k);
+  return figDite('0 0 270 226', `<path class="axe" d="M${O.x - 14} ${O.y}H${I.x + 34}m-7 -4l7 4l-7 4M${O.x} ${O.y + 14}V${J.y - 30}m-4 7l4 -7l4 7"/><path class="trait" d="M${PT(I)}A${k} ${k} 0 0 0 ${PT(J)}"/>${trait(M, V2(M.x, O.y), 'trait cache')}${trait(M, V2(O.x, M.y), 'trait cache')}${trait(O, M, 'acc-plein')}${angleMesure(O, V2(1, 0), unite(moins(M, O)), `${a}°`)}${point(M)}${etiq(M, 'M', 14, -11)}${etiq(O, 'O', -13, 14)}<text class="nb" x="${I.x}" y="${O.y + 17}">1</text><text class="nb" x="${O.x - 14}" y="${J.y}">1</text>`,
+    `Quart de cercle de centre O et de rayon 1, dans un repère. Le rayon [OM] fait un angle de ${a}° avec l’axe horizontal.`);
+}
+/* Grande roue : r = rayon et h = hauteur du centre, écrits avec leur unité. */
+function figRoue({ r, h }) {
+  const O = V2(196, 100), k = 78, sol = 196, u = V2(Math.cos(-.5), Math.sin(-.5)), q = c => V2(O.x + (k + 13) * Math.cos(c), O.y + (k + 13) * Math.sin(c)), a = q(.9), b = q(.35), d = V2(Math.sin(.35), -Math.cos(.35)), n = V2(-d.y, d.x);
+  return figDite('0 0 320 212', `<path class="trait" d="M20 ${sol}H312"/><circle class="trait" cx="${O.x}" cy="${O.y}" r="${k}"/>${trait(O, plus(O, fois(u, k)), 'acc-plein')}<text class="nb" x="${O.x + 22}" y="${O.y - 32}">${r}</text><path class="trait cache" d="M${O.x} ${O.y}H66"/><path class="code" d="M78 ${O.y + 2}V${sol - 2}M74 ${O.y + 10}L78 ${O.y + 2}L82 ${O.y + 10}M74 ${sol - 10}L78 ${sol - 2}L82 ${sol - 10}"/><text class="nb" x="46" y="${(O.y + sol) / 2}">${h}</text><path class="code" d="M${PT(a)}A${k + 13} ${k + 13} 0 0 0 ${PT(b)}M${PT(plus(plus(b, fois(d, -9)), fois(n, 5)))}L${PT(b)}L${PT(plus(plus(b, fois(d, -9)), fois(n, -5)))}"/>${point(O)}<circle class="pt-acc" cx="${O.x}" cy="${O.y + k}" r="6"/><text class="titre" x="${O.x - 40}" y="${O.y + k + 6}">départ</text>`,
+    `Grande roue de rayon ${r}. Son centre est à ${h} du sol. Le départ se fait au point le plus bas.`);
+}
+/* Une visée : a = angle, d = distance au pied, h = hauteur des yeux. */
+function figVisee({ a, d, h }) {
+  const sol = 194, y = 154, E = V2(66, y), P = V2(276, y), S = V2(276, y - 210 * Math.tan(Math.min(31, Math.max(20, a)) * Math.PI / 180)), v = unite(moins(S, E));
+  return figDite('0 0 320 224', `<path class="trait" d="M24 ${sol}H312M276 ${sol}V${f1(S.y)}M66 ${y}V${sol}"/>${trait(E, P, 'trait cache')}${trait(E, S, 'acc-plein')}${angleDroit(P, V2(-1, 0), V2(0, -1))}${angleMesure(E, V2(1, 0), v, `${a}°`, 34)}${point(E)}${point(S)}<text class="nb" x="34" y="${(y + sol) / 2}">${h}</text><text class="nb" x="171" y="${sol + 18}">${d}</text><text class="titre" x="66" y="${y - 16}">yeux</text><text class="titre" x="270" y="${f1(S.y - 14)}">sommet</text>`,
+    `Visée du sommet. L’angle avec l’horizontale mesure ${a}°. Le pied est à ${d}, les yeux sont à ${h} du sol.`);
+}
+/* Deux visées d'une falaise, depuis A puis depuis B, plus proche : a et b = angles, d = distance AB. */
+function figVisees({ a, b, d }) {
+  const y = 172, H = V2(284, y), S = V2(284, y - 126), B = V2(158, y), A = V2(26, y), dr = V2(1, 0);
+  return figDite('0 0 320 212', `<path class="trait" d="M10 ${y}H312M${PT(H)}L${PT(S)}"/>${trait(A, S)}${trait(B, S, 'acc-plein')}${angleDroit(H, V2(-1, 0), V2(0, -1))}${angleMesure(A, dr, unite(moins(S, A)), `${a}°`, 40)}${angleMesure(B, dr, unite(moins(S, B)), `${b}°`)}${[A, B, H, S].map(point).join('')}${etiq(A, 'A', 0, 18)}${etiq(B, 'B', 0, 18)}${etiq(H, 'H', 0, 18)}${etiq(S, 'S', 0, -15)}<text class="nb" x="92" y="${y + 18}">${d}</text>`,
+    `Falaise verticale [SH]. Les points A, B et H sont alignés au sol, AB = ${d}. Depuis A, l’angle de visée du sommet S est de ${a}° ; depuis B, il est de ${b}°.`);
 }
 /* Droite graduée : reperes = nombres écrits (ASCII), n = intervalles entre deux repères, k = rang du point A. */
 function figGraduee({ reperes, n, k }) {
@@ -378,7 +424,7 @@ function figScript({ s, def, dessins }) {
 }
 /* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
 const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
-const FIGURES = { script: figScript, repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, aires: figAires, pave: figPave, graduee: figGraduee };
+const FIGURES = { script: figScript, repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, aires: figAires, pave: figPave, graduee: figGraduee, rectangle: figRectangle, cercle: figCercle, roue: figRoue, visee: figVisee, visees: figVisees };
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

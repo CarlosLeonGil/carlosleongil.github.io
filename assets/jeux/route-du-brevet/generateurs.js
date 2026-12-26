@@ -206,6 +206,52 @@ const RECITS = [
 
 const TRIPLETS = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17], [12, 16, 20], [7, 24, 25], [10, 24, 26]];
 
+/* ---------- Trigonométrie ----------
+   Trois côtés, vus depuis l'angle aigu étudié : adj (adjacent), opp (opposé), hyp (hypoténuse). */
+const RAPPORT = { cos: ['adj', 'hyp'], sin: ['opp', 'hyp'], tan: ['opp', 'adj'] };
+const NOM_RAPPORT = { cos: 'cosinus', sin: 'sinus', tan: 'tangente' }, LE_RAPPORT = { cos: 'le cosinus', sin: 'le sinus', tan: 'la tangente' };
+const DEF_RAPPORT = { cos: "le côté adjacent divisé par l'hypoténuse", sin: "le côté opposé divisé par l'hypoténuse", tan: 'le côté opposé divisé par le côté adjacent' };
+const COTES_RAPPORT = { cos: "le côté adjacent et l'hypoténuse", sin: "le côté opposé et l'hypoténuse", tan: 'le côté opposé et le côté adjacent' };
+const NOM_COTE = { adj: 'le côté adjacent', opp: 'le côté opposé', hyp: "l'hypoténuse" };
+const cmd = f => '\\' + f; // \cos, \sin ou \tan
+const maj = s => s[0].toUpperCase() + s.slice(1);
+const degre = (opp, adj) => Math.atan2(opp, adj) * 180 / Math.PI;
+/* Valeur d'une ligne trigonométrique, arrondie à k décimales : le jeu se joue sans calculatrice, l'énoncé la donne. */
+const trigo = (f, a, k = 2) => new Q(Math.round(Math[f](a * Math.PI / 180) * 10 ** k), 10 ** k);
+const ANGLES = [25, 30, 35, 40, 50, 55, 60, 65]; // sans 45° : le sinus et le cosinus y sont égaux
+const exacte = (f, a) => (f === 'cos' && a === 60) || (f === 'sin' && a === 30) || (f === 'tan' && a === 45);
+const signeTrigo = (f, a) => (exacte(f, a) ? '=' : L`\approx`);
+const vaut = (f, a) => L`${cmd(f)}(${a}°) ${signeTrigo(f, a)} ${tq(trigo(f, a), 'dec')}`;
+const valeurs = a => `On donne $${vaut('cos', a)}$, $${vaut('sin', a)}$ et $${vaut('tan', a)}$.`;
+const nbTxt = x => txtQ(Q.de(x), 'dec');
+/* Triangle rectangle au hasard. X : sommet de l'angle droit ; Y : sommet de l'angle étudié, de a degrés. Le nom des côtés et
+   la position du dessin changent à chaque tirage : c'est le rôle des côtés qui compte, pas leur place sur la feuille. */
+function rectangle(a) {
+  const [X, Y, Z] = R.melange(R.choix(NOMS)), seg = (u, v) => [u, v].sort().join(''), [u, v] = [X, Z].sort();
+  const t = { X, Y, Z, nom: [X, Y, Z].sort().join(''), angle: L`\widehat{${u}${Y}${v}}`, adj: seg(X, Y), opp: seg(X, Z), hyp: seg(Y, Z) }, r = R.choix([0, 90, 180, 270, 20, 145, 215, 325]), miroir = R.vrai();
+  t.fig = ({ angle, cotes = {} } = {}) => ({ nom: 'rectangle', s: [X, Y, Z], a, r, miroir, ...(angle === undefined ? {} : { angle }), cotes: Object.fromEntries(Object.entries(cotes).map(([k, c]) => [t[k], c])) });
+  return t;
+}
+/* Longueurs à trouver par une division qui se fait de tête : rapport connu, angle, réponses possibles. */
+const DIVISIONS = [['cos', 60, [6, 8, 10, 14, 18]], ['cos', 37, [5, 10, 15, 20, 25]], ['cos', 53, [5, 10, 15, 20]], ['cos', 41, [4, 8, 12, 20]], ['cos', 26, [10, 20, 30]],
+  ['sin', 30, [6, 8, 10, 14, 18]], ['sin', 53, [5, 10, 15, 20, 25]], ['sin', 37, [5, 10, 15, 20]], ['sin', 49, [4, 8, 12, 20]], ['sin', 64, [10, 20, 30]],
+  ['tan', 22, [5, 10, 15, 20]], ['tan', 31, [5, 10, 15, 20]], ['tan', 35, [10, 20, 30]], ['tan', 37, [4, 8, 12, 20]], ['tan', 58, [5, 10, 15]]];
+/* Situations concrètes où l'on multiplie : f, le rapport utile ; angles et longueurs possibles ; q(k, a), l'énoncé ; e(k, a), le triangle à dessiner ; fautes : pourquoi les autres rapports ne conviennent pas. */
+const SITUATIONS = [
+  { f: 'sin', angles: [65, 70, 75], longueurs: [4, 5, 10], q: (k, a) => L`Une échelle de $${k}$ m est appuyée contre un mur vertical. Elle forme un angle de $${a}$° avec le sol horizontal. À quelle hauteur, environ, touche-t-elle le mur ?`,
+    e: () => "L'échelle, le mur et le sol forment un triangle rectangle. L'échelle est l'hypoténuse, et la hauteur est le côté opposé à l'angle connu.",
+    fautes: { cos: "Le cosinus donnerait la distance entre le mur et le pied de l'échelle, au sol.", tan: "La tangente ne fait pas intervenir l'hypoténuse. Or l'échelle est l'hypoténuse." } },
+  { f: 'sin', angles: [10, 15, 20, 25], longueurs: [100, 200, 300], q: (k, a) => L`Un funiculaire monte en ligne droite sur $${k}$ m. Sa voie fait un angle de $${a}$° avec l'horizontale. De quelle hauteur, environ, s'élève-t-il ?`,
+    e: () => "La voie est l'hypoténuse d'un triangle rectangle. La hauteur gagnée est le côté opposé à l'angle connu.",
+    fautes: { cos: "Le cosinus donnerait la distance parcourue à l'horizontale.", tan: "La tangente ne fait pas intervenir l'hypoténuse. Or la voie est l'hypoténuse." } },
+  { f: 'cos', angles: [10, 15, 20, 25], longueurs: [50, 100, 200], q: (k, a) => L`Le câble d'une tyrolienne est tendu en ligne droite sur $${k}$ m. Il fait un angle de $${a}$° avec l'horizontale. Quelle distance horizontale sépare, environ, ses deux extrémités ?`,
+    e: () => "Le câble est l'hypoténuse d'un triangle rectangle. La distance horizontale est le côté adjacent à l'angle connu.",
+    fautes: { sin: "Le sinus donnerait la différence de hauteur entre les deux extrémités.", tan: "La tangente ne fait pas intervenir l'hypoténuse. Or le câble est l'hypoténuse." } },
+  { f: 'tan', angles: [25, 35, 40, 50, 55], longueurs: [10, 20, 30], q: (k, a) => L`Les rayons du soleil font un angle de $${a}$° avec le sol horizontal. Un arbre vertical a une ombre de $${k}$ m. Quelle est, environ, la hauteur de l'arbre ?`,
+    e: () => "L'arbre et son ombre forment l'angle droit d'un triangle rectangle. L'arbre est le côté opposé à l'angle connu, et l'ombre est le côté adjacent.",
+    fautes: { cos: "Le cosinus fait intervenir l'hypoténuse : ici, le rayon de soleil qui passe par le sommet de l'arbre.", sin: "Le sinus fait intervenir l'hypoténuse : ici, le rayon de soleil qui passe par le sommet de l'arbre." } }
+];
+
 /* ---------- Scripts (algorithmique et Scratch) ----------
    Un script est une liste d'instructions, dans l'ordre d'exécution :
      ['drapeau'], ['stylo'], ['avancer', n], ['droite', degrés], ['gauche', degrés], ['orienter', degrés], ['aller', x, y],
@@ -1354,6 +1400,220 @@ const GEN = {
       [new Q(AB, AM), "C'est le rapport d'agrandissement. Il reste à le multiplier par la longueur du petit triangle."], [AB, L`Rien ne dit que $AC$ et $AB$ sont égaux : le triangle n'est pas forcément isocèle.`]);
     return { type: 'num', pieges, fig: 'thales', rep: new Q(AC), forme: 'libre', unite: 'cm', q: L`Sur la figure, $(MN) \parallel (BC)$, $AM = ${AM}$ cm, $AB = ${AB}$ cm et $AN = ${AN}$ cm. Calcule $AC$.`, e: L`D'après le théorème de Thalès, $\dfrac{AN}{AC} = \dfrac{AM}{AB} = \dfrac{${p}}{${q}}$, donc $AC = ${AN} \times \dfrac{${q}}{${p}} = ${AC}$ cm.` };
   },
+  'tri.cotes'() {
+    const t = rectangle(R.choix(ANGLES)), quoi = R.choix(['adj', 'opp', 'hyp']), seg = k => `$[${t[k]}]$`;
+    const debut = `Le triangle $${t.nom}$ est rectangle en $${t.X}$.`, face = L`L'angle droit est en $${t.X}$ : l'hypoténuse est le côté qui lui fait face, ${seg('hyp')}.`;
+    if (quoi === 'hyp') return {
+      type: 'qcm', fig: t.fig(), q: `${debut} Quelle est son hypoténuse ?`,
+      o: [seg('hyp'), seg('adj'), seg('opp'), "Cela dépend de l'angle aigu choisi"],
+      pieges: ['', L`${seg('adj')} est un côté de l'angle droit. L'hypoténuse est en face de l'angle droit.`, L`${seg('opp')} est un côté de l'angle droit. L'hypoténuse est en face de l'angle droit.`,
+        "Ce sont les côtés adjacent et opposé qui changent de rôle quand on change d'angle aigu. L'hypoténuse, elle, reste en face de l'angle droit."],
+      e: `${face} C'est aussi le plus long côté du triangle, quelle que soit la position du dessin.`
+    };
+    const adj = quoi === 'adj';
+    return {
+      type: 'qcm', fig: t.fig({ angle: '' }), q: `${debut} Quel est le côté ${adj ? 'adjacent' : 'opposé'} à l'angle $${t.angle}$ ?`,
+      o: [seg(quoi), seg(adj ? 'opp' : 'adj'), seg('hyp'), adj ? `${seg('adj')} et ${seg('hyp')}` : 'Cela dépend de la position de la figure'],
+      pieges: ['', adj ? `${seg('opp')} est en face de l'angle $${t.angle}$ : c'est le côté opposé.` : `${seg('adj')} est un côté de l'angle $${t.angle}$ : c'est le côté adjacent. Le côté opposé est en face.`,
+        `${seg('hyp')} est en face de l'angle droit : c'est l'hypoténuse.`,
+        adj ? `Ces deux côtés forment bien l'angle $${t.angle}$. Mais ${seg('hyp')} porte déjà un autre nom : c'est l'hypoténuse.` : "Tourne la feuille : le côté qui fait face à l'angle reste le même."],
+      e: `${face} Des deux autres côtés, ${seg('adj')} forme l'angle $${t.angle}$ avec l'hypoténuse : c'est le côté adjacent. ${seg('opp')} est en face : c'est le côté opposé.`
+    };
+  },
+  'tri.cosinus'() {
+    const v = R.ent(1, 3), t = rectangle(R.choix(ANGLES)), debut = `Le triangle $${t.nom}$ est rectangle en $${t.X}$`;
+    const envers = "Le quotient est à l'envers. L'hypoténuse est le plus long côté : un cosinus est donc plus petit que 1.";
+    const pieges = ['', envers, L`C'est le sinus de cet angle : le côté opposé, $[${t.opp}]$, divisé par l'hypoténuse.`, L`C'est la tangente de cet angle : le côté opposé divisé par le côté adjacent. Un cosinus fait intervenir l'hypoténuse.`];
+    if (v === 1) return {
+      type: 'qcm', fig: t.fig({ angle: '' }), q: L`${debut}. Quel quotient est égal à $\cos(${t.angle})$ ?`,
+      o: [['adj', 'hyp'], ['hyp', 'adj'], ['opp', 'hyp'], ['opp', 'adj']].map(([a, b]) => L`$\dfrac{${t[a]}}{${t[b]}}$`), pieges,
+      e: L`Le cosinus d'un angle aigu est le quotient du côté adjacent par l'hypoténuse. L'hypoténuse est $[${t.hyp}]$, en face de l'angle droit. Le côté adjacent à $${t.angle}$ est $[${t.adj}]$. Donc $\cos(${t.angle}) = \dfrac{${t.adj}}{${t.hyp}}$.`
+    };
+    if (v === 2) {
+      let [a, b, c] = R.choix(TRIPLETS); if (R.vrai()) [a, b] = [b, a];
+      const f = (x, y) => Fr(new Q(x, y)), s = rectangle(degre(b, a));
+      return {
+        type: 'qcm', fig: s.fig({ angle: '', cotes: { adj: `${a} cm`, hyp: `${c} cm` } }),
+        q: L`Le triangle $${s.nom}$ est rectangle en $${s.X}$, avec $${s.adj} = ${a}$ cm et $${s.hyp} = ${c}$ cm. Quelle est la valeur de $\cos(${s.angle})$ ?`,
+        o: [f(a, c), f(c, a), f(b, c), f(b, a)].map(x => `$${x}$`),
+        pieges: ['', envers, L`C'est le sinus de cet angle. Pour le cosinus, le côté adjacent $[${s.adj}]$ suffit : inutile de calculer $${s.opp}$.`, pieges[3]],
+        e: L`$[${s.adj}]$ est le côté adjacent à l'angle $${s.angle}$ et $[${s.hyp}]$ est l'hypoténuse : $\cos(${s.angle}) = \dfrac{${s.adj}}{${s.hyp}} = \dfrac{${a}}{${c}}${pgcdN(a, c) > 1 ? ` = ${f(a, c)}` : ''}$.`
+      };
+    }
+    /* L'expression qui donne la longueur : multiplier (on cherche le côté adjacent) ou diviser (on cherche l'hypoténuse). */
+    const a = R.choix(ANGLES), s = rectangle(a), k = R.ent(3, 9), fois = R.vrai(), [su, ch] = fois ? ['hyp', 'adj'] : ['adj', 'hyp'], cos = L`\cos(${a}°)`;
+    return {
+      type: 'qcm', fig: s.fig({ angle: `${a}°`, cotes: { [su]: `${k} cm` } }),
+      q: L`Le triangle $${s.nom}$ est rectangle en $${s.X}$, avec $${s[su]} = ${k}$ cm et $${s.angle} = ${a}°$. Quelle expression donne la longueur $${s[ch]}$, en centimètres ?`,
+      o: [fois ? L`$${k} \times ${cos}$` : L`$\dfrac{${k}}{${cos}}$`, fois ? L`$\dfrac{${k}}{${cos}}$` : L`$${k} \times ${cos}$`, L`$\dfrac{${cos}}{${k}}$`, fois ? L`$${a} \times \cos(${k}°)$` : L`$\dfrac{${a}}{\cos(${k}°)}$`],
+      pieges: ['', fois ? L`Un cosinus est plus petit que $1$ : diviser par lui donnerait plus de $${k}$ cm. Or $[${s.adj}]$ est plus court que l'hypoténuse.` : L`Un cosinus est plus petit que $1$ : multiplier par lui donnerait moins de $${k}$ cm. Or l'hypoténuse est le plus long côté.`,
+        fois ? L`Pars de $${cos} = \dfrac{${s.adj}}{${k}}$. Pour isoler $${s.adj}$, on multiplie les deux membres par $${k}$.` : L`Pars de $${cos} = \dfrac{${k}}{${s.hyp}}$. En multipliant par $${s.hyp}$, on obtient $${s.hyp} \times ${cos} = ${k}$.`,
+        L`Les nombres ont été échangés. On prend le cosinus de l'angle, $${a}$°, pas celui de la longueur.`],
+      e: fois ? L`$${cos} = \dfrac{${s.adj}}{${s.hyp}} = \dfrac{${s.adj}}{${k}}$, donc $${s.adj} = ${k} \times ${cos}$.`
+        : L`$${cos} = \dfrac{${s.adj}}{${s.hyp}} = \dfrac{${k}}{${s.hyp}}$, donc $${s.hyp} \times ${cos} = ${k}$ et $${s.hyp} = \dfrac{${k}}{${cos}}$.`
+    };
+  },
+  'tri.rapport'() {
+    const f = R.choix(['sin', 'sin', 'tan', 'tan', 'cos']); let [a, b, c] = R.choix(TRIPLETS); if (R.vrai()) [a, b] = [b, a];
+    const t = rectangle(degre(b, a)), l = { adj: a, opp: b, hyp: c }, [u, v] = RAPPORT[f], rep = new Q(l[u], l[v]);
+    const donnees = R.melange(['adj', 'opp', 'hyp']).map(k => `$${t[k]} = ${l[k]}$ cm`);
+    return {
+      type: 'num', rep, forme: 'libre', controle: `${l[u]}/${l[v]}`, fig: t.fig({ angle: '', cotes: { adj: `${a} cm`, opp: `${b} cm`, hyp: `${c} cm` } }),
+      pieges: fautes(rep, [new Q(l[v], l[u]), f === 'tan' ? "Le quotient est à l'envers : la tangente est le côté opposé divisé par le côté adjacent." : `Le quotient est à l'envers. L'hypoténuse est le plus long côté : un ${NOM_RAPPORT[f]} est donc plus petit que 1.`],
+        ...['cos', 'sin', 'tan'].filter(g => g !== f).map(g => [new Q(l[RAPPORT[g][0]], l[RAPPORT[g][1]]), `C'est ${LE_RAPPORT[g]} de cet angle : ${DEF_RAPPORT[g]}.`])),
+      essai: x => (f !== 'tan' && x.cmp(1) >= 0 ? L`Un ${NOM_RAPPORT[f]} est plus petit que $1$, car l'hypoténuse est le plus long côté.` : ''),
+      q: L`Le triangle $${t.nom}$ est rectangle en $${t.X}$, avec ${donnees[0]}, ${donnees[1]} et ${donnees[2]}. Calcule la valeur exacte de $${cmd(f)}(${t.angle})$.`,
+      e: L`Pour l'angle $${t.angle}$, le côté opposé est $[${t.opp}]$, le côté adjacent est $[${t.adj}]$ et l'hypoténuse est $[${t.hyp}]$. ${maj(LE_RAPPORT[f])} est ${DEF_RAPPORT[f]} : $${cmd(f)}(${t.angle}) = \dfrac{${t[u]}}{${t[v]}} = \dfrac{${l[u]}}{${l[v]}}${pgcdN(l[u], l[v]) > 1 ? ` = ${Fr(rep)}` : ''}$.`
+    };
+  },
+  'tri.choisir'() {
+    const f = R.choix(['cos', 'sin', 'tan']), t = rectangle(R.choix(ANGLES)), [su, ch] = R.melange(RAPPORT[f]);
+    return {
+      type: 'qcm', trier: true, fig: t.fig({ angle: '' }),
+      q: `Le triangle $${t.nom}$ est rectangle en $${t.X}$. On connaît la mesure de l'angle $${t.angle}$ et la longueur $${t[su]}$. On cherche $${t[ch]}$. Quel outil permet de la calculer directement ?`,
+      o: [f, ...['cos', 'sin', 'tan'].filter(g => g !== f)].map(g => `${maj(LE_RAPPORT[g])} de $${t.angle}$`).concat('Le théorème de Pythagore'),
+      pieges: ['', ...['cos', 'sin', 'tan'].filter(g => g !== f).map(g => L`${maj(LE_RAPPORT[g])} relie ${COTES_RAPPORT[g]} : $[${t[RAPPORT[g][0]]}]$ et $[${t[RAPPORT[g][1]]}]$. Ici, il faut relier $[${t[su]}]$ et $[${t[ch]}]$.`),
+        "Il faudrait connaître deux longueurs. On n'en connaît qu'une, et un angle."],
+      e: L`Pour l'angle $${t.angle}$, $[${t[su]}]$ est ${NOM_COTE[su]} et $[${t[ch]}]$ est ${NOM_COTE[ch]}. ${maj(LE_RAPPORT[f])} est ${DEF_RAPPORT[f]} : $${cmd(f)}(${t.angle}) = \dfrac{${t[RAPPORT[f][0]]}}{${t[RAPPORT[f][1]]}}$.`
+    };
+  },
+  'tri.longueur'() {
+    if (R.vrai(.45)) {
+      const c = R.choix(SITUATIONS), a = R.choix(c.angles), k = R.choix(c.longueurs), w = trigo(c.f, a), rep = w.fois(k), hyp = RAPPORT[c.f][1] === 'hyp';
+      return {
+        type: 'num', rep, forme: 'libre', unite: 'm', controle: `${k}*${txtQ(w)}`,
+        pieges: fautes(rep, ...['cos', 'sin', 'tan'].filter(g => g !== c.f).map(g => [trigo(g, a).fois(k), L`C'est $${k} \times ${cmd(g)}(${a}°)$. ${c.fautes[g]}`]),
+          [new Q(k).div(w), hyp ? L`La longueur a été divisée par $${tq(w)}$ : le résultat dépasse $${k}$ m, l'hypoténuse. Il fallait multiplier.` : L`La longueur a été divisée par $${tq(w)}$. Il fallait multiplier : le côté cherché est le numérateur de la tangente.`]),
+        essai: x => (hyp && x.cmp(k) >= 0 ? L`Dans le triangle rectangle, l'hypoténuse mesure $${k}$ m. Les autres côtés sont plus courts.` : ''),
+        q: `${c.q(k, a)} ${valeurs(a)}`,
+        e: L`${c.e(k, a)} On utilise donc ${LE_RAPPORT[c.f]} : $${k} \times ${cmd(c.f)}(${a}°) ${signeTrigo(c.f, a)} ${k} \times ${tq(w, 'dec')} = ${tq(rep, 'dec')}$ m.`
+      };
+    }
+    const f = R.choix(['cos', 'sin', 'tan']), a = R.choix([20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70]), k = R.choix([10, 20, 30, 50, 100]), t = rectangle(a), [ch, su] = RAPPORT[f], w = trigo(f, a), rep = w.fois(k), hyp = su === 'hyp';
+    return {
+      type: 'num', rep, forme: 'libre', unite: 'cm', controle: `${k}*${txtQ(w)}`, fig: t.fig({ angle: `${a}°`, cotes: { [su]: `${k} cm` } }),
+      pieges: fautes(rep, ...['cos', 'sin', 'tan'].filter(g => g !== f).map(g => [trigo(g, a).fois(k), L`C'est $${k} \times ${cmd(g)}(${a}°)$. Or ${LE_RAPPORT[g]} relie ${COTES_RAPPORT[g]}, alors que $[${t[ch]}]$ est ${NOM_COTE[ch]} et $[${t[su]}]$ est ${NOM_COTE[su]}.`]),
+        [new Q(k).div(w), hyp ? L`La longueur a été divisée par $${tq(w)}$ : le résultat dépasse $${k}$ cm, l'hypoténuse. Il fallait multiplier.` : L`La longueur a été divisée par $${tq(w)}$. Il fallait multiplier : le côté cherché est le numérateur de la tangente.`]),
+      essai: x => (hyp && x.cmp(k) >= 0 ? L`L'hypoténuse $[${t.hyp}]$ mesure $${k}$ cm. $[${t[ch]}]$ est forcément plus court.` : ''),
+      q: L`Le triangle $${t.nom}$ est rectangle en $${t.X}$, avec $${t[su]} = ${k}$ cm et $${t.angle} = ${a}°$. ${valeurs(a)} Calcule $${t[ch]}$${exacte(f, a) ? '' : ' (valeur approchée)'}.`,
+      e: L`$[${t[su]}]$ est ${NOM_COTE[su]} et $[${t[ch]}]$ est ${NOM_COTE[ch]} pour l'angle de $${a}$° : on utilise ${LE_RAPPORT[f]}. $${cmd(f)}(${a}°) = \dfrac{${t[ch]}}{${k}}$, donc $${t[ch]} = ${k} \times ${cmd(f)}(${a}°) ${signeTrigo(f, a)} ${k} \times ${tq(w, 'dec')} = ${tq(rep, 'dec')}$ cm.`
+    };
+  },
+  'tri.diviser'() {
+    const [f, a, reps] = R.choix(DIVISIONS), t = rectangle(a), [ch, su] = [RAPPORT[f][1], RAPPORT[f][0]], w = trigo(f, a), rep = new Q(R.choix(reps)), k = w.fois(rep), hyp = ch === 'hyp', dix = decimales(w).dec.length, p = 10 ** dix;
+    return {
+      type: 'num', rep, forme: 'libre', unite: 'cm', controle: `(${txtQ(k)})/(${txtQ(w)})`, fig: t.fig({ angle: `${a}°`, cotes: { [su]: `${nbTxt(k)} cm` } }),
+      pieges: fautes(rep, [k.fois(w), hyp ? L`On a multiplié par $${tq(w)}$ : le résultat est plus petit que $${tq(k)}$ cm. Or l'hypoténuse est le plus long côté.` : L`On a multiplié par $${tq(w)}$. Or le côté cherché est au dénominateur : $\tan(${a}°) = \dfrac{${tq(k)}}{${t[ch]}}$.`],
+        ...['cos', 'sin', 'tan'].filter(g => g !== f).flatMap(g => { const x = trigo(g, a), d = L`Or ${LE_RAPPORT[g]} relie ${COTES_RAPPORT[g]}, alors que $[${t[su]}]$ est ${NOM_COTE[su]} et $[${t[ch]}]$ est ${NOM_COTE[ch]}.`; return [[k.div(x), L`$${tq(k)}$ a été divisé par $${cmd(g)}(${a}°)$. ${d}`], [k.fois(x), L`C'est $${tq(k)} \times ${cmd(g)}(${a}°)$. ${d}`]]; })),
+      essai: x => (hyp && x.cmp(k) <= 0 ? L`$[${t.hyp}]$ est l'hypoténuse, le plus long côté : elle mesure plus de $${tq(k)}$ cm.` : ''),
+      q: L`Le triangle $${t.nom}$ est rectangle en $${t.X}$, avec $${t[su]} = ${tq(k)}$ cm et $${t.angle} = ${a}°$. ${valeurs(a)} Calcule $${t[ch]}$${exacte(f, a) ? '' : ' (valeur approchée)'}.`,
+      e: L`$[${t[su]}]$ est ${NOM_COTE[su]} et $[${t[ch]}]$ est ${NOM_COTE[ch]} : on utilise ${LE_RAPPORT[f]}. $${cmd(f)}(${a}°) = \dfrac{${tq(k)}}{${t[ch]}}$, donc $${t[ch]} = \dfrac{${tq(k)}}{${cmd(f)}(${a}°)} ${signeTrigo(f, a)} \dfrac{${tq(k)}}{${tq(w, 'dec')}}${dix ? L` = \dfrac{${tq(k.fois(p))}}{${tq(w.fois(p))}}` : ''} = ${tq(rep)}$ cm.`
+    };
+  },
+  'tri.angle'() {
+    const cols = R.choix([[30, 40, 50, 60], [25, 35, 55, 65], [20, 40, 50, 70], [20, 35, 55, 70]]), f = R.choix(['cos', 'sin', 'tan']), a = R.choix(cols), w = trigo(f, a), [n, d] = RAPPORT[f];
+    const long = [10, 20, 25, 50, 100].filter(k => { const x = decimales(w.fois(k)); return x && x.dec.length <= 1; }), k = R.choix(long), l = w.fois(k), t = rectangle(a);
+    const ligne = g => L`<tr><th scope="row">$${cmd(g)}(a)$</th>${cols.map(x => `<td>$${tq(trigo(g, x), 'dec')}$</td>`).join('')}</tr>`;
+    const lu = g => cols.find(x => trigo(g, x).egal(w));
+    return {
+      type: 'num', rep: new Q(a), forme: 'entier', unite: '°', fig: t.fig({ angle: '?', cotes: { [n]: `${nbTxt(l)} cm`, [d]: `${k} cm` } }),
+      pieges: fautes(a, ...['cos', 'sin', 'tan'].filter(g => g !== f && lu(g)).map(g => [lu(g), L`C'est l'angle dont ${LE_RAPPORT[g]} vaut $${tq(w, 'dec')}$. Or $[${t[n]}]$ est ${NOM_COTE[n]} et $[${t[d]}]$ est ${NOM_COTE[d]} : c'est ${LE_RAPPORT[f]} que l'on calcule.`]),
+        [w, L`$${tq(w, 'dec')}$ est ${LE_RAPPORT[f]} de l'angle, pas sa mesure. Cherche dans le tableau quel angle a ce ${NOM_RAPPORT[f]}.`.replace('ce tangente', 'cette tangente')],
+        [w.fois(100), L`$${tq(w, 'dec')}$ est ${LE_RAPPORT[f]} de l'angle : ce n'est pas un nombre de degrés, même multiplié par $100$. Cherche cette valeur dans le tableau.`]),
+      essai: x => (cols.some(c => x.egal(c)) ? L`Dans le tableau, $${cmd(f)}(${tq(x)}°)$ vaut environ $${tq(trigo(f, Number(txtQ(x))), 'dec')}$. Or $\dfrac{${t[n]}}{${t[d]}} = ${tq(w, 'dec')}$.` : ''),
+      q: L`Le triangle $${t.nom}$ est rectangle en $${t.X}$, avec $${t[n]} = ${tq(l)}$ cm et $${t[d]} = ${k}$ cm. Voici des valeurs, exactes ou approchées :<table class="donnees trigo"><tr><th scope="row">$a$</th>${cols.map(x => `<td>${x}°</td>`).join('')}</tr>${['cos', 'sin', 'tan'].map(ligne).join('')}</table>Combien mesure environ l'angle $${t.angle}$ ?`,
+      e: L`$[${t[n]}]$ est ${NOM_COTE[n]} et $[${t[d]}]$ est ${NOM_COTE[d]} : $${cmd(f)}(${t.angle}) = \dfrac{${t[n]}}{${t[d]}} = \dfrac{${tq(l)}}{${k}} = ${tq(w, 'dec')}$. Dans la ligne ${f === 'tan' ? 'de la tangente' : `du ${NOM_RAPPORT[f]}`}, cette valeur correspond à $${a}$°. Avec une calculatrice, on utiliserait la touche $\arc${f}$.`
+    };
+  },
+  'tri.complementaire'() {
+    const a = R.choix([10, 15, 20, 25, 35, 40, 50, 55, 65, 70, 75, 80]), f = R.choix(['cos', 'sin']), g = f === 'cos' ? 'sin' : 'cos', b = 90 - a, w = trigo(g, a), u = trigo(f, a);
+    return {
+      type: 'num', rep: w, forme: 'libre',
+      pieges: fautes(w, [u, L`C'est ${LE_RAPPORT[f]} de $${a}$°. L'angle a changé : ce n'est plus la même valeur.`], [new Q(1).moins(u), L`C'est $1 - ${cmd(f)}(${a}°)$. Le total de $90$° porte sur les angles, pas sur leurs ${NOM_RAPPORT[f]}.`],
+        [new Q(1).moins(w), L`C'est $1 - ${cmd(g)}(${a}°)$. Le total de $90$° porte sur les angles, pas sur leurs ${NOM_RAPPORT[g]}.`]),
+      essai: x => (x.cmp(1) >= 0 ? L`Un ${NOM_RAPPORT[f]} est plus petit que $1$, car l'hypoténuse est le plus long côté.` : ''),
+      q: L`On donne $${vaut('cos', a)}$ et $${vaut('sin', a)}$. Sans calculatrice, donne une valeur approchée de $${cmd(f)}(${b}°)$.`,
+      e: L`$${a} + ${b} = 90$ : ces deux angles sont les angles aigus d'un même triangle rectangle. Le côté ${f === 'cos' ? 'adjacent' : 'opposé'} à l'angle de $${b}$° est le côté ${f === 'cos' ? 'opposé' : 'adjacent'} à l'angle de $${a}$°, et l'hypoténuse est la même. Donc $${cmd(f)}(${b}°) = ${cmd(g)}(${a}°) \approx ${tq(w, 'dec')}$.`
+    };
+  },
+  'tri.ordre'() {
+    const cas = R.choix(['cos', 'cos', 'sin', 'mixte']), it = (f, a) => ({ tex: L`${cmd(f)}(${a}°)`, val: trigo(f, a, 6) }), un = { tex: '1', val: new Q(1) };
+    if (cas === 'mixte') {
+      const a = 5 * R.ent(2, 5), b = R.choix([35, 40]), items = [it('sin', a), it('sin', b), it('cos', b), it('cos', a)];
+      return {
+        type: 'ordre', items: R.melange(items),
+        pieges: fautes(items.map(x => x.val), [[3, 2, 1, 0].map(i => items[i].val), "C'est l'ordre décroissant : on demande d'aller du plus petit au plus grand."]),
+        q: "Sans calculatrice, range ces nombres dans l'ordre croissant, du plus petit au plus grand.",
+        e: L`$\cos(${b}°) = \sin(${90 - b}°)$ et $\cos(${a}°) = \sin(${90 - a}°)$, car ces angles se complètent à $90$°. Or le sinus d'un angle aigu augmente avec l'angle, et $${a} < ${b} < ${90 - b} < ${90 - a}$. Donc $${items.map(x => x.tex).join(' < ')}$.`
+      };
+    }
+    const angles = R.melange([10, 20, 30, 40, 50, 60, 70, 80]).slice(0, 3).sort((x, y) => x - y), cos = cas === 'cos', parAngle = angles.map(a => it(cas, a)), items = [...(cos ? parAngle.slice().reverse() : parAngle), un];
+    return {
+      type: 'ordre', items: R.melange(items),
+      pieges: fautes(items.map(x => x.val), [items.map(x => x.val).reverse(), "C'est l'ordre décroissant : on demande d'aller du plus petit au plus grand."],
+        cos ? [[...parAngle, un].map(x => x.val), "Les cosinus sont rangés comme les angles. Or, quand un angle aigu augmente, son cosinus diminue."] : [[...parAngle.slice().reverse(), un].map(x => x.val), "Le sinus a été traité comme un cosinus. Quand un angle aigu augmente, son sinus augmente aussi."],
+        [[un, ...items.slice(0, 3)].map(x => x.val), `Un ${NOM_RAPPORT[cas]} est toujours plus petit que 1 : l'hypoténuse est le plus long côté.`]),
+      q: "Sans calculatrice, range ces nombres dans l'ordre croissant, du plus petit au plus grand.",
+      e: L`Pense à une échelle de $1$ m contre un mur : ${cos ? "le cosinus de l'angle qu'elle fait avec le sol est la distance entre son pied et le mur. Plus elle est raide, plus cette distance est petite" : "le sinus de l'angle qu'elle fait avec le sol est la hauteur atteinte. Plus elle est raide, plus cette hauteur est grande"}, mais elle reste plus petite que $1$. Donc $${items.map(x => x.tex).join(' < ')}$.`
+    };
+  },
+  'tri.pente'() {
+    const v = R.ent(1, 3);
+    if (v === 1) {
+      const d = R.choix([25, 50, 200, 250, 500]), p = R.choix([4, 6, 8, 12, 14, 16, 18].filter(x => x * d % 100 === 0)), h = p * d / 100;
+      return {
+        type: 'num', rep: new Q(p), forme: 'libre', unite: '%', controle: `100*${h}/${d}`,
+        pieges: fautes(p, [new Q(h, d), "C'est la tangente de l'angle. Il reste à l'écrire en pourcentage : combien de centièmes ?"], [h, "C'est la hauteur gagnée, en mètres. La pente la compare à la distance horizontale."], [new Q(100 * d, h), "Le quotient est à l'envers : on divise la hauteur gagnée par la distance horizontale."]),
+        q: L`La pente d'une route est la tangente de l'angle qu'elle fait avec l'horizontale. Une route s'élève de $${h}$ m pour $${d}$ m parcourus à l'horizontale. Quelle est sa pente, en pourcentage ?`,
+        e: L`La hauteur gagnée est le côté opposé à l'angle, la distance horizontale est le côté adjacent. La tangente vaut donc $\dfrac{${h}}{${d}} = \dfrac{${p}}{100}$ : la pente est de $${p}$ %. Pour $100$ m à l'horizontale, la route monte de $${p}$ m.`
+      };
+    }
+    if (v === 2) {
+      const p = R.choix([4, 5, 6, 8, 12, 15]), d = R.choix([50, 150, 200, 250, 300, 400]), rep = new Q(p * d, 100);
+      return {
+        type: 'num', rep, forme: 'libre', unite: 'm', controle: `${p}*${d}/100`,
+        pieges: fautes(rep, [p * d, L`$${p}$ % veut dire $${p}$ centièmes : il reste à diviser par $100$.`], [p, L`La route monte de $${p}$ m pour $100$ m à l'horizontale. Ici, la distance est de $${d}$ m.`], [new Q(d, p), L`La distance a été divisée par $${p}$. Prendre $${p}$ %, c'est multiplier par $\dfrac{${p}}{100}$.`]),
+        q: L`La pente d'une route est la tangente de l'angle qu'elle fait avec l'horizontale. Un panneau annonce une pente de $${p}$ %. De quelle hauteur monte-t-on pour $${d}$ m parcourus à l'horizontale ?`,
+        e: L`La tangente de l'angle vaut $\dfrac{${p}}{100}$ : c'est le quotient de la hauteur gagnée par la distance horizontale. La hauteur est donc $${d} \times \dfrac{${p}}{100} = ${tq(rep)}$ m.`
+      };
+    }
+    const m = R.choix([[1, 2], [3, 2], [2], [3], [4], [3, 4], [2, 5], [5, 2]]), rep = new Q(...m), [X, Y] = [rep.d, rep.n].map(Number), fig = { nom: 'repere', x: { min: 0, max: 6, pas: 1, ecrit: 1 }, y: { min: 0, max: 5, pas: 1, ecrit: 1 }, courbes: [{ p: [[0, 0], Y / X > 5 / 6 ? [5 * X / Y, 5] : [6, 6 * Y / X]], n: [[0, 0], [X, Y]], droit: true, t: '(d)' }] };
+    return {
+      type: 'num', rep, forme: 'libre', fig,
+      pieges: fautes(rep, [new Q(X, Y), "Le quotient est à l'envers : on divise la montée par le déplacement horizontal."]),
+      essai: x => (x.egal(45) || x.cmp(10) > 0 ? "C'est la tangente de l'angle que l'on demande, pas sa mesure en degrés." : ''),
+      q: `La droite $(d)$ passe par l'origine du repère. Quelle est la tangente de l'angle qu'elle forme avec l'axe horizontal ?`,
+      e: L`Depuis l'origine, avance de $${X}$ à l'horizontale : la droite monte de $${Y}$. Dans ce triangle rectangle, la tangente de l'angle est $\dfrac{${Y}}{${X}}${X > 1 ? (decimales(rep) ? ` = ${tq(rep, 'dec')}` : '') : ` = ${Y}`}$. C'est aussi le coefficient directeur de la droite : elle représente la fonction $x \mapsto ${mono(rep)}$.`
+    };
+  },
+  'tri.hauteur'() {
+    const a = R.choix([14, 22, 31, 35, 37, 42]), d = R.choix([10, 20, 30, 40, 50]), o = R.choix([15, 16, 17]), oeil = new Q(o, 10), w = trigo('tan', a), mont = w.fois(d), rep = mont.plus(oeil), [quoi, haut] = R.choix([["d'un arbre", "de l'arbre"], ["d'un clocher", 'du clocher'], ["d'un phare", 'du phare'], ["d'un immeuble", "de l'immeuble"]]), autres = ['sin', 'cos'];
+    return {
+      type: 'num', rep, forme: 'libre', unite: 'm', controle: `${d}*${txtQ(w)}+${txtQ(oeil)}`, fig: { nom: 'visee', a, d: `${d} m`, h: `${nbTxt(oeil)} m` },
+      pieges: fautes(rep, [mont, L`C'est la hauteur au-dessus des yeux. Il reste à ajouter les $${tq(oeil)}$ m qui séparent les yeux du sol.`], [mont.moins(oeil), 'La hauteur des yeux a été retirée. Or l’angle est mesuré depuis les yeux, au-dessus du sol : il faut ajouter cette hauteur.'],
+        ...autres.flatMap(g => { const x = trigo(g, a).fois(d), s = L`${maj(LE_RAPPORT[g])} fait intervenir l'hypoténuse : la distance entre les yeux et le sommet, que l'on ne connaît pas.`; return [[x.plus(oeil), s], [x, s]]; }),
+        [new Q(d).div(w).plus(oeil), L`$${d}$ a été divisé par la tangente. Or $\tan(${a}°) = \dfrac{\text{hauteur}}{${d}}$ : on multiplie.`]),
+      essai: x => (x.cmp(oeil) <= 0 ? L`Le sommet est plus haut que les yeux, qui sont déjà à $${tq(oeil)}$ m du sol.` : ''),
+      q: L`À $${d}$ m du pied ${quoi}, on vise le sommet. La ligne de visée fait un angle de $${a}$° avec l'horizontale, et les yeux sont à $${tq(oeil)}$ m du sol. ${valeurs(a)} Quelle est, environ, la hauteur ${haut} ?`,
+      e: L`Dans le triangle rectangle de la visée, le côté adjacent à l'angle mesure $${d}$ m et le côté opposé est la hauteur au-dessus des yeux : $${d} \times \tan(${a}°) \approx ${d} \times ${tq(w, 'dec')} = ${tq(mont)}$ m. On ajoute la hauteur des yeux : $${tq(mont)} + ${tq(oeil)} = ${tq(rep)}$ m.`
+    };
+  },
+  'tri.pythagore'() {
+    const f = R.choix(['cos', 'sin', 'tan']); let [a, b, c] = R.choix(TRIPLETS.slice(0, 6)); if (R.vrai()) [a, b] = [b, a];
+    /* La longueur à trouver d'abord est l'une des deux du quotient. */
+    const l = { adj: a, opp: b, hyp: c }, t = rectangle(degre(b, a)), [u, v] = RAPPORT[f], manque = R.choix([u, v]), connus = ['adj', 'opp', 'hyp'].filter(k => k !== manque), rep = new Q(l[u], l[v]), [x, y] = connus;
+    const calcul = manque === 'hyp' ? L`$${t.hyp}^2 = ${a}^2 + ${b}^2 = ${c * c}$, donc $${t.hyp} = ${c}$ cm` : L`$${t[manque]}^2 = ${c}^2 - ${l[x]}^2 = ${l[manque] ** 2}$, donc $${t[manque]} = ${l[manque]}$ cm`;
+    const somme = manque === 'hyp' ? new Q(l[u], a + b) : null;
+    return {
+      type: 'num', rep, forme: 'libre', controle: `${l[u]}/${l[v]}`, fig: t.fig({ angle: '', cotes: { [x]: `${l[x]} cm`, [y]: `${l[y]} cm` } }),
+      pieges: fautes(rep, somme && [somme, "L'hypoténuse n'est pas la somme des deux autres côtés. Le théorème de Pythagore porte sur les carrés des longueurs."],
+        [new Q(l[v], l[u]), `Le quotient est à l'envers. ${maj(LE_RAPPORT[f])} est ${DEF_RAPPORT[f]}.`],
+        ...['cos', 'sin', 'tan'].filter(g => g !== f).map(g => [new Q(l[RAPPORT[g][0]], l[RAPPORT[g][1]]), `C'est ${LE_RAPPORT[g]} de cet angle : ${DEF_RAPPORT[g]}.`])),
+      essai: z => (f !== 'tan' && z.cmp(1) >= 0 ? L`Un ${NOM_RAPPORT[f]} est plus petit que $1$, car l'hypoténuse est le plus long côté.` : ''),
+      q: L`Le triangle $${t.nom}$ est rectangle en $${t.X}$, avec $${t[x]} = ${l[x]}$ cm et $${t[y]} = ${l[y]}$ cm. Calcule la valeur exacte de $${cmd(f)}(${t.angle})$.`,
+      e: L`Il manque une longueur, $${t[manque]}$ : le théorème de Pythagore la donne. ${calcul}. Alors $${cmd(f)}(${t.angle}) = \dfrac{${t[u]}}{${t[v]}} = \dfrac{${l[u]}}{${l[v]}}${pgcdN(l[u], l[v]) > 1 ? ` = ${Fr(rep)}` : ''}$.`
+    };
+  },
   'agr.mesure'() {
     const forme = R.ent(1, 3), k = Q.lire(R.choix(['2', '3', '0.5', '1.5', '4', '10'])), g = k.cmp(1) > 0 ? 'agrandie' : 'réduite';
     if (forme === 1) { const Lg = R.ent(2, 12), rep = k.fois(Lg); return { type: 'num', pieges: fautes(rep, [new Q(Lg).div(k), L`$${Lg}$ a été divisé par $${tq(k)}$. La figure est ${g} : la nouvelle longueur doit être plus ${k.cmp(1) > 0 ? 'grande' : 'petite'}.`], [k.plus(Lg), L`$k$ a été ajouté. Un agrandissement ou une réduction multiplie les longueurs.`], [k.fois(k).fois(Lg), L`La longueur a été multipliée par $k^2$ : cela convient à une aire, pas à une longueur.`], k.cmp(1) < 0 && [new Q(Lg).moins(k), L`$k$ a été soustrait. Une réduction multiplie les longueurs.`]), rep, forme: 'libre', unite: 'cm', q: L`Une figure est ${g} à l'échelle $k = ${tq(k)}$. Un segment de $${Lg}$ cm devient un segment de quelle longueur ?`, e: L`Les longueurs sont multipliées par $k$, ce qui donne $${Lg} \times ${tq(k)} = ${tq(rep)}$ cm.` }; }
@@ -1921,6 +2181,60 @@ const GEN = {
       e: L`Notons $x$ la longueur $AM$, en centimètres : alors $AB = x + ${MB}$. D'après le théorème de Thalès, $\dfrac{x}{x + ${MB}} = \dfrac{${MN}}{${BC}}${w > 1 ? ` = ${r}` : ''}$. Les produits en croix donnent $${mono(q)} = ${p > 1 ? `${p}(x + ${MB})` : `x + ${MB}`}$, donc $${k > 1 ? `${mono(k)} = ${p * MB}` : `x = ${p * MB}`}$${k > 1 ? L` et $x = ${AM}$` : ''}. Ainsi $AM = ${AM}$ cm.`
     };
   },
+  'tri.identite'() {
+    const [a, b, c] = R.choix([[3, 4, 5], [4, 3, 5], [5, 12, 13], [12, 5, 13], [8, 15, 17], [15, 8, 17], [7, 24, 25], [24, 7, 25]]), v = R.choix(['cos', 'sin', 'tan']), an = L`\widehat{A}`;
+    const [f, g] = v === 'cos' ? ['cos', 'sin'] : v === 'sin' ? ['sin', 'cos'] : ['tan', 'cos'], hypo = v !== 'tan', connu = hypo ? new Q(a, c) : new Q(b, a), rep = hypo ? new Q(b, c) : new Q(a, c), ecrit = x => (x.d > 9n && c !== 25 ? Fr(x) : tq(x));
+    const car = (u, v) => (ecrit(connu) === Fr(connu) ? '' : L`, puisque $\dfrac{${u}}{${v}} = ${ecrit(connu)}$`), cote = f === 'cos' ? 'adjacent' : 'opposé', autre = f === 'cos' ? 'opposé' : 'adjacent';
+    return {
+      type: 'num', rep, forme: 'libre', controle: hypo ? `√(1-(${txtQ(connu)})^2)` : `1/√(1+(${txtQ(connu)})^2)`,
+      pieges: hypo ? fautes(rep, [new Q(1).moins(connu), L`C'est $1 - ${cmd(f)}(${an})$. Le côté ${autre} n'est pas la différence de l'hypoténuse et du côté ${cote} : ce sont les carrés qui s'ajoutent.`],
+        [new Q(1).moins(connu.puiss(2)), L`C'est le carré du ${NOM_RAPPORT[g]}. Il reste à prendre la racine carrée.`], [connu, L`Le sinus et le cosinus ne sont égaux que pour un angle de $45$°.`], [new Q(1).div(connu), L`C'est l'inverse du ${NOM_RAPPORT[f]}, pas le ${NOM_RAPPORT[g]}.`], [new Q(b, a), L`C'est ${f === 'cos' ? 'la tangente' : "l'inverse de la tangente"} de l'angle : le côté ${autre} divisé par le côté ${cote}. Il faut diviser par l'hypoténuse.`])
+        : fautes(rep, [new Q(b, c), L`C'est le sinus de l'angle : le côté opposé divisé par l'hypoténuse.`], [new Q(a, b), L`C'est l'inverse de la tangente. Un cosinus fait intervenir l'hypoténuse.`], [new Q(a, a + b), "L'hypoténuse n'est pas la somme des deux autres côtés : ce sont les carrés qui s'ajoutent."]),
+      essai: x => (x.cmp(1) >= 0 ? L`Un ${NOM_RAPPORT[g]} est plus petit que $1$, car l'hypoténuse est le plus long côté.` : ''),
+      q: L`$${an}$ est un angle aigu d'un triangle rectangle, et $${cmd(f)}(${an}) = ${ecrit(connu)}$. Sans chercher la mesure de l'angle, calcule la valeur exacte de $${cmd(g)}(${an})$.`,
+      e: hypo ? L`Prenons un triangle rectangle qui convient : l'hypoténuse mesure $${c}$ et le côté ${cote} $${a}$${car(a, c)}. Le carré du côté ${autre} vaut $${c}^2 - ${a}^2 = ${b * b}$ : ce côté mesure $${b}$. Donc $${cmd(g)}(${an}) = \dfrac{${b}}{${c}}$. Dans tout autre triangle qui convient, les longueurs changent, mais pas ce quotient. Vérifie : $\left(\dfrac{${a}}{${c}}\right)^2 + \left(\dfrac{${b}}{${c}}\right)^2 = 1$. Pour tout angle aigu, la somme des carrés du cosinus et du sinus est égale à $1$.`
+        : L`Prenons un triangle rectangle qui convient : le côté opposé mesure $${b}$ et le côté adjacent $${a}$${car(b, a)}. Le carré de l'hypoténuse vaut $${a}^2 + ${b}^2 = ${c * c}$ : elle mesure $${c}$. Donc $\cos(${an}) = \dfrac{${a}}{${c}}$. Dans tout autre triangle qui convient, les longueurs changent, mais pas ce quotient.`
+    };
+  },
+  'tri.roue'() {
+    const r = R.choix([10, 12, 16, 20, 24, 30]), H = r + R.ent(2, 5), T = R.choix([6, 12, 18, 24, 30]), k = R.choix([1, 2, 4, 5]), t = k * T / 6, haut = k === 2 || k === 4, bas = H - r, rep = haut ? H + r / 2 : H - r / 2, autre = haut ? H - r / 2 : H + r / 2, deg = 60 * k;
+    const ou = { 1: L`La roue n'a tourné que de $60$°, moins d'un quart de tour : la nacelle est encore au-dessous du centre.`, 2: L`C'est plus d'un quart de tour : la nacelle est au-dessus du centre.`, 4: L`La nacelle a passé le sommet, mais elle n'est pas encore redescendue à la hauteur du centre.`, 5: L`La nacelle a presque fini son tour : elle est redescendue au-dessous du centre.` }[k];
+    const vert = { 1: L`Le rayon qui porte la nacelle fait un angle de $60$° avec la verticale du point le plus bas.`, 2: L`Le rayon qui porte la nacelle fait un angle de $180 - 120 = 60$ degrés avec la verticale du point le plus haut.`, 4: L`Le rayon qui porte la nacelle a dépassé de $240 - 180 = 60$ degrés la verticale du point le plus haut.`, 5: L`Il lui manque $360 - 300 = 60$ degrés pour revenir à la verticale du point le plus bas.` }[k];
+    return {
+      type: 'num', rep: new Q(rep), forme: 'libre', unite: 'm', controle: `${H}${haut ? '+' : '-'}${r}/2`, fig: { nom: 'roue', r: `${r} m`, h: `${H} m` },
+      pieges: fautes(rep, [new Q(3 * bas + r * (k > 3 ? 12 - 2 * k : 2 * k), 3), "La hauteur a été prise proportionnelle au temps. Or la nacelle monte lentement près du point le plus bas, et bien plus vite à la hauteur du centre."],
+        [autre, ou], [new Q(r, 2), "C'est l'écart de hauteur entre la nacelle et le centre de la roue. On demande la hauteur au-dessus du sol."], [bas, "C'est la hauteur au départ, au point le plus bas."], [H, "C'est la hauteur du centre de la roue."]),
+      essai: x => (x.cmp(bas) < 0 || x.cmp(H + r) > 0 ? L`La nacelle est toujours entre $${bas}$ m et $${H + r}$ m du sol.` : ''),
+      q: L`Une grande roue a un rayon de $${r}$ m, et son centre est à $${H}$ m du sol. Elle tourne régulièrement et fait un tour en $${T}$ minutes. Tu montes dans une nacelle au point le plus bas. À quelle hauteur es-tu $${t}$ ${pl(t, 'minute')} plus tard ? On rappelle que $\cos(60°) = 0{,}5$.`,
+      e: L`En $${t}$ min, la roue tourne de $360 \times \dfrac{${t}}{${T}} = ${deg}$ degrés. ${vert} Dans le triangle rectangle dont ce rayon est l'hypoténuse, le côté vertical mesure $${r} \times \cos(60°) = ${tq(new Q(r, 2))}$ m : c'est l'écart de hauteur avec le centre. La nacelle est ${haut ? 'au-dessus' : 'au-dessous'} du centre, donc à $${H} ${haut ? '+' : '-'} ${tq(new Q(r, 2))} = ${tq(new Q(rep))}$ m du sol.`
+    };
+  },
+  'tri.aire'() {
+    const a = R.choix([30, 37, 53, 49, 64]), [X, Y, Z] = R.choix(NOMS), s = trigo('sin', a), exact = exacte('sin', a); let b, c; do { b = R.ent(4, 20); c = R.ent(4, 20); } while (b === c || !s.fois(b * c).div(2).entier);
+    const rep = s.fois(b * c).div(2), h = s.fois(c), S = L`\widehat{${Y}${X}${Z}}`;
+    return {
+      type: 'num', rep, forme: 'libre', unite: 'cm²', controle: `${b}*${c}*${txtQ(s)}/2`,
+      pieges: fautes(rep, [new Q(b * c, 2), L`Cette formule donnerait l'aire d'un triangle rectangle en $${X}$. Ici, l'angle $${S}$ mesure $${a}$° : $[${X}${Y}]$ n'est pas une hauteur.`],
+        [s.fois(b * c), "C'est l'aire d'un parallélogramme : la base multipliée par la hauteur. Pour un triangle, il reste à diviser par 2."],
+        [trigo('cos', a).fois(b * c).div(2), L`Le cosinus donne la distance de $${X}$ au pied de la hauteur. La hauteur est en face de l'angle $${S}$ : c'est le sinus qu'il faut.`],
+        [trigo('tan', a).fois(b * c).div(2), L`Dans le petit triangle rectangle, $[${X}${Y}]$ est l'hypoténuse : la tangente ne convient pas.`], [b * c, 'Les deux longueurs ont été multipliées : ce serait l’aire d’un rectangle.']),
+      essai: x => (x.cmp(new Q(b * c, 2)) > 0 ? L`Avec un angle droit en $${X}$, l'aire serait de $${tq(new Q(b * c, 2))}$ cm². Ici, le triangle est moins haut : son aire est plus petite.` : ''),
+      q: L`Dans le triangle $${X}${Y}${Z}$, qui n'est pas forcément rectangle, $${X}${Y} = ${c}$ cm, $${X}${Z} = ${b}$ cm et $${S} = ${a}°$. ${valeurs(a)} Calcule l'aire du triangle${exact ? '' : ' (valeur approchée)'}.`,
+      e: L`Traçons la hauteur issue de $${Y}$ ; notons $H$ son pied, sur $(${X}${Z})$. Le triangle $${X}${Y}H$ est rectangle en $H$ et son hypoténuse est $[${X}${Y}]$, donc $${Y}H = ${c} \times \sin(${a}°)$, soit ${exact ? '' : 'environ '}$${tq(h)}$ cm. L'aire est $\dfrac{${X}${Z} \times ${Y}H}{2} ${signeTrigo('sin', a)} \dfrac{${b} \times ${tq(h)}}{2} = ${tq(rep)}$ cm². La même idée marche dans tout triangle : la moitié du produit de deux côtés, multipliée par le sinus de l'angle qu'ils forment.`
+    };
+  },
+  'tri.visees'() {
+    const [a, num, den] = R.choix([[14, 1, 4], [22, 2, 5], [31, 3, 5], [37, 3, 4]]), w = new Q(num, den), k = den - num; let d; do { d = R.ent(6, 60); } while (d % k || d * num / k < 8 || d * num / k > 90);
+    const h = d * num / k, un = new Q(1).moins(w), t = tq(w, 'dec');
+    return {
+      type: 'num', rep: new Q(h), forme: 'libre', unite: 'm', controle: `${d}*(${num}/${den})/(1-${num}/${den})`, fig: { nom: 'visees', d: `${d} m`, a, b: 45 },
+      pieges: fautes(h, [w.fois(d), L`On a multiplié $AB$ par $\tan(${a}°)$. Or $[AB]$ n'est pas un côté du triangle rectangle $AHS$ : c'est $AH$ qu'il faut.`], [d, L`C'est la distance entre les deux points de visée. C'est $BH$, et non $AB$, qui est égale à la hauteur.`],
+        [h + d, L`C'est la distance $AH$. On demande la hauteur $SH$.`], [w.plus(1).fois(d).fois(w), L`On a pris $BH = AB \times \tan(${a}°)$. Or $BH$ est égale à la hauteur cherchée, puisque l'angle en $B$ mesure $45$°.`]),
+      essai: x => (x.cmp(0) > 0 ? L`Avec une hauteur de $${tq(x)}$ m, on aurait $BH = ${tq(x)}$ m, $AH = ${tq(x.plus(d))}$ m et $\tan(${a}°) = ${Fr(x.div(x.plus(d)))}$. Il faut trouver $${t}$.` : ''),
+      q: L`On veut mesurer la hauteur $SH$ d'une falaise sans pouvoir atteindre son pied $H$. Les points $A$, $B$ et $H$ sont alignés sur un sol horizontal. Depuis $B$, la visée du sommet $S$ fait un angle de $45$° avec le sol. On recule de $${d}$ m, jusqu'en $A$ : l'angle n'est plus que de $${a}$°. On donne $\tan(${a}°) \approx ${t}$. Quelle est, environ, la hauteur de la falaise ?`,
+      e: L`Le triangle $BHS$ est rectangle en $H$ avec un angle de $45$° : il est isocèle, donc $BH = SH$. Notons $h$ la hauteur, en mètres : alors $AH = h + ${d}$. Dans le triangle $AHS$, $\dfrac{h}{h + ${d}} = \tan(${a}°)$. Avec la valeur approchée $${t}$, on obtient $h = ${t}(h + ${d})$, puis $${tq(un, 'dec')}h = ${tq(w.fois(d))}$ et $h = ${h}$. La falaise mesure environ $${h}$ m.`
+    };
+  },
   'agr.cone'() {
     const [p, q] = R.choix([[1, 2], [1, 2], [1, 3], [2, 3], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5]]), t = R.choix({ 2: [10, 15, 20, 25, 30], 3: [4, 5, 8, 10], 4: [2, 3, 5], 5: [1, 2] }[q]), V = t * q ** 3, rep = t * p ** 3, h = L`\dfrac{${p}}{${q}}`;
     return {
@@ -1973,5 +2287,9 @@ const NOMS_GEN = {
   'rel.enquete': 'Retrouver deux relatifs par leur somme et leur produit', 'frac.reste': "Prendre une fraction d'un reste", 'pui.chiffres': "Compter les chiffres d'un nombre",
   'ari.partage': 'Partages et rencontres : diviseurs et multiples communs', 'eq.carre': "Mettre un problème d'aire en équation", 'pc.egalite': 'Comparer deux programmes de calcul',
   'prop.retour': 'Revenir au prix de départ', 'fon.points': 'Fonction affine connue par deux images', 'sta.groupes': 'Moyenne de deux groupes', 'pro.aumoins': 'Probabilités : au moins une fois',
-  'dro.aires': 'Médiane et aires', 'pyth.espace': "Pythagore dans l'espace", 'thales.equation': 'Thalès et équation', 'agr.cone': 'Volume et hauteur dans un cône'
+  'dro.aires': 'Médiane et aires', 'pyth.espace': "Pythagore dans l'espace", 'thales.equation': 'Thalès et équation', 'agr.cone': 'Volume et hauteur dans un cône',
+  'tri.cotes': 'Côté adjacent, côté opposé, hypoténuse', 'tri.cosinus': "Cosinus d'un angle aigu", 'tri.rapport': 'Calculer un cosinus, un sinus ou une tangente', 'tri.choisir': 'Choisir entre cosinus, sinus et tangente',
+  'tri.longueur': 'Trigonométrie : calculer une longueur', 'tri.diviser': "Trigonométrie : l'inconnue au dénominateur", 'tri.angle': "Trigonométrie : trouver la mesure d'un angle", 'tri.pythagore': 'Pythagore, puis trigonométrie',
+  'tri.complementaire': 'Sinus et cosinus de deux angles complémentaires', 'tri.ordre': 'Comparer des cosinus et des sinus', 'tri.pente': 'Pente et tangente', 'tri.hauteur': 'Mesurer une hauteur à distance',
+  'tri.identite': "Passer d'un rapport trigonométrique à un autre", 'tri.roue': 'Hauteur sur une grande roue', 'tri.aire': "Aire d'un triangle avec un sinus", 'tri.visees': 'Mesurer une hauteur par deux visées'
 };

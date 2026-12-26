@@ -59,7 +59,7 @@ test('« Pour aller plus loin » : une question de plus, après un score déjà 
   await expect(page.locator('#modale-boite .res-ok')).toContainText('5 bonnes réponses sur 5');
 });
 
-const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone'];
+const PLUS = ['rel.enquete', 'frac.reste', 'pui.chiffres', 'ari.partage', 'eq.carre', 'pc.egalite', 'prop.retour', 'fon.points', 'sta.groupes', 'pro.aumoins', 'dro.aires', 'pyth.espace', 'thales.equation', 'agr.cone', 'tri.identite', 'tri.roue', 'tri.aire', 'tri.visees', 'trigonometrie#27', 'trigonometrie#28', 'trigonometrie#29'];
 test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acceptée, rien qui dépasse', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await ouvrir(page); await demarrer(page);
@@ -77,6 +77,18 @@ test('« Pour aller plus loin » : un coup de pouce à ouvrir, une réponse acce
   }
 });
 
+test('trigonométrie : figures et tableau tiennent sur un petit téléphone, avant et après la réponse', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await ouvrir(page); await demarrer(page);
+  for (const g of ['tri.cotes', 'tri.cosinus', 'tri.rapport', 'tri.choisir', 'tri.longueur', 'tri.diviser', 'tri.angle', 'tri.pythagore', 'tri.complementaire', 'tri.ordre', 'tri.pente', 'tri.hauteur']) for (const juste of [true, false]) {
+    await partie(page, [g]);
+    const tient = () => page.evaluate(() => { const c = document.querySelector('#carte-question'), d = c.getBoundingClientRect().right; return document.documentElement.scrollWidth <= innerWidth && [...c.querySelectorAll('.katex-html, table, svg.fig, svg.fig text')].every(e => e.getBoundingClientRect().right <= d); });
+    expect(await tient(), g).toBe(true);
+    await repondre(page, juste);
+    expect(await tient(), `${g}, après la réponse`).toBe(true);
+  }
+});
+
 test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ page }) => {
   await ouvrir(page, { query: '?vue=journal' });
   await page.locator('#journal [data-act="blanc"]').click();
@@ -89,15 +101,16 @@ test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ pag
   await expect(page.locator('.j-dernier')).toContainText('4 sur 6');
 });
 
-test('brevet blanc : Thalès à chaque fois, une suite d’instructions de temps en temps, jamais de question en plus', async ({ page }) => {
+test('brevet blanc : Thalès à chaque fois, une suite d’instructions ou un cosinus de temps en temps, jamais de question en plus', async ({ page }) => {
   await ouvrir(page); await demarrer(page);
-  const { thales, suites, plus, tailles } = await page.evaluate(() => {
-    const r = { thales: 0, suites: 0, plus: 0, tailles: new Set() };
-    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.plus += qs.filter(q => q.plus).length; }
+  const { thales, suites, cosinus, trigo, plus, tailles } = await page.evaluate(() => {
+    const r = { thales: 0, suites: 0, cosinus: 0, trigo: 0, plus: 0, tailles: new Set() };
+    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.cosinus += qs.some(q => q.comp === 'tri.cosinus'); r.trigo += qs.some(q => q.etape === 'trigonometrie' && q.comp !== 'tri.cosinus'); r.plus += qs.filter(q => q.plus).length; }
     return { ...r, tailles: [...r.tailles] };
   });
   expect(tailles).toEqual([9]); expect(thales).toBe(200); expect(plus).toBe(0);
   expect(suites).toBeGreaterThan(10); expect(suites).toBeLessThan(80);
+  expect(cosinus).toBeGreaterThan(10); expect(cosinus).toBeLessThan(80); expect(trigo).toBe(0);
 });
 
 test('temps écoulé : la copie est ramassée', async ({ page }) => {
