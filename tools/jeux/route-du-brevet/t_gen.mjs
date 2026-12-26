@@ -1,11 +1,11 @@
 // Tire chaque générateur des milliers de fois et vérifie : structure, LaTeX (KaTeX strict),
 // réponse canonique acceptée par le correcteur, calcul de contrôle, options distinctes.
-import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { verifieLecture } from './lecture.mjs'; import { verifieErreurs, vus } from './erreurs.mjs';
+import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { verifieLecture } from './lecture.mjs'; import { verifieErreurs, vus } from './erreurs.mjs'; import { verifieScript } from './scripts.mjs';
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const lire = f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(lire('noyau') + '\n' + lire('generateurs') +
-  ';Object.assign(globalThis,{Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,diagnostic,memeReponse,bezier,ALLURES,GEN,R});', ctx);
+  ';Object.assign(globalThis,{Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,diagnostic,memeReponse,bezier,ALLURES,tortue,GEN,R});', ctx);
 const { Q, texQ, txtQ, corrigerNombre, corrigerExpr, corrigerDecomp, analyser, evaluer, diagnostic, memeReponse, GEN, R } = ctx;
 function graine(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const N = +process.argv[2] || 600;
@@ -62,7 +62,8 @@ for (const [nom, f] of Object.entries(GEN)) {
     tex(o.q, nom, 'q'); tex(o.e, nom, 'e');
     if (o.fig && o.fig.nom === 'quadrillage') verifieDessin(nom, o);
     if (nom.startsWith('lec.')) verifieLecture(nom, o, ctx, err);
-    if (o.pieges && !nom.startsWith('lec.')) verifieErreurs(nom, o, ctx, err);
+    if (nom.startsWith('scr.')) verifieScript(nom, o, ctx, err);
+    else if (o.pieges && !nom.startsWith('lec.')) verifieErreurs(nom, o, ctx, err);
     if (o.pieges) verifiePieges(nom, o); else if (o.type === 'qcm') err(nom, 'QCM sans pièges');
     if (o.repTex) tex('$' + o.repTex + '$', nom, 'repTex');
     if (o.type === 'num') {
@@ -95,7 +96,7 @@ for (const [nom, f] of Object.entries(GEN)) {
         const lus = d.reperes.map(t => evaluer(analyser(t))), pas = lus[1].moins(lus[0]);
         if (lus.some((v, j) => !v.egal(lus[0].plus(pas.fois(j))))) err(nom, 'droite graduée irrégulière', d);
         if (!lus[0].plus(pas.fois(d.k).div(d.n)).egal(o.rep)) err(nom, 'le point A n’est pas à l’abscisse attendue', d);
-      } else if (!['thales', 'quadrillage', 'polygone', 'repere', 'vignettes', 'barres', 'secteurs'].includes(d.nom || d)) err(nom, 'figure inconnue', d);
+      } else if (!['thales', 'quadrillage', 'polygone', 'repere', 'vignettes', 'barres', 'secteurs', 'script'].includes(d.nom || d)) err(nom, 'figure inconnue', d);
     }
     if (o.controle) { try { const v = evaluer(analyser(o.controle)); if (!v.egal(o.rep)) err(nom, `contrôle ${o.controle} = ${txtQ(v)} ≠ ${txtQ(o.rep)}`); } catch (e) { err(nom, 'contrôle illisible ' + o.controle + ' ' + e.message); } }
   }

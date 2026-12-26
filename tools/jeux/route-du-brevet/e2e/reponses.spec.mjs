@@ -51,6 +51,47 @@ for (const univers of ['archipel', 'galaxie']) test(`lecture graphique : figures
   }
 });
 
+/* Une question par famille de Scratch, et les cinq questions de cours qui ont un script. */
+const SCRATCH = ['polygone', 'figure', 'deplacement', 'affectation', 'boucle', 'jusqua', 'si', 'calcul', 'hasard', 'motif', 'compteur', 'echange'].map(g => 'scr.' + g).concat(['scratch#13', 'scratch#14', 'scratch#17', 'scratch#18', 'scratch#19']);
+for (const univers of ['archipel', 'galaxie']) test(`scripts : tous les blocs, dans la carte, même sur un petit écran (${univers})`, async ({ page }) => {
+  await ouvrir(page, { query: `?univers=${univers}` });
+  for (const large of [null, 320]) {
+    if (large) { await page.setViewportSize({ width: large, height: 640 }); await page.evaluate(() => document.body.classList.add('confort')); }
+    for (const g of SCRATCH) {
+      const defauts = await page.evaluate(g => {
+        const vus = new Set(), compter = s => s.reduce((n, [nom, a, b, c]) => n + 1 + (nom === 'repeter' || nom === 'jusqua' ? compter(b) : nom === 'si' ? compter(b) + (c ? compter(c) : 0) : 0), 0);
+        for (let i = 0; i < 12; i++) {
+          window.__route.essai([g]);
+          const { fig } = window.__route.partie.qs[0], zone = document.querySelector('#q-corps'), planche = zone.querySelector('.sc-planche'), r = planche.getBoundingClientRect();
+          if (planche.querySelectorAll('.sc').length !== compter(fig.s) + (fig.def ? 1 + compter(fig.def[1]) : 0)) vus.add('bloc manquant');
+          if (/undefined|NaN|\[object/.test(zone.innerHTML)) vus.add('valeur invalide');
+          if (planche.scrollWidth > planche.clientWidth || r.right > zone.getBoundingClientRect().right + 1) vus.add('plus large que la carte');
+          for (const b of planche.querySelectorAll('.sc, .sc-val, .sc-rond, .sc-test')) { const c = b.getBoundingClientRect(), p = b.parentElement.closest('.sc, .sc-planche').getBoundingClientRect(); if (c.right > p.right + 1 || c.width < 8) vus.add(`déborde : ${b.textContent}`); }
+          for (const b of document.querySelectorAll('#q-zone button, #q-zone input')) if (b.getBoundingClientRect().right > document.querySelector('#carte-question').getBoundingClientRect().right) vus.add(`hors de la carte : ${b.textContent || b.id}`);
+          if (!!fig.dessins !== !!zone.querySelector('svg.sc-traces')) vus.add('tracé manquant');
+        }
+        return [...vus];
+      }, g);
+      expect(defauts, `${g}, ${large || 'taille normale'}`).toEqual([]);
+    }
+  }
+});
+
+test('scripts : lisibles à voix haute, repris dans la copie, erreur sur l’angle expliquée', async ({ page }) => {
+  await ouvrir(page);
+  await partie(page, ['scr.figure']);
+  await expect(page.getByRole('group', { name: 'Script' }).getByRole('listitem').first()).toContainText('quand le drapeau vert est cliqué');
+  await expect(page.locator('#q-fig svg.sc-traces')).toHaveAccessibleName(/^Figure 1 : .+ Figure 2 : .+ Figure 3 : .+ Figure 4 : /);
+  // Angle entre deux côtés à la place de l'angle dont le lutin tourne.
+  await page.evaluate(() => { const r = window.__route; do r.essai(['scr.polygone']); while (!r.partie.qs[0].q.includes('octogone régulier, en un seul tour')); });
+  await expect(page.locator('.sc-trou')).toContainText('nombre à compléter');
+  await page.locator('#s-champ').click(); await taper(page, '135'); await page.locator('#b-valider').click();
+  await expect(page.locator('#q-retour .r-motif')).toContainText('est l’angle de la figure, entre deux côtés');
+  await partie(page, ['scr.figure', 'scr.motif'], 'blanc'); await epreuve(page, [false, null]);
+  await expect(page.locator('#copie .sc-planche')).toHaveCount(2);
+  await expect(page.locator('#copie .c-motif')).not.toBeEmpty();
+});
+
 test('erreur reconnue : son explication s’affiche, à l’écran et dans la copie', async ({ page }) => {
   await ouvrir(page);
   const motif = page.locator('#q-retour .r-motif'), echange = async () => {

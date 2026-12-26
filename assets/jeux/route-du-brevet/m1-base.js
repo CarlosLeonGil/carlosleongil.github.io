@@ -297,9 +297,68 @@ function figSecteurs({ parts }) {
   });
   return `<svg class="fig" viewBox="0 0 340 236" role="img" aria-label="Diagramme circulaire. ${parts.map(([nom, g]) => `${nom} : ${g} degrés.`).join(' ')}">${s}</svg>`;
 }
+/* ---------- Scripts Scratch ----------
+   { s: instructions, def: [nom du bloc, instructions], dessins: [{ s, dit }] } ; format des instructions : generateurs.js.
+   Les blocs sont du texte dans des listes imbriquées : ils se lisent à voix haute, s'agrandissent et passent à la ligne. */
+const SR = t => `<span class="sr">${t}</span>`;
+const FLECHE = { droite: 'M4.5 14.5A7 7 0 1 1 16 13.6M12.4 14.2l3.8 .4l.2 -4', gauche: 'M15.5 14.5A7 7 0 1 0 4 13.6M7.6 14.2l-3.8 .4l-.2 -4' };
+const icSc = d => `<svg class="sc-ic" viewBox="0 0 20 20" aria-hidden="true">${d}</svg>`;
+const DRAPEAU = icSc('<path d="M5 18V3" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round"/><path d="M5 3.5C8 1.5 11 6 16.5 3.5V11.5C11 14 8 9.5 5 11.5Z" fill="#2F9E44" stroke="#111" stroke-width="1.2" stroke-linejoin="round"/>');
+const SIGNE = { '+': 'plus', '-': 'moins', '*': 'fois', '<': 'est plus petit que', '>': 'est plus grand que', '=': 'est égal à' };
+const signe = o => `<span aria-hidden="true">${{ '-': '−', '<': '&lt;', '>': '&gt;' }[o] || o}</span>${SR(SIGNE[o])}`;
+/* Une expression : ovale blanc pour ce qui est écrit, ovale de couleur pour une variable, une réponse ou un calcul. */
+function exprSc(e) {
+  if (e === TROU) return `<span class="sc-val sc-trou"><span aria-hidden="true">. . . .</span>${SR('nombre à compléter')}</span>`;
+  if (typeof e === 'number') return `<span class="sc-val">${nbFr(e)}</span>`;
+  if (typeof e === 'string') return `<span class="sc-rond ${e === 'réponse' ? 'sc-capteur' : 'sc-variable'}">${e}</span>`;
+  if (e.t) return `<span class="sc-val">${e.t}</span>`;
+  if (e[0] === 'alea') return `<span class="sc-rond sc-calcul">nombre aléatoire entre ${exprSc(e[1])} et ${exprSc(e[2])}</span>`;
+  return `<span class="sc-rond sc-calcul">${SR('(')}${exprSc(e[1])} ${signe(e[0])} ${exprSc(e[2])}${SR(')')}</span>`;
+}
+const condSc = ([o, a, b]) => `<span class="sc-test"><span>${exprSc(a)} ${signe(o)} ${exprSc(b)}</span></span>`;
+const menuSc = v => `<span class="sc-menu">${v}</span>`;
+const virage = (sens, a) => ['mouvement', `tourner ${icSc(`<path d="${FLECHE[sens]}" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`)}${SR(`à ${sens}`)} de ${exprSc(a)} degrés`];
+/* Blocs simples : [catégorie, texte]. Mots de Scratch 3 en français. */
+const BLOCS = {
+  drapeau: () => ['evenement sc-chapeau', `quand ${DRAPEAU}${SR('le drapeau vert')} est cliqué`],
+  stylo: () => ['stylo', 'stylo en position d’écriture'],
+  avancer: n => ['mouvement', `avancer de ${exprSc(n)} pas`],
+  droite: a => virage('droite', a), gauche: a => virage('gauche', a),
+  orienter: a => ['mouvement', `s’orienter à ${exprSc(a)}`],
+  aller: (x, y) => ['mouvement', `aller à x : ${exprSc(x)} y : ${exprSc(y)}`],
+  ajouterX: n => ['mouvement', `ajouter ${exprSc(n)} à x`], ajouterY: n => ['mouvement', `ajouter ${exprSc(n)} à y`],
+  mettre: (v, e) => ['variable', `mettre ${menuSc(v)} à ${exprSc(e)}`],
+  ajouter: (v, e) => ['variable', `ajouter ${exprSc(e)} à ${menuSc(v)}`],
+  dire: e => ['apparence', `dire ${exprSc(e)}`],
+  demander: t => ['capteur', `demander <span class="sc-val">${t}</span> et attendre`],
+  bloc: nom => ['perso', nom]
+};
+const listeSc = (s, cls = '') => `<ol class="script${cls}" role="list">${s.map(blocSc).join('')}</ol>`;
+const boucle = (tete, corps, fin) => `<li class="sc sc-controle sc-c"><div class="sc-tete">${tete}</div>${corps}<div class="sc-pied">${SR(fin)}</div></li>`;
+function blocSc([nom, u, v, w]) {
+  if (nom === 'repeter') return boucle(`répéter ${exprSc(u)} fois`, listeSc(v, ' sc-dans'), 'fin de la boucle');
+  if (nom === 'jusqua') return boucle(`répéter jusqu’à ce que ${condSc(u)}`, listeSc(v, ' sc-dans'), 'fin de la boucle');
+  if (nom === 'si') return boucle(`si ${condSc(u)} alors`, listeSc(v, ' sc-dans') + (w ? `<div class="sc-tete">sinon</div>${listeSc(w, ' sc-dans')}` : ''), 'fin du bloc si');
+  const [cat, t] = BLOCS[nom](u, v); return `<li class="sc sc-${cat}">${t}</li>`;
+}
+/* Tracés du lutin, tous à la même échelle : un seul (la figure à obtenir) ou quatre, numérotés. Le point marque le départ ; le chevron, le sens. */
+function tracesSc(dessins, def) {
+  const seul = dessins.length === 1, L = seul ? 340 : 166, H = seul ? 180 : 122, haut = seul ? 14 : 34, T = dessins.map(d => tortue(d.s, def).p);
+  const B = T.map(p => [0, 1].map(k => [Math.min(...p.map(q => q[k])), Math.max(...p.map(q => q[k]))])), k = Math.min(...B.map(([x, y]) => Math.min((L - 28) / (x[1] - x[0] || 1), (H - haut - 14) / (y[1] - y[0] || 1))));
+  const s = T.map((p, i) => {
+    const [x, y] = B[i], gx = seul ? 0 : i % 2 * 174, gy = seul ? 0 : Math.floor(i / 2) * 130, P = p.map(q => V2(gx + L / 2 + (q[0] - (x[0] + x[1]) / 2) * k, gy + haut + (H - haut - 14) / 2 + (q[1] - (y[0] + y[1]) / 2) * k));
+    const m = entre(P[0], P[1], .55), d = unite(moins(P[1], P[0])), n = V2(-d.y, d.x), aile = c => plus(plus(m, fois(d, -7)), fois(n, c));
+    return `${seul ? '' : `<rect class="cadre" x="${gx + 1}" y="${gy + 1}" width="${L - 2}" height="${H - 2}" rx="6"/>${lettres(gx + 9, gy + 14, `Figure ${i + 1}`, 'titre num debut')}`}<path class="courbe" d="M${P.map(PT).join('L')}"/><path class="chevron" d="M${PT(aile(6))}L${PT(m)}L${PT(aile(-6))}"/>${point(P[0]).replace('2.6', '4.6')}`;
+  }).join('');
+  return `<svg class="fig sc-traces" viewBox="0 0 340 ${seul ? H : 2 * H + 8}" role="img" aria-label="${seul ? `Figure à obtenir : ${dessins[0].dit}.` : dessins.map((d, i) => `Figure ${i + 1} : ${d.dit}.`).join(' ')}">${s}</svg>`;
+}
+function figScript({ s, def, dessins }) {
+  const pile = (nom, corps) => `<div role="group" aria-label="${nom}">${corps}</div>`;
+  return `<div class="sc-planche"><div class="sc-piles">${def ? pile(`Définition du bloc ${def[0]}`, `<ol class="script" role="list"><li class="sc sc-perso sc-chapeau">définir <span class="sc-nom">${def[0]}</span></li>${def[1].map(blocSc).join('')}</ol>`) : ''}${pile('Script', listeSc(s))}</div></div>${dessins ? tracesSc(dessins, def) : ''}`;
+}
 /* SVG d'une figure, donnée par son nom ou par { nom, …données } quand elle dépend du tirage. */
 const figureHTML = fig => { const f = fig && FIGURES[fig.nom || fig]; return f ? f(fig) : ''; };
-const FIGURES = { repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
+const FIGURES = { script: figScript, repere: figRepere, vignettes: figVignettes, barres: figBarres, secteurs: figSecteurs, quadrillage: figQuadrillage, polygone: figPolygone, hauteur: () => figDroite('hauteur'), mediane: () => figDroite('mediane'), mediatrice: () => figDroite('mediatrice'), bissectrice: () => figDroite('bissectrice'), thales: () => figThales(.45, .45), 'thales-np': () => figThales(.34, .53), papillon: figPapillon, graduee: figGraduee };
 
 /* ---------- Sons (synthétisés, aucun fichier) ---------- */
 const Son = (() => {

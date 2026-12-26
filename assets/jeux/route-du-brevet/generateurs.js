@@ -204,6 +204,64 @@ const RECITS = [
 
 const TRIPLETS = [[3, 4, 5], [6, 8, 10], [9, 12, 15], [5, 12, 13], [8, 15, 17], [12, 16, 20], [7, 24, 25], [10, 24, 26]];
 
+/* ---------- Scripts (algorithmique et Scratch) ----------
+   Un script est une liste d'instructions, dans l'ordre d'exécution :
+     ['drapeau'], ['stylo'], ['avancer', n], ['droite', degrés], ['gauche', degrés], ['orienter', degrés], ['aller', x, y],
+     ['ajouterX', n], ['ajouterY', n], ['mettre', variable, e], ['ajouter', variable, e], ['dire', e], ['demander', texte],
+     ['repeter', n, [instructions]], ['jusqua', condition, [instructions]], ['si', condition, [alors], [sinon]], ['bloc', nom]
+   Une expression e est un nombre, le nom d'une variable, 'réponse', TROU, { t: texte }, ['+' | '-' | '*', e, e] ou ['alea', e, e] ;
+   une condition est ['<' | '>' | '=', e, e]. Dessin : figScript (m1-base.js). */
+const TROU = '…';
+/* Chemin du lutin, parti de (0 ; 0) vers la droite ; y vers le bas, comme à l'écran, donc « droite » augmente l'angle. */
+function tortue(s, def, L = { p: [[0, 0]], a: 0 }) {
+  for (const [nom, u, v] of s) {
+    if (nom === 'avancer') { const [x, y] = L.p[L.p.length - 1], t = L.a * Math.PI / 180; L.p.push([x + u * Math.cos(t), y + u * Math.sin(t)]); }
+    else if (nom === 'droite') L.a += u; else if (nom === 'gauche') L.a -= u;
+    else if (nom === 'repeter') for (let k = 0; k < u; k++) tortue(v, def, L);
+    else if (nom === 'bloc') tortue(def[1], def, L);
+  }
+  return L;
+}
+const POLYGONES = { 3: 'un triangle équilatéral', 4: 'un carré', 5: 'un pentagone régulier', 6: 'un hexagone régulier', 8: 'un octogone régulier', 9: 'un polygone régulier à 9 côtés', 10: 'un décagone régulier', 12: 'un polygone régulier à 12 côtés' };
+const tracerPoly = (n, a, c = 40) => [['repeter', n, [['avancer', c], ['droite', a]]]];
+/* « Quelle figure ce script trace-t-il ? » : [script, ce qu'il trace, explication, trois autres tracés : [script, ce qu'il trace, texte de l'erreur]]. */
+const TRACES = [
+  () => [tracerPoly(3, 120), 'un triangle équilatéral', L`Le lutin trace trois côtés de même longueur. Il tourne de $120$° à chaque fois, donc de $3 \times 120 = 360$ degrés en tout : la figure se ferme. L'angle entre deux côtés mesure $180 - 120 = 60$ degrés.`, [
+    [tracerPoly(3, 60), 'trois côtés d’un hexagone, une ligne ouverte', L`Pour ce tracé, le lutin tournerait de $60$° seulement. Avec $120$°, il fait presque demi-tour après chaque côté.`],
+    [tracerPoly(6, 60), 'un hexagone régulier', 'Cette figure a six côtés. La boucle fait avancer le lutin trois fois.'],
+    [tracerPoly(3, 90), 'trois côtés d’un carré, une ligne ouverte', L`Pour ces angles droits, le lutin tournerait de $90$°. Ici, il tourne de $120$°.`]]],
+  () => [tracerPoly(3, 60), 'trois côtés d’un hexagone, une ligne ouverte', L`Le lutin trace trois côtés, mais il ne tourne que de $3 \times 60 = 180$ degrés en tout. Pour refermer une figure, il lui faudrait un tour complet, $360$°.`, [
+    [tracerPoly(3, 120), 'un triangle équilatéral', L`L'angle d'un triangle équilatéral mesure bien $60$°, mais c'est l'angle entre deux côtés. Pour le tracer, le lutin doit tourner de $180 - 60 = 120$ degrés.`],
+    [tracerPoly(6, 60), 'un hexagone régulier', 'L’angle convient, mais un hexagone demande six passages. La boucle n’en fait que trois.'],
+    [tracerPoly(3, 90), 'trois côtés d’un carré, une ligne ouverte', L`Pour ces angles droits, le lutin tournerait de $90$°. Ici, il tourne de $60$°.`]]],
+  () => [tracerPoly(3, 90), 'trois côtés d’un carré, une ligne ouverte', L`Le lutin trace trois côtés, avec un angle droit entre deux côtés voisins. Il manque un passage pour fermer le carré.`, [
+    [tracerPoly(4, 90), 'un carré', 'Un carré demande quatre passages. La boucle n’en fait que trois.'],
+    [tracerPoly(3, 120), 'un triangle équilatéral', L`Trois côtés ne font pas toujours un triangle. Avec $90$°, les côtés forment des angles droits.`],
+    [tracerPoly(2, 90), 'deux côtés d’un carré, une ligne ouverte', 'Ce tracé n’a que deux côtés. La boucle fait avancer le lutin trois fois.']]],
+  () => [tracerPoly(6, 60), 'un hexagone régulier', L`Le lutin trace six côtés de même longueur et tourne de $6 \times 60 = 360$ degrés en tout : la figure se ferme.`, [
+    [tracerPoly(3, 120), 'un triangle équilatéral', L`L'angle de $60$° fait penser au triangle équilatéral. Mais le lutin avance six fois : la figure a six côtés.`],
+    [tracerPoly(5, 60), 'cinq côtés d’un hexagone, une ligne ouverte', 'Il manque un côté. La boucle fait avancer le lutin six fois, dernier passage compris.'],
+    [tracerPoly(4, 90), 'un carré', L`Un carré a quatre côtés et des angles droits. Ici, le lutin avance six fois et tourne de $60$°.`]]],
+  () => { const b = [['avancer', 70], ['droite', 90], ['avancer', 40], ['droite', 90]]; return [[['repeter', 2, b]], 'un rectangle', L`À chaque passage, le lutin trace un grand côté puis un petit, avec un angle droit après chacun. Deux passages donnent les quatre côtés d'un rectangle.`, [
+    [b, 'deux côtés d’un rectangle, une ligne ouverte', 'C’est le tracé d’un seul passage. La boucle en fait deux.'],
+    [tracerPoly(4, 90, 55), 'un carré', L`Le lutin avance de $70$, puis de $40$ : les côtés n'ont pas tous la même longueur.`],
+    [[['repeter', 2, [['avancer', 70], ['droite', 90], ['avancer', 40], ['gauche', 90]]]], 'un escalier de deux marches', 'Pour un escalier, il faudrait tourner une fois à droite, puis une fois à gauche. Ici, le lutin tourne toujours à droite.']]]; },
+  () => { const b = [['avancer', 75], ['droite', 60], ['avancer', 40], ['droite', 120]]; return [[['repeter', 2, b]], 'un parallélogramme', L`À chaque passage, le lutin trace un grand côté, puis un petit, et tourne de $60 + 120 = 180$ degrés : il repart dans l'autre sens. Au second passage, il trace des côtés parallèles aux deux premiers et de même longueur.`, [
+    [[['repeter', 2, [['avancer', 75], ['droite', 90], ['avancer', 40], ['droite', 90]]]], 'un rectangle', L`Un rectangle a des angles droits : le lutin tournerait de $90$° à chaque fois. Ici, il tourne de $60$°, puis de $120$°.`],
+    [b, 'deux côtés d’un parallélogramme, une ligne ouverte', 'C’est le tracé d’un seul passage. La boucle en fait deux.'],
+    [tracerPoly(3, 120, 75), 'un triangle équilatéral', 'Un triangle a trois côtés. Ici, le lutin avance deux fois par passage, et il y a deux passages : cela fait quatre côtés.']]]; },
+  () => { const b = [['avancer', 30], ['droite', 90], ['avancer', 30], ['gauche', 90]]; return [[['repeter', 3, b]], 'un escalier de trois marches qui descend', L`À chaque passage, le lutin avance vers la droite, tourne à droite donc descend, puis tourne à gauche pour repartir vers la droite. Trois passages donnent trois marches qui descendent.`, [
+    [[['repeter', 3, [['avancer', 30], ['gauche', 90], ['avancer', 30], ['droite', 90]]]], 'un escalier de trois marches qui monte', 'Le premier virage est vers la droite du lutin. Comme il avance vers la droite de l’écran, il se retrouve tourné vers le bas.'],
+    [b, 'une seule marche', 'C’est le tracé d’un seul passage. La boucle en fait trois.'],
+    [tracerPoly(4, 90, 30), 'un carré', 'Pour un carré, le lutin tournerait toujours du même côté. Ici, il tourne à droite, puis à gauche.']]]; },
+  () => { const c = tracerPoly(4, 90, 40); return [[...c, ['avancer', 50]], 'un petit carré dont le côté du haut est prolongé vers la droite', L`La boucle trace un carré et ramène le lutin au départ, tourné vers la droite. L'instruction « avancer de 50 pas », placée après la boucle, est exécutée une seule fois, à la fin.`, [
+    [[['repeter', 4, [['avancer', 40], ['droite', 90], ['avancer', 50]]]], 'un grand carré', 'L’instruction « avancer de 50 pas » est placée après la boucle, pas dedans : elle n’est exécutée qu’une fois, à la fin.'],
+    [c, 'un petit carré', 'Il reste une instruction à exécuter après la boucle : « avancer de 50 pas ».'],
+    [[['avancer', 50], ...c], 'un segment, puis un petit carré au bout', 'Ici, le lutin commencerait par le segment. Dans le script, la boucle vient d’abord : le carré est tracé en premier.']]]; }
+];
+/* Suite de valeurs d'une variable : « 3 → 8 → 13 ». */
+const suivre = t => `$${t.map(x => tq(x)).join(L` \to `)}$`;
+const evaluerPoly = (c, x) => c.reduce((s, k, i) => s + k * x ** i, 0);
 const GEN = {
   /* =================== MONDE 1 : NOMBRES ET CALCULS =================== */
   'rel.somme'() {
@@ -1388,6 +1446,280 @@ const GEN = {
     if (aire) { const A = R.choix([4, 8, 12, 20]), k2 = k.fois(k), r = k2.fois(A); return { type: 'num', pieges: fautes(r, [m.fois(A), L`L'aire a été multipliée par $${tq(m)}$, comme une longueur. Or les deux dimensions de la figure le sont : l'aire l'est deux fois.`], [k.fois(A), L`Une aire n'est jamais négative, et elle est multipliée par le carré du rapport.`], [k2.fois(A).neg(), L`Une aire n'est jamais négative : le carré de $${tq(k)}$ est positif.`], [m.fois(2 * A), L`$${Pa(k)}^2$, c'est $${Pa(k)} \times ${Pa(k)}$, et non le double.`], [new Q(A).div(k2), "L'aire a été divisée par le carré du rapport. On la multiplie."], [k2.fois(m).fois(A), "L'aire a été multipliée par le cube du rapport : cela convient à un volume."]), rep: r, forme: 'libre', unite: 'cm²', q: L`Une figure a une aire de $${A}$ cm². Quelle est l'aire de son image par une homothétie de rapport $${tq(k)}$ ?`, e: L`Les aires sont multipliées par le carré du rapport, $${Pa(k)}^2 = ${tq(k2)}$, ce qui donne $${A} \times ${tq(k2)} = ${tq(r)}$ cm².` }; }
     const pieges = fautes(rep, [k.fois(c), 'Une longueur n’est jamais négative : le signe du rapport indique seulement de quel côté du centre se trouve l’image.'], [new Q(c).div(m), L`La longueur a été divisée par $${tq(m)}$. On la multiplie.`], [new Q(c).plus(k), 'Le rapport a été ajouté à la longueur. Une homothétie multiplie les longueurs.'], [new Q(c).plus(m), 'Le rapport a été ajouté à la longueur. Une homothétie multiplie les longueurs.'], [m.fois(m).fois(c), 'La longueur a été multipliée par le carré du rapport : cela convient à une aire.'], [c, 'La longueur est restée la même. C’est vrai pour une symétrie ou une rotation, mais une homothétie agrandit ou réduit.']);
     return { type: 'num', pieges, rep, forme: 'libre', unite: 'cm', q: L`Une homothétie de rapport $${tq(k)}$ transforme $[${X}${Y}]$ en $[${X}'${Y}']$. On sait que $${X}${Y} = ${c}$ cm. Calcule $${X}'${Y}'$.`, e: L`Les longueurs sont multipliées par $${tq(m)}$${neg}, ce qui donne $${X}'${Y}' = ${c} \times ${tq(m)} = ${tq(rep)}$ cm.` };
+  },
+  'scr.polygone'() {
+    const n = R.choix([3, 3, 4, 5, 6, 6, 8, 9, 10, 12]), a = 360 / n, nom = POLYGONES[n], t = R.ent(1, 5);
+    const total = L`En faisant le tour de la figure, le lutin retrouve sa direction de départ : il a tourné de $360$° en tout.`;
+    if (t <= 3) {
+      const c = R.choix([40, 50, 60, 80]);
+      return {
+        type: 'num', rep: new Q(a), forme: 'libre', unite: '°', fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', n, [['avancer', c], ['droite', TROU]]]], dessins: [{ s: tracerPoly(n, a, c), dit: nom }] },
+        q: `Ce script doit tracer ${nom}, en un seul tour. Par quel nombre faut-il remplacer les pointillés ?`,
+        pieges: fautes(a,
+          [180 - a, L`$${180 - a}$° est l'angle de la figure, entre deux côtés. Le lutin, lui, tourne de l'angle qui le fait passer de la direction d'un côté à celle du côté suivant.`],
+          [360, L`$360$° est un tour complet : le lutin repartirait dans la même direction. Ces $360$° sont à partager entre les ${n} virages.`],
+          [180 / n, L`C'est $180 \div ${n}$. Or, en faisant le tour de la figure, le lutin tourne de $360$° en tout.`],
+          [90, L`Avec $90$°, les côtés formeraient des angles droits, comme dans un carré.`],
+          [n, `${n} est le nombre de côtés. On cherche l'angle dont le lutin tourne après chaque côté.`],
+          [180 * (n - 2), L`C'est la somme des angles du polygone. On cherche l'angle dont le lutin tourne après chaque côté.`]),
+        essai: v => (v.cmp(0) > 0 ? L`Avec cet angle, le lutin tournerait de $${n} \times ${tq(v)} = ${tq(v.fois(n))}$ degrés en tout. Pour faire un seul tour, il faut $360$° en tout.` : ''),
+        e: L`${total} Il tourne ${n} fois du même angle, donc de $360 \div ${n} = ${a}$ degrés.${n === 4 ? '' : L` L'angle entre deux côtés mesure, lui, $180 - ${a} = ${180 - a}$ degrés.`}`
+      };
+    }
+    if (t === 4) return {
+      type: 'num', rep: new Q(n), forme: 'entier', fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', TROU, [['avancer', 50], ['droite', a]]]] },
+      q: 'Ce script doit tracer un polygone régulier, en un seul tour. Par quel nombre faut-il remplacer les pointillés ?',
+      pieges: fautes(n,
+        [a, L`$${a}$ est l'angle dont le lutin tourne, en degrés. On cherche le nombre de côtés, donc le nombre de virages.`],
+        [n - 1, L`Avec ${n - 1} passages, il manque le dernier côté : la figure n'est pas fermée.`],
+        [n + 1, `Avec ${n + 1} passages, le lutin repasse sur le premier côté.`],
+        360 % (180 - a) === 0 && [360 / (180 - a), L`Cette réponse convient à un polygone dont les angles mesurent $${a}$°. Or $${a}$° est l'angle dont le lutin tourne : entre deux côtés, l'angle mesure $180 - ${a} = ${180 - a}$ degrés.`],
+        180 % a === 0 && [180 / a, L`Après ${180 / a} passages, le lutin n'a tourné que de $180$° : c'est un demi-tour. Pour fermer la figure, il faut un tour complet.`]),
+      essai: v => (v.entier && v.cmp(0) > 0 ? L`Avec ce nombre de passages, le lutin tournerait de $${tq(v)} \times ${a} = ${tq(v.fois(a))}$ degrés en tout. Pour faire un seul tour, il faut $360$° en tout.` : ''),
+      e: L`${total} À chaque passage, il tourne de $${a}$°. Il faut donc $360 \div ${a} = ${n}$ passages. La figure est ${nom}.`
+    };
+    const c = R.ent(2, 9), P = n * c, rep = 10 * c;
+    return {
+      type: 'num', rep: new Q(rep), forme: 'entier', fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', n, [['avancer', TROU], ['droite', a]]]] },
+      q: L`Ce script doit tracer ${nom} de périmètre $${P}$ cm. À l'écran, 10 pas représentent 1 cm. Par quel nombre faut-il remplacer les pointillés ?`,
+      pieges: fautes(rep,
+        [c, L`$${c}$ cm est bien la longueur d'un côté, mais le bloc attend un nombre de pas : 1 cm correspond à 10 pas.`],
+        [10 * P, `C'est le périmètre entier, en pas. À chaque passage, le lutin ne trace qu'un côté.`],
+        [P, `C'est le périmètre en centimètres. Il faut la longueur d'un seul côté, en pas.`],
+        [new Q(c, 10), `La longueur d'un côté a été divisée par 10. Or 1 cm correspond à 10 pas : il faut multiplier.`]),
+      e: L`La boucle trace ${n} côtés de même longueur. Chacun mesure $${P} \div ${n} = ${c}$ cm, soit $${c} \times 10 = ${rep}$ pas.`
+    };
+  },
+  'scr.figure'() {
+    const [s, dit, e, autres] = R.choix(TRACES)(), T = [[s, dit], ...autres], ordre = R.melange([0, 1, 2, 3]), num = i => ordre.indexOf(i) + 1;
+    return {
+      type: 'qcm', trier: true, fig: { nom: 'script', s: [['drapeau'], ['stylo'], ...s], dessins: ordre.map(i => ({ s: T[i][0], dit: T[i][1] })) },
+      q: 'Quelle figure ce script trace-t-il ? Le lutin part du point marqué, tourné vers la droite.',
+      o: T.map((_, i) => `Figure ${num(i)}`), pieges: ['', ...autres.map(x => x[2])], e: `${e} C'est la figure ${num(0)}.`
+    };
+  },
+  'scr.deplacement'() {
+    const d = (a, b) => 10 * R.nz(a, b), boucle = R.vrai(); let s, x, y, x0, y0, pieges, e;
+    const champs = (u, v) => [{ rep: new Q(u), forme: 'libre', court: true, nom: 'Abscisse' }, { rep: new Q(v), forme: 'libre', court: true, nom: 'Ordonnée' }], ech = L`Les deux coordonnées sont échangées : l'abscisse $x$, sur l'axe horizontal, s'écrit en premier.`;
+    if (boucle) {
+      const n = R.ent(3, 5); let dx, dy; do { x0 = d(-6, 6); y0 = d(-6, 6); dx = d(-3, 3); dy = d(-3, 3); x = x0 + n * dx; y = y0 + n * dy; } while (x === y || Math.abs(dx) === Math.abs(dy));
+      s = [['drapeau'], ['aller', x0, y0], ['repeter', n, [['ajouterX', dx], ['ajouterY', dy]]]];
+      pieges = [
+        [[x0 + dx, y0 + dy], `C'est la position après un seul passage. La boucle en fait ${n}.`],
+        [[n * dx, n * dy], L`C'est le déplacement total. Il faut l'ajouter à la position de départ, $(${x0}\,;${y0})$.`],
+        [[x0 + (n - 1) * dx, y0 + (n - 1) * dy], `C'est la position après ${n - 1} passages. Il en manque un.`],
+        [[x0 + (n + 1) * dx, y0 + (n + 1) * dy], `Il y a un passage de trop. La position de départ n'en est pas un.`],
+        [[x0 + n * dx, y0 + dy], `Les deux instructions sont dans la boucle : la seconde est répétée ${n} fois, elle aussi.`],
+        [[dx, dy], `« Ajouter » ne remplace pas la valeur : on ajoute à la position précédente, à chaque passage.`],
+        [[y, x], ech]];
+      const pas = (u, k) => Array.from({ length: n + 1 }, (_, i) => u + i * k);
+      e = L`À chaque passage, on ajoute $${dx}$ à $x$ et $${dy}$ à $y$. Pour $x$, on obtient ${suivre(pas(x0, dx))} ; pour $y$, ${suivre(pas(y0, dy))}. Le lutin s'arrête au point de coordonnées $(${x}\,;${y})$.`;
+    } else {
+      const h = R.choix([90, 0]), droite = R.vrai(), VERS = { 0: [0, 1, 'vers le haut'], 90: [1, 0, 'vers la droite'], 180: [0, -1, 'vers le bas'], 270: [-1, 0, 'vers la gauche'] }; let p, q;
+      const fin = (h1, h2) => [x0 + p * VERS[h1][0] + q * VERS[h2][0], y0 + p * VERS[h1][1] + q * VERS[h2][1]], k = (h + (droite ? 90 : 270)) % 360;
+      do { x0 = d(-6, 6); y0 = d(-6, 6); p = 10 * R.ent(2, 9); q = 10 * R.ent(2, 9); [x, y] = fin(h, k); } while (p === q || x === y);
+      s = [['drapeau'], ['aller', x0, y0], ['orienter', h], ['avancer', p], [droite ? 'droite' : 'gauche', 90], ['avancer', q]];
+      const h2 = 90 - h, k2 = (h2 + (droite ? 90 : 270)) % 360, inv = (k + 180) % 360;
+      pieges = [
+        [fin(h, inv), L`Le virage est ${droite ? 'à droite' : 'à gauche'} pour le lutin, qui est tourné ${VERS[h][2]}. Il repart donc ${VERS[k][2]}.`],
+        [fin(h, h), 'Le virage est oublié : après avoir tourné, le lutin n’avance plus dans la même direction.'],
+        [fin(h2, k2), L`Dans Scratch, l'orientation $0$ est vers le haut et $90$ vers la droite. Ici, le lutin part ${VERS[h][2]}.`],
+        [[x - x0, y - y0], L`C'est le déplacement total. Il faut l'ajouter à la position de départ, $(${x0}\,;${y0})$.`],
+        [[x0 + p * VERS[h][0], y0 + p * VERS[h][1]], `C'est la position avant le virage. Il reste à avancer de ${q} pas.`],
+        [[y, x], ech]];
+      e = L`Le lutin part du point $(${x0}\,;${y0})$, tourné ${VERS[h][2]}. Il avance de ${p} pas et arrive en $(${x0 + p * VERS[h][0]}\,;${y0 + p * VERS[h][1]})$. Il tourne d'un quart de tour ${droite ? 'à droite' : 'à gauche'}, puis avance de ${q} pas ${VERS[k][2]} : il s'arrête au point $(${x}\,;${y})$.`;
+    }
+    return {
+      type: 'gabarit', fig: { nom: 'script', s }, q: `Quelles sont les coordonnées du lutin à la fin de ce script ?${boucle ? '' : L` Rappel : l'orientation $90$ est vers la droite, l'orientation $0$ est vers le haut.`}`,
+      gabarit: '<span class="g-par">(</span>[[0]]<span class="g-par">;</span>[[1]]<span class="g-par">)</span>', champs: champs(x, y), repTex: L`(${x}\,;${y})`, pieges: fautes([x, y], ...pieges), e
+    };
+  },
+  'scr.affectation'() {
+    const t = R.ent(1, 3), [A, B] = R.choix([['A', 'B'], ['a', 'b'], ['n', 'p']]), v = R.choix(['score', 'total', 'points']); let a, b, c, k; const q = 'Quel nombre le lutin dit-il ?';
+    if (t === 1) {
+      do { a = R.ent(2, 12); k = R.ent(2, 9); c = R.ent(2, 20); } while (c === a || c === a + k);
+      return { type: 'num', rep: new Q(a + k), forme: 'entier', q, fig: { nom: 'script', s: [['drapeau'], ['mettre', A, a], ['mettre', B, ['+', A, k]], ['mettre', A, c], ['dire', B]] },
+        pieges: fautes(a + k,
+          [c + k, L`« ${B} » a été recalculée après le changement de « ${A} ». Or le script calcule $${a} + ${k}$ une fois, au moment où il lit l'instruction : ensuite, « ${B} » ne change plus.`],
+          [c, `C'est la valeur de « ${A} » à la fin. Le lutin dit celle de « ${B} ».`], [a, `C'est la première valeur de « ${A} ». Le lutin dit celle de « ${B} ».`], [k, `Il manque la valeur de « ${A} » dans la somme.`]),
+        e: L`On exécute les instructions dans l'ordre. « ${A} » vaut $${a}$, donc « ${B} » reçoit $${a} + ${k} = ${a + k}$. Ensuite « ${A} » change, mais « ${B} » garde sa valeur : une variable ne change que lorsqu'une instruction la modifie.` };
+    }
+    if (t === 2) {
+      do { a = R.ent(2, 15); b = R.ent(2, 9); c = R.ent(2, 15); k = R.ent(2, 9); } while (a === c || b === k || a + b === c);
+      return { type: 'num', rep: new Q(c + k), forme: 'entier', q, fig: { nom: 'script', s: [['drapeau'], ['mettre', v, a], ['ajouter', v, b], ['mettre', v, c], ['ajouter', v, k], ['dire', v]] },
+        pieges: fautes(c + k,
+          [a + b + c + k, L`Tout a été ajouté. Or « mettre ${v} à ${c} » remplace la valeur précédente : elle est effacée.`],
+          [a + b + k, `L'instruction « mettre ${v} à ${c} » a été oubliée. Elle remplace la valeur précédente.`],
+          [c, `Il reste une instruction : « ajouter ${k} à ${v} ».`], [k, `« Ajouter ${k} » ne remplace pas la valeur : le nombre s'ajoute à celui qui est déjà dans la variable.`], [a + b, `C'est la valeur de « ${v} » avant le second « mettre ».`]),
+        e: L`« Mettre » remplace la valeur, « ajouter » l'augmente. Les valeurs de « ${v} » sont ${suivre([a, a + b, c, c + k])}.` };
+    }
+    do { a = R.ent(5, 20); b = R.ent(2, 9); } while (a <= b || a === 2 * b);
+    return { type: 'num', rep: new Q(a), forme: 'entier', q, fig: { nom: 'script', s: [['drapeau'], ['mettre', A, a], ['mettre', B, b], ['mettre', A, ['+', A, B]], ['mettre', B, ['-', A, B]], ['dire', B]] },
+      pieges: fautes(a,
+        [a - b, L`C'est $${a} - ${b}$, avec l'ancienne valeur de « ${A} ». Au moment de la soustraction, « ${A} » vaut $${a} + ${b} = ${a + b}$.`],
+        [a + b, `C'est la valeur de « ${A} » à la fin. Le lutin dit celle de « ${B} ».`], [b, `C'est la première valeur de « ${B} ». Elle est remplacée par la dernière instruction « mettre ».`]),
+      e: L`« ${A} » vaut $${a}$ et « ${B} » vaut $${b}$. Puis « ${A} » reçoit $${a} + ${b} = ${a + b}$. Enfin « ${B} » reçoit $${a + b} - ${b} = ${a}$ : on utilise toujours les valeurs du moment.` };
+  },
+  'scr.boucle'() {
+    const t = R.ent(1, 4), v = R.choix(['score', 'total', 'nombre']), n = t === 1 || t === 4 ? R.ent(3, 6) : R.ent(3, 4); let a, k, c, corps, apres = [], suite, pieges, dit;
+    if (t === 1) {
+      do { a = R.ent(2, 12); k = R.ent(2, 9); } while (a === k); corps = [['ajouter', v, k]]; suite = i => a + i * k; dit = L`À chaque passage, on ajoute $${k}$`;
+      pieges = [[n * k, L`La valeur de départ, $${a}$, est oubliée.`], [n * (a + k), `L'instruction « mettre ${v} à ${a} » est avant la boucle : elle n'est exécutée qu'une fois.`], [k, `« Ajouter » ne remplace pas la valeur : le nombre s'ajoute à celui qui est déjà dans la variable.`], [a + n, L`On a ajouté $1$ à chaque passage. Le script ajoute $${k}$.`]];
+    } else if (t === 2) {
+      a = R.ent(2, 5); k = R.choix([2, 2, 3]); corps = [['mettre', v, ['*', v, k]]]; suite = i => a * k ** i; dit = L`À chaque passage, on multiplie par $${k}$`;
+      pieges = [[a * k * n, L`Multiplier ${n} fois par $${k}$, ce n'est pas multiplier par $${n * k}$ : chaque passage part du résultat précédent.`], [a + n * k, L`Le symbole * désigne une multiplication, pas une addition : la valeur est multipliée par $${k}$ à chaque passage.`], [k ** n, L`La valeur de départ, $${a}$, est oubliée.`]];
+    } else if (t === 3) {
+      a = R.ent(1, 5); c = R.nz(-3, 5); corps = [['mettre', v, ['*', v, 2]], ['ajouter', v, c]]; suite = i => { let x = a; for (let j = 0; j < i; j++) x = 2 * x + c; return x; }; dit = L`À chaque passage, on multiplie par $2$, puis on ajoute $${c}$`;
+      pieges = [[a * 2 ** n + n * c, `La première instruction a été répétée ${n} fois, puis la seconde ${n} fois. Or chaque passage exécute les deux, dans l'ordre, avant de recommencer.`], [a * 2 ** n + c, 'La seconde instruction est dans la boucle, elle aussi : elle est exécutée à chaque passage.'],
+        [Array.from({ length: n }).reduce(x => 2 * (x + c), a), L`Les deux instructions ont été échangées : on multiplie d'abord, on ajoute $${c}$ ensuite.`]];
+    } else {
+      do { a = R.ent(2, 12); k = R.ent(2, 9); c = R.ent(2, 20); } while (a === k || c === k || c === a); corps = [['ajouter', v, k]]; apres = [['ajouter', v, c]]; suite = i => a + i * k; dit = L`À chaque passage, on ajoute $${k}$`;
+      pieges = [[a + n * (k + c), L`« Ajouter ${c} à ${v} » est placée après la boucle, pas dedans : elle n'est exécutée qu'une fois, à la fin.`], [a + n * k, `Il reste une instruction après la boucle : « ajouter ${c} à ${v} ».`], [n * k + c, L`La valeur de départ, $${a}$, est oubliée.`]];
+    }
+    const fin = c && t === 4 ? c : 0, rep = suite(n) + fin;
+    return { type: 'num', rep: new Q(rep), forme: 'entier', q: 'Quel nombre le lutin dit-il ?', fig: { nom: 'script', s: [['drapeau'], ['mettre', v, a], ['repeter', n, corps], ...apres, ['dire', v]] },
+      pieges: fautes(rep, ...pieges,
+        [suite(1) + fin, `${t === 3 ? 'Les instructions de la boucle n’ont été exécutées' : 'L’instruction de la boucle n’a été exécutée'} qu'une fois. La boucle fait ${n} passages.`],
+        [suite(n - 1) + fin, `C'est ce que l'on obtient avec ${n - 1} passages. Il en manque un.`], [suite(n + 1) + fin, `Il y a un passage de trop. La valeur de départ n'en est pas un.`]),
+      e: L`${dit}. En ${n} passages, les valeurs de « ${v} » sont ${suivre(Array.from({ length: n + 1 }, (_, i) => suite(i)))}.${fin ? L` Après la boucle, on ajoute $${c}$, une seule fois : $${suite(n)} + ${c} = ${rep}$.` : ` Le lutin dit la dernière, $${rep}$.`}` };
+  },
+  'scr.jusqua'() {
+    const v = R.choix(['n', 'x', 'a']), double = R.vrai(.35), compte = R.vrai(.3), a = double ? R.ent(1, 6) : R.ent(1, 12), k = double ? 2 : R.ent(3, 9), suite = i => (double ? a * 2 ** i : a + i * k); let j = R.ent(3, double ? 5 : 6);
+    /* M est choisi pour que la boucle fasse j passages ; une fois sur trois, la valeur précédente est exactement M. */
+    const bas = suite(j - 1), M = R.vrai(.35) ? bas : R.ent(bas, suite(j) - 1), val = suite(j), rep = compte ? j : val, egal = M === bas;
+    const avant = egal ? L`Quand « ${v} » vaut $${M}$, la condition « $${M} > ${M}$ » est fausse : un nombre n'est pas plus grand que lui-même. La boucle fait donc encore un passage.` : L`Quand « ${v} » vaut $${bas}$, la condition n'est pas encore vraie : la boucle fait encore un passage.`;
+    return {
+      type: 'num', rep: new Q(rep), forme: 'entier', q: compte ? 'Combien de fois les instructions de la boucle sont-elles exécutées ?' : 'Quel nombre le lutin dit-il ?',
+      fig: { nom: 'script', s: [['drapeau'], ['mettre', v, a], ['jusqua', ['>', v, M], [double ? ['mettre', v, ['*', v, 2]] : ['ajouter', v, k]]], ['dire', v]] },
+      pieges: compte
+        ? fautes(j, [j - 1, avant], [j + 1, 'La valeur de départ a été comptée. Un passage, c’est une exécution de l’instruction placée dans la boucle.'], [val, `C'est la valeur de « ${v} » à la fin. On demande le nombre de passages.`], [M, L`$${M}$ est le nombre de la condition. La boucle s'arrête dès que « ${v} » le dépasse.`], !double && M % k === 0 && [M / k, L`On a cherché combien de fois $${k}$ il y a dans $${M}$. Or « ${v} » ne part pas de $0$ et doit dépasser $${M}$.`])
+        : fautes(val, [bas, avant], [M, L`« ${v} » ne prend pas la valeur $${M}$ : elle ${double ? 'double' : L`augmente de $${k}$`} à chaque passage, et la boucle s'arrête quand elle dépasse $${M}$.`],
+          [M + 1, L`$${M + 1}$ est bien plus grand que $${M}$, mais « ${v} » ne prend pas cette valeur : elle ${double ? 'double' : L`augmente de $${k}$`} à chaque passage.`],
+          [suite(j + 1), L`Il y a un passage de trop. Dès que « ${v} » vaut $${val}$, la condition est vraie et la boucle s'arrête.`], [a, L`La condition n'est pas vraie au départ, puisque $${a}$ ne dépasse pas $${M}$ : la boucle commence donc.`], [suite(1), 'L’instruction de la boucle n’a été exécutée qu’une fois. Elle est répétée jusqu’à ce que la condition devienne vraie.']),
+      e: L`Les valeurs de « ${v} » sont ${suivre(Array.from({ length: j + 1 }, (_, i) => suite(i)))}. Avant chaque passage, le script teste la condition.${egal ? L` Quand « ${v} » vaut $${M}$, elle est fausse, car $${M}$ n'est pas strictement plus grand que $${M}$.` : ''} Elle devient vraie quand « ${v} » vaut $${val}$, le premier nombre de la suite qui dépasse $${M}$.${compte ? L` Il a fallu $${j}$ passages.` : ''}`
+    };
+  },
+  'scr.si'() {
+    const t = R.ent(1, 3);
+    if (t === 1) {
+      const [dem, op, s, oui, non] = R.choix([['Quel âge as-tu ?', '<', 12, 'Tarif réduit', 'Plein tarif'], ['Combien de points as-tu ?', '>', 50, 'Gagné', 'Perdu'], ['Quelle est la température ?', '<', 0, 'Il gèle', 'Il ne gèle pas'], ['Combien de livres prends-tu ?', '>', 4, 'C’est trop', 'D’accord']]);
+      const v = R.vrai(.5) ? s : s + R.nz(-3, 3), vrai = op === '<' ? v < s : v > s, bon = vrai ? oui : non, autre = vrai ? non : oui, test = L`« $${v} ${op} ${s}$ »`, partie = vrai ? 'alors' : 'sinon';
+      const pourquoi = v === s ? L`La condition ${test} est fausse : un nombre n'est pas ${op === '<' ? 'plus petit' : 'plus grand'} que lui-même.` : L`La condition ${test} est ${vrai ? 'vraie' : 'fausse'}.`;
+      return { type: 'qcm', q: L`L'utilisateur répond $${v}$. Que dit le lutin ?`, fig: { nom: 'script', s: [['drapeau'], ['demander', dem], ['si', [op, 'réponse', s], [['dire', { t: oui }]], [['dire', { t: non }]]]] },
+        o: [`« ${bon} »`, `« ${autre} »`, `« ${oui} », puis « ${non} »`, 'Il ne dit rien.'],
+        pieges: ['', `${pourquoi} C'est donc la partie « ${partie} » qui est exécutée.`, 'Avec « si… alors… sinon », une seule des deux parties est exécutée, jamais les deux.', vrai ? 'La condition est vraie : la partie « alors » est exécutée.' : 'Quand la condition est fausse, le script ne s’arrête pas : il exécute la partie « sinon ».'],
+        e: `${pourquoi} Le script exécute donc la partie « ${partie} » et le lutin dit « ${bon} ».` };
+    }
+    const v = R.choix(['score', 'prix', 'total']);
+    if (t === 2) {
+      const s = 5 * R.ent(2, 10), k = R.ent(2, 9), m = R.ent(2, 3), x = R.vrai(.25) ? s : s + R.nz(-6, 9), vrai = x > s, y = vrai ? x - k : x, rep = y * m;
+      return { type: 'num', rep: new Q(rep), forme: 'entier', q: L`L'utilisateur répond $${x}$. Quel nombre le lutin dit-il ?`, fig: { nom: 'script', s: [['drapeau'], ['demander', 'Choisis un nombre.'], ['mettre', v, 'réponse'], ['si', ['>', v, s], [['ajouter', v, -k]]], ['mettre', v, ['*', v, m]], ['dire', v]] },
+        pieges: fautes(rep,
+          [(vrai ? x : x - k) * m, vrai ? L`$${x} > ${s}$ est vrai : l'instruction placée dans le « si » est exécutée.` : x === s ? L`« $${x} > ${s}$ » est faux : un nombre n'est pas plus grand que lui-même. L'instruction placée dans le « si » n'est donc pas exécutée.` : L`« $${x} > ${s}$ » est faux : l'instruction placée dans le « si » n'est pas exécutée.`],
+          [y, L`La multiplication est placée après le bloc « si » : elle est exécutée dans tous les cas.`],
+          vrai && [x - k * m, L`Seul $${k}$ a été multiplié par $${m}$. On multiplie la valeur du moment, $${y}$.`], vrai && [(x + k) * m, L`« Ajouter ${-k} » revient à soustraire $${k}$.`]),
+        e: L`« ${v} » vaut $${x}$. La condition « $${x} > ${s}$ » est ${vrai ? L`vraie : on ajoute $${-k}$, et « ${v} » vaut $${y}$` : `fausse : l'instruction du « si » est sautée`}. Le script continue ensuite dans tous les cas : $${y} \times ${m} = ${rep}$.` };
+    }
+    let s1, s2, k, x; do { s1 = 10 * R.ent(1, 4); k = R.ent(3, 9); x = s1 + R.ent(1, k - 1); s2 = s1; } while (x - k >= s2);
+    const y = x - k, rep = 2 * y;
+    return { type: 'num', rep: new Q(rep), forme: 'entier', q: L`L'utilisateur répond $${x}$. Quel nombre le lutin dit-il ?`, fig: { nom: 'script', s: [['drapeau'], ['demander', 'Choisis un nombre.'], ['mettre', v, 'réponse'], ['si', ['>', v, s1], [['ajouter', v, -k]]], ['si', ['<', v, s2], [['mettre', v, ['*', v, 2]]]], ['dire', v]] },
+      pieges: fautes(rep,
+        [y, L`Le second « si » est testé avec la nouvelle valeur, $${y}$, et non avec $${x}$. Or « $${y} < ${s2}$ » est vrai.`], [2 * x, L`$${x} > ${s1}$ est vrai : la première instruction est exécutée, elle aussi.`], [x, L`Aucune des deux instructions n'a été exécutée. Or « $${x} > ${s1}$ » est vrai.`], [x - 2 * k, L`Seul $${k}$ a été doublé. On double la valeur du moment, $${y}$.`]),
+      e: L`« ${v} » vaut $${x}$, et « $${x} > ${s1}$ » est vrai : on ajoute $${-k}$, donc « ${v} » vaut $${y}$. Le second « si » teste cette nouvelle valeur : « $${y} < ${s2}$ » est vrai, donc on multiplie par 2. Le lutin dit $${rep}$.` };
+  },
+  'scr.calcul'() {
+    const t = R.ent(1, 5), N = R.choix(['n', 'nombre', 'valeur']), dem = ['demander', 'Choisis un nombre.'], a = R.ent(2, 9), b = R.ent(2, 5); let s, res, liste, chaine;
+    if (t === 5) {
+      const k = R.ent(2, 9), rep = -k;
+      return { type: 'num', rep: new Q(rep), forme: 'entier', q: `Voici un programme de calcul :<ol class="programme"><li>Choisir un nombre.</li><li>Soustraire ${k}.</li><li>Multiplier le résultat par ${b}.</li></ol>Par quel nombre faut-il remplacer les pointillés pour que le script fasse ce calcul ?`,
+        fig: { nom: 'script', s: [['drapeau'], dem, ['mettre', N, 'réponse'], ['ajouter', N, TROU], ['mettre', N, ['*', N, b]], ['dire', N]] },
+        pieges: fautes(rep, [k, L`Avec $${k}$, le script ajouterait $${k}$ au lieu de le soustraire.`], [b, L`$${b}$ est le nombre par lequel on multiplie, à l'instruction suivante.`], [-b, L`C'est la soustraction de $${k}$ qu'il faut traduire. $${b}$ sert à l'instruction suivante.`]),
+        e: L`Scratch n'a pas de bloc « soustraire à une variable ». On utilise le fait que soustraire $${k}$ revient à ajouter son opposé, $${rep}$.` };
+    }
+    if (t === 1) {
+      const c = R.ent(2, 4), d = R.nz(-9, 9); s = [['mettre', N, ['*', 'réponse', b]], ['ajouter', N, d], ['mettre', N, ['*', N, c]], ['dire', N]]; res = [c * d, b * c]; chaine = L`$${c}(${lin(b, d)}) = ${polyTex(res)}$`;
+      liste = [[[d, b * c], L`Seul le premier terme a été multiplié par $${c}$. La dernière multiplication porte sur toute la valeur de « ${N} ».`], [[c * d, b], L`Seul $${d}$ a été multiplié par $${c}$. La dernière multiplication porte sur toute la valeur de « ${N} ».`], [[d, b], L`Il manque la dernière multiplication, par $${c}$.`], [[b * c * d, b * c], L`$${d}$ est ajouté après la multiplication par $${b}$ : il n'est multiplié que par $${c}$.`]];
+    } else if (t === 2) {
+      s = [['dire', ['*', ['+', 'réponse', a], b]]]; res = [a * b, b]; chaine = L`$${b}(x + ${a}) = ${polyTex(res)}$`;
+      liste = [[[a * b, 1], L`Seul $${a}$ a été multiplié par $${b}$, comme dans une écriture sans parenthèses. Or un bloc placé dans un autre se calcule en premier : c'est toute la somme que l'on multiplie.`], [[a, b], L`Seul le nombre de départ a été multiplié par $${b}$. Or c'est toute la somme que l'on multiplie : le bloc intérieur se calcule en premier.`], [[a, 1], L`Il manque la multiplication par $${b}$.`], [[a + b, 1], `Le symbole * désigne une multiplication, pas une addition.`]];
+    } else if (t === 3) {
+      let k; do { k = R.ent(2, 9); } while (k === a); s = [['mettre', 'A', ['+', 'réponse', a]], ['mettre', 'B', ['-', 'réponse', k]], ['dire', ['*', 'A', 'B']]]; res = [-a * k, a - k, 1]; chaine = L`$(x + ${a})(x - ${k}) = ${polyTex(res)}$`;
+      liste = [[[-a * k, 0, 1], 'Il manque deux produits : chaque terme de la première parenthèse multiplie chaque terme de la seconde.'], [[a * k, a - k, 1], L`Le dernier produit est $${a} \times (-${k})$ : il est négatif.`], [[-a * k, k - a, 1], L`Le terme en $x$ a le mauvais signe : il vient de $-${k}x + ${a}x$.`], [[-a * k, a + k, 1], L`Le terme en $x$ vient de $-${k}x + ${a}x$ : l'un des deux est négatif.`], [[a - k, 2], 'Les deux valeurs ont été ajoutées. Le symbole * désigne une multiplication.']];
+    } else {
+      s = [['mettre', N, ['+', 'réponse', a]], ['mettre', N, ['*', N, 'réponse']], ['dire', N]]; res = [0, a, 1]; chaine = L`$(x + ${a}) \times x = ${polyTex(res)}$`;
+      liste = [[[a * a, 2 * a, 1], `« réponse » a été remplacée par la valeur de « ${N} ». Or « réponse » garde toujours le nombre choisi au départ.`], [[a, 0, 1], L`Seul le nombre de départ a été multiplié. Or « ${N} » vaut toute la somme : il faut des parenthèses.`], [[0, a], L`$x \times x$ est un terme en $x^2$, et il manque.`], [[a, 2], 'La dernière opération est une multiplication, pas une addition.'], [[a, 1], `Il manque la dernière étape : multiplier par « réponse ».`]];
+    }
+    const fig = { nom: 'script', s: [['drapeau'], dem, ...s] };
+    if (R.vrai(.4)) {
+      let x; do { x = R.nz(-5, 10); } while (t === 3 && (x === -a)); const rep = evaluerPoly(res, x);
+      const calcul = { 1: () => { const c = s[2][2][2], d = s[1][2], u = x * b; return L`« ${N} » vaut $${Pa(x)} \times ${b} = ${u}$, puis $${u + d}$ quand on ajoute $${d}$. Enfin, $${Pa(u + d)} \times ${c} = ${rep}$.`; }, 2: () => L`Le bloc intérieur se calcule en premier : $${x} + ${a} = ${x + a}$. Puis $${Pa(x + a)} \times ${b} = ${rep}$.`, 3: () => { const k = s[1][2][2]; return L`« A » vaut $${x} + ${a} = ${x + a}$ et « B » vaut $${x} - ${k} = ${x - k}$. Le lutin dit leur produit, $${Pa(x + a)} \times ${Pa(x - k)} = ${rep}$.`; }, 4: () => L`« ${N} » vaut $${x} + ${a} = ${x + a}$. On multiplie cette valeur par « réponse », qui vaut toujours $${x}$, et on obtient $${Pa(x + a)} \times ${Pa(x)} = ${rep}$.` }[t]();
+      /* Ici, on ne garde que les textes qui parlent du script : les erreurs de calcul littéral n'ont pas de sens avec un nombre. */
+      return { type: 'num', rep: new Q(rep), forme: 'entier', q: L`L'utilisateur répond $${x}$. Quel nombre le lutin dit-il ?`, fig, pieges: fautes(rep, ...(t === 3 ? [[2 * x + a - s[1][2][2], 'Les deux valeurs ont été ajoutées. Le symbole * désigne une multiplication.'], [x + a, 'C’est la valeur de « A ». Le lutin dit le produit de « A » par « B ».'], [x - s[1][2][2], 'C’est la valeur de « B ». Le lutin dit le produit de « A » par « B ».']] : liste.filter(([, u]) => !u.includes('$x')).map(([p, u]) => [evaluerPoly(p, x), u]))), e: calcul };
+    }
+    return { type: 'expr', forme: 'developpee', rep: polyTxt(res), repTex: polyTex(res), q: L`L'utilisateur répond un nombre $x$. Exprime en fonction de $x$ le nombre que dit le lutin, sous forme développée et réduite.`, fig, pieges: fautes(polyTxt(res), ...liste.map(([p, u]) => [polyTxt(p), u])), e: L`En suivant le script avec $x$, on obtient ${chaine}.` };
+  },
+  'scr.hasard'() {
+    const zero = R.vrai(.3), n = zero ? 10 : R.choix([6, 6, 8, 10, 12, 20]), min = zero ? 0 : 1, max = zero ? 9 : n, op = R.choix(['=', '>', '>', '<', '<']); let k;
+    do { k = R.ent(min + (op === '=' ? 0 : 1), max - 1); } while (op !== '=' && k === min);
+    const V = Array.from({ length: n }, (_, i) => min + i), fav = V.filter(x => (op === '=' ? x === k : op === '>' ? x > k : x < k)), f = fav.length, rep = new Q(f, n);
+    const issues = L`Il y a $${n}$ nombres entiers de $${min}$ à $${max}$, tous également probables`, liste = f > 4 ? L`$${fav[0]}, ${fav[1]}, \ldots, ${fav[f - 1]}$` : `$${fav.join(', ')}$`;
+    return {
+      type: 'num', rep, forme: 'libre', q: 'Quelle est la probabilité que le lutin dise « Gagné » ?', fig: { nom: 'script', s: [['drapeau'], ['mettre', 'tirage', ['alea', min, max]], ['si', [op, 'tirage', k], [['dire', { t: 'Gagné' }]], [['dire', { t: 'Perdu' }]]]] },
+      pieges: fautes(rep,
+        op !== '=' && [new Q(f + 1, n), L`Le nombre $${k}$ a été compté parmi les gagnants. Or « $${k} ${op} ${k}$ » est faux : un nombre n'est pas plus ${op === '>' ? 'grand' : 'petit'} que lui-même.`],
+        [new Q(n - f, n), 'C’est la probabilité que le lutin dise « Perdu ».'],
+        zero && [new Q(f, 9), L`De $0$ à $9$, il y a $10$ nombres et non $9$ : le $0$ compte aussi.`],
+        [f, `C'est le nombre de tirages gagnants. Une probabilité est comprise entre 0 et 1 : il faut le diviser par le nombre de tirages possibles.`],
+        [new Q(1, 2), 'Il y a bien deux résultats, « Gagné » et « Perdu », mais ils n’ont pas la même probabilité : compte les nombres qui font gagner.'],
+        op === '=' && k > 1 && [new Q(k, n), L`$${k}$ est le nombre à tirer, pas le nombre de tirages gagnants. Il n'y en a qu'un.`],
+        [new Q(1, n), L`C'est la probabilité de tirer un nombre donné. Ici, plusieurs nombres font gagner.`]),
+      e: L`${issues}. ${f > 1 ? L`Ceux qui font gagner sont ${liste} : il y en a $${f}$` : L`Un seul fait gagner, ${liste}`}. La probabilité est donc $${L`\dfrac{${f}}{${n}}`}$${Number(rep.d) !== n ? `, soit $${Fr(rep)}$` : ''}.`
+    };
+  },
+  'scr.motif'() {
+    const [bloc, m, motif, Motif] = R.choix([['carré', 4, 'le carré', 'un carré'], ['triangle', 3, 'le triangle', 'un triangle équilatéral']]), n = R.choix([3, 4, 5, 6, 8, 9, 10, 12].filter(x => x !== m)), a = 360 / n, r = 360 / m, def = [bloc, tracerPoly(m, r, 40)];
+    if (R.vrai(.6)) return {
+      type: 'num', rep: new Q(a), forme: 'libre', unite: '°', fig: { nom: 'script', def, s: [['drapeau'], ['stylo'], ['repeter', n, [['bloc', bloc], ['droite', TROU]]]], dessins: [{ s: [['repeter', n, [['bloc', bloc], ['droite', a]]]], dit: `${n} exemplaires de ce motif, répartis régulièrement autour du point de départ` }] },
+      q: L`Le bloc « ${bloc} » trace ${Motif}. Ce script répète ce motif ${n} fois, en le faisant tourner régulièrement sur un tour complet. Par quel nombre faut-il remplacer les pointillés ?`,
+      pieges: fautes(a,
+        [r, L`$${r}$° est l'angle dont le lutin tourne pour tracer ${motif}. Entre deux motifs, il doit tourner du tour complet partagé en ${n}.`], [360, L`Après $360$°, le lutin est revenu dans la même direction : tous les motifs seraient superposés.`], [new Q(180, n), L`C'est $180 \div ${n}$. Pour un tour complet, on partage $360$°.`],
+        [new Q(360, n * m), L`Le tour a été partagé en $${n} \times ${m} = ${n * m}$. Or le lutin a retrouvé sa direction après chaque motif : il ne reste que ${n} virages à partager.`], [n, `${n} est le nombre de motifs. On cherche un angle.`]),
+      essai: v => (v.cmp(0) > 0 ? L`Avec cet angle, les motifs seraient répartis sur $${n} \times ${tq(v)} = ${tq(v.fois(n))}$ degrés, et non sur $360$°.` : ''),
+      e: L`Après chaque motif, le lutin a retrouvé sa position et sa direction. Pour répartir ${n} motifs sur un tour complet, il tourne ensuite de $360 \div ${n} = ${a}$ degrés.`
+    };
+    const rep = n * m;
+    return {
+      type: 'num', rep: new Q(rep), forme: 'entier', fig: { nom: 'script', def, s: [['drapeau'], ['stylo'], ['repeter', n, [['bloc', bloc], ['droite', a]]]] },
+      q: `Quand on clique sur le drapeau, combien de fois l'instruction « avancer de 40 pas » est-elle exécutée ?`,
+      pieges: fautes(rep, [m, L`C'est le nombre d'exécutions pour un seul motif. Le script principal utilise le bloc « ${bloc} » ${n} fois.`], [n, L`C'est le nombre de motifs. Pour chacun, l'instruction « avancer » est exécutée ${m} fois.`], [n + m, L`Les deux nombres ont été ajoutés. Or chacun des ${n} motifs demande ${m} exécutions : il faut multiplier.`], [1, 'L’instruction n’est écrite qu’une fois, mais elle est dans une boucle, et le bloc est lui-même répété.'], [40 * rep, 'C’est la longueur totale parcourue, en pas. On demande le nombre d’exécutions.']),
+      e: L`Le bloc « ${bloc} » exécute cette instruction ${m} fois. Le script principal utilise ce bloc ${n} fois. En tout, cela fait $${n} \times ${m} = ${rep}$ exécutions.`
+    };
+  },
+  'scr.compteur'() {
+    const impairs = R.vrai(.4), n = R.ent(4, 6), pas = impairs ? 2 : 1, i = k => 1 + k * pas, T = Array.from({ length: n }, (_, k) => i(k)), somme = t => t.reduce((x, y) => x + y, 0), rep = somme(T);
+    return {
+      type: 'num', rep: new Q(rep), forme: 'entier', q: 'Quel nombre le lutin dit-il ?', fig: { nom: 'script', s: [['drapeau'], ['mettre', 'total', 0], ['mettre', 'i', 1], ['repeter', n, [['ajouter', 'total', 'i'], ['ajouter', 'i', pas]]], ['dire', 'total']] },
+      pieges: fautes(rep,
+        [n, 'On a ajouté 1 à chaque passage. Or « i » change : à chaque passage, on ajoute sa nouvelle valeur.'], [i(n), 'C’est la valeur de « i » à la fin. Le lutin dit celle de « total ».'], [T[n - 1], 'C’est le dernier nombre ajouté. « total » contient la somme de tous les nombres ajoutés.'],
+        [somme(T) + i(n), `Le nombre $${i(n)}$ a été ajouté en trop. « i » prend cette valeur à la fin du dernier passage, et la boucle s'arrête.`], [somme(T) - T[n - 1], `Il manque le dernier passage, qui ajoute $${T[n - 1]}$.`], [somme(T) - 1 + i(n), '« i » a été augmentée avant d’être ajoutée. Dans la boucle, on ajoute d’abord « i » à « total ».']),
+      e: L`À chaque passage, on ajoute « i » à « total », puis « i » augmente de $${pas}$. À la fin, « total » vaut $${T.join(' + ')} = ${rep}$.${impairs ? L` La somme des $${n}$ premiers nombres impairs est $${n}^2$ : ce n'est pas un hasard, essaie de le prouver avec des carrés emboîtés.` : L` C'est aussi $\dfrac{${n} \times ${n + 1}}{2}$ : une formule que tu retrouveras au lycée.`}`
+    };
+  },
+  'scr.echange'() {
+    const t = R.ent(1, 3); let a, b; do { a = R.ent(2, 15); b = R.ent(2, 15); } while (a === b || a === 2 * b || b === 2 * a);
+    const s = { 1: [['mettre', 'A', 'B'], ['mettre', 'B', 'A']], 2: [['mettre', 'C', 'A'], ['mettre', 'A', 'B'], ['mettre', 'B', 'C']], 3: [['mettre', 'A', ['+', 'A', 'B']], ['mettre', 'B', ['-', 'A', 'B']], ['mettre', 'A', ['-', 'A', 'B']]] }[t];
+    const rep = t === 1 ? [b, b] : [b, a], nul = [[a, b], 'Ce sont les valeurs de départ. Le script les a modifiées.'], pieges = {
+      1: [[[b, a], L`Les valeurs ne sont pas échangées. Après « mettre A à B », l'ancienne valeur de A, $${a}$, est effacée : plus rien ne permet de la retrouver.`], [[a, a], 'Le sens est inversé. « Mettre A à B » donne à A la valeur de B, et non le contraire.'], nul],
+      2: [[[b, b], L`L'ancienne valeur de A, $${a}$, n'est pas perdue : elle a été gardée dans C avant d'être effacée.`], [[a, a], L`L'instruction « mettre A à B » a été oubliée : elle donne à A la valeur de B, $${b}$.`], nul],
+      3: [[[a + b, a], `Il reste une instruction à exécuter : la dernière modifie encore A.`], [[a + b, a - b], L`La soustraction utilise la valeur de A à ce moment-là, $${a} + ${b} = ${a + b}$, et non $${a}$.`], nul]
+    }[t];
+    return {
+      type: 'gabarit', fig: { nom: 'script', s: [['drapeau'], ['mettre', 'A', a], ['mettre', 'B', b], ...s] }, q: 'Que valent les variables « A » et « B » à la fin de ce script ?',
+      gabarit: '<span class="g-par">A =</span>[[0]]<span class="g-par">et B =</span>[[1]]', champs: [{ rep: new Q(rep[0]), forme: 'libre', court: true, nom: 'Valeur de A' }, { rep: new Q(rep[1]), forme: 'libre', court: true, nom: 'Valeur de B' }], repTex: L`A = ${rep[0]} \text{ et } B = ${rep[1]}`, pieges: fautes(rep, ...pieges),
+      e: { 1: L`« Mettre A à B » donne à A la valeur $${b}$. L'instruction suivante donne à B la valeur de A, qui est maintenant $${b}$. Les deux variables valent $${b}$ : pour les échanger, il faudrait d'abord garder la valeur de A dans une troisième variable.`,
+        2: L`C garde l'ancienne valeur de A, $${a}$. A prend la valeur de B, $${b}$, puis B prend celle de C, $${a}$. Les valeurs sont échangées, grâce à la troisième variable.`,
+        3: L`A devient $${a} + ${b} = ${a + b}$. B devient $${a + b} - ${b} = ${a}$. A devient $${a + b} - ${a} = ${b}$. Les valeurs sont échangées, sans troisième variable.` }[t]
+    };
   }
 };
 
@@ -1422,5 +1754,8 @@ const NOMS_GEN = {
   'lec.coordonnees': "Lire les coordonnées d'un point", 'lec.placer': 'Repérer un point par ses coordonnées', 'lec.image': 'Lire une image sur une courbe', 'lec.antecedent': 'Lire des antécédents sur une courbe',
   'lec.traduire': 'Point de la courbe, image et antécédent', 'lec.appartenir': 'Un point est-il sur la courbe ?', 'lec.droite': "Droite et expression d'une fonction affine", 'lec.croisement': 'Résoudre f(x) = g(x) sur un graphique',
   'lec.tarifs': 'Comparer deux tarifs sur un graphique', 'lec.trajet': 'Graphique distance et temps', 'lec.grandeur': "Lire l'évolution d'une grandeur", 'lec.recit': 'Du récit au graphique',
-  'lec.barres': 'Lire un diagramme en barres', 'lec.secteurs': 'Lire un diagramme circulaire'
+  'lec.barres': 'Lire un diagramme en barres', 'lec.secteurs': 'Lire un diagramme circulaire',
+  'scr.polygone': 'Scratch : tracer un polygone régulier', 'scr.figure': 'Scratch : du script à la figure', 'scr.deplacement': 'Scratch : déplacements et coordonnées', 'scr.affectation': 'Scratch : « mettre à » et « ajouter à »',
+  'scr.boucle': 'Scratch : une variable dans une boucle', 'scr.jusqua': "Scratch : répéter jusqu'à ce que…", 'scr.si': 'Scratch : si… alors… sinon', 'scr.calcul': "Scratch : d'un script à une expression",
+  'scr.hasard': 'Scratch : hasard et probabilités', 'scr.motif': 'Scratch : répéter un motif', 'scr.compteur': 'Algorithmique : additionner avec un compteur', 'scr.echange': 'Algorithmique : échanger deux variables'
 };

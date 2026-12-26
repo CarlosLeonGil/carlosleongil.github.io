@@ -447,6 +447,13 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .q-texte:focus-visible { outline: 2px dashed var(--focus); outline-offset: 4px; }
 .q-fig { margin: 12px auto 0; max-width: 360px; }
 @media (min-width: 900px) { .q-corps.avec-fig { display: grid; grid-template-columns: minmax(0, 1fr) 290px; gap: 8px 26px; align-items: center; } .q-corps.avec-fig .q-fig { margin: 0; } }
+/* Avec un script : les blocs à droite, l'énoncé et les tracés à gauche. */
+@media (min-width: 900px) {
+  .q-corps.avec-script { grid-template-columns: minmax(0, 1fr) minmax(290px, 46%); }
+  .q-corps.avec-script .q-fig, .c-corps.avec-script .c-fig { display: contents; }
+  .avec-script .sc-planche { grid-column: 2; grid-row: 1; } .avec-script .sc-planche:not(:only-child) { grid-row: 1 / span 2; }
+  .avec-script .sc-traces { grid-column: 1; grid-row: 2; max-width: 360px; margin: 6px 0 0; align-self: start; }
+}
 .q-fig:empty { display: none; }
 .fig { width: 100%; height: auto; display: block; color: var(--fig-encre); overflow: visible; }
 .fig .trait { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
@@ -483,6 +490,47 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .fig .cal { font-family: KaTeX_Caligraphic, KaTeX_Math, serif; font-style: normal; font-size: 21px; }
 .fig .ind { font-size: 14px; }
 .fig-note { font-size: 13px; color: var(--encre-2); text-align: center; margin: 2px 0 0; }
+
+/* Scripts Scratch : couleurs « contraste élevé » de Scratch, texte noir, blocs emboîtés. Mêmes blocs dans les deux univers : ce sont ceux de l'épreuve. */
+.sc-planche { background: var(--fig-fond); border: 1px solid var(--sc-cadre); border-radius: 8px; padding: 12px; overflow-x: auto; }
+.theme-archipel { --sc-cadre: rgba(43,29,18,.3); }
+.theme-galaxie { --sc-cadre: rgba(233,231,242,.28); }
+.sc-piles { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+.sc-piles > div { min-width: 0; max-width: 100%; }
+.script { list-style: none; margin: 0; padding: 0; font: 600 15px/1.45 'Helvetica Neue', Helvetica, Arial, sans-serif; color: #111; text-align: left; letter-spacing: 0; word-spacing: 0; }
+.sc { position: relative; width: fit-content; max-width: 100%; min-width: 74px; margin: -1px 0 0; padding: 5px 11px 6px; background: var(--sc); border: 1px solid var(--sc-bord); border-radius: 5px; }
+.sc::after, .sc-dans::before { content: ''; position: absolute; z-index: 1; left: 15px; bottom: -5px; width: 20px; height: 5px; background: var(--sc); border: 1px solid var(--sc-bord); border-top: 0; border-radius: 0 0 5px 5px; }
+.sc-dans { position: relative; margin: 0 -1px 0 9px; padding-bottom: 7px; background: var(--fig-fond); border: 1px solid var(--sc-bord); border-right: 0; border-radius: 5px 0 0 5px; }
+.sc-dans::before { top: 0; bottom: auto; }
+.sc-dans > .sc:first-child { margin-top: 0; }
+.sc-c { padding: 0; }
+.sc-tete { padding: 5px 11px 6px; }
+.sc-pied { height: 13px; }
+.sc-chapeau { border-radius: 60px 60px 5px 5px / 12px 12px 5px 5px; padding: 9px 14px 6px 12px; }
+.sc-mouvement { --sc: #80B5FF; --sc-bord: #1F5CAB; }
+.sc-apparence { --sc: #CCB3FF; --sc-bord: #6A45B8; }
+.sc-controle { --sc: #FFBE4C; --sc-bord: #99640A; }
+.sc-evenement { --sc: #FFD966; --sc-bord: #8F7000; }
+.sc-capteur { --sc: #85C4E0; --sc-bord: #1F6C8E; }
+.sc-calcul { --sc: #7ECE7E; --sc-bord: #24742A; }
+.sc-variable { --sc: #FFA54C; --sc-bord: #994F00; }
+.sc-perso { --sc: #FF99AA; --sc-bord: #A82B44; }
+.sc-stylo { --sc: #13ECAF; --sc-bord: #00724F; }
+.sc-val, .sc-rond, .sc-menu, .sc-nom { display: inline-block; max-width: 100%; border: 1px solid var(--sc-bord); border-radius: 13px; padding: 0 9px; background: #FFF; }
+.sc-rond { background: var(--sc); padding: 1px 8px; }
+.sc-rond .sc-rond, .sc-rond .sc-val { margin-block: 1px; }
+.sc-menu { background: rgba(255,255,255,.42); border-radius: 5px; padding: 0 8px; }
+.sc-menu::after { content: ''; display: inline-block; margin-left: 6px; border: 4px solid transparent; border-top-color: #111; border-bottom: 0; vertical-align: middle; }
+.sc-nom { background: rgba(255,255,255,.42); border-radius: 5px; }
+.sc-trou { border: 2px dashed #A8321D; color: #A8321D; font-weight: 700; padding: 0 8px; }
+.sc-test { display: inline-block; max-width: 100%; padding: 1px; background: #24742A; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0 50%); vertical-align: middle; }
+.sc-test > span { display: block; padding: 2px 14px; background: #7ECE7E; clip-path: inherit; }
+.sc-ic { width: 19px; height: 19px; vertical-align: -4px; }
+.sc-traces { margin-top: 10px; }
+.fig .chevron { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fig .cadre { fill: none; stroke: currentColor; stroke-width: 1; opacity: .35; }
+body.confort .script { font-size: 17px; line-height: 1.6; letter-spacing: .02em; }
+.c-fig .script { font-size: 14px; }
 
 .q-options { display: grid; gap: 10px; margin-top: 18px; }
 @media (min-width: 640px) { .q-options.grille { grid-template-columns: 1fr 1fr; } }
@@ -702,7 +750,7 @@ body.theme-galaxie {
 .theme-galaxie .opt.choisie { border-color: var(--sarcelle); background: rgba(79,209,197,.15); box-shadow: inset 0 0 0 1px var(--sarcelle); }
 .theme-galaxie .opt.choisie .lettre { background: var(--sarcelle); color: var(--vide); border-color: var(--sarcelle); }
 
-.saisie { display: grid; gap: 10px; }
+.saisie { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .s-ligne { display: flex; align-items: center; gap: 10px; }
 .s-champ, .g-champ { min-width: 0; border-radius: 3px; font-variant-numeric: tabular-nums; outline: none; }
 .s-champ { flex: 1; font-size: 25px; padding: 8px 14px; min-height: 58px; letter-spacing: .02em; }
@@ -878,6 +926,8 @@ input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
 .c-enonce { font-size: 18px; }
 .c-corps.avec-fig { display: grid; grid-template-columns: minmax(0, 1fr) 230px; gap: 16px; align-items: center; }
 @media (max-width: 640px) { .c-corps.avec-fig { grid-template-columns: minmax(0, 1fr); } .c-fig { max-width: 280px; } }
+@media (min-width: 641px) { .c-corps.avec-script { grid-template-columns: minmax(0, 1fr) minmax(270px, 44%); } }
+@media (max-width: 640px) { .avec-script .c-fig { max-width: none; } }
 .c-rep, .c-bonne, .c-motif { margin: 8px 0 0; }
 .c-bonne { font-weight: 700; }
 .c-motif { font-style: italic; }

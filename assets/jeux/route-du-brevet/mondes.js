@@ -19,7 +19,7 @@
      fig (facultatif) : 'hauteur', 'mediane', 'mediatrice', 'bissectrice',
                         'thales', 'thales-np', 'papillon', ou une figure
                         décrite par ses données, { nom, … } : 'repere',
-                        'vignettes', 'barres' (format dans m1-base.js)
+                        'script', 'vignettes', 'barres' (format dans m1-base.js)
      pieges : ce que révèle chaque mauvaise réponse ; affiché à l'élève.
                         QCM (obligatoire) : ['', texte 2, texte 3, texte 4]
                         Nombre (facultatif) : [[valeur fausse, texte], …]
@@ -190,8 +190,46 @@ const MONDES = [
         items: [{ gen: 'pc.valeur', poids: 2 }, { gen: 'pc.expression', poids: 2 }, { gen: 'lit.valeur' }]
       },
       {
-        id: 'scratch', titre: 'Algorithmique et Scratch', niveau: '3e', glyphe: 'scratch', bientot: true,
-        lieux: { archipel: { nom: 'Île du Code' }, galaxie: { nom: 'Codex', planete: 'desert' } }
+        id: 'scratch', titre: 'Algorithmique et Scratch', niveau: '3e', glyphe: 'scratch',
+        lieux: {
+          archipel: { nom: 'Île du Code', recit: "Ici, les automates obéissent au doigt et à l'œil : ils font ce qui est écrit, dans l'ordre, et rien d'autre. Pour prévoir où ils iront, mets-toi à leur place, bloc après bloc." },
+          galaxie: { nom: 'Codex', planete: 'desert', recit: "Les sondes de Codex exécutent les scripts au pied de la lettre : ni initiative, ni oubli. Avant chaque lancement, prévois ce qu'elles vont tracer, calculer ou dire." }
+        },
+        items: [
+          { gen: 'scr.polygone', poids: 3 }, { gen: 'scr.figure', poids: 3 }, { gen: 'scr.deplacement', poids: 2 }, { gen: 'scr.affectation', poids: 2 }, { gen: 'scr.boucle', poids: 2 }, { gen: 'scr.jusqua', poids: 2 },
+          { gen: 'scr.si', poids: 2 }, { gen: 'scr.calcul', poids: 3 }, { gen: 'scr.hasard' }, { gen: 'scr.motif', poids: 2 },
+          { gen: 'scr.compteur', horsPlan: true }, { gen: 'scr.echange', horsPlan: true },
+          { type: 'vf', q: "Les instructions « mettre score à 5 » et « ajouter 5 à score » ont toujours le même effet.", rep: false, e: L`Faux : « mettre » efface l'ancienne valeur, « ajouter » s'en sert. Si « score » vaut $10$, la première donne $5$ et la seconde $15$.` },
+          { type: 'vf', q: 'Ce script trace un triangle équilatéral.', fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', 3, [['avancer', 50], ['droite', 60]]]] }, rep: false, e: L`Faux : $60$° est bien l'angle entre deux côtés du triangle, mais le lutin doit tourner de $180 - 60 = 120$ degrés après chaque côté. On le vérifie avec le tour complet : $3 \times 120 = 360$.` },
+          { type: 'vf', q: 'À la fin de ce script, le lutin a retrouvé sa position et sa direction de départ.', fig: { nom: 'script', s: [['drapeau'], ['repeter', 4, [['avancer', 50], ['droite', 90]]]] }, rep: true, e: L`Vrai : il a fait le tour d'un carré et tourné de $4 \times 90 = 360$ degrés. C'est ce qui permet de répéter ce motif pour tracer une rosace.` },
+          { type: 'vf', q: "Quand la condition d'un bloc « si… alors » est fausse, le script s'arrête.", rep: false, e: "Faux : seules les instructions placées dans le bloc sont sautées. Le script continue avec l'instruction qui suit le bloc." },
+          { type: 'vf', q: 'Deux scripts commencent par « quand le drapeau vert est cliqué ». Un clic sur le drapeau les lance tous les deux en même temps.', rep: true, e: "Vrai : chaque script attend le même évènement. C'est ainsi que plusieurs lutins agissent en même temps." },
+          { type: 'vf', q: 'Ce script simule 100 lancers de pile ou face. À la fin, le lutin dit forcément 50.', fig: { nom: 'script', s: [['drapeau'], ['mettre', 'pile', 0], ['repeter', 100, [['mettre', 'tirage', ['alea', 1, 2]], ['si', ['=', 'tirage', 1], [['ajouter', 'pile', 1]]]]], ['dire', 'pile']] }, rep: false, e: L`Faux : à chaque lancer, la probabilité d'obtenir « pile » est $\dfrac{1}{2}$, mais le nombre de « pile » varie d'une simulation à l'autre. Il est souvent proche de $50$, rarement égal à $50$.` },
+          { q: "Emma voulait tracer un triangle équilatéral. Quelle correction suffit ?", fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', 3, [['avancer', 50], ['droite', 60]]]] },
+            o: ['Remplacer 60 par 120', 'Remplacer 3 par 6', 'Remplacer 60 par 180', 'Remplacer 50 par 60'],
+            pieges: ['', "Avec 6 passages, le lutin ferme la figure, mais il trace un hexagone régulier.", L`Avec $180$°, le lutin fait demi-tour après chaque côté : il va et vient sur le même segment.`, "La longueur des côtés change, pas les angles : la figure reste ouverte."],
+            e: L`Pour trois côtés, le lutin doit tourner trois fois du même angle et faire un tour complet : $360 \div 3 = 120$ degrés à chaque fois.` },
+          { q: "Dans la boucle de ce script, on échange les deux instructions. Qu'obtient-on ?", fig: { nom: 'script', s: [['drapeau'], ['stylo'], ['repeter', 4, [['avancer', 50], ['droite', 90]]]] },
+            o: ['Un carré de même côté, tracé à un autre endroit', 'Exactement le même carré, au même endroit', 'Une ligne ouverte', 'Rien : le lutin tourne sur place'],
+            pieges: ['', "Le lutin tourne avant de tracer son premier côté : il ne part plus dans la même direction.", L`Les quatre côtés et les quatre virages de $90$° sont toujours là : la figure se ferme.`, 'Le lutin avance encore à chaque passage, juste après avoir tourné.'],
+            e: L`Le lutin trace toujours quatre côtés de $50$ pas en tournant de $90$° entre deux côtés : c'est un carré. Mais comme il tourne d'abord, le carré est placé autrement.` },
+          { q: "Un jeu ajoute 1 à « score » à chaque bonne réponse. À la deuxième partie, le score ne repart pas de zéro. Quelle instruction faut-il placer au début du script ?",
+            o: ['mettre score à 0', 'ajouter 0 à score', 'dire 0', 'mettre score à 1'],
+            pieges: ['', "Ajouter 0 ne change rien : l'ancien score est conservé.", "Le lutin afficherait 0, mais la variable garderait son ancienne valeur.", "Le joueur commencerait la partie avec un point d'avance."],
+            e: "Une variable garde sa valeur d'une partie à l'autre. Il faut donc lui donner sa valeur de départ au début du script : c'est l'initialisation." },
+          { q: "Un script demande un âge, en nombre entier d'années. Quelle condition est vraie pour toutes les personnes de 18 ans ou plus, et seulement pour elles ?",
+            o: [L`réponse $> 17$`, L`réponse $> 18$`, L`réponse $= 18$`, L`réponse $< 18$`],
+            pieges: ['', L`Pour une personne de 18 ans, « $18 > 18$ » est faux : elle serait oubliée.`, 'Cette condition est vraie à 18 ans, mais fausse à 19 ans, 20 ans, etc.', 'Cette condition est vraie pour les moins de 18 ans.'],
+            e: L`Scratch n'a pas de bloc « supérieur ou égal ». Pour un nombre entier, être au moins égal à $18$ revient à être strictement plus grand que $17$.` },
+          { q: "Où que soit le lutin, quelle instruction le fait toujours monter de 10 pas ?",
+            o: ['ajouter 10 à y', 'ajouter 10 à x', 'mettre y à 10', L`ajouter $-10$ à y`],
+            pieges: ['', L`$x$ est l'abscisse : le lutin se déplacerait vers la droite.`, L`« Mettre » place le lutin à la hauteur $10$. S'il était plus haut, il descendrait.`, L`Ajouter un nombre négatif à $y$ fait descendre le lutin.`],
+            e: L`L'ordonnée $y$ indique la hauteur. L'augmenter de $10$ fait monter le lutin de $10$ pas, quelle que soit sa position.` },
+          { q: "On veut lancer un dé jusqu'à obtenir un 6. On ne sait pas à l'avance combien de lancers il faudra. Quel bloc convient ?",
+            o: ["répéter jusqu'à ce que…", 'répéter 6 fois', 'si… alors…', 'attendre 6 secondes'],
+            pieges: ['', "Ce bloc fait toujours 6 lancers, même si le 6 sort au premier. Et le 6 peut ne pas sortir en 6 lancers.", "Un bloc « si » teste la condition une seule fois : il ne recommence pas.", "Attendre ne lance pas le dé."],
+            e: "Le nombre de passages dépend du hasard. La boucle « répéter jusqu'à ce que » recommence tant que la condition est fausse, puis s'arrête dès qu'elle est vraie." }
+        ]
       }
     ]
   },
@@ -560,8 +598,8 @@ const PLAN_BREVET = [
   { nom: 'Nombres relatifs', etapes: ['relatifs'] },
   { nom: 'Équation', gens: ['eq.lineaire', 'eq.probleme'] },
   { nom: 'Calcul littéral', gens: ['lit.reduire', 'lit.developper', 'lit.double', 'lit.identite', 'lit.factoriser', 'lit.traduire', 'pc.expression'] },
-  { nom: 'Géométrie', etapes: ['pythagore', 'droites', 'agrandissements', 'transformations'] },
-  { nom: 'Thalès', etapes: ['thales'] },
+  { nom: 'Géométrie', etapes: ['pythagore', 'thales', 'droites', 'agrandissements', 'transformations'] },
+  { nom: "Thalès ou suite d'instructions", gens: ['thales.longueur', 'thales.cote', 'scr.polygone', 'scr.figure', 'scr.deplacement', 'pc.valeur'] },
   { nom: 'Proportions, statistiques ou probabilités', etapes: ['pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites'] }
 ];
 

@@ -153,6 +153,7 @@ function enTete() {
     $('#q-num').innerHTML = num;
   }
 }
+const estScript = q => !!q.fig && q.fig.nom === 'script';
 function afficherQuestion() {
   const p = partie, q = p.qs[p.i]; p.verrou = false;
   enTete();
@@ -160,6 +161,7 @@ function afficherQuestion() {
   const fig = figureHTML(q.fig);
   $('#q-fig').innerHTML = fig;
   $('#q-corps').classList.toggle('avec-fig', !!fig);
+  $('#q-corps').classList.toggle('avec-script', estScript(q));
   zoneReponse(q, p.examen ? p.reponses[p.i] : null);
   if (surPlus(p)) $('#q-zone').insertAdjacentHTML('beforeend', '<div class="q-passer"><button class="btn" data-act="passer">Passer et voir mon résultat</button></div>');
   const r = $('#q-retour'); r.hidden = true; r.innerHTML = ''; r.className = 'q-retour';
@@ -536,7 +538,7 @@ function itemCopie(q, rep, r, k) {
   const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r, q, rep), fig = figureHTML(q.fig);
   return `<li class="c-item ${ok ? 'c-ok' : 'c-ko'}">
     <div class="c-entete"><span class="c-num">${k + 1}</span><span class="c-slot">${fmt(q.slot || '')}</span><span class="c-marque">${ok ? ICONE.v : ICONE.x}<span>${ok ? 'Juste' : vide ? 'Sans réponse' : 'Faux'}</span></span></div>
-    <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>
+    <div class="c-corps${fig ? ' avec-fig' : ''}${estScript(q) ? ' avec-script' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>
     <p class="c-rep"><span class="etiq">Ta réponse :</span> ${reponseEleveHTML(q, rep)}</p>
     ${motif ? `<p class="c-motif">${fmt(motif)}</p>` : ''}${ok ? '' : `<p class="c-bonne"><span class="etiq">Bonne réponse :</span> ${reponseHTML(q)}</p>`}
     <details class="c-expli"${ok ? '' : ' open'}><summary>Explication</summary><p>${fmt(q.e)}</p></details></li>`;
