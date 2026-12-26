@@ -17,14 +17,15 @@ function solution() {
   }
 }
 
-/* État, solution, partie construite à partir de générateurs choisis. */
+/* État, solution, partie construite à partir de questions choisies : un générateur (« fon.image ») ou le rang d'un élément d'une étape (« graphiques#14 »). */
 window.__route = {
   get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, solution, Q, txtQ,
   essai(gens, mode = 'etape') {
-    const qs = gens.map(g => fabriquer({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) })), examen = mode !== 'etape';
+    const ou = g => (g.includes('#') ? g.split('#')[0] : GEN_ETAPE[g]);
+    const qs = gens.map(g => fabriquer(g.includes('#') ? itemsEtape(etape(ou(g)))[+g.split('#')[1]] : { gen: g, poids: 1, comp: g, e: etape(ou(g)) })), examen = mode !== 'etape';
     if (examen) qs.forEach(q => { q.slot = nomComp(q.comp); });
     fermerAccueil(); fermerFiche(true);
-    partie = { mode, id: GEN_ETAPE[gens[0]], qs, i: 0, vies: examen ? 0 : NB_VIES, avecVies: !examen, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine: 'carte' };
+    partie = { mode, id: ou(gens[0]), qs, i: 0, vies: examen ? 0 : NB_VIES, avecVies: !examen, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine: 'carte' };
     afficherEcran('quiz'); preparerQuiz(); afficherQuestion(); if (examen) demarrerEpreuve();
   }
 };

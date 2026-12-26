@@ -278,3 +278,14 @@ const MOTIFS = {
   scientifique: "La valeur est juste, mais en écriture scientifique le premier nombre doit être compris entre 1 et 10 (10 exclu).",
   ordre: "L'ordre n'est pas le bon."
 };
+
+/* Erreur reconnue dans une réponse fausse : le texte prévu par la question (pieges), ou ''.
+   QCM : pieges[i] répond à la proposition o[i]. Réponse à saisir : pieges = [[valeur, texte], …], ou [[[valeurs], texte], …] pour plusieurs cases. */
+function diagnostic(q, rep) {
+  if (!q.pieges || rep == null) return '';
+  if (q.type === 'qcm') return q.pieges[q.ordre ? q.ordre[rep] : rep] || '';
+  try {
+    const lu = [].concat(rep).map(t => evaluer(analyser(String(t)))), p = q.pieges.find(([v]) => [].concat(v).every((x, i) => lu[i].egal(x)));
+    return p ? p[1] : '';
+  } catch (e) { return ''; }
+}

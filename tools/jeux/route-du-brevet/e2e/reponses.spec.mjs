@@ -1,4 +1,4 @@
-import { test, expect, ouvrir, demarrer, partie, repondre, epreuve, taper } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, partie, repondre, epreuve, taper, modale } from './aides.mjs';
 
 // Un générateur par type de réponse : nombre, expression, décomposition, cases, rangement, choix, vrai ou faux ; puis deux figures calculées.
 const TYPES = ['thales.longueur', 'lit.double', 'ari.decomp', 'pui.sci', 'frac.ordre', 'ari.premier', 'pyth.reciproque', 'tra.image', 'tra.rotation'];
@@ -25,6 +25,50 @@ test('droite graduée et tableau : affichés dans la question et dans la copie',
   await epreuve(page, [true, false]);
   await expect(page.locator('#copie .c-fig svg')).toHaveCount(1);
   await expect(page.locator('#copie table.donnees')).toHaveCount(1);
+});
+
+/* Une question par famille de la lecture graphique, et les trois questions de cours qui ont une figure (rangs 14 à 16 de l'étape). */
+const LECTURE = ['coordonnees', 'placer', 'image', 'antecedent', 'droite', 'croisement', 'tarifs', 'trajet', 'grandeur', 'recit', 'barres', 'secteurs'].map(g => 'lec.' + g).concat(['graphiques#14', 'graphiques#15', 'graphiques#16']);
+for (const univers of ['archipel', 'galaxie']) test(`lecture graphique : figures complètes, dans la carte et décrites (${univers})`, async ({ page }) => {
+  await ouvrir(page, { query: `?univers=${univers}` });
+  for (const g of LECTURE) {
+    // Vingt-cinq tirages par famille : une étiquette ne doit sortir du cadre pour aucune position des points.
+    const defauts = await page.evaluate(g => {
+      const vus = new Set(), carre = e => e.getBoundingClientRect();
+      for (let i = 0; i < 25; i++) {
+        window.__route.essai([g]);
+        const svg = document.querySelector('#q-fig svg'), cadre = carre(svg), carte = carre(document.querySelector('#q-corps')), nom = svg.getAttribute('aria-label');
+        for (const t of svg.querySelectorAll('text, .courbe, .axe')) { const r = carre(t); if (r.left < cadre.left - 3 || r.right > cadre.right + 3 || r.top < cadre.top - 3 || r.bottom > cadre.bottom + 3) vus.add(`hors du cadre : ${t.textContent || t.getAttribute('class')} (${nom})`); }
+        if (/NaN|undefined|Infinity/.test(svg.outerHTML)) vus.add(`valeur invalide (${nom})`);
+        if (document.querySelector('#carte-question [mathvariant]:not([mathvariant="normal"])')) vus.add(`attribut MathML abandonné (${nom})`);
+        if (cadre.left < carte.left - 1 || cadre.right > carte.right + 1) vus.add(`plus large que la carte (${nom})`);
+      }
+      return [...vus];
+    }, g);
+    expect(defauts, g).toEqual([]);
+    await expect(page.locator('#q-fig svg')).toHaveAccessibleName(/^(Graphique|Quatre graphiques|Diagramme)/);
+    await repondre(page, false);
+  }
+});
+
+test('erreur reconnue : son explication s’affiche, à l’écran et dans la copie', async ({ page }) => {
+  await ouvrir(page);
+  const motif = page.locator('#q-retour .r-motif'), echange = async () => {
+    const [x, y] = await page.evaluate(() => { const { partie: p, txtQ } = window.__route; return p.qs[p.i].champs.map(c => txtQ(c.rep, 'dec')); });
+    for (const [i, v] of [y, x].entries()) { await page.locator(`.g-champ[data-i="${i}"]`).click(); await taper(page, v); }
+  };
+  await partie(page, ['lec.coordonnees']);
+  await expect(page.getByLabel('Abscisse')).toBeVisible(); await expect(page.getByLabel('Ordonnée')).toBeVisible();
+  await echange(); await page.locator('#b-valider').click();
+  await expect(motif).toContainText('Tu as échangé les deux coordonnées');
+  await partie(page, ['lec.recit']); await repondre(page, false);
+  await expect(motif).not.toBeEmpty();
+  await partie(page, ['lec.recit']); await repondre(page);
+  await expect(motif).toHaveCount(0);
+  await partie(page, ['lec.coordonnees'], 'blanc'); await echange();
+  await page.locator('#ep-rendre').click(); await modale(page, 'rendre').click();
+  await expect(page.locator('#copie .c-motif')).toContainText('Tu as échangé les deux coordonnées');
+  await expect(page.locator('#copie .c-fig svg')).toHaveCount(1);
 });
 
 test('valeur juste mais forme refusée, avec son explication', async ({ page }) => {

@@ -6,7 +6,7 @@ vm.runInContext(['noyau', 'generateurs', 'mondes'].map(f => fs.readFileSync(new 
   ';Object.assign(globalThis,{Q,GEN,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ});', ctx);
 const { GEN, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ } = ctx;
 let err = 0; const E = (...a) => { err++; console.log('ERREUR', ...a); };
-const FIGS = ['hauteur', 'mediane', 'mediatrice', 'bissectrice', 'thales', 'thales-np', 'papillon'];
+const FIGS = ['hauteur', 'mediane', 'mediatrice', 'bissectrice', 'thales', 'thales-np', 'papillon', 'repere', 'vignettes', 'barres'];
 function tex(s, ou) {
   if (typeof s !== 'string') return E(ou, 'non textuel');
   if ((s.match(/\$/g) || []).length % 2) E(ou, '$ impair', s);
@@ -26,7 +26,8 @@ for (const m of MONDES) {
       if (it.gen) { nbGen++; if (!GEN[it.gen]) E(ou, 'générateur inconnu', it.gen); if (!NOMS_GEN[it.gen]) E(ou, 'libellé manquant', it.gen); continue; }
       nbFixes++; const t = it.type || 'qcm'; parType[t] = (parType[t] || 0) + 1;
       tex(it.q, ou + ' q'); tex(it.e, ou + ' e');
-      if (it.fig && !FIGS.includes(it.fig)) E(ou, 'figure inconnue', it.fig);
+      if (it.fig && !FIGS.includes(it.fig.nom || it.fig)) E(ou, 'figure inconnue', it.fig);
+      if (it.pieges) { if (t !== 'qcm' || it.pieges.length !== 4 || it.pieges[0]) E(ou, 'pièges'); else it.pieges.slice(1).forEach((p, j) => { if (!p) E(ou, 'piège vide', j + 1); tex(p, `${ou} piège ${j + 1}`); }); }
       if (t === 'qcm') { if (!Array.isArray(it.o) || it.o.length !== 4 || new Set(it.o).size !== 4) E(ou, 'options'); else it.o.forEach((o, j) => tex(o, `${ou} o${j}`)); }
       else if (t === 'vf') { if (typeof it.rep !== 'boolean') E(ou, 'vf sans booléen'); }
       else if (t === 'num') { const r = evaluer(analyser(it.rep)); const c = corrigerNombre(it.forme === 'decimal' ? txtQ(r, 'dec') : txtQ(r), { rep: r, forme: it.forme || 'libre' }); if (!c.ok) E(ou, 'réponse refusée', it.rep, c.motif); if (!it.e.includes(it.rep)) console.log('avert.', ou, 'réponse absente de l’explication'); }

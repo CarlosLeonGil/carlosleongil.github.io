@@ -179,7 +179,7 @@ function clavierHTML(mode) {
   }).join('')}</div>`;
 }
 const attrsChamp = () => `type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="${partie.examen ? 'next' : 'done'}" inputmode="${tactile() && !S.clavierAppareil ? 'none' : 'text'}"`;
-function etiquetteChamp(q, i) { if (q.sci) return i === 0 ? 'Nombre placé devant la puissance de 10' : 'Exposant de 10'; return q.champs.length > 1 ? `Case ${i + 1}` : 'Exposant'; }
+function etiquetteChamp(q, i) { if (q.sci) return i === 0 ? 'Nombre placé devant la puissance de 10' : 'Exposant de 10'; return q.champs[i].nom || (q.champs.length > 1 ? `Case ${i + 1}` : 'Exposant'); }
 function actionsHTML(ordre) {
   if (partie.examen) return ordre ? '<div class="s-actions"><button class="btn" data-act="raz-ordre">Recommencer le rangement</button></div>' : '';
   return `<div class="s-actions">${ordre ? '<button class="btn" data-act="raz-ordre">Recommencer</button>' : ''}<button class="btn primaire" data-act="valider" id="b-valider">Valider</button></div>`;
@@ -297,7 +297,7 @@ function corriger(q, rep) {
     default: return { ok: false, motif: 'valeur' };
   }
 }
-const motifTexte = r => (r.motif === 'forme' ? MOTIFS[r.detail] : r.motif === 'calcul' ? MOTIFS.calcul : '') || '';
+const motifTexte = (r, q, rep) => (r.motif === 'forme' ? MOTIFS[r.detail] : r.motif === 'calcul' ? MOTIFS.calcul : r.motif === 'valeur' ? diagnostic(q, rep) : '') || '';
 function texReponse(q) {
   if (q.type === 'num') return texQ(q.rep, q.forme === 'decimal' ? 'dec' : q.forme === 'irreductible' ? 'frac' : 'auto');
   if (q.type === 'ordre') return q.items.slice().sort((a, b) => a.val.cmp(b.val)).map(x => x.tex).join(' < ');
@@ -365,14 +365,14 @@ function conclure(q, r, rep, horsDelai = false) {
   if (!ok && p.avecVies) { const v = $$('#quiz-vies .vie')[p.vies]; if (v) v.classList.add('off', 'perd'); ariaVies(); }
   if (ok) { Son.bon(); gerbeSur($('#q-zone .opt.bonne') || $('#q-zone .saisie, #q-zone .ordre'), { n: 26, vitesse: 4 }); } else Son.faux();
   const fin = (p.avecVies && p.vies === 0) || p.i === p.qs.length - 1;
-  const titre = horsDelai ? u.temps : hasard(ok ? u.bravo : u.rate), motif = ok ? '' : motifTexte(r);
+  const titre = horsDelai ? u.temps : hasard(ok ? u.bravo : u.rate), motif = ok ? '' : motifTexte(r, q, rep);
   let bonne = '';
   if (!ok) bonne = q.type === 'qcm' ? `${fmt(`La bonne réponse était la ${'ABCD'[q.bonne]} : `)}${fmt(q.o[0])}` : `${fmt('Bonne réponse : ')}${reponseHTML(q)}`;
   const box = $('#q-retour');
   box.className = 'q-retour ' + (ok ? 'bon' : 'faux');
   box.innerHTML = `<p class="r-titre">${ok ? ICONE.v : ICONE.x}<span>${fmt(titre)}</span></p>${motif ? `<p class="r-motif">${fmt(motif)}</p>` : ''}${bonne ? `<p class="r-bonne">${bonne}</p>` : ''}<p class="r-expli">${fmt(q.e)}</p><button class="btn primaire" id="b-suivant">${fin ? 'Voir le résultat' : fmt(u.suivante)}</button>`;
   box.hidden = false;
-  annoncer(ok ? titre : `${titre} ${motif} ${brut(bonne)}`);
+  annoncer(ok ? titre : `${titre} ${brut(motif)} ${brut(bonne)}`);
   $('#b-suivant').addEventListener('click', suivante);
   setTimeout(() => { $('#b-suivant')?.focus({ preventScroll: true }); box.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' }); }, 90);
 }
@@ -515,7 +515,7 @@ function rendreCopie(auto) {
   afficherCopie(res);
 }
 function itemCopie(q, rep, r, k) {
-  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r), fig = figureHTML(q.fig);
+  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r, q, rep), fig = figureHTML(q.fig);
   return `<li class="c-item ${ok ? 'c-ok' : 'c-ko'}">
     <div class="c-entete"><span class="c-num">${k + 1}</span><span class="c-slot">${fmt(q.slot || '')}</span><span class="c-marque">${ok ? ICONE.v : ICONE.x}<span>${ok ? 'Juste' : vide ? 'Sans réponse' : 'Faux'}</span></span></div>
     <div class="c-corps${fig ? ' avec-fig' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>

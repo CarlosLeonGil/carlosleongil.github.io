@@ -33,7 +33,7 @@ body.theme-archipel {
   --basalte: #1F1A15;
   --affichage: 'Cinzel', 'Trajan Pro', Georgia, serif;
   --hud-fond: #2B1D12; --hud-texte: #F3EAD0; --hud-acc: #D9AE4E; --hud-ligne: rgba(243,234,208,.18);
-  --fig-encre: #2B1D12; --fig-acc: #A8321D;
+  --fig-encre: #2B1D12; --fig-acc: #A8321D; --fig-fond: #EEE1BC;
   --ok: #2F6F5E; --ok-fond: #D7E6D6; --ko: #A8321D; --ko-fond: #F0D2C6;
   --focus: #2E4F8F;
 }
@@ -51,7 +51,7 @@ body.theme-galaxie {
   --prune: #3B1E4F;
   --affichage: 'Chakra Petch', 'Segoe UI', sans-serif;
   --hud-fond: rgba(9, 13, 34, .88); --hud-texte: #E9E7F2; --hud-acc: #FFB347; --hud-ligne: rgba(255,179,71,.22);
-  --fig-encre: #E9E7F2; --fig-acc: #FFB347;
+  --fig-encre: #E9E7F2; --fig-acc: #FFB347; --fig-fond: #10173A;
   --ok: #4FD1C5; --ok-fond: rgba(79,209,197,.14); --ko: #FF5D73; --ko-fond: rgba(255,93,115,.14);
   --focus: #FFB347;
   background:
@@ -458,6 +458,26 @@ main { position: absolute; inset: var(--hud-h) 0 0 0; z-index: 1; }
 .fig .forme.depart { fill: var(--fig-acc); fill-opacity: .35; }
 .fig .repere { font-family: inherit; font-style: normal; font-weight: 700; font-size: 16px; }
 .fig .halo { font-size: 17px; }
+.fig .axe { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fig .courbe { fill: none; stroke: var(--fig-acc); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.fig .courbe.seconde { stroke: currentColor; stroke-dasharray: 9 5; }
+.fig .barre { fill: var(--fig-acc); fill-opacity: .55; stroke: currentColor; stroke-width: 1.4; }
+.fig .secteur { stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; fill: currentColor; fill-opacity: .04; }
+.fig .secteur.s0 { fill: var(--fig-acc); fill-opacity: .42; }
+.fig .secteur.s1 { fill-opacity: .2; }
+.fig .secteur.s2 { fill: var(--fig-acc); fill-opacity: .16; }
+.fig .numero { fill: none; stroke: currentColor; stroke-width: 1.4; }
+.fig text.gr { font-family: KaTeX_Main, 'Times New Roman', serif; font-style: normal; font-size: 16px; }
+.fig text.titre { font-family: inherit; font-style: normal; font-size: 15px; }
+.fig text.gr, .fig text.nom { paint-order: stroke; stroke: var(--fig-fond); stroke-width: 4px; stroke-linejoin: round; }
+.fig text.net { stroke: none; }
+.fig text.nom { fill: var(--fig-acc); }
+.fig text.nom.seconde { fill: currentColor; }
+.fig text.num { font-weight: 700; }
+.fig text.gauche { text-anchor: end; }
+.fig text.debut { text-anchor: start; }
+.fig .cal { font-family: KaTeX_Caligraphic, KaTeX_Math, serif; font-style: normal; font-size: 21px; }
+.fig .ind { font-size: 14px; }
 .fig-note { font-size: 13px; color: var(--encre-2); text-align: center; margin: 2px 0 0; }
 
 .q-options { display: grid; gap: 10px; margin-top: 18px; }
@@ -744,6 +764,7 @@ input:disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
 .g-ligne sup .g-champ { font-size: 19px; min-height: 42px; padding: 4px 6px; }
 .g-base { font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 32px; }
 .g-op { font-size: 26px; padding: 0 2px; }
+.g-par { font-family: KaTeX_Main, 'Times New Roman', serif; font-size: 34px; line-height: 1; }
 
 /* Rangement */
 .ordre { display: grid; gap: 12px; }
