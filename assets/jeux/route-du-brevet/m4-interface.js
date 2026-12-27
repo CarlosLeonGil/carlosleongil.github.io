@@ -187,6 +187,7 @@ function modaleAide() {
     <li>${fmt(`Franchis toutes les étapes d'un ${u.monde} pour ouvrir son défi : ${NB_DEFI} questions mêlées. Réussis-le pour gagner la relique.`)}</li>
     <li>${fmt(`Les ${enLettres(MONDES.length)} reliques ouvrent l'épreuve finale : 9 questions en 20 minutes, comme la partie 1 du brevet, notées sur 20 avec une mention.`)}</li>
     <li>${fmt(`Le ${u.journal.toLowerCase()} estime ta partie 1, propose des brevets blancs et des énigmes du jour : ce que tu rates revient le lendemain, ce que tu réussis revient de plus en plus tard. Un jour compte dans ta série quand tu as répondu aux ${enLettres(NB_JOUR)} questions, et le jour change à minuit.`)}</li>
+    <li>${fmt('Ta progression est gardée dans le navigateur de cet appareil. Ouvre toujours le jeu avec le même : dans un autre navigateur, en navigation privée ou depuis une autre application, tu pourrais repartir de zéro.')}</li>
     <li>${fmt(`Dans chaque ${u.monde}, Lina, onze ans, t'envoie une question à résoudre et à rédiger, comme dans la partie 2 du brevet. Prends ton temps : il n'y a ni score ni ${u.vie}, et tu peux revenir en arrière.`)}</li>
     <li>${fmt('Au clavier : A, B, C, D (ou 1 à 4) pour choisir, V ou F pour vrai ou faux, Entrée pour valider ou continuer. Pour écrire : / pour une fraction, ^ pour une puissance, * pour multiplier.')}</li></ol>
     <div class="actions"><button class="btn primaire" data-act="ok">Compris</button></div>`, () => fermerModale());
