@@ -56,7 +56,7 @@
     ["'Carte de la route du brevet'", "'Mapa de la ruta'"],
     ["`Carte : ${nomMonde", "`Mapa: ${nomMonde"],
     ["libelles = { auto: 'automatisée', maitrise: 'maîtrisée', cours: 'en cours', revoir: 'à revoir', nouveau: 'jamais travaillée' }", "libelles = { auto: 'automatizadas', maitrise: 'dominadas', cours: 'en proceso', revoir: 'por repasar', nouveau: 'sin practicar' }"],
-    ["`${c[k]} ${libelles[k]}${c[k] > 1 ? 's' : ''}`", "`${libelles[k]}, ${c[k]}`"],
+    ["`${c[k]} ${libelles[k]}${c[k] > 1 && !/^(en|à) /.test(libelles[k]) ? 's' : ''}`", "`${libelles[k]}, ${c[k]}`"],
     [".join(', ');\n  return `<span class=\"barre-maitrise\"", ".join('; ');\n  return `<span class=\"barre-maitrise\""],
     ["aria-label=\"Compétences : ${desc}\"", "aria-label=\"Habilidades: ${desc}\""],
     ["aria-label=\"Fermer\"", "aria-label=\"Cerrar\""],
