@@ -230,7 +230,7 @@ function blocReecrire() {
 const interditsR = t => { const s = sansAccents(t); return RS.feynman.interdits.filter(([, re]) => re.test(s)).map(([m]) => m); };
 const compteR = n => ftx(`${n} phrase${pl(n)} sur ${PHRASES_MAX}`);
 function finirR() {
-  R.fait = true; R.feynMsg = '';
+  R.fait = true; R.feynMsg = ''; relire();
   S.raison[RS.id] = { faite: true, date: Date.now() }; sauver(); Son.relique();
   rendreR(); direR(dernierRetour());
   setTimeout(() => gerbeSur($('#ra-e-5'), { n: 40 }), 60);

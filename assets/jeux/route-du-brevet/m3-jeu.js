@@ -377,7 +377,7 @@ function marquerZone(q, rep, ok) {
   $('.saisie, .ordre', z)?.classList.add('repondu', ok ? 'juste' : 'faux');
 }
 function conclure(q, r, rep, horsDelai = false) {
-  const p = partie; p.verrou = true; arreterChrono();
+  const p = partie; p.verrou = true; arreterChrono(); relire();
   const u = U(), ok = !!r.ok, plus = surPlus(p);
   noter(q.comp, ok);
   p.res.push(ok); if (plus) p.plus = ok; else if (ok) p.bonnes++; else if (p.avecVies) p.vies--;
@@ -386,6 +386,7 @@ function conclure(q, r, rep, horsDelai = false) {
   if (!ok && !plus && p.avecVies) { const v = $$('#quiz-vies .vie')[p.vies]; if (v) v.classList.add('off', 'perd'); ariaVies(); }
   if (ok) { Son.bon(); gerbeSur($('#q-zone .opt.bonne') || $('#q-zone .saisie, #q-zone .ordre'), { n: 26, vitesse: 4 }); } else Son.faux();
   const fin = (p.avecVies && p.vies === 0) || p.i === p.qs.length - 1;
+  if (!p.bilan && (fin || p.i === p.base - 1)) p.bilan = bilanDe(p); // le score est acquis dès la dernière correction, même si l'élève ferme le jeu ici
   const titre = horsDelai ? u.temps : plus && !ok ? 'Pas cette fois, et rien n\'est perdu.' : hasard(ok ? u.bravo : u.rate), motif = ok ? '' : motifTexte(r, q, rep);
   let bonne = '';
   if (!ok) bonne = q.type === 'qcm' ? `${fmt(`La bonne réponse était la ${'ABCD'[q.bonne]} : `)}${fmt(q.o[0])}` : `${fmt('Bonne réponse : ')}${reponseHTML(q)}`;
@@ -400,8 +401,7 @@ function conclure(q, r, rep, horsDelai = false) {
 function suivante() {
   const p = partie; if (!p || p.examen || !p.verrou) return;
   if ((p.avecVies && p.vies === 0) || p.i === p.qs.length - 1) return terminer();
-  p.i++; if (surPlus(p)) p.bilan = bilanDe(p); // le score est acquis avant la question en plus
-  afficherQuestion();
+  p.i++; afficherQuestion();
 }
 function terminer() {
   arreterChrono();
@@ -449,17 +449,18 @@ function modaleResultat(r) {
   }, false);
   if (r.reussi) { if (r.mode === 'defi') Son.relique(); else Son.etape(); setTimeout(() => gerbeSur($('.res-medaille'), { n: r.mode === 'defi' ? 90 : 50, vitesse: 6 }), 260); }
 }
+/* Un jour compte quand les questions du jour ont toutes une réponse ; il change à minuit, à l'heure de l'appareil. */
 function enregistrerJour(p) {
   const auj = jourISO(), deja = S.jour.date === auj;
   S.jour = { date: auj, bonnes: Math.max(deja ? S.jour.bonnes : 0, p.bonnes), n: p.base };
   if (!deja) { S.serie.n = S.serie.dernier === veille() ? S.serie.n + 1 : 1; S.serie.dernier = auj; }
   sauver();
-  return { bonnes: p.bonnes, N: p.base, ratees: [...new Set(p.qs.slice(0, p.base).filter((q, i) => !p.res[i]).map(q => nomComp(q.comp)))] };
+  return { deja, bonnes: p.bonnes, N: p.base, ratees: [...new Set(p.qs.slice(0, p.base).filter((q, i) => !p.res[i]).map(q => nomComp(q.comp)))] };
 }
 function modaleJour(r) {
-  const u = U();
+  const u = U(), n = S.serie.n;
   const h = `<div class="res res-ok res-jour"><div class="res-medaille">${ICONE.feu}</div><h2 id="modale-titre">${fmt(`${u.defiJour} : ${r.bonnes} sur ${r.N}`)}</h2>
-    <p>${fmt(S.serie.n > 1 ? `Série en cours : ${S.serie.n} jours d'affilée.` : 'Premier jour de ta série. Reviens demain pour la prolonger.')}</p>
+    <p>${fmt(r.deja ? `Tu avais déjà joué aujourd'hui : ta série reste à ${n} jour${pl(n)}. Reviens demain pour la prolonger.` : n > 1 ? `Série en cours : ${n} jours d'affilée.` : 'Premier jour de ta série. Reviens demain pour la prolonger.')}</p>
     ${r.ratees.length ? `<p>${fmt('Ces points reviendront demain :')}</p><ul class="res-liste">${r.ratees.map(n => `<li>${fmt(n)}</li>`).join('')}</ul>` : `<p>${fmt('Sans faute ! Ces compétences reviendront plus tard, à intervalles de plus en plus longs.')}</p>`}
     ${lignePlus(r.plus, 'demain')}
     <div class="actions"><button class="btn primaire" data-act="journal">${fmt(u.journal)}</button><button class="btn" data-act="carte">Retour à la carte</button></div></div>`;
@@ -529,7 +530,7 @@ function confirmerRendu() {
 }
 function rendreCopie(auto) {
   const p = partie; if (!p || !p.examen || p.rendue) return;
-  p.rendue = true; clearInterval(p.tic); p.tic = 0; fermerModale();
+  p.rendue = true; clearInterval(p.tic); p.tic = 0; fermerModale(); relire();
   const corr = p.qs.map((q, k) => (repondue(k) ? corriger(q, p.reponses[k]) : { ok: false, motif: 'vide' }));
   corr.forEach((r, k) => { if (repondue(k)) noter(p.qs[k].comp, r.ok); });
   const bonnes = corr.filter(r => r.ok).length, N = p.qs.length;

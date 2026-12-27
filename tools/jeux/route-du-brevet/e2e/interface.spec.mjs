@@ -24,6 +24,16 @@ test('changer d’univers en pleine question garde la saisie', async ({ page }) 
   await expect(page.locator('#s-champ')).toHaveValue('x^2');
 });
 
+test('changer d’univers depuis les réglages, journal affiché : le focus reste dans la fenêtre', async ({ page }) => {
+  await ouvrir(page, { query: '?vue=journal' });
+  await expect(page.locator('#journal h2')).toBeFocused();
+  await page.locator('#b-reglages').click(); await expect(modale(page, 'fermer')).toBeFocused();
+  await page.locator('#modale-boite [data-val="galaxie"]').press('Enter');
+  await expect(page.locator('#journal h2')).toHaveText('Console de mission');
+  await page.waitForTimeout(150); // le journal redessiné reprenait le focus 60 ms plus tard
+  await expect(page.locator('#modale-boite [data-val="galaxie"]')).toBeFocused();
+});
+
 test('nom et réglages retrouvés au rechargement', async ({ page }) => {
   await ouvrir(page); await page.locator('#acc-nom').fill('Sophie'); await demarrer(page);
   await page.locator('#b-reglages').click();

@@ -31,8 +31,9 @@ const jourISO = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 
 const veille = () => { const d = new Date(); d.setDate(d.getDate() - 1); return jourISO(d); };
 function joursAvant(iso) { const a = new Date(); a.setHours(0, 0, 0, 0); return Math.round((new Date(iso + 'T00:00:00') - a) / 864e5); }
 const virgule = (x, n = 1) => { const r = Math.round(x * 10 ** n) / 10 ** n; return Number.isInteger(r) ? String(r) : r.toFixed(n).replace('.', ','); };
-const dateCourte = t => new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short' }).format(new Date(t));
-const dateLongue = t => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'long' }).format(new Date(t));
+const dateFr = (t, format) => new Intl.DateTimeFormat('fr-FR', format).format(new Date(t)).replace(/^1 /, '1er ').replace(' ', '\u00A0'); // « 1er janvier », sans coupure après le jour
+const dateCourte = t => dateFr(t, { day: 'numeric', month: 'short' });
+const dateLongue = t => dateFr(t, { dateStyle: 'long' });
 const mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const dureeTexte = s => `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
 
@@ -44,7 +45,7 @@ function typo(s) {
     .replace(/ :/g, '\u00A0:')
     .replace(/« /g, '«\u00A0').replace(/ »/g, '\u00A0»')
     .replace(/(\d) (cm²|cm³|m²|m³|cm|mm|km\/h|km|kg|min|m|g|h|s|€|%|°C)(?![\p{L}\d])/gu, '$1\u00A0$2')
-    .replace(/\b(\d+)(re|e)\b/g, '$1<sup>$2</sup>');
+    .replace(/\b(\d+)(er|re|e)\b/g, '$1<sup>$2</sup>');
 }
 function texRepli(t) {
   const R = [
@@ -87,15 +88,25 @@ const fmt = s => {
 const brut = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\$([^$]+)\$/g, (m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 
 /* ---------- État et sauvegarde ---------- */
-/* Forme et contrôle de la sauvegarde : etat.js. */
+/* Forme et contrôle de la sauvegarde : etat.js.
+   Le jeu peut être ouvert dans plusieurs onglets, et chacun enregistre l'état entier : un onglet resté en arrière effacerait
+   ce que les autres ont enregistré. Chacun retient donc le dernier texte lu ou écrit, et relit la sauvegarde si elle a changé
+   depuis : avant d'enregistrer un résultat (relire), et quand on revient à lui (rattraper, dans m4-interface.js). */
+let texteConnu = null;
+let ailleurs = '';                      // ce qu'un autre onglet a fait et que l'écran ne montre pas encore : 'ecrit' ou 'efface'
 function charger() {
   let brut = null;
-  try { brut = JSON.parse(localStorage.getItem(CLE)); } catch (e) { /* stockage indisponible ou sauvegarde illisible */ }
+  try { texteConnu = localStorage.getItem(CLE); brut = JSON.parse(texteConnu); } catch (e) { /* stockage indisponible ou sauvegarde illisible */ }
   return validerEtat(brut, { univers: Object.keys(UNIVERS), mondes: MONDES.map(m => m.id) });
 }
 let S = charger();
-function sauver() { try { localStorage.setItem(CLE, JSON.stringify(S)); } catch (e) { /* navigation privée */ } }
-function oublier() { try { localStorage.removeItem(CLE); } catch (e) { /* navigation privée */ } }
+function relire() {
+  let texte; try { texte = localStorage.getItem(CLE); } catch (e) { return; }
+  if (texte === texteConnu) return;
+  S = charger(); if (ailleurs !== 'efface') ailleurs = texte === null ? 'efface' : 'ecrit';
+}
+function sauver() { try { const texte = JSON.stringify(S); localStorage.setItem(CLE, texte); texteConnu = texte; } catch (e) { /* navigation privée */ } }
+function oublier() { try { localStorage.removeItem(CLE); texteConnu = null; } catch (e) { /* navigation privée */ } }
 const U = () => UNIVERS[S.univers];
 
 /* ---------- Mondes, étapes, compétences ---------- */

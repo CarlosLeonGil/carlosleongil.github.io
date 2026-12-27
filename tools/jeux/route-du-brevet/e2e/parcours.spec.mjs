@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { test, expect, ouvrir, demarrer, lieu, partie, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
+import { test, expect, ouvrir, demarrer, revenir, lieu, partie, jouer, repondre, epreuve, modale, lue, avancee, N } from './aides.mjs';
 
 test('une étape réussie, enregistrée et retrouvée au rechargement', async ({ page }) => {
   await ouvrir(page); await demarrer(page);
@@ -166,6 +166,36 @@ test('énigmes du jour : série commencée, erreurs annoncées pour le lendemain
   await expect(page.locator('#modale-boite .res-plus')).toContainText('reviendra demain');
   await modale(page, 'journal').click();
   await expect(page.locator('.j-serie')).toContainText('1 jour');
+});
+
+test('énigmes du jour : un jour compte dès la cinquième réponse, et la console change de jour sans être rechargée', async ({ page }) => {
+  const nous = jour => page.clock.setFixedTime(`2027-01-${jour}:00+01:00`);
+  const serie = page.locator('#journal .j-serie'), lancer = page.locator('#journal [data-act="jour"]');
+  await nous('12T18:00'); await ouvrir(page, { sauvegarde: { serie: { n: 3, dernier: '2027-01-11' } }, query: '?vue=journal' });
+  await expect(serie).toHaveText('Série : 3 jours d’affilée. Joue aujourd’hui pour la prolonger.');
+  await lancer.click(); await jouer(page, N(4)); await repondre(page);
+  // L'élève ferme le jeu ici, sans toucher « Pour aller plus loin » : le jour est acquis.
+  expect((await lue(page)).serie).toEqual({ n: 4, dernier: '2027-01-12' });
+  await page.reload();
+  await expect(serie).toHaveText('Série : 4 jours d’affilée, aujourd’hui compris.');
+  // Rejouer le même jour ne change rien, et le jeu dit pourquoi.
+  await lancer.click(); await jouer(page, N(5)); await page.locator('#q-zone [data-act="passer"]').click();
+  await expect(page.locator('#modale-boite .res-jour > p').first()).toHaveText('Tu avais déjà joué aujourd’hui : ta série reste à 4 jours. Reviens demain pour la prolonger.');
+  await modale(page, 'journal').click(); await expect(lancer).toHaveText('Rejouer les énigmes du jour');
+  // Le jeu reste ouvert jusqu'après minuit, puis pendant un jour sans jouer.
+  await nous('13T00:00'); await revenir(page);
+  await expect(serie).toHaveText('Série : 4 jours d’affilée. Joue aujourd’hui pour la prolonger.'); await expect(lancer).toHaveText('Lancer les énigmes du jour');
+  await nous('14T08:00'); await revenir(page);
+  await expect(serie).toHaveText('Dernière série : 4 jours d’affilée, jusqu’au 12 janvier.');
+});
+
+test('énigmes du jour : après un jour manqué, la série repart de 1', async ({ page }) => {
+  await page.clock.setFixedTime('2027-02-03T18:00:00+01:00');
+  await ouvrir(page, { sauvegarde: { serie: { n: 9, dernier: '2027-02-01' } }, query: '?vue=journal' });
+  await expect(page.locator('#journal .j-serie')).toHaveText('Dernière série : 9 jours d’affilée, jusqu’au 1er février.');
+  await page.locator('#journal [data-act="jour"]').click(); await jouer(page, N(5, 0)); await page.locator('#q-zone [data-act="passer"]').click();
+  await expect(page.locator('#modale-boite .res-jour > p').first()).toHaveText('Premier jour de ta série. Reviens demain pour la prolonger.');
+  expect((await lue(page)).serie).toEqual({ n: 1, dernier: '2027-02-03' });
 });
 
 test('énigmes du jour : la question en plus vient d’une étape déjà travaillée, celle qui a été ratée d’abord', async ({ page }) => {
