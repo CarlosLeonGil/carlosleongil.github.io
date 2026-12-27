@@ -286,7 +286,7 @@ const GEN = {
     const n = R.choix([20, 25, 40, 50]), a = R.choix([3, 4, 5, 6, 8, 10]), N = n * a; let k; do { k = R.ent(Math.floor(n / 4), Math.floor(3 * n / 4)); } while (2 * k === n);
     const rep = k * a;
     return { type: 'num', rep: new Q(rep), forme: 'entier', pieges: fautes(rep,
-      [N / 2, 'Hay dos resultados posibles, pero el experimento muestra que no son igual de probables.'], [N - rep, 'Esas son las veces que se espera que no caiga con la punta hacia arriba.'], [N - n + k, 'Se sumó la diferencia. Lo que se conserva es la proporción, no la diferencia.'], [k, 'Ese es el resultado de los primeros lanzamientos. Ahora hay más.'], [k + a, L`Hay $${a}$ veces más lanzamientos: se multiplica, no se suma.`]),
+      [N / 2, 'Hay dos resultados posibles, pero el experimento muestra que no son igual de probables.'], [N - rep, 'Esas son las veces que se espera que no caiga con la punta hacia arriba.'], [N - n + k, 'Se sumó la diferencia. Lo que se conserva es la proporción, no la diferencia.'], [k, 'Ese es el resultado de los primeros lanzamientos. Ahora hay más.'], [k + a, L`El número de lanzamientos se multiplicó por $${a}$: aquí también hay que multiplicar, no sumar.`]),
     q: `Al lanzar ${n} veces una tachuela, cayó ${k} veces con la punta hacia arriba. Si se lanza ${N} veces, ¿cuántas veces se espera que caiga así?`, e: L`Con los datos del experimento, la probabilidad se estima en $${reduc(k, n)}$. En $${N}$ lanzamientos se esperan unas $\dfrac{${k}}{${n}} \times ${N} = ${rep}$ veces. Es una estimación: el resultado real puede variar un poco.` };
   },
   'pro.dados'() {
