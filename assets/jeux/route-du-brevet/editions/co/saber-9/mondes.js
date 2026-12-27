@@ -122,7 +122,7 @@ const MONDES = [
           { gen: 'pro.alguna', horsPlan: true, aide: 'Describe con palabras el evento contrario de «al menos una es roja».' },
           { id: 5, horsPlan: true, aide: 'Si el juego se repite 36 veces, ¿cuántas veces se espera que gane cada uno?',
             q: 'Laura y Nicolás lanzan dos dados y multiplican los puntos. Laura gana si el producto es par y Nicolás, si es impar. ¿Es justo el juego?',
-            o: ['No: Laura tiene tres veces más probabilidad de ganar.', 'Sí: un producto es par o es impar, así que cada uno gana la mitad de las veces.', 'No: Laura tiene el doble de probabilidad de ganar.', 'No: Nicolás tiene más probabilidad de ganar.'],
+            o: ['No: la probabilidad de Laura es el triple de la de Nicolás.', 'Sí: un producto es par o es impar, así que cada uno gana la mitad de las veces.', 'No: Laura tiene el doble de probabilidad de ganar.', 'No: Nicolás tiene más probabilidad de ganar.'],
             pieges: ['', 'Hay dos posibilidades, pero no son igual de probables. ¿Cuándo es impar un producto?', L`El producto es impar en $9$ de las $36$ parejas. Compara $27$ con $9$.`, 'Para que el producto sea impar, los dos números deben ser impares: es menos frecuente.'],
             e: L`El producto es impar solo si los dos números son impares: $3 \times 3 = 9$ parejas de $36$. Es par en las otras $27$. Laura gana con probabilidad $\dfrac{3}{4}$ y Nicolás, con $\dfrac{1}{4}$.` }
         ]
