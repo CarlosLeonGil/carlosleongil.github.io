@@ -86,7 +86,7 @@ test('scripts : lisibles à voix haute, repris dans la copie, erreur sur l’ang
   await page.evaluate(() => { const r = window.__route; do r.essai(['scr.polygone']); while (!r.partie.qs[0].q.includes('octogone régulier, en un seul tour')); });
   await expect(page.locator('.sc-trou')).toContainText('nombre à compléter');
   await page.locator('#s-champ').click(); await taper(page, '135'); await page.locator('#b-valider').click();
-  await expect(page.locator('#q-retour .r-motif')).toContainText('est l’angle de la figure, entre deux côtés');
+  await expect(page.locator('#q-retour .r-motif, #s-essai:not([hidden])')).toContainText('est l’angle de la figure, entre deux côtés');
   await partie(page, ['scr.figure', 'scr.motif'], 'blanc'); await epreuve(page, [false, null]);
   await expect(page.locator('#copie .sc-planche')).toHaveCount(2);
   await expect(page.locator('#copie .c-motif')).not.toBeEmpty();
@@ -94,7 +94,7 @@ test('scripts : lisibles à voix haute, repris dans la copie, erreur sur l’ang
 
 test('erreur reconnue : son explication s’affiche, à l’écran et dans la copie', async ({ page }) => {
   await ouvrir(page);
-  const motif = page.locator('#q-retour .r-motif'), echange = async () => {
+  const motif = page.locator('#q-retour .r-motif, #s-essai:not([hidden])'), echange = async () => {
     const [x, y] = await page.evaluate(() => { const { partie: p, txtQ } = window.__route; return p.qs[p.i].champs.map(c => txtQ(c.rep, 'dec')); });
     for (const [i, v] of [y, x].entries()) { await page.locator(`.g-champ[data-i="${i}"]`).click(); await taper(page, v); }
   };
@@ -114,7 +114,7 @@ test('erreur reconnue : son explication s’affiche, à l’écran et dans la co
 
 test('erreur reconnue : nombres, expressions, rangements et questions à choix', async ({ page }) => {
   await ouvrir(page);
-  const motif = page.locator('#q-retour .r-motif'), champ = async t => { await page.locator('#s-champ').click(); await taper(page, t); await page.locator('#b-valider').click(); };
+  const motif = page.locator('#q-retour .r-motif, #s-essai:not([hidden])'), champ = async t => { await page.locator('#s-champ').click(); await taper(page, t); await page.locator('#b-valider').click(); };
   const lire = f => page.evaluate(`(${f})(window.__route.partie.qs[0], window.__route)`);
   await partie(page, ['frac.quotient']);
   await champ(await lire((q, { txtQ }) => txtQ(q.pieges[0][0]))); await expect(motif).toContainText('produit des deux fractions');
@@ -130,7 +130,7 @@ test('erreur reconnue : nombres, expressions, rangements et questions à choix',
 
 test('valeur juste mais forme refusée, avec son explication', async ({ page }) => {
   await ouvrir(page);
-  const motif = page.locator('#q-retour .r-motif');
+  const motif = page.locator('#q-retour .r-motif, #s-essai:not([hidden])');
   await partie(page, ['frac.simplifier']);
   const [a, b] = await page.evaluate(() => window.__route.partie.qs[0].q.match(/dfrac\{(\d+)\}\{(\d+)\}/).slice(1));
   await page.locator('#s-champ').click(); await taper(page, `${a}/${b}`); await page.locator('#b-valider').click();

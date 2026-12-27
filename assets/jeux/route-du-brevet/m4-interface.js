@@ -16,6 +16,19 @@ function majRetour() {
   b.hidden = !txt; $('#b-retour-txt').textContent = txt;
   $('#hud-titre').hidden = !!txt; $('#hud').classList.toggle('avec-retour', !!txt);
   $('#hud').classList.toggle('en-quiz', ecranActif === 'quiz');
+  if (txt) poserSentinelle();
+}
+/* Touche Retour du navigateur ou du téléphone : elle fait ce que fait le bouton Retour du jeu, au lieu de quitter la page. Une entrée de plus
+   dans l'historique, la sentinelle, est posée quand ce bouton apparaît ; la touche la consomme, puis le jeu la repose s'il le faut. */
+let sentinelle = !!(history.state && history.state.jeu);
+function poserSentinelle() { if (sentinelle) return; try { history.pushState({ jeu: true }, ''); sentinelle = true; } catch (e) { /* historique refusé : la touche quitte la page */ } }
+function toucheRetour(e) {
+  sentinelle = !!(e.state && e.state.jeu); if (sentinelle) return;
+  if (!$('#modale').hidden) { const h = modaleRetour; if (modaleFermable) { fermerModale(); if (h) h('echap'); } else h('carte'); }
+  else if (ficheId) fermerFiche();
+  else if (!$('#b-retour').hidden) $('#b-retour').click();
+  else return history.back(); // rien à fermer dans le jeu : la touche quitte la page, comme partout
+  majRetour();
 }
 function afficherCarte() {
   arreterChrono(); if (partie && partie.tic) clearInterval(partie.tic); partie = null;
@@ -26,26 +39,23 @@ function quitterPartie() {
   if (p.bilan) return terminer();
   ouvrirModale(`<h2 id="modale-titre">${p.examen ? 'Quitter l’épreuve ?' : 'Retour à la carte ?'}</h2><p>${fmt(p.examen ? 'Ta copie ne sera pas corrigée et cette épreuve ne comptera pas.' : U().quitter)}</p><div class="actions"><button class="btn primaire" data-act="rester">${p.examen ? 'Continuer l’épreuve' : 'Continuer la partie'}</button><button class="btn" data-act="quitter">${p.examen ? 'Quitter l’épreuve' : 'Retour à la carte'}</button></div>`, act => {
     fermerModale();
-    if (act === 'quitter') { const o = p.origine; afficherCarte(); if (o === 'journal') afficherJournal(); }
+    if (act === 'quitter') { const o = p.origine; if (p.examen) oublierCopie(); afficherCarte(); if (o === 'journal') afficherJournal(); }
     else if (enCours && partie && !partie.examen) demarrerChrono();
   });
 }
 
 /* ---------- Journal de bord ---------- */
 const jourBrevet = () => new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(DATE_BREVET + 'T00:00:00'));
-const compsSlot = slot => [...new Set(lotsSlot(slot).flat().map(it => it.comp))];
-function intervalle(c) { const s = S.comp[c]; if (!s || !s.n) return [0, 1]; const m = .45 / Math.sqrt(s.n); return [Math.max(0, s.ew - m), Math.min(1, s.ew + m)]; }
-/* Estimation de la partie 1 (sur 6) : chaque question du plan vaut 6/9 de point ;
+function intervalle(c) { const s = suivi(c); if (!s || !s.n) return [0, 1]; const m = .45 / Math.sqrt(s.n); return [Math.max(0, s.ew - m), Math.min(1, s.ew + m)]; }
+/* Estimation de la partie 1 (sur 6) : chaque question du plan vaut 6/9 de point, et chacun de ses lots a la même chance d'être tiré ;
    une compétence jamais travaillée compte pour « entre 0 et 1 », ce qui élargit la fourchette. */
+const moyenne = couples => [0, 1].map(k => (couples.length ? couples.reduce((t, c) => t + c[k], 0) / couples.length : k));
 function estimation() {
-  let bas = 0, haut = 0, connues = 0, total = 0;
-  for (const slot of PLAN_BREVET) {
-    const cs = compsSlot(slot); if (!cs.length) { haut += 1; continue; }
-    let b = 0, h = 0; for (const c of cs) { const [x, y] = intervalle(c); b += x; h += y; total++; if (S.comp[c] && S.comp[c].n) connues++; }
-    bas += b / cs.length; haut += h / cs.length;
-  }
-  const k = 6 / PLAN_BREVET.length;
-  return { bas: Math.floor(bas * k * 2) / 2, haut: Math.ceil(haut * k * 2) / 2, couverture: total ? connues / total : 0 };
+  const vues = new Set(), cases = PLAN_BREVET.map(slot => moyenne((slot.ou ? [slot, slot.ou] : [slot]).map(s => moyenne(lotsSlot(s).map(lot => {
+    const cs = [...new Set(lot.map(it => groupe(it.comp)))]; cs.forEach(c => vues.add(c)); return moyenne(cs.map(intervalle));
+  })))));
+  const [bas, haut] = moyenne(cases).map(x => 6 * x), connues = [...vues].filter(c => niveauComp(c) !== 'nouveau').length;
+  return { bas: Math.floor(bas * 2) / 2, haut: Math.ceil(haut * 2) / 2, couverture: vues.size ? connues / vues.size : 0 };
 }
 function jaugeSVG(est, dernier) {
   const W = 320, x = v => f1(16 + v / 6 * (W - 32)); let s = '';
@@ -69,7 +79,7 @@ function afficherJournal() {
     ? `D'après tes réponses, ta partie 1 vaudrait entre ${virgule(est.bas)} et ${virgule(est.haut)} points sur 6. ${est.couverture < .6 ? 'Une partie des thèmes n’a pas encore été travaillée : la fourchette se resserrera à mesure que tu explores la route.' : 'Plus tu révises, plus la fourchette se resserre.'}`
     : 'Pas encore d’estimation : explore la route ou lance un brevet blanc.';
   const histo = S.blancs.slice(-5).reverse().map(b => `<li><span>${dateCourte(b.t)}</span><strong>${virgule(6 * b.bonnes / b.n)} / 6</strong><span class="j-det">${b.bonnes} sur ${b.n}${b.tiers ? ', tiers-temps' : ''}</span></li>`).join('');
-  const aRevoir = [...new Set(ETAPES.filter(jouable).flatMap(compsEtape))].filter(c => S.comp[c] && S.comp[c].n && (!S.comp[c].dr || Date.now() >= S.comp[c].due)).sort((a, b) => (S.comp[a].dr - S.comp[b].dr) || (S.comp[a].due - S.comp[b].due)).slice(0, 4);
+  const aRevoir = [...new Set([...new Set(ETAPES.filter(jouable).flatMap(itemsEtape).filter(it => !it.horsPlan).map(it => it.comp))].filter(c => S.comp[c] && S.comp[c].n && (!S.comp[c].dr || Date.now() >= S.comp[c].due)).sort((a, b) => (S.comp[a].dr - S.comp[b].dr) || (S.comp[a].due - S.comp[b].due)).map(nomComp))].slice(0, 4);
   const fait = S.jour.date === auj, problemes = RAISONNEMENTS.filter(s => mondeOuvert(monde(s.monde)));
   const mondesHTML = MONDES.map(m => {
     const pr = progM(m.id), ouvert = mondeOuvert(m);
@@ -87,9 +97,9 @@ function afficherJournal() {
         <div class="j-actions"><button class="btn primaire" data-act="blanc">${fmt(`Brevet blanc, ${dureeTexte(dureeEpreuve())}`)}</button></div>
         ${histo ? `<ol class="j-histo" aria-label="Derniers brevets blancs">${histo}</ol>` : ''}</section>
       <section class="j-carte j-jour"><h3>${ICONE.feu}${fmt(u.defiJour)}</h3>
-        <p>${fmt(fait ? `Fait aujourd'hui : ${S.jour.bonnes} sur ${S.jour.n}. Tu peux recommencer pour t'entraîner.` : `${cap(enLettres(NB_JOUR))} questions choisies pour toi : ce que tu as raté revient le lendemain, ce que tu réussis revient de plus en plus tard. À la fin, une question facultative pour aller plus loin.`)}</p>
+        <p>${fmt(fait ? `Fait aujourd'hui : ${S.jour.bonnes} sur ${S.jour.n}. Tu peux recommencer pour t'entraîner.` : `${cap(enLettres(NB_JOUR))} questions choisies pour toi, dont une nouvelle : ce que tu as raté revient le lendemain, ce que tu réussis revient de plus en plus tard. À la fin, une question facultative pour aller plus loin.`)}</p>
         <p class="j-serie">${fmt(texteSerie(auj))}</p>
-        ${aRevoir.length ? `<p class="j-sous">${fmt('À revoir en priorité :')}</p><ul class="j-revoir">${aRevoir.map(c => `<li>${fmt(nomComp(c))}</li>`).join('')}</ul>` : ''}
+        ${aRevoir.length ? `<p class="j-sous">${fmt('À revoir en priorité :')}</p><ul class="j-revoir">${aRevoir.map(nom => `<li>${fmt(nom)}</li>`).join('')}</ul>` : ''}
         <div class="j-actions"><button class="btn${fait ? '' : ' primaire'}" data-act="jour">${fmt(`${fait ? 'Rejouer' : 'Lancer'} les ${u.defiJour.toLowerCase()}`)}</button></div></section>
     </div>
     ${problemes.length ? `<section class="j-raison"><h3>${fmt('Partie 2 du brevet : raisonnement')}</h3><p>${fmt(`Lina, onze ans, habite un phare et pose des questions. ${cap(enLettres(problemes.length))} problème${pl(problemes.length)} à résoudre et à rédiger, calculatrice permise : le jeu vérifie ton résultat, et c'est toi qui relis ta copie, avec elle.`)}</p>
@@ -182,10 +192,11 @@ function modaleAide() {
   const u = U();
   ouvrirModale(`<h2 id="modale-titre">Comment jouer</h2><ol class="aide">
     <li>${fmt(`Choisis un ${u.monde} sur la route, puis une ${u.lieu} : ${enLettres(NB_ETAPE)} questions t'y attendent. Certaines se jouent en choisissant une réponse, d'autres en l'écrivant avec le clavier mathématique.`)}</li>
-    <li>${fmt(`Chaque erreur te coûte ${u.uneVie}. À la ${ORDINAUX[NB_VIES]} erreur, la partie s'arrête. Avec au moins ${NB_ETAPE - NB_VIES + 1} bonnes réponses, l'étape est franchie : une étoile pour ${NB_ETAPE - NB_VIES + 1}, deux pour ${NB_ETAPE - NB_VIES + 2}, trois pour un sans-faute.`)}</li>
+    <li>${fmt(`Chaque erreur te coûte ${u.uneVie}. À la ${ORDINAUX[NB_VIES]} erreur, la partie s'arrête. Avec au moins ${NB_ETAPE - NB_VIES + 1} bonnes réponses, l'étape est franchie : une étoile pour ${NB_ETAPE - NB_VIES + 1}, deux pour ${NB_ETAPE - NB_VIES + 2}, trois pour un sans-faute du premier coup.`)}</li>
+    <li>${fmt(`Quand tu écris ta réponse, une erreur te donne d'abord un second essai, avec une explication. Si seule l'écriture est à revoir, comme une fraction à simplifier, corrige-la : tu ne perds rien.`)}</li>
     <li>${fmt(`Certaines étapes se terminent par une question « ${PLUS} » : elle ne compte pas dans ton score et ne te coûte rien.`)}</li>
     <li>${fmt(`Franchis toutes les étapes d'un ${u.monde} pour ouvrir son défi : ${NB_DEFI} questions mêlées. Réussis-le pour gagner la relique.`)}</li>
-    <li>${fmt(`Les ${enLettres(MONDES.length)} reliques ouvrent l'épreuve finale : 9 questions en 20 minutes, comme la partie 1 du brevet, notées sur 20 avec une mention.`)}</li>
+    <li>${fmt(`Les ${enLettres(MONDES.length)} reliques ouvrent l'épreuve finale : 9 questions en 20 minutes, comme la partie 1 du brevet, notées sur 20 avec une mention. Comme au brevet, il n'y a pas de second essai.`)}</li>
     <li>${fmt(`Le ${u.journal.toLowerCase()} estime ta partie 1, propose des brevets blancs et des énigmes du jour : ce que tu rates revient le lendemain, ce que tu réussis revient de plus en plus tard. Un jour compte dans ta série quand tu as répondu aux ${enLettres(NB_JOUR)} questions, et le jour change à minuit.`)}</li>
     <li>${fmt('Ta progression est gardée dans le navigateur de cet appareil. Ouvre toujours le jeu avec le même : dans un autre navigateur, en navigation privée ou depuis une autre application, tu pourrais repartir de zéro.')}</li>
     <li>${fmt(`Dans chaque ${u.monde}, Lina, onze ans, t'envoie une question à résoudre et à rédiger, comme dans la partie 2 du brevet. Prends ton temps : il n'y a ni score ni ${u.vie}, et tu peux revenir en arrière.`)}</li>
@@ -230,13 +241,13 @@ function confirmerRaz() {
 }
 function effacerProgression() {
   const garde = { univers: S.univers, son: S.son, chrono: S.chrono, confort: S.confort, tiers: S.tiers, clavierAppareil: S.clavierAppareil, nom: S.nom };
-  S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route'; oublierR();
+  S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route'; oublierR(); oublierCopie();
   afficherCarte(); majAccueil(); majHUD(); toast('Progression effacée.');
 }
 /* Appareil rendu comme neuf : sauvegarde supprimée, écrans déjà affichés vidés (copie, diplôme au nom
    du joueur), retour à l'accueil. Rien n'est réenregistré avant la prochaine action. */
 function toutEffacer() {
-  oublier(); S = ETAT0(); viderEcrans();
+  oublier(); oublierCopie(); S = ETAT0(); viderEcrans();
   toast('Tout est effacé.'); setTimeout(() => $('#b-demarrer').focus({ preventScroll: true }), 60);
 }
 function viderEcrans() {
@@ -350,6 +361,7 @@ function init() {
     const c = e.target.closest('.o-puce'); if (c) { if (!c.disabled) ordreClic(c); return; }
     const a = e.target.closest('[data-act]'); if (!a || a.disabled) return;
     if (a.dataset.act === 'valider') valider();
+    else if (a.dataset.act === 'voir') voirCorrection();
     else if (a.dataset.act === 'passer') terminer();
     else if (a.dataset.act === 'raz-ordre' && partie) { placement = []; majOrdre(partie.qs[partie.i]); stocker(); }
   });
@@ -386,10 +398,12 @@ function init() {
   window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { FX.taille(); Ciel.taille(); if (quelleDispo() !== $('#carte').dataset.dispo) dessinerCarte(); }, 150); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { Ciel.arreter(); return; } if (S.univers === 'galaxie') Ciel.demarrer(); rattraper(); });
   window.addEventListener('storage', () => { if (document.hidden) relire(); else rattraper(); });
+  window.addEventListener('popstate', toucheRetour);
   for (const retour of ['focus', 'pageshow']) window.addEventListener(retour, rattraper);
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajusterEtiquettes());
-  if (cibleE || cibleM) { fermerAccueil(); if (cibleE) setTimeout(() => ouvrirFiche(cibleE.id, true), 350); }
+  const copie = lireCopie(); if (copie) proposerReprise(copie);
+  else if (cibleE || cibleM) { fermerAccueil(); if (cibleE) setTimeout(() => ouvrirFiche(cibleE.id, true), 350); }
   else if (cibleR) { fermerAccueil(); ouvrirRaison(cibleR.id); }
   else if (prm.get('vue') === 'journal') { fermerAccueil(); afficherJournal(); }
 }

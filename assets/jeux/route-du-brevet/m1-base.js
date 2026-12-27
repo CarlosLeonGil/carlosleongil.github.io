@@ -117,15 +117,28 @@ const etape = id => ETAPES.find(e => e.id === id);
 function mondeOuvert(m) { const o = OUVERTURE[m.id]; if (o === undefined || o === true) return true; if (!o) return false; return joursAvant(o) <= 0; }
 const jouable = e => !!e && !e.bientot && Array.isArray(e.items) && e.items.length > 0 && mondeOuvert(monde(e.monde));
 const etapesJouables = m => m.etapes.filter(jouable);
-/* comp : la compétence suivie, soit un générateur, soit les questions de cours de l'étape (« fixe: »), soit ses questions de raisonnement (« plus: »). */
+/* comp : ce que suit la révision espacée, soit un générateur (« frac.somme »), soit une question de cours (« fixe:thales:3 ») ou de
+   raisonnement (« plus:thales:12 »), désignée par son étape et son numéro : une question ratée est celle qui revient. */
 function itemsEtape(e) {
   return (e.items || []).filter(it => !it.gen || GEN[it.gen]).map(it => {
     const commun = { poids: it.poids || 1, e, horsPlan: !!it.horsPlan, aide: it.aide };
-    return it.gen ? { ...commun, gen: it.gen, comp: it.gen } : { ...commun, fixe: it, comp: `${it.horsPlan ? 'plus' : 'fixe'}:${e.id}` };
+    return it.gen ? { ...commun, gen: it.gen, comp: it.gen } : { ...commun, fixe: it, comp: `${it.horsPlan ? 'plus' : 'fixe'}:${e.id}:${it.id}` };
   });
 }
-/* Compétences du brevet travaillées dans une étape : sans « Pour aller plus loin », qui reste facultatif. */
-const compsEtape = e => [...new Set(itemsEtape(e).filter(it => !it.horsPlan).map(it => it.comp))];
+/* Compétences du brevet travaillées dans une étape : sans « Pour aller plus loin », qui reste facultatif. Dans les bilans (barres,
+   estimation), les questions de cours d'une étape comptent ensemble pour une seule compétence, « fixe:thales ». */
+const groupe = c => (/^(fixe|plus):/.test(c) ? c.split(':', 2).join(':') : c);
+const compsEtape = e => [...new Set(itemsEtape(e).filter(it => !it.horsPlan).map(it => groupe(it.comp)))];
+const COURS = {};
+for (const e of ETAPES) for (const it of itemsEtape(e)) if (it.fixe && !it.horsPlan) (COURS[groupe(it.comp)] = COURS[groupe(it.comp)] || []).push(it.comp);
+/* Suivi d'une compétence de bilan. Pour un groupe : la moyenne de ses questions, à revoir dès qu'une seule est ratée. Les sauvegardes
+   d'avant décembre 2026 suivaient l'étape entière sous « fixe:thales » : ce résultat ancien compte encore dans la moyenne. */
+function suivi(c) {
+  const ancien = S.comp[c], vues = (COURS[c] || []).map(x => S.comp[x]).filter(s => s && s.n);
+  if (!vues.length) return ancien;
+  const tout = ancien && ancien.n ? [...vues, ancien] : vues, n = tout.reduce((t, s) => t + s.n, 0);
+  return { n, ew: tout.reduce((t, s) => t + s.ew * s.n, 0) / n, dr: vues.every(s => s.dr) ? 1 : 0, b: vues.reduce((t, s) => t + s.b, 0) / COURS[c].length };
+}
 const GEN_ETAPE = {};
 for (const e of ETAPES) for (const it of e.items || []) if (it.gen && !GEN_ETAPE[it.gen]) GEN_ETAPE[it.gen] = e.id;
 function nomComp(c) {

@@ -20,6 +20,8 @@ test('l’adresse courte et la fiche mènent au jeu, et une étape se joue jusqu
       while (await page.locator('#q-zone .o-reserve .o-puce').count()) await page.locator('#q-zone .o-reserve .o-puce').first().click();
       for (const c of await page.locator('#q-zone .s-champ, #q-zone .g-champ').all()) await c.fill('1');
       await page.locator('#b-valider').click();
+      const voir = page.locator('#s-essai [data-act="voir"]'); await expect(voir.or(suivant)).toBeVisible();
+      if (await voir.isVisible()) await voir.click();   // réponse fausse : le second essai est refusé
     }
     await expect(suivant).toBeVisible();
     await expect(page.locator('.tex-repli')).toHaveCount(0);   // KaTeX chargé : aucune formule en repli

@@ -2,20 +2,21 @@
 
 /* ---------- Compétences et répétition espacée (boîtes de Leitner) ---------- */
 function niveauComp(c) {
-  const s = S.comp[c]; if (!s || !s.n) return 'nouveau';
+  const s = suivi(c); if (!s || !s.n) return 'nouveau';
   if (!s.dr) return 'revoir';
   if (s.b >= 4) return 'auto';
   if (s.b >= 3) return 'maitrise';
   return 'cours';
 }
 /* Une bonne réponse fait monter d'une boîte seulement si la révision était due :
-   réussir dix fois le même jour ne vaut pas une réussite espacée. */
-function noter(comp, ok) {
+   réussir dix fois le même jour ne vaut pas une réussite espacée. Une réussite au second essai (rattrapee)
+   compte pour moitié, et la question revient dès le lendemain. */
+function noter(comp, ok, rattrapee = false) {
   if (!comp) return;
   const c = S.comp[comp] = Object.assign({ b: 0, due: 0, n: 0, ok: 0, der: 0, dr: 1, ew: 0 }, S.comp[comp]), t = Date.now();
-  c.ew = c.n ? c.ew * .65 + (ok ? .35 : 0) : (ok ? 1 : 0);
+  const valeur = !ok ? 0 : rattrapee ? .5 : 1; c.ew = c.n ? c.ew * .65 + valeur * .35 : valeur;
   c.n++; c.der = t; c.dr = ok ? 1 : 0;
-  if (ok) { c.ok++; if (c.b === 0 || t >= c.due) { c.b = Math.min(5, c.b + 1); c.due = t + INTERVALLES[c.b] * 864e5; } }
+  if (ok && !rattrapee) { c.ok++; if (c.b === 0 || t >= c.due) { c.b = Math.min(5, c.b + 1); c.due = t + INTERVALLES[c.b] * 864e5; } }
   else { c.b = 1; c.due = t + 20 * 3600e3; }
   sauver();
 }
@@ -30,7 +31,9 @@ function poidsRevision(comp) {
 const nouveauCtx = () => ({ vus: new Set(), compte: new Map() });
 function tirerPondere(liste, poids) { const w = liste.map(poids), t = w.reduce((a, b) => a + b, 0); let x = Math.random() * t; for (let i = 0; i < liste.length; i++) { x -= w[i]; if (x <= 0) return liste[i]; } return liste[liste.length - 1]; }
 const cleQ = q => `${q.q}|${q.o ? q.o.join('|') : ''}|${q.items ? q.items.map(x => x.tex).join('|') : ''}|${q.fig ? JSON.stringify(q.fig) : ''}`;
-function fabriquer(it) {
+/* graine : le hasard de la question (calculs, ordre des propositions), à rejouer pour retrouver la même. */
+function fabriquer(it, graine = Math.floor(Math.random() * 2 ** 32)) { const q = avecGraine(graine, () => assembler(it)); q.graine = graine; return q; }
+function assembler(it) {
   let q;
   if (it.gen) q = GEN[it.gen]();
   else {
@@ -48,7 +51,7 @@ function tirerUn(items, ctx, pGen = .65) {
   for (let essai = 0; essai < 12; essai++) {
     const libres = fixes.filter(f => !ctx.vus.has(f.fixe));
     const viaGen = gens.length && (!libres.length || Math.random() < pGen);
-    const it = viaGen ? tirerPondere(gens, g => g.poids * poidsRevision(g.comp) / (1 + 3 * (ctx.compte.get(g.gen) || 0))) : hasard(libres);
+    const it = viaGen ? tirerPondere(gens, g => g.poids * poidsRevision(g.comp) / (1 + 3 * (ctx.compte.get(g.gen) || 0))) : libres.length ? tirerPondere(libres, f => poidsRevision(f.comp)) : null;
     if (!it) return null;
     let q; try { q = fabriquer(it); } catch (e) { console.error(e); continue; }
     const cle = cleQ(q); if (ctx.vus.has(cle)) continue;
@@ -74,28 +77,36 @@ function urgence(comp, t) {
   if (t >= c.due) return 50 + Math.min(40, (t - c.due) / 864e5) - c.b * 2;
   return 10 - c.b * 2 + Math.random() * 3;
 }
-/* Les n compétences les plus pressées des étapes es, une question pour chacune ; plus : seulement parmi « Pour aller plus loin », ou jamais. */
-function tirerUrgent(es, n, plus, ctx) {
+/* Les n compétences les plus pressées des étapes es, une question pour chacune, sans revenir sur celles du même tirage (ctx).
+   plus : seulement parmi « Pour aller plus loin », ou jamais ; garder : autre condition sur la compétence. */
+function tirerUrgent(es, n, plus, ctx, garder = () => true) {
   const t = Date.now(), cands = new Map(), qs = [];
-  for (const it of es.flatMap(itemsEtape)) if (it.horsPlan === plus) { const c = cands.get(it.comp); if (c) c.items.push(it); else cands.set(it.comp, { items: [it], u: urgence(it.comp, t) }); }
+  for (const it of es.flatMap(itemsEtape)) if (it.horsPlan === plus && garder(it.comp) && !ctx.compte.has(it.gen) && !ctx.vus.has(it.fixe)) { const c = cands.get(it.comp); if (c) c.items.push(it); else cands.set(it.comp, { items: [it], u: urgence(it.comp, t) }); }
   for (const c of [...cands.values()].sort((x, y) => y.u - x.u)) { if (qs.length >= n) break; const q = tirerUn(c.items, ctx, 1); if (q) qs.push(q); }
   return qs;
 }
-/* La question en plus vient d'une étape déjà travaillée, s'il y en a une. */
+const connue = c => !!S.comp[c] && S.comp[c].n > 0;
+/* Une des cinq places est réservée à ce que l'élève n'a jamais vu : sinon, tant qu'il lui reste des erreurs à reprendre, rien de nouveau
+   n'arrive. D'abord un type de question, ou les questions de cours d'une étape, encore inconnu ; ensuite, les autres questions de cours.
+   La question en plus vient d'une étape déjà travaillée, s'il y en a une. */
 function tirerJour() {
   const ctx = nouveauCtx(), es = ETAPES.filter(jouable), vues = es.filter(e => progE(e.id).essais);
-  return [...melange(tirerUrgent(es, NB_JOUR, false, ctx)), ...tirerUrgent(vues.length ? vues : es, 1, true, ctx)];
+  const neuf = tirerUrgent(es, 1, false, ctx, c => !connue(c) && niveauComp(groupe(c)) === 'nouveau');
+  if (!neuf.length) neuf.push(...tirerUrgent(es, 1, false, ctx, c => !connue(c)));
+  const reste = tirerUrgent(es, NB_JOUR - neuf.length, false, ctx);
+  return [...melange([...neuf, ...reste]), ...tirerUrgent(vues.length ? vues : es, 1, true, ctx)];
 }
 /* Une question du plan se tire dans une de ses étapes ou, avec la même chance que chacune, dans une de ses listes de générateurs. */
+const auBrevet = it => !it.horsPlan && !GENS_VF.includes(it.gen) && !(it.fixe && it.fixe.type === 'vf');
 function lotsSlot(slot) {
   const G = slot.gens || [], listes = (Array.isArray(G[0]) ? G : [G]).map(l => l.filter(g => GEN[g] && jouable(etape(GEN_ETAPE[g]))).map(g => ({ gen: g, poids: 1, comp: g, e: etape(GEN_ETAPE[g]) })));
-  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(it => !it.horsPlan)), ...listes.filter(l => l.length)];
+  return [...(slot.etapes || []).map(etape).filter(jouable).map(e => itemsEtape(e).filter(auBrevet)), ...listes.filter(l => l.length)];
 }
 function tirerEpreuve() {
   const ctx = nouveauCtx(), toutes = ETAPES.filter(jouable);
-  return PLAN_BREVET.map(slot => {
+  return PLAN_BREVET.map(slot => (slot.ou && Math.random() < .5 ? slot.ou : slot)).map(slot => {
     const lots = lotsSlot(slot), items = lots.length ? hasard(lots) : toutes.length ? itemsEtape(hasard(toutes)) : [];
-    const q = tirerUn(items.filter(it => !it.horsPlan), ctx, .8); if (q) q.slot = slot.nom; return q;
+    const q = tirerUn(items.filter(auBrevet), ctx, .8); if (q) q.slot = slot.nom; return q;
   }).filter(Boolean);
 }
 
@@ -109,10 +120,11 @@ function titrePartie(p) {
   if (p.mode === 'blanc') return 'Brevet blanc';
   return u.finale.nom;
 }
-/* base : nombre de questions qui comptent ; la question « Pour aller plus loin » vient après elles. */
+/* base : nombre de questions qui comptent ; la question « Pour aller plus loin » vient après elles. essai : réponse déjà rendue à l'élève
+   pour la question en cours (rendreLaMain) ; rattrapees : rangs des questions réussies au second essai. */
 function nouvellePartie(mode, id, qs, { avecVies, examen, origine }) {
   const base = examen ? qs.length : qs.filter(q => !q.plus).length;
-  return { mode, id, qs, base, i: 0, vies: avecVies ? NB_VIES : 0, avecVies, examen, bonnes: 0, res: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine };
+  return { mode, id, qs, base, i: 0, vies: avecVies ? NB_VIES : 0, avecVies, examen, bonnes: 0, res: [], essai: null, rattrapees: [], verrou: false, minuteur: 0, reponses: qs.map(() => null), fin: 0, tic: 0, alertes: {}, origine };
 }
 const surPlus = p => p.i >= p.base;
 function lancer(mode, id) {
@@ -160,7 +172,7 @@ function enTete() {
 }
 const estScript = q => !!q.fig && q.fig.nom === 'script';
 function afficherQuestion() {
-  const p = partie, q = p.qs[p.i]; p.verrou = false;
+  const p = partie, q = p.qs[p.i]; p.verrou = false; p.essai = null;
   enTete();
   $('#q-texte').innerHTML = fmt(q.q);
   const fig = figureHTML(q.fig);
@@ -217,7 +229,7 @@ function zoneReponse(q, stock) {
   } else if (q.type === 'ordre') {
     placement = Array.isArray(stock) ? stock.slice() : [];
     z.className = 'q-zone';
-    z.innerHTML = `<div class="ordre"><p class="o-consigne">${fmt('Touche les nombres dans l’ordre, du plus petit au plus grand.')}</p><ol class="o-rangee" aria-label="Ton classement"></ol><div class="o-reserve" role="group" aria-label="Nombres à ranger"></div>${actionsHTML(true)}</div>`;
+    z.innerHTML = `<div class="ordre"><p class="o-consigne">${fmt('Touche les nombres dans l’ordre, du plus petit au plus grand.')}</p><div class="s-essai" id="s-essai" hidden></div><ol class="o-rangee" aria-label="Ton classement"></ol><div class="o-reserve" role="group" aria-label="Nombres à ranger"></div><p class="s-aide" id="s-aide" role="status"></p>${actionsHTML(true)}</div>`;
     majOrdre(q);
   } else {
     z.className = 'q-zone';
@@ -229,7 +241,7 @@ function zoneReponse(q, stock) {
       const ph = q.type === 'decomp' ? 'Exemple d’écriture : 2^3 × 5' : q.type === 'expr' ? 'Expression en x' : 'Ta réponse';
       ligne = `<div class="s-ligne"><input class="s-champ" id="s-champ" ${attrsChamp()} aria-label="Ta réponse" aria-describedby="q-texte" placeholder="${ph}" value="${echap(stock || '')}">${q.unite ? `<span class="s-unite">${echap(q.unite)}</span>` : ''}</div><div class="s-apercu" id="s-apercu" aria-hidden="true"></div>`;
     }
-    z.innerHTML = `<div class="saisie${q.type === 'gabarit' ? ' gabarit' : ''}">${ligne}<p class="s-aide" id="s-aide" role="status"></p>${clavierHTML(mode)}${actionsHTML(false)}</div>`;
+    z.innerHTML = `<div class="saisie${q.type === 'gabarit' ? ' gabarit' : ''}"><div class="s-essai" id="s-essai" hidden></div>${ligne}<p class="s-aide" id="s-aide" role="status"></p>${clavierHTML(mode)}${actionsHTML(false)}</div>`;
     majApercu();
   }
 }
@@ -242,7 +254,7 @@ function ordreClic(c) {
   const p = partie; if (!p || (!p.examen && p.verrou)) return;
   const q = p.qs[p.i], i = +c.dataset.i, retrait = c.classList.contains('placee');
   if (retrait) placement = placement.filter(x => x !== i); else if (!placement.includes(i)) placement.push(i);
-  Son.touche(); majOrdre(q); if (p.examen) stocker();
+  Son.touche(); $('#s-aide').textContent = ''; majOrdre(q); if (p.examen) stocker();
   ($('#q-zone .o-reserve .o-puce') || $('#b-valider') || $('#q-zone .o-rangee .o-puce'))?.focus({ preventScroll: true });
 }
 function lireReponse(q) {
@@ -250,7 +262,7 @@ function lireReponse(q) {
   if (q.type === 'ordre') return placement.slice();
   const el = $('#s-champ'); return el ? el.value : '';
 }
-function stocker() { const p = partie; if (!p || !p.examen) return; const q = p.qs[p.i]; if (q.type !== 'qcm' && q.type !== 'vf') p.reponses[p.i] = lireReponse(q); majNavEpreuve(); }
+function stocker() { const p = partie; if (!p || !p.examen) return; const q = p.qs[p.i]; if (q.type !== 'qcm' && q.type !== 'vf') p.reponses[p.i] = lireReponse(q); majNavEpreuve(); enregistrerCopie(); }
 function majApercu() {
   const ap = $('#s-apercu'), el = $('#s-champ'); if (!ap || !el) return;
   const v = el.value.trim(); if (!v) { ap.innerHTML = ''; ap.classList.remove('illisible'); return; }
@@ -292,15 +304,17 @@ function corrigerGabarit(q, vals) {
   if (!vals || vals.some(v => !String(v || '').trim())) return { ok: false, motif: 'vide' };
   if (q.sci) {
     let m, e;
-    try { const am = analyser(vals[0]), ae = analyser(vals[1]); if (!valeurSeule(am) || !valeurSeule(ae)) return { ok: false, motif: 'calcul' }; m = evaluer(am); e = evaluer(ae); }
+    let ecrits; try { const am = analyser(vals[0]), ae = analyser(vals[1]); m = evaluer(am); e = evaluer(ae); ecrits = valeurSeule(am) && valeurSeule(ae); }
     catch (x) { return { ok: false, motif: 'syntaxe' }; }
     if (!e.entier || Math.abs(Number(e.n)) > 60) return { ok: false, motif: 'valeur' };
     if (!m.fois(new Q(10).puiss(Number(e.n))).egal(q.valeur)) return { ok: false, motif: 'valeur' };
+    if (!ecrits) return { ok: false, motif: 'calcul' };
     if (m.abs().cmp(1) < 0 || m.abs().cmp(10) >= 0) return { ok: false, motif: 'forme', detail: 'scientifique' };
     return { ok: true };
   }
-  for (let i = 0; i < q.champs.length; i++) { const r = corrigerNombre(vals[i], q.champs[i]); if (!r.ok) return r; }
-  return { ok: true };
+  // Une case fausse l'emporte sur une case juste mais mal écrite : sinon le jeu dirait « la valeur est juste ».
+  const rs = q.champs.map((c, i) => corrigerNombre(vals[i], c)).filter(r => !r.ok);
+  return rs.find(r => r.motif === 'syntaxe') || rs.find(r => r.motif === 'valeur') || rs[0] || { ok: true };
 }
 function corriger(q, rep) {
   switch (q.type) {
@@ -353,18 +367,37 @@ function choisir(o) {
   if (p.examen) {
     p.reponses[p.i] = rep; Son.clic();
     $$('#q-zone .opt').forEach(b => { const sel = b === o; b.classList.toggle('choisie', sel); b.setAttribute('aria-pressed', String(sel)); });
-    majNavEpreuve(); return;
+    majNavEpreuve(); return enregistrerCopie();
   }
   if (p.verrou) return;
   conclure(q, corriger(q, rep), rep);
+}
+const PRESQUE = r => r.motif === 'forme' || r.motif === 'calcul'; // la valeur est juste, l'écriture ne convient pas encore
+/* Avant la correction, le jeu rend la main à l'élève qui écrit sa réponse : autant de fois qu'il le faut si seule l'écriture est à revoir,
+   une fois si la réponse est fausse. L'erreur reconnue est expliquée, mais la réponse n'est pas donnée. Rien de tel pour une question à
+   choix, où il suffirait d'essayer les propositions l'une après l'autre, ni dans un brevet blanc. */
+function rendreLaMain(q, r, rep) {
+  const p = partie, presque = PRESQUE(r), texte = motifTexte(r, q, rep), box = $('#s-essai');
+  p.essai = { r, rep, second: !presque || !!(p.essai && p.essai.second) };
+  const titre = presque ? 'Presque : il reste à revoir l’écriture.' : 'Pas encore. Tu as un second essai.';
+  const dit = presque || (texte && !revele(q, texte)) ? texte : q.type === 'ordre' ? 'Compare les nombres deux par deux, puis corrige ton classement.' : 'Relis la question, vérifie tes calculs, puis corrige ta réponse.';
+  box.className = `s-essai${presque ? ' presque' : ''}`;
+  box.innerHTML = `<p class="s-essai-titre">${fmt(titre)}</p><p>${fmt(dit)}</p><button class="btn" data-act="voir">Voir la correction</button>`;
+  box.hidden = false; Son.refus(); annoncer(`${titre} ${brut(dit)}`); demarrerChrono();
+  ($('#q-zone .s-champ, #q-zone .g-champ') || $('#q-zone [data-act="raz-ordre"]'))?.focus({ preventScroll: true });
+  box.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' });
 }
 function valider() {
   const p = partie; if (!p || p.verrou || p.examen) return;
   const q = p.qs[p.i], rep = lireReponse(q), r = corriger(q, rep);
   if (!r.ok && r.motif === 'vide') return signaler(q.type === 'ordre' ? 'Range tous les nombres avant de valider.' : 'Écris ta réponse avant de valider.');
   if (!r.ok && r.motif === 'syntaxe') return signaler(`${MOTIFS.syntaxe} Vérifie les parenthèses, les signes et les barres de fraction.`);
+  const avant = p.essai; if (avant && JSON.stringify(avant.rep) === JSON.stringify(rep)) return signaler('C’est la même réponse que tout à l’heure. Modifie-la, ou demande la correction.');
+  if (!r.ok && (PRESQUE(r) || !(avant && avant.second))) return rendreLaMain(q, r, rep);
   conclure(q, r, rep);
 }
+/* L'élève renonce à corriger : sa dernière réponse compte. */
+function voirCorrection() { const p = partie; if (p && p.essai && !p.verrou) conclure(p.qs[p.i], p.essai.r, p.essai.rep); }
 function marquerZone(q, rep, ok) {
   const z = $('#q-zone');
   if (q.type === 'qcm' || q.type === 'vf') {
@@ -378,23 +411,23 @@ function marquerZone(q, rep, ok) {
 }
 function conclure(q, r, rep, horsDelai = false) {
   const p = partie; p.verrou = true; arreterChrono(); relire();
-  const u = U(), ok = !!r.ok, plus = surPlus(p);
-  noter(q.comp, ok);
+  const u = U(), ok = !!r.ok, plus = surPlus(p), rattrapee = ok && !!(p.essai && p.essai.second);
+  noter(q.comp, ok, rattrapee); if (rattrapee && !plus) p.rattrapees.push(p.i);
   p.res.push(ok); if (plus) p.plus = ok; else if (ok) p.bonnes++; else if (p.avecVies) p.vies--;
-  $('#q-zone .q-passer')?.remove(); $('#q-aide').innerHTML = '';
+  $('#q-zone .q-passer')?.remove(); $('#s-essai')?.remove(); $('#q-aide').innerHTML = '';
   marquerZone(q, rep, ok); enTete();
   if (!ok && !plus && p.avecVies) { const v = $$('#quiz-vies .vie')[p.vies]; if (v) v.classList.add('off', 'perd'); ariaVies(); }
   if (ok) { Son.bon(); gerbeSur($('#q-zone .opt.bonne') || $('#q-zone .saisie, #q-zone .ordre'), { n: 26, vitesse: 4 }); } else Son.faux();
   const fin = (p.avecVies && p.vies === 0) || p.i === p.qs.length - 1;
   if (!p.bilan && (fin || p.i === p.base - 1)) p.bilan = bilanDe(p); // le score est acquis dès la dernière correction, même si l'élève ferme le jeu ici
-  const titre = horsDelai ? u.temps : plus && !ok ? 'Pas cette fois, et rien n\'est perdu.' : hasard(ok ? u.bravo : u.rate), motif = ok ? '' : motifTexte(r, q, rep);
+  const titre = horsDelai ? u.temps : plus && !ok ? 'Pas cette fois, et rien n\'est perdu.' : hasard(ok ? u.bravo : u.rate), motif = !ok ? motifTexte(r, q, rep) : r.remarque || (rattrapee ? `Réussi au second essai : ce point reviendra demain dans tes ${u.defiJour.toLowerCase()}.` : '');
   let bonne = '';
   if (!ok) bonne = q.type === 'qcm' ? `${fmt(`La bonne réponse était la ${'ABCD'[q.bonne]} : `)}${fmt(q.o[0])}` : `${fmt('Bonne réponse : ')}${reponseHTML(q)}`;
   const box = $('#q-retour');
   box.className = 'q-retour ' + (ok ? 'bon' : 'faux');
   box.innerHTML = `<p class="r-titre">${ok ? ICONE.v : ICONE.x}<span>${fmt(titre)}</span></p>${motif ? `<p class="r-motif">${fmt(motif)}</p>` : ''}${bonne ? `<p class="r-bonne">${bonne}</p>` : ''}<p class="r-expli">${fmt(q.e)}</p><button class="btn primaire" id="b-suivant">${fin ? 'Voir le résultat' : p.i + 1 === p.base ? PLUS : fmt(u.suivante)}</button>`;
   box.hidden = false;
-  annoncer(ok ? titre : `${titre} ${brut(motif)} ${brut(bonne)}`);
+  annoncer(`${titre} ${brut(motif)} ${brut(bonne)}`.trim());
   $('#b-suivant').addEventListener('click', suivante);
   setTimeout(() => { $('#b-suivant')?.focus({ preventScroll: true }); box.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' }); }, 90);
 }
@@ -411,7 +444,7 @@ function terminer() {
 }
 const bilanDe = p => (p.mode === 'jour' ? enregistrerJour(p) : enregistrer(p));
 function enregistrer(p) {
-  const N = p.base, reussi = p.vies > 0, etoiles = reussi ? Math.max(1, Math.min(3, p.bonnes - (N - 3))) : 0;
+  const N = p.base, reussi = p.vies > 0, etoiles = reussi ? Math.max(1, Math.min(p.rattrapees.length ? 2 : 3, p.bonnes - (N - 3))) : 0; // trois étoiles : tout juste du premier coup
   const etapeJouee = p.mode === 'etape', m = etapeJouee ? monde(etape(p.id).monde) : monde(p.id), defiAvant = defiOuvert(m);
   const cible = etapeJouee ? (S.etapes[p.id] = Object.assign({ etoiles: 0, meilleur: 0, essais: 0, faite: false }, S.etapes[p.id])) : (S.mondes[p.id] = Object.assign({ etoiles: 0, meilleur: 0, essais: 0, relique: false }, S.mondes[p.id]));
   cible.essais++;
@@ -420,8 +453,9 @@ function enregistrer(p) {
   cible.etoiles = Math.max(cible.etoiles, etoiles);
   if (reussi) { if (etapeJouee) { nouveau = !cible.faite; cible.faite = true; } else { nouveau = !cible.relique; cible.relique = true; } }
   sauver(); majHUD();
-  return { mode: p.mode, id: p.id, reussi, etoiles, bonnes: p.bonnes, repondues: p.res.length, N, record, nouveau, m, defiDebloque: etapeJouee && !defiAvant && defiOuvert(m) };
+  return { mode: p.mode, id: p.id, reussi, etoiles, bonnes: p.bonnes, rattrapees: p.rattrapees.length, repondues: p.res.length, N, record, nouveau, m, defiDebloque: etapeJouee && !defiAvant && defiOuvert(m) };
 }
+const auSecond = n => (n ? `, dont ${n} au second essai` : '');
 const lignePlus = (plus, quand) => (plus === undefined ? '' : `<p class="res-plus"><span class="q-plus">${PLUS}</span> ${fmt(plus ? 'question réussie !' : `à revoir : ce point reviendra ${quand}.`)}</p>`);
 function modaleResultat(r) {
   const u = U(), gl = r.mode === 'etape' ? etape(r.id).glyphe : r.m.glyphe;
@@ -433,7 +467,7 @@ function modaleResultat(r) {
     else { const reste = etapesJouables(r.m).filter(e => !progE(e.id).faite).length; msg = reste ? `Plus que ${reste} ${u.lieu}${pl(reste)} avant le défi.` : progM(r.m.id).relique ? 'Révision réussie : ces compétences reviendront plus tard, pour durer.' : `Le défi est ouvert : ${nomDefi(r.m)}.`; }
     h = `<div class="res res-ok"><div class="res-medaille">${svgGlyphe(gl)}</div><h2 id="modale-titre">${fmt(r.mode === 'defi' ? u.defiTitre : u.succesTitre)}</h2><p>${fmt(msg)}</p>
       <div class="res-etoiles" role="img" aria-label="${r.etoiles} étoile${pl(r.etoiles)} sur 3">${[0, 1, 2].map(i => `<span class="et${i < r.etoiles ? ' pleine' : ''}" style="--d:${380 + i * 200}ms">${ICONE.etoile}</span>`).join('')}</div>
-      <p class="res-score">${r.bonnes} bonne${pl(r.bonnes)} réponse${pl(r.bonnes)} sur ${r.N}${r.record ? ' : nouveau record !' : ''}</p>
+      <p class="res-score">${r.bonnes} bonne${pl(r.bonnes)} réponse${pl(r.bonnes)} sur ${r.N}${auSecond(r.rattrapees)}${r.record ? ' : nouveau record !' : ''}</p>
       ${lignePlus(r.plus, `dans les ${u.defiJour.toLowerCase()}`)}
       <div class="actions"><button class="btn primaire" data-act="carte">Retour à la carte</button><button class="btn" data-act="rejouer">Rejouer</button></div></div>`;
   } else {
@@ -455,7 +489,7 @@ function enregistrerJour(p) {
   S.jour = { date: auj, bonnes: Math.max(deja ? S.jour.bonnes : 0, p.bonnes), n: p.base };
   if (!deja) { S.serie.n = S.serie.dernier === veille() ? S.serie.n + 1 : 1; S.serie.dernier = auj; }
   sauver();
-  return { deja, bonnes: p.bonnes, N: p.base, ratees: [...new Set(p.qs.slice(0, p.base).filter((q, i) => !p.res[i]).map(q => nomComp(q.comp)))] };
+  return { deja, bonnes: p.bonnes, N: p.base, ratees: [...new Set(p.qs.slice(0, p.base).filter((q, i) => !p.res[i] || p.rattrapees.includes(i)).map(q => nomComp(q.comp)))] };
 }
 function modaleJour(r) {
   const u = U(), n = S.serie.n;
@@ -490,22 +524,80 @@ function arreterChrono() { if (partie && partie.minuteur) { cancelAnimationFrame
 /* ---------- Épreuves : brevet blanc et épreuve finale ---------- */
 const dureeEpreuve = () => Math.round(DUREE_EPREUVE * (S.tiers ? 4 / 3 : 1));
 function introEpreuve(mode) {
+  const gardee = lireCopie(); if (gardee) return proposerReprise(gardee, () => introEpreuve(mode));
   const u = U(), finale = mode === 'finale';
   const regles = () => `${ICONE.sablier}<span>${fmt(`${dureeTexte(dureeEpreuve())}, sans calculatrice${S.tiers ? ', tiers-temps compris' : ''}.`)}</span>`;
   ouvrirModale(`<h2 id="modale-titre">${fmt(finale ? u.finale.titre : 'Brevet blanc, partie 1')}</h2>
     <p>${fmt(finale ? u.finale.recit : 'Neuf questions, comme dans la partie 1 du brevet : nombres et calculs, calcul littéral, géométrie, données.')}</p>
     <ul class="regles"><li id="regle-duree">${regles()}</li>
       <li>${ICONE.journal}<span>${fmt('Tu peux passer d’une question à l’autre et changer tes réponses jusqu’à rendre ta copie.')}</span></li>
-      <li>${ICONE.v}<span>${fmt(finale ? 'La correction s’affiche à la fin, avec une note sur 20 et une mention.' : 'La correction s’affiche quand tu rends ta copie.')}</span></li></ul>
+      <li>${ICONE.v}<span>${fmt(finale ? 'La correction s’affiche à la fin, avec une note sur 20 et une mention.' : 'La correction s’affiche quand tu rends ta copie.')}</span></li>
+      <li>${ICONE.sablier}<span>${fmt('Si la page se ferme par accident, rouvre le jeu : ta copie est gardée sur cet appareil. Le temps, lui, continue.')}</span></li></ul>
     <label class="interrupteur"><span class="i-txt"><span class="i-titre">Tiers-temps</span><span class="i-desc">${fmt('Un tiers de temps en plus, comme au brevet')}</span></span><input type="checkbox" role="switch" id="intro-tiers"${S.tiers ? ' checked' : ''}><span class="i-piste" aria-hidden="true"></span></label>
     <div class="actions"><button class="btn primaire" data-act="go">Commencer</button><button class="btn" data-act="non">Plus tard</button></div>`,
   act => { fermerModale(); if (act === 'go') lancer(mode); });
   $('#intro-tiers').addEventListener('change', e => { S.tiers = e.target.checked; sauver(); $('#regle-duree').innerHTML = regles(); });
 }
 function demarrerEpreuve() {
-  const p = partie; p.duree = dureeEpreuve(); p.debut = Date.now(); p.fin = p.debut + p.duree * 1000;
+  const p = partie; p.duree = dureeEpreuve(); p.debut = Date.now(); p.fin = p.debut + p.duree * 1000; garderCopie();
   majMinuterie(); p.tic = setInterval(majMinuterie, 250);
 }
+
+/* Copie en cours : gardée à chaque réponse, pour survivre à un rechargement ou à une fermeture. Elle ne contient aucun énoncé, seulement de
+   quoi refaire chaque question (compétence et graine) et l'empreinte de ce qui avait été posé : si le site a changé entre-temps et que la
+   question n'est plus la même, la copie est abandonnée. Elle a sa propre clé, hors de la sauvegarde. */
+const CLE_COPIE = 'route-du-brevet:epreuve', NOMS_SLOT = PLAN_BREVET.flatMap(s => (s.ou ? [s.nom, s.ou.nom] : [s.nom]));
+function empreinte(q) { let h = 0x811C9DC5; for (const c of `${cleQ(q)}|${(q.ordre || []).join()}`) h = Math.imul(h ^ c.codePointAt(0), 0x01000193); return h >>> 0; }
+/* false : la copie a été reprise, rendue ou abandonnée dans un autre onglet. */
+function garderCopie() {
+  const p = partie; if (!p || !p.examen || p.rendue || !p.debut) return true;
+  try {
+    if (p.gardee && localStorage.getItem(CLE_COPIE) !== p.gardee) return false;
+    const texte = JSON.stringify({ mode: p.mode, debut: p.debut, duree: p.duree, i: p.i, reponses: p.reponses, qs: p.qs.map(q => ({ comp: q.comp, etape: q.etape, graine: q.graine, empreinte: empreinte(q), slot: NOMS_SLOT.indexOf(q.slot) })) });
+    localStorage.setItem(CLE_COPIE, texte); p.gardee = texte;
+  } catch (e) { /* stockage indisponible : la copie vit dans la page */ }
+  return true;
+}
+function oublierCopie() { try { localStorage.removeItem(CLE_COPIE); } catch (e) { /* rien à effacer */ } }
+/* Une réponse relue n'est gardée que si elle a la forme attendue par la question. */
+function reponseLue(q, r) {
+  const texte = x => typeof x === 'string' && x.length <= 200, entiers = n => Array.isArray(r) && new Set(r).size === r.length && r.every(x => Number.isInteger(x) && x >= 0 && x < n);
+  const bonne = q.type === 'qcm' ? Number.isInteger(r) && r >= 0 && r < q.o.length : q.type === 'vf' ? typeof r === 'boolean' : q.type === 'ordre' ? entiers(q.items.length) : q.type === 'gabarit' ? Array.isArray(r) && r.length === q.champs.length && r.every(texte) : texte(r);
+  return bonne ? r : null;
+}
+function lireCopie() {
+  try {
+    const texte = localStorage.getItem(CLE_COPIE); if (!texte) return null;
+    const c = JSON.parse(texte), entier = (x, a, b) => Number.isInteger(x) && x >= a && x <= b;
+    if (!['blanc', 'finale'].includes(c.mode) || (c.mode === 'finale' && !finaleOuverte()) || !entier(c.debut, 1, Date.now()) || !entier(c.duree, 1, 7200) || !entier(c.qs.length, 1, 20) || !entier(c.i, 0, c.qs.length - 1)) throw new Error('copie');
+    const qs = c.qs.map(x => {
+      const it = itemsEtape(etape(x.etape)).find(y => y.comp === x.comp), q = fabriquer(it, x.graine);
+      if (empreinte(q) !== x.empreinte) throw new Error('question modifiée');
+      q.slot = NOMS_SLOT[x.slot]; return q;
+    });
+    return { texte, mode: c.mode, debut: c.debut, duree: c.duree, i: c.i, qs, reponses: qs.map((q, k) => reponseLue(q, c.reponses[k])) };
+  } catch (e) { oublierCopie(); return null; }
+}
+function proposerReprise(c, ensuite) {
+  const reste = Math.ceil((c.debut + c.duree * 1000 - Date.now()) / 1000), nom = c.mode === 'finale' ? U().finale.titre : 'Brevet blanc';
+  const n = c.reponses.filter(r => r !== null && r !== '' && (!Array.isArray(r) || r.some(x => x !== ''))).length, ecrites = n ? `${n} réponse${pl(n)} sur ${c.qs.length}` : 'aucune réponse';
+  ouvrirModale(`<h2 id="modale-titre">${fmt(reste > 0 ? `${nom} : reprendre ta copie ?` : `${nom} : temps écoulé`)}</h2>
+    <p>${fmt(reste > 0 ? `L'épreuve a été interrompue, avec ${ecrites}. Le temps a continué : il te reste ${dureeTexte(reste)}.` : `L'épreuve a été interrompue et le temps est écoulé. Ta copie a été ramassée, avec ${ecrites}.`)}</p>
+    <div class="actions"><button class="btn primaire" data-act="reprendre">${reste > 0 ? 'Reprendre l’épreuve' : 'Voir la correction'}</button><button class="btn" data-act="abandonner">Abandonner cette copie</button></div>`, act => {
+    fermerModale();
+    if (act === 'reprendre') reprendreCopie(c); else if (act === 'abandonner') { oublierCopie(); if (ensuite) ensuite(); else $('#b-demarrer').focus({ preventScroll: true }); }
+  });
+}
+function reprendreCopie(c) {
+  fermerAccueil(); fermerFiche(true);
+  const p = partie = Object.assign(nouvellePartie(c.mode, undefined, c.qs, { avecVies: false, examen: true, origine: 'carte' }), { i: c.i, reponses: c.reponses, debut: c.debut, duree: c.duree, fin: c.debut + c.duree * 1000, gardee: c.texte });
+  if (p.fin <= Date.now()) return rendreCopie(true);
+  afficherEcran('quiz'); preparerQuiz(); afficherQuestion();
+  if (partie === p) { majMinuterie(); p.tic = setInterval(majMinuterie, 250); }
+}
+/* Après chaque réponse. Copie reprise, rendue ou abandonnée dans un autre onglet : celui-ci s'arrête, pour ne pas la compter deux fois. */
+function enregistrerCopie() { if (!garderCopie()) copieAilleurs(); }
+function copieAilleurs() { fermerModale(); afficherCarte(); toast('Cette épreuve a été reprise ou terminée dans un autre onglet.', 5000); }
 function majMinuterie() {
   const p = partie; if (!p || !p.examen || p.rendue) return;
   const reste = Math.max(0, Math.ceil((p.fin - Date.now()) / 1000)), el = $('#minuterie');
@@ -521,7 +613,7 @@ function majNavEpreuve() {
   const n = p.qs.filter((_, k) => repondue(k)).length;
   $('#ep-etat').textContent = `${n} réponse${pl(n)} sur ${p.qs.length}`;
 }
-function allerQuestion(k) { const p = partie; if (!p || !p.examen || p.rendue || k < 0 || k >= p.qs.length || k === p.i) return; p.i = k; Son.clic(); afficherQuestion(); }
+function allerQuestion(k) { const p = partie; if (!p || !p.examen || p.rendue || k < 0 || k >= p.qs.length || k === p.i) return; p.i = k; Son.clic(); afficherQuestion(); enregistrerCopie(); }
 function confirmerRendu() {
   const p = partie; if (!p || !p.examen) return;
   const vides = p.qs.length - p.qs.filter((_, k) => repondue(k)).length;
@@ -530,14 +622,15 @@ function confirmerRendu() {
 }
 function rendreCopie(auto) {
   const p = partie; if (!p || !p.examen || p.rendue) return;
-  p.rendue = true; clearInterval(p.tic); p.tic = 0; fermerModale(); relire();
+  if (!garderCopie()) return copieAilleurs();
+  p.rendue = true; oublierCopie(); clearInterval(p.tic); p.tic = 0; fermerModale(); relire();
   const corr = p.qs.map((q, k) => (repondue(k) ? corriger(q, p.reponses[k]) : { ok: false, motif: 'vide' }));
   corr.forEach((r, k) => { if (repondue(k)) noter(p.qs[k].comp, r.ok); });
   const bonnes = corr.filter(r => r.ok).length, N = p.qs.length;
-  const res = { mode: p.mode, qs: p.qs, reponses: p.reponses, corr, bonnes, N, auto, temps: Math.round((Date.now() - p.debut) / 1000) };
+  const res = { mode: p.mode, qs: p.qs, reponses: p.reponses, corr, bonnes, N, auto, temps: Math.round((Math.min(Date.now(), p.fin) - p.debut) / 1000) };
   if (p.mode === 'blanc') {
     res.precedent = S.blancs.length ? S.blancs[S.blancs.length - 1] : null;
-    S.blancs.push({ t: Date.now(), bonnes, n: N, tiers: !!S.tiers }); S.blancs = S.blancs.slice(-12); res.points = 6 * bonnes / N;
+    S.blancs.push({ t: Math.min(Date.now(), p.fin), bonnes, n: N, tiers: !!S.tiers }); S.blancs = S.blancs.slice(-12); res.points = 6 * bonnes / N;
   } else {
     const note = Math.round(200 * bonnes / N) / 10; res.note = note; res.mention = mentionDe(note);
     S.finale.essais++; res.record = note > S.finale.meilleure;
@@ -548,7 +641,7 @@ function rendreCopie(auto) {
   afficherCopie(res);
 }
 function itemCopie(q, rep, r, k) {
-  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? '' : motifTexte(r, q, rep), fig = figureHTML(q.fig);
+  const ok = r.ok, vide = r.motif === 'vide', motif = ok ? r.remarque || '' : motifTexte(r, q, rep), fig = figureHTML(q.fig);
   return `<li class="c-item ${ok ? 'c-ok' : 'c-ko'}">
     <div class="c-entete"><span class="c-num">${k + 1}</span><span class="c-slot">${fmt(q.slot || '')}</span><span class="c-marque">${ok ? ICONE.v : ICONE.x}<span>${ok ? 'Juste' : vide ? 'Sans réponse' : 'Faux'}</span></span></div>
     <div class="c-corps${fig ? ' avec-fig' : ''}${estScript(q) ? ' avec-script' : ''}"><div class="c-enonce">${fmt(q.q)}</div>${fig ? `<div class="c-fig">${fig}</div>` : ''}</div>

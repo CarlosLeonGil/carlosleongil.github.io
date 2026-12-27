@@ -24,7 +24,7 @@ function validerEtat(brut, { univers, mondes, t = Date.now() }) {
   /* Identifiant bien formé, même inconnu : une étape retirée puis remise garde sa progression. */
   const estId = x => typeof x === 'string' && /^[a-z0-9][a-z0-9.:-]{0,39}$/i.test(x);
   const jour = x => (typeof x === 'string' && /^\d{4}-\d\d-\d\d$/.test(x) && Number.isFinite(Date.parse(x)) ? x : '');
-  const table = (x, lire) => Object.fromEntries(Object.entries(objet(x)).filter(([k, v]) => estId(k) && v !== null && typeof v === 'object' && !Array.isArray(v)).slice(0, 300).map(([k, v]) => [k, lire(v)]));
+  const table = (x, lire) => Object.fromEntries(Object.entries(objet(x)).filter(([k, v]) => estId(k) && v !== null && typeof v === 'object' && !Array.isArray(v)).slice(0, 600).map(([k, v]) => [k, lire(v)]));
 
   const s = objet(brut), z = ETAT0(), f = objet(s.finale), j = objet(s.jour), r = objet(s.serie);
   const resultat = v => ({ etoiles: entier(v.etoiles, 0, 3), meilleur: entier(v.meilleur, 0, 20), essais: compteur(v.essais) });
