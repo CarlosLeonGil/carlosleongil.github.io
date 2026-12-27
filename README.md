@@ -107,7 +107,9 @@ Chaque ressource est un dossier `content/fr/ressources/<nom>/` qui contient `ind
 - **Mode Raisonnement** (partie 2 du brevet : problèmes rédigés, calculatrice permise) : une situation par monde, en cinq étapes (comprendre, représenter, choisir, rédiger, comparer), puis un « Défi Feynman » (expliquer à une élève de 6e, en trois phrases au plus, sans les mots savants). Règles à garder :
   - le jeu vérifie les résultats et les choix, jamais la rédaction : l'élève relit sa copie avec les questions de Lina et ne voit une correction qu'après l'avoir reprise, ou s'il la demande ;
   - ni étoiles, ni vies, ni chrono ; seule la mention « terminé » est enregistrée ;
-  - quatre démarches, dont deux qui aboutissent ; trois copies, chacune avec la première ligne où elle se trompe ; une hypothèse qui n'est pas dans l'énoncé doit être écrite comme telle.
+  - quatre démarches, dont deux qui aboutissent ; trois copies, chacune avec la première ligne où elle se trompe ; une hypothèse qui n'est pas dans l'énoncé doit être écrite comme telle, et l'étape « Rédiger » la rappelle (`hypothese`) ;
+  - avant de relire sa copie, l'élève voit au moins une erreur dans celle d'un autre : il la cherche dans trois copies, ou en lit une, déjà repérée et expliquée. Le jeu choisit alors celle qui se trompe comme lui (troisième élément de `verdict`) ou, à défaut, l'erreur la plus répandue (`classique`) ;
+  - la copie imprimée est une feuille à petits carreaux, avec une marge pour les annotations du professeur. Tout s'y compte en carreaux de 19 px (`--c`, fin de `style.css`), pour que l'écriture tombe sur les lignes dans tous les navigateurs.
 
   Pour ajouter une situation : ses textes dans `situations.js` (format en tête du fichier), son illustration, son dessin à manipuler et sa variation dans `ateliers.js` sous le même `id`, ses contrôles dans `t_situations.mjs`, ses gestes dans `e2e/raisonnement.spec.mjs`. Toute anecdote historique cite sa source.
 - **Chaque année** : mettre à jour `DATE_BREVET` (`m1-base.js`) et les mentions « brevet 2027 » (`content/fr/`, `m4-interface.js`).
