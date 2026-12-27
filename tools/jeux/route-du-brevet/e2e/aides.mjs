@@ -24,6 +24,8 @@ export async function ouvrir(page, { sauvegarde, query = '' } = {}) {
   await page.goto(JEU + query);
   await expect(page.locator('#hud-etoiles')).toHaveText(/^\d+\/\d+$/);
 }
+/* L'élève revient à un onglet resté ouvert : le navigateur le prévient par cet événement. */
+export const revenir = page => page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
 export const demarrer = page => page.locator('#b-demarrer').click();
 export const lue = page => page.evaluate(c => JSON.parse(localStorage.getItem(c)), CLE);
 export const modale = (page, act) => page.locator(`#modale-boite [data-act="${act}"]`);
