@@ -6,7 +6,7 @@ function afficherEcran(nom) {
   $$('.ecran').forEach(e => e.classList.toggle('actif', e.id === 'ecran-' + nom));
   $('#toast').classList.remove('visible');
   ecranActif = nom; majRetour();
-  document.body.classList.toggle('sur-carte', nom === 'carte');
+  document.body.classList.toggle('sur-carte', nom === 'carte'); document.body.classList.toggle('sur-raison', nom === 'raison');
 }
 function majRetour() {
   const b = $('#b-retour'); let txt = '';
@@ -63,7 +63,7 @@ function afficherJournal() {
     : 'Pas encore d’estimation : explore la route ou lance un brevet blanc.';
   const histo = S.blancs.slice(-5).reverse().map(b => `<li><span>${dateCourte(b.t)}</span><strong>${virgule(6 * b.bonnes / b.n)} / 6</strong><span class="j-det">${b.bonnes} sur ${b.n}${b.tiers ? ', tiers-temps' : ''}</span></li>`).join('');
   const aRevoir = [...new Set(ETAPES.filter(jouable).flatMap(compsEtape))].filter(c => S.comp[c] && S.comp[c].n && (!S.comp[c].dr || Date.now() >= S.comp[c].due)).sort((a, b) => (S.comp[a].dr - S.comp[b].dr) || (S.comp[a].due - S.comp[b].due)).slice(0, 4);
-  const fait = S.jour.date === auj;
+  const fait = S.jour.date === auj, problemes = RAISONNEMENTS.filter(s => mondeOuvert(monde(s.monde)));
   const mondesHTML = MONDES.map(m => {
     const pr = progM(m.id), ouvert = mondeOuvert(m);
     const lignes = m.etapes.map(e => {
@@ -85,10 +85,13 @@ function afficherJournal() {
         ${aRevoir.length ? `<p class="j-sous">${fmt('À revoir en priorité :')}</p><ul class="j-revoir">${aRevoir.map(c => `<li>${fmt(nomComp(c))}</li>`).join('')}</ul>` : ''}
         <div class="j-actions"><button class="btn${fait ? '' : ' primaire'}" data-act="jour">${fmt(fait ? 'Rejouer les énigmes du jour' : `Lancer les ${u.defiJour.toLowerCase()}`)}</button></div></section>
     </div>
+    ${problemes.length ? `<section class="j-raison"><h3>${fmt('Partie 2 du brevet : raisonnement')}</h3><p>${fmt(`Lina, onze ans, habite un phare et pose des questions. ${cap(enLettres(problemes.length))} problème${pl(problemes.length)} à résoudre et à rédiger, calculatrice permise : le jeu vérifie ton résultat, et c'est toi qui relis ta copie, avec elle.`)}</p>
+      <ul class="j-questions">${problemes.map(s => `<li><button class="j-question" data-raison="${s.id}"><span class="j-scene" aria-hidden="true">${ATELIERS[s.id].scene().replace(' role="img"', '').replace(/ aria-label="[^"]*"/, '')}</span><span class="j-nom">${fmt(s.titre)}</span><span class="j-lieu">${fmt(monde(s.monde).titre)}</span>${raisonFaite(s.id) ? '<span class="pastille">terminé</span>' : brouillonsR()[s.id] ? '<span class="pastille terne">commencé</span>' : ''}</button></li>`).join('')}</ul></section>` : ''}
     <section class="j-progres"><h3>${fmt('Progression par thème')}</h3><p class="legende">${LEGENDE.map(([k, t]) => `<span><i class="bm-${k}"></i>${t}</span>`).join('')}</p><div class="j-mondes">${mondesHTML}</div></section>`;
   j.onclick = e => {
-    const b = e.target.closest('[data-act], [data-etape]'); if (!b) return;
+    const b = e.target.closest('[data-act], [data-etape], [data-raison]'); if (!b) return;
     if (b.dataset.etape) return allerEtape(b.dataset.etape);
+    if (b.dataset.raison) return ouvrirRaison(b.dataset.raison);
     if (b.dataset.act === 'blanc') introEpreuve('blanc'); else if (b.dataset.act === 'jour') lancer('jour');
   };
   afficherEcran('journal'); j.scrollTop = 0;
@@ -177,6 +180,7 @@ function modaleAide() {
     <li>${fmt(`Franchis toutes les étapes d'un ${u.monde} pour ouvrir son défi : ${NB_DEFI} questions mêlées. Réussis-le pour gagner la relique.`)}</li>
     <li>${fmt(`Les ${enLettres(MONDES.length)} reliques ouvrent l'épreuve finale : 9 questions en 20 minutes, comme la partie 1 du brevet, notées sur 20 avec une mention.`)}</li>
     <li>${fmt(`Le ${u.journal.toLowerCase()} estime ta partie 1, propose des brevets blancs et des énigmes du jour : ce que tu rates revient le lendemain, ce que tu réussis revient de plus en plus tard.`)}</li>
+    <li>${fmt(`Dans chaque ${u.monde}, Lina, onze ans, t'envoie une question à résoudre et à rédiger, comme dans la partie 2 du brevet. Prends ton temps : il n'y a ni score ni ${u.vie}, et tu peux revenir en arrière.`)}</li>
     <li>${fmt('Au clavier : A, B, C, D (ou 1 à 4) pour choisir, V ou F pour vrai ou faux, Entrée pour valider ou continuer. Pour écrire : / pour une fraction, ^ pour une puissance, * pour multiplier.')}</li></ol>
     <div class="actions"><button class="btn primaire" data-act="ok">Compris</button></div>`, () => fermerModale());
 }
@@ -218,13 +222,13 @@ function confirmerRaz() {
 }
 function effacerProgression() {
   const garde = { univers: S.univers, son: S.son, chrono: S.chrono, confort: S.confort, tiers: S.tiers, clavierAppareil: S.clavierAppareil, nom: S.nom };
-  S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route';
+  S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route'; oublierR();
   afficherCarte(); majAccueil(); majHUD(); toast('Progression effacée.');
 }
 /* Appareil rendu comme neuf : sauvegarde supprimée, écrans déjà affichés vidés (copie, diplôme au nom
    du joueur), retour à l'accueil. Rien n'est réenregistré avant la prochaine action. */
 function toutEffacer() {
-  oublier(); S = ETAT0(); vue = 'route';
+  oublier(); oublierR(); S = ETAT0(); vue = 'route';
   fermerFiche(true); afficherCarte();
   for (const id of ['#copie', '#journal', '#tresor', '#q-texte', '#q-fig', '#q-zone', '#q-retour']) $(id).innerHTML = '';
   $('#acc-nom').value = '';
@@ -255,7 +259,8 @@ function majAccueil() {
   if (document.activeElement !== $('#acc-nom')) $('#acc-nom').value = S.nom || '';
 }
 let toastT = 0;
-function toast(msg, ms = 3400) { const t = $('#toast'); t.innerHTML = fmt(msg); t.classList.add('visible'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('visible'), ms); }
+/* haut : en haut de la carte, pour ne cacher ni la fiche d'un lieu ni la bouteille de Lina. */
+function toast(msg, ms = 3400, haut = false) { const t = $('#toast'); t.innerHTML = fmt(msg); t.classList.toggle('haut', haut); t.classList.add('visible'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('visible'), ms); }
 function annoncer(msg) { const a = $('#annonce'); a.textContent = ''; setTimeout(() => { a.textContent = msg; }, 30); }
 function appliquerUnivers() {
   const b = document.body;
@@ -270,6 +275,7 @@ function appliquerUnivers() {
   }
   if (ecranActif === 'journal') afficherJournal();
   if (ecranActif === 'tresor') afficherTresor(false);
+  if (ecranActif === 'raison') majPiedR();
 }
 function grain() {
   try {
@@ -293,14 +299,15 @@ function init() {
   if (prm.has('chrono')) S.chrono = prm.get('chrono') === '1';
   vue = S.vue && monde(S.vue) ? S.vue : 'route';
   const cibleE = etape(prm.get('etape') || prm.get('ile') || ''), cibleM = monde(prm.get('monde') || '');
-  if (cibleE) vue = cibleE.monde; else if (cibleM) vue = cibleM.id;
+  const cibleR = situation(prm.get('raison') || '');
+  if (cibleE) vue = cibleE.monde; else if (cibleM) vue = cibleM.id; else if (cibleR) vue = cibleR.monde;
   appliquerUnivers(); document.body.classList.add('sur-carte');
 
   $$('input[name="univers"]').forEach(i => i.addEventListener('change', () => { S.univers = i.value; sauver(); Son.clic(); appliquerUnivers(); }));
   $('#acc-nom').addEventListener('input', e => { S.nom = e.target.value.slice(0, NOM_MAX); sauver(); });
   $('#b-demarrer').addEventListener('click', () => {
     Son.clic(); const annonce = fermerAccueil();
-    if (!annonce && quelleDispo() === 'portrait') setTimeout(() => toast(vue === 'route' ? U().indice : U().indiceMonde, 3800), 500);
+    if (!annonce && quelleDispo() === 'portrait') setTimeout(() => toast(vue === 'route' ? U().indice : U().indiceMonde, 3800, vue !== 'route'), 500);
     setTimeout(() => $('#carte .lieu')?.focus({ preventScroll: true }), 520);
   });
   $('#b-aide').addEventListener('click', modaleAide);
@@ -331,6 +338,7 @@ function init() {
   $('#ep-prec').addEventListener('click', () => partie && allerQuestion(partie.i - 1));
   $('#ep-suiv').addEventListener('click', () => partie && allerQuestion(partie.i + 1));
   $('#ep-rendre').addEventListener('click', confirmerRendu);
+  brancherR();
   $('#carte').addEventListener('click', () => { if (ficheId) fermerFiche(true); });
   $('#modale').addEventListener('click', e => { if (e.target.id === 'modale' && modaleFermable) { const h = modaleRetour; fermerModale(); if (h) h('echap'); } });
 
@@ -358,6 +366,7 @@ function init() {
 
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ajusterEtiquettes());
   if (cibleE || cibleM) { fermerAccueil(); if (cibleE) setTimeout(() => ouvrirFiche(cibleE.id, true), 350); }
+  else if (cibleR) { fermerAccueil(); ouvrirRaison(cibleR.id); }
   else if (prm.get('vue') === 'journal') { fermerAccueil(); afficherJournal(); }
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();

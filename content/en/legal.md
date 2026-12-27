@@ -18,7 +18,7 @@ GitHub Pages, GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 9410
 
 ## Privacy
 
-This website uses **no cookies, no analytics and no third-party trackers**, and loads no resources from other domains. It collects no personal data. The French revision game [La Route du Brevet]({{< relref path="/ressources/route-du-brevet" lang="fr" >}}) saves the player’s progress, settings and optional name in their own browser (local storage); nothing is transmitted, and players can erase everything from the game’s settings, or by clearing the site’s data in their browser. As with any website, the hosting provider may process technical connection data (such as IP addresses) to deliver the pages and ensure security; see the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
+This website uses **no cookies, no analytics and no third-party trackers**, and loads no resources from other domains. It collects no personal data. The French revision game [La Route du Brevet]({{< relref path="/ressources/route-du-brevet" lang="fr" >}}) saves the player’s progress, settings and optional name in their own browser (local storage); nothing is transmitted, and players can erase everything from the game’s settings, or by clearing the site’s data in their browser. Answers written in its reasoning problems are kept only in the browser tab, until it is closed. As with any website, the hosting provider may process technical connection data (such as IP addresses) to deliver the pages and ensure security; see the [GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
 
 ## Copyright and licence
 

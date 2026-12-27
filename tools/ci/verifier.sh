@@ -4,7 +4,7 @@
 #      Hugo stricte (tout avertissement, traduction manquante comprise, fait échouer) ;
 #   2. HTML valide selon le validateur du W3C (Nu Html Checker, paquet vnu-jar figé par package-lock.json) ;
 #   3. liens internes et ancres (liens.mjs, sans dépendance) ;
-#   4. questions de La Route du Brevet : correcteur, générateurs, banque, sauvegarde (tools/jeux/route-du-brevet/).
+#   4. questions de La Route du Brevet : correcteur, générateurs, banque, situations, sauvegarde (tools/jeux/route-du-brevet/).
 # Prérequis : Hugo (version indiquée dans les workflows), Java 11 ou plus, Node 18 ou plus.
 # Usage, depuis la racine du dépôt :
 #   (cd tools/ci && npm ci --ignore-scripts)   # une fois, puis après chaque mise à jour du validateur
@@ -33,4 +33,5 @@ echo "4/4 Jeu La Route du Brevet"
 node tools/jeux/route-du-brevet/t_noyau.mjs
 node tools/jeux/route-du-brevet/t_gen.mjs 300
 node tools/jeux/route-du-brevet/t_mondes.mjs
+node tools/jeux/route-du-brevet/t_situations.mjs
 node tools/jeux/route-du-brevet/t_etat.mjs

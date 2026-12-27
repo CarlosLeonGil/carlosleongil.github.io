@@ -14,6 +14,7 @@ const plein = { ...ETAT0(), univers: 'galaxie', nom: 'Zoé d’Île-de-Ré', son
   etapes: Object.fromEntries(etapes.map(e => [e.id, { etoiles: 3, meilleur: 5, essais: 4, faite: true }])),
   mondes: Object.fromEntries(MONDES.map(m => [m.id, { etoiles: 2, meilleur: 5, essais: 1, relique: true }])),
   comp: Object.fromEntries([...Object.keys(GEN), ...etapes.flatMap(e => ['fixe:' + e.id, 'plus:' + e.id])].map(c => [c, { b: 5, due: t + 30 * JOUR, n: 7, ok: 6, der: t - 5, dr: 0, ew: .8125 }])),
+  raison: { bougie: { faite: true, date: t - 3 * JOUR }, phare: { faite: true, date: t } },
   finale: { essais: 2, meilleure: 17.8, faite: true, annoncee: true, date: t - JOUR },
   blancs: Array.from({ length: 12 }, (_, i) => ({ t: t - i, bonnes: i % 10, n: 9, tiers: i % 2 === 0 })),
   jour: { date: '2027-01-15', bonnes: 4, n: 5 }, serie: { n: 12, dernier: '2027-01-15' },
@@ -37,6 +38,7 @@ egal('étoiles bornées', V({ etapes: { thales: { etoiles: 99, meilleur: '5', es
 egal('clés mal formées écartées', V({ etapes: JSON.parse('{"__proto__":{"faite":true},"<b>":{},"thales":null}') }).etapes, {});
 egal('compétence cohérente', V({ comp: { 'frac.somme': { b: 9, due: 1e18, n: 2, ok: 50, der: 1e18, dr: 3, ew: 7 } } }).comp, { 'frac.somme': { b: 5, due: t + 31 * JOUR, n: 2, ok: 2, der: t, dr: 1, ew: 1 } });
 egal('note finale bornée', V({ finale: { meilleure: 5000, date: 1e300 } }).finale, { essais: 0, meilleure: 20, faite: false, annoncee: false, date: t });
+egal('raisonnement : une mention et une date, jamais un texte', V({ raison: { bougie: { faite: 'oui', date: 1e300, texte: 'ma copie' }, phare: null } }).raison, { bougie: { faite: false, date: t } });
 egal('brevets blancs impossibles écartés', V({ blancs: [null, 3, { t: 1, bonnes: 10, n: 9 }, { t: 1, bonnes: 0, n: 0 }, { t: 'x', bonnes: 1, n: 9 }, { t: 5, bonnes: '<img>', n: 9 }, { t: 5, bonnes: 6, n: 9, tiers: true, z: 1 }] }).blancs, [{ t: 5, bonnes: 6, n: 9, tiers: true }]);
 egal('douze brevets blancs au plus', V({ blancs: Array.from({ length: 40 }, (_, i) => ({ t: i + 1, bonnes: 1, n: 9 })) }).blancs.map(b => b.t), Array.from({ length: 12 }, (_, i) => i + 29));
 egal('date impossible', V({ jour: { date: '2027-13-45', bonnes: 3, n: 5 }, serie: { n: 4, dernier: 'hier' } }).serie, { n: 0, dernier: '' });

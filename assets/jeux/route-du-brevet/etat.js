@@ -8,7 +8,7 @@
 const NOM_MAX = 28;                     // caractères du nom du joueur
 const ETAT0 = () => ({
   univers: 'archipel', nom: '', son: true, chrono: false, confort: false, tiers: false, clavierAppareil: false,
-  etapes: {}, mondes: {}, comp: {},
+  etapes: {}, mondes: {}, comp: {}, raison: {},
   finale: { essais: 0, meilleure: 0, faite: false, annoncee: false, date: 0 },
   blancs: [], jour: { date: '', bonnes: 0, n: 0 }, serie: { n: 0, dernier: '' },
   position: 'depart', positions: {}, vue: 'route', vu: false
@@ -39,6 +39,7 @@ function validerEtat(brut, { univers, mondes, t = Date.now() }) {
       const n = compteur(v.n);
       return { b: entier(v.b, 0, 5), due: reel(v.due, 0, t + 31 * 864e5), n, ok: entier(v.ok, 0, n), der: reel(v.der, 0, t), dr: v.dr === 0 ? 0 : 1, ew: reel(v.ew, 0, 1) };
     }),
+    raison: table(s.raison, v => ({ faite: bool(v.faite), date: reel(v.date, 0, t) })),
     finale: { essais: compteur(f.essais), meilleure: reel(f.meilleure, 0, 20), faite: bool(f.faite), annoncee: bool(f.annoncee), date: reel(f.date, 0, t) },
     blancs: (Array.isArray(s.blancs) ? s.blancs : []).map(objet)
       .filter(b => Number.isFinite(b.t) && b.t > 0 && Number.isInteger(b.n) && b.n > 0 && b.n <= 20 && Number.isInteger(b.bonnes) && b.bonnes >= 0 && b.bonnes <= b.n)

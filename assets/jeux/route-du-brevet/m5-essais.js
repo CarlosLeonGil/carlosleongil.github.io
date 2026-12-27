@@ -21,6 +21,7 @@ function solution() {
    Une question « Pour aller plus loin » y est posée comme une autre, sauf si elle porte un « + » (« +eq.carre »). */
 window.__route = {
   get partie() { return partie; }, get etat() { return S; }, get vue() { return vue; }, epreuve: tirerEpreuve, jour: tirerJour, solution, Q, txtQ,
+  get raison() { return R; }, RAISONNEMENTS, ATELIERS, ouvrirRaison, interditsR,
   essai(gens, mode = 'etape') {
     const ou = g => (g.includes('#') ? g.split('#')[0] : GEN_ETAPE[g]), examen = mode !== 'etape';
     const item = g => { const its = itemsEtape(etape(ou(g))); return g.includes('#') ? its[+g.split('#')[1]] : its.find(it => it.gen === g); };
