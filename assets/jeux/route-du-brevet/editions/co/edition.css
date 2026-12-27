@@ -1,0 +1,6 @@
+/* Édition colombienne : ce que la feuille du jeu français écrit en toutes lettres, et des tableaux de cinq colonnes sur téléphone. */
+.s-apercu::before { content: 'Vista previa'; }
+@media (max-width: 480px) {
+  .donnees th, .donnees td { padding-inline: 3px; }
+  .donnees { font-size: 14px; }
+}
