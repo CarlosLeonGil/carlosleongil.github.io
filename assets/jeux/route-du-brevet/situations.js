@@ -12,10 +12,13 @@
      lecture                          une question de plus, posée quand le dessin est terminé
      demarches [{ id, ok, t, s, f, aides }]   quatre démarches, dont deux valables (ok: 1, avec trois indices)
      propriete                        (facultatif) propriété hors programme, donnée au moment de rédiger, comme dans un sujet
+     hypothese                        (facultatif) ce que l'énoncé ne dit pas et que l'élève peut supposer, rappelé au même moment
      amorces [débuts de phrase], symboles
      resultats [{ id, type: 'nombre' | 'choix' | 'liste' | 'proba', label, o, unites, quand(r) }]
-     verdict(r)                       [[ton, texte], …] ; ton : 1 juste, 0 à revoir, 2 neutre
+     verdict(r)                       [[ton, texte, copie], …] ; ton : 1 juste, 0 à revoir, 2 neutre ;
+                                      copie (facultatif) : rang de celle qui fait la même erreur
      copies [{ nom, l: lignes, err: rang de la première ligne fausse, juste: retour sur les lignes d'avant, e }]
+     classique                        rang de la copie dont l'erreur est la plus répandue, montrée à qui ne veut pas chercher
      lina [{ q, bon, conseil }]       cinq questions sur la copie ; bon : ce qu'une réponse complète doit dire
      modeles { id de démarche: { t, l: [[rubrique, texte], …] } }
      feynman { q, interdits: [[mot, motif]], exemple }   motif : appliqué au texte sans accents ni majuscules
@@ -43,30 +46,30 @@ const RAISONNEMENTS = [
       retour: "Il faut presque 32 ans. Notre intuition range « mille, million, milliard » comme trois marches égales. En réalité, un million de secondes dure moins de douze jours, et un milliard mille fois plus."
     },
     comprendre: [
-      { id: 'mot', q: 'Un milliard, combien de millions est-ce ?', o: [
-        ['Dix', "Dix millions s'écrit 10 000 000, avec sept zéros. Un milliard en a neuf."],
-        ['Cent', "Cent millions s'écrit 100 000 000, avec huit zéros. Un milliard en a neuf."],
+      { id: 'mot', q: 'Combien de millions y a-t-il dans un milliard ?', o: [
+        ['Dix', "Le nombre dix millions s'écrit 10 000 000, avec sept zéros. Un milliard en a neuf."],
+        ['Cent', "Le nombre cent millions s'écrit 100 000 000, avec huit zéros. Un milliard en a neuf."],
         ['Mille', L`Oui : mille millions, c'est-à-dire $1\,000\,000\,000$, ou $10^9$.`, 1]] },
       { id: 'modele', q: 'Un nombre par seconde, sans jamais dormir : est-ce réaliste ?', o: [
         ["Oui, l'énoncé décrit ce qui se passera.", "Essaie de dire 873 562 419 en une seconde. Et personne ne tient un mois sans dormir."],
-        ['Non, mais cela permet de faire un premier calcul.', "Oui. On simplifie la réalité pour pouvoir calculer : c'est un modèle. Il donne ici une durée plus courte que la vraie, car les grands nombres prennent plusieurs secondes à dire.", 1],
-        ["Non, donc le calcul n'apprendrait rien.", "Il apprend au contraire beaucoup : si le compte est déjà interminable sans jamais dormir, il l'est encore plus en dormant."]] }
+        ['Non, mais cela permet de faire un premier calcul.', "Oui. On simplifie la réalité pour pouvoir calculer : c'est un modèle. Il donne ici une durée plus courte que la vraie, car il faut plusieurs secondes pour prononcer un grand nombre.", 1],
+        ["Non, donc le calcul n'apprendrait rien.", "Il apprend au contraire beaucoup : si le compte est déjà interminable sans jamais dormir, il l'est plus encore avec des nuits de sommeil."]] }
     ],
     lecture: { id: 'lecture', q: 'Pourquoi faut-il diviser à chaque flèche, et non multiplier ?', o: [
       ['Parce que chaque unité est plus grande que la précédente : il en faut moins.', 'Oui. Plus on mesure avec une grande unité, plus le nombre est petit.', 1],
-      ['Parce que la durée diminue à chaque flèche.', "La durée ne change pas : c'est toujours le même temps, dit avec une autre unité."],
-      ['Parce que le nombre de départ est très grand.', "La taille du nombre n'y est pour rien : pour dire 90 minutes en heures, on divise aussi."]] },
+      ['Parce que la durée diminue à chaque flèche.', "La durée ne change pas : elle est seulement exprimée dans une autre unité."],
+      ['Parce que le nombre de départ est très grand.', "La taille du nombre n'y est pour rien : pour convertir 90 minutes en heures, on divise aussi."]] },
     demarches: [
       { id: 'chaine', ok: 1, t: "Convertir d'unité en unité", s: 'Des secondes aux minutes, aux heures, aux jours, puis aux années.',
         f: "Bon choix. Écris l'unité après chaque nombre : c'est ton garde-fou.",
         aides: ['À un nombre par seconde, combien de secondes faut-il en tout ?', 'Divise par 60 pour obtenir des minutes, puis encore par 60 pour obtenir des heures.', 'Divise ensuite par 24, puis par 365. Que mesure le dernier nombre ?'] },
       { id: 'dix', t: "Partir d'un million, puis multiplier par 10", s: 'Un million de secondes dure environ 11,6 jours. Donc un milliard…',
-        f: "Passer par le million est une bonne idée, mais un milliard vaut mille millions, pas dix. Avec 1 000 à la place de 10, cette démarche serait juste." },
+        f: "Passer par le million est une bonne idée, mais un milliard vaut mille millions, et non dix. Avec 1 000 à la place de 10, cette démarche serait juste." },
       { id: 'annee', ok: 1, t: "Compter les secondes d'une année, puis diviser", s: L`$60 \times 60 \times 24 \times 365 = \dots$`,
         f: "Bon choix : il ne restera qu'une division à faire.",
         aides: ['Combien de secondes dans une heure ? Et dans un jour ?', "Multiplie les secondes d'un jour par 365.", 'Combien de fois une année entière tient-elle dans un milliard de secondes ?'] },
       { id: 'essai', t: 'Compter pendant une minute, puis deviner', s: "En une minute, j'arrive à 60. Un milliard, c'est donc très long.",
-        f: "Essaie quand même : c'est un bon moyen de sentir le rythme. Mais « très long » ne répond pas à la question. Il faut un calcul." }
+        f: "Essaie tout de même : c'est un bon moyen de sentir le rythme. Mais « très long » ne répond pas à la question. Il faut un calcul." }
     ],
     amorces: ['Un milliard de nombres, à un par seconde, cela fait ', 'Je divise par ', 'Une année compte ', 'Je suppose que Lina ', 'Il lui faudra donc '],
     symboles: '×÷=≈',
@@ -76,12 +79,12 @@ const RAISONNEMENTS = [
       if (ans >= 31 && ans <= 32.5) return u === 'jours' || u === 'mois'
         ? [[1, "C'est la bonne durée."], [2, `Mais qui se représente autant de ${u} ? Convertis en années : ta réponse sera plus parlante.`]]
         : [[1, "C'est la bonne durée. Reste à savoir si ta copie le prouve."]];
-      if (proche(ans, 761, .02)) return [[0, "Tu as sans doute divisé des heures par 365. Il faut d'abord passer aux jours : une journée compte 24 h. La copie A fait la même erreur."]];
+      if (proche(ans, 761, .02)) return [[0, "Tu as sans doute divisé des heures par 365. Il faut d'abord passer aux jours : une journée compte 24 h.", 0]];
       if (proche(ans, 1902.6, .02)) return [[0, 'Il manque une division par 60. Des secondes aux heures, il faut diviser deux fois : une fois pour les minutes, une fois pour les heures.']];
-      if (proche(ans, 1 / 31.536, .06)) return [[0, "C'est la durée pour un million. Un milliard en vaut mille."]];
-      if (proche(ans, 10 / 31.536, .06)) return [[0, 'Tu as sans doute compté dix millions pour un milliard. Il en faut mille. La copie B fait la même erreur.']];
-      if (proche(ans, 11.4, .03) || proche(ans, 19, .03)) return [[0, "Une minute dure 60 secondes et une heure 60 minutes, pas 100. Les durées ne se comptent pas comme l'argent."]];
-      if (proche(v, 31.7, .03)) return [[0, `Le nombre est bon, pas l'unité. Relis ta dernière division : que comptait-elle, des ${u} ?`]];
+      if (proche(ans, 1 / 31.536, .06)) return [[0, "C'est la durée qu'il faut pour atteindre un million. Or un milliard vaut mille millions."]];
+      if (proche(ans, 10 / 31.536, .06)) return [[0, 'Tu as sans doute compté dix millions pour un milliard. Il en faut mille.', 1]];
+      if (proche(ans, 11.4, .03) || proche(ans, 19, .03)) return [[0, "Une minute compte 60 secondes et une heure 60 minutes, et non 100. Les durées ne se comptent pas comme l'argent."]];
+      if (proche(v, 31.7, .03)) return [[0, `Le nombre est bon, mais pas l'unité. Relis ta dernière division : que comptait-elle, des ${u} ?`]];
       if (proche(ans, 3.17, .03) || proche(ans, 317, .03)) return [[0, 'Recompte les zéros : un milliard en a neuf.']];
       return [[0, "Ce n'est pas la bonne durée. Reprends dans l'ordre : les secondes, les minutes, les heures, les jours, les années, en écrivant chaque unité."]];
     },
@@ -99,6 +102,7 @@ const RAISONNEMENTS = [
         juste: ["C'est exact, et bien présenté.", 'Le calcul est juste : 31,7 années.'],
         e: L`0,7 année n'est pas 7 mois, car une année compte 12 mois et non 10 : $0{,}7 \times 12 = 8{,}4$. Il faut environ 31 ans et 8 mois.` }
     ],
+    classique: 2,
     lina: [
       { q: 'Combien de secondes, en tout ?', bon: 'Une seconde par nombre, donc un milliard de secondes. Le nombre de départ et son unité doivent être écrits.', conseil: 'Écris le nombre de secondes, et dis pourquoi.' },
       { q: 'Tu crois que je ne dors jamais ?', bon: "On doit lire que Lina garde le même rythme, jour et nuit. C'est une simplification : une copie honnête l'écrit.", conseil: 'Écris ce que tu supposes : un nombre par seconde, sans pause.' },
@@ -121,7 +125,7 @@ const RAISONNEMENTS = [
     feynman: {
       q: "Un million, un milliard… c'est presque pareil, non ?",
       interdits: [['zéro', /\bzeros?\b/], ['chiffre', /\bchiffres?\b/], ['puissance', /\bpuissances?\b/]],
-      exemple: "Si tu dis un nombre par seconde, un million te prend douze jours : des petites vacances. Un milliard te prend trente-deux ans : tu finirais à plus de quarante ans. C'est la différence entre une marche d'escalier et une tour de mille marches."
+      exemple: "Si tu disais un nombre par seconde, il te faudrait douze jours pour atteindre un million : moins que les vacances de Noël. Pour atteindre un milliard, il te faudrait trente-deux ans : tu aurais plus de quarante ans. C'est la différence entre une marche d'escalier et une tour de mille marches."
     },
     etsi: {
       q: 'Et si Lina dormait ?',
@@ -153,7 +157,7 @@ const RAISONNEMENTS = [
       { id: 'premier', q: "Comment montrer qu'un nombre n'est pas premier ?", o: [
         ['Montrer qu’il est impair.', 'Beaucoup de nombres impairs sont premiers : 41, 43, 47… Être impair ne décide de rien.'],
         ["L'écrire comme un produit de deux nombres entiers plus grands que 1.", L`Oui. Par exemple $91 = 7 \times 13$, donc 91 a d'autres diviseurs que 1 et lui-même.`, 1],
-        ["Montrer qu'il est très grand.", "La taille ne décide de rien : il existe des nombres premiers aussi grands qu'on veut."]] },
+        ["Montrer qu'il est très grand.", "La taille ne décide de rien : il existe des nombres premiers aussi grands que l'on veut."]] },
       { id: 'dix', q: 'Dix essais, dix nombres premiers. Que sait Lina, exactement ?', o: [
         ['Que la formule marche pour tous les nombres.', 'Dix essais ne disent rien du onzième. « Tous les nombres », cela fait une infinité de cas : aucune liste ne les épuise.'],
         ['Que la formule marche pour ces dix nombres.', "Oui, et rien de plus. C'est un indice, pas une preuve.", 1],
@@ -186,7 +190,7 @@ const RAISONNEMENTS = [
       { id: 'n', type: 'nombre', label: L`Un nombre $n$ qui la fait échouer :`, quand: r => r.rep === 'Non' }
     ],
     verdict({ rep, n }) {
-      if (rep === 'Oui') return [[0, L`Même quarante essais réussis ne prouvent pas « toujours ». Que devenait la bande de 41 carreaux quand $n$ valait 40 ? La copie A fait la même erreur.`]];
+      if (rep === 'Oui') return [[0, L`Même quarante essais réussis ne prouvent pas « toujours ». Que devenait la bande de 41 carreaux quand $n$ valait 40 ?`, 0]];
       if (!Number.isInteger(n) || n < 0) return [[0, L`« Non » est la bonne réponse, mais $n$ doit être un nombre entier : 0, 1, 2, 3…`]];
       if (n > 1e6) return [[2, "« Non » est la bonne réponse. Choisis un exemple plus petit qu'un million : le jeu ne vérifie pas au-delà."]];
       const v = euler(n), d = petitDiviseur(v);
@@ -207,6 +211,7 @@ const RAISONNEMENTS = [
         juste: ["C'est même le meilleur choix possible : 40 est le premier nombre qui fait échouer la formule."],
         e: L`$40^2$ vaut $40 \times 40 = 1\,600$, et non $40 \times 2$. La conclusion est vraie, mais cette copie ne prouve rien : 161 n'est pas le résultat de la formule. Le bon calcul donne $1\,600 + 40 + 41 = 1\,681 = 41 \times 41$.` }
     ],
+    classique: 0,
     lina: [
       { q: 'Quel nombre tu as essayé ?', bon: L`La copie dit quel nombre remplace $n$, par exemple « je choisis $n = 40$ ».`, conseil: 'Commence par dire quel nombre tu choisis.' },
       { q: 'Et la formule donne combien ?', bon: L`Le calcul est écrit en entier, avec le nombre choisi : $40^2 + 40 + 41 = 1\,681$, ou $41^2 + 41 + 41 = 1\,763$.`, conseil: L`Écris le calcul en remplaçant $n$ par ton nombre.` },
@@ -239,7 +244,7 @@ const RAISONNEMENTS = [
     histoire: {
       t: 'Celui que personne ne croyait',
       p: [L`Leonhard Euler a signalé cette suite de quarante nombres premiers dans une lettre publiée en 1774. Avec 41, la formule tient aussi longtemps que possible : elle n'échoue qu'en arrivant à $41 \times 41$. Un nombre plus grand que 41 en est-il capable, lui aussi ?`,
-        "En 1952, Kurt Heegner, un Berlinois spécialiste de radio, publie la preuve que non. On n'y croit pas. On ne reconnaît qu'il avait raison qu'à la fin des années 1960, quelques années après sa mort."],
+        "En 1952, Kurt Heegner, un Berlinois spécialiste de radio, publie la preuve que non. On n'y croit pas. C'est seulement à la fin des années 1960, quelques années après sa mort, que l'on reconnaît qu'il avait raison."],
       source: 'Euler, Nouveaux mémoires de l’Académie de Berlin, 1774'
     }
   },
@@ -283,6 +288,7 @@ const RAISONNEMENTS = [
         f: "Bon choix. La hauteur part de 24 cm et baisse régulièrement : c'est une fonction affine.",
         aides: [L`Que vaut la hauteur quand $t = 0$ ? De combien baisse-t-elle chaque heure ?`, L`Écris $f(t)$. Que vaut $f(t)$ quand la bougie s'éteint ?`, L`La valeur de $t$ trouvée se compte à partir de quelle heure ?`] }
     ],
+    hypothese: "Tu peux supposer que la bougie brûle toujours à la même vitesse. C'est une hypothèse : écris-la dans ta copie.",
     amorces: ['Je suppose que ', 'Entre 19 h et 21 h, ', 'Chaque heure, ', "La bougie s'éteint quand ", 'Je réponds à la question : '],
     symboles: '−×÷=',
     resultats: [
@@ -292,8 +298,8 @@ const RAISONNEMENTS = [
     verdict({ heure: h, eclaire }) {
       const apres = h >= 4 && h < 12, v = [
         h === 3 ? [1, "3 h du matin : c'est la bonne heure. Reste à savoir si ta copie le prouve."]
-          : h === 5 ? [0, 'Tu as sans doute trouvé 8 h de combustion, puis compté à partir de 21 h. Or ces 8 h correspondent aux 24 cm : à quelle heure la bougie mesurait-elle 24 cm ? La copie A fait la même erreur.']
-            : h === 0 ? [0, L`Tu as sans doute calculé $18 \div 6 = 3$ et ajouté 3 heures. Que compte ce 3, exactement ? La copie B fait la même erreur.`]
+          : h === 5 ? [0, 'Tu as sans doute trouvé 8 h de combustion, puis compté à partir de 21 h. Or ces 8 h correspondent aux 24 cm : à quelle heure la bougie mesurait-elle 24 cm ?', 0]
+            : h === 0 ? [0, L`Tu as sans doute calculé $18 \div 6 = 3$ et ajouté 3 heures. Que compte ce 3, exactement ?`, 1]
               : [0, "Ce n'est pas la bonne heure. Reprends dans l'ordre : la longueur brûlée en une heure, le temps pour brûler toute la bougie, puis l'heure à partir de laquelle compter."]];
       if (h !== 4 && (eclaire === 'Oui') !== apres) v.push([0, `Tes deux réponses se contredisent : une bougie éteinte à ${h === 0 ? 'minuit' : `${h} h`} ${apres ? 'éclaire encore' : "n'éclaire plus"} à 4 h. Relis toujours ta conclusion à côté de ton calcul.`]);
       return v;
@@ -312,6 +318,7 @@ const RAISONNEMENTS = [
         juste: ["C'est bien ce que dit l'énoncé."],
         e: "Diviser par 2 suppose que la hauteur est proportionnelle au temps. Or au bout de 0 h, la bougie mesure 24 cm, pas 0. C'est la longueur brûlée qui est proportionnelle au temps. Le résultat aurait dû alerter : une bougie de 24 cm n'atteint pas 81 cm en brûlant." }
     ],
+    classique: 2,
     lina: [
       { q: 'Et si elle brûle plus vite, plus tard ?', bon: "La copie écrit l'hypothèse : la bougie brûle toujours à la même vitesse. Sans elle, rien ne permet de prévoir la suite.", conseil: "Écris l'hypothèse : la bougie brûle toujours à la même vitesse." },
       { q: "D'où vient ce 3 ?", bon: L`On voit les 6 cm brûlés en 2 h, puis $6 \div 2 = 3$ cm par heure.`, conseil: "Montre d'où viennent les 3 cm par heure : quelle longueur a brûlé, et en combien de temps ?" },
@@ -341,7 +348,7 @@ const RAISONNEMENTS = [
     etsi: {
       q: "Et si on voulait qu'elle tienne ?",
       consigne: "Trouve deux façons d'éclairer la fenêtre jusqu'à 4 h, en ne changeant qu'une seule chose à la fois.",
-      bilan: L`Une seule relation commande tout : $\text{durée} = \text{hauteur} \div \text{vitesse}$. Il faut 9 h de lumière à partir de 19 h : 27 cm à 3 cm par heure, ou 24 cm un peu moins vite. Ou bien les mêmes 8 h, allumées une heure plus tard.`
+      bilan: L`Une seule relation commande tout : $\text{durée} = \text{hauteur} \div \text{vitesse}$. Il faut 9 h de lumière à partir de 19 h : 27 cm à 3 cm par heure, ou 24 cm qui brûlent un peu moins vite. On peut aussi garder la même bougie et l'allumer une heure plus tard.`
     },
     histoire: {
       t: 'Les bougies du roi Alfred',
@@ -355,7 +362,7 @@ const RAISONNEMENTS = [
   {
     id: 'leibniz', monde: 'hasard', titre: 'Le pari de Leibniz', notions: 'probabilités, issues équiprobables',
     enonce: [
-      'On lance deux dés équilibrés, un rouge et un bleu, et on additionne les deux nombres obtenus.',
+      "On lance deux dés équilibrés, un rouge et un bleu, et l'on additionne les deux nombres obtenus.",
       "En 1714, le grand savant Leibniz écrit dans une lettre qu'il est aussi facile d'obtenir 12 que d'obtenir 11, car chacun ne peut se faire que d'une seule manière."
     ],
     question: 'Leibniz a-t-il raison ?',
@@ -370,7 +377,7 @@ const RAISONNEMENTS = [
         ['Cela dépend : avec deux dés de la même couleur, ce serait le même.', 'La couleur aide à voir la différence, mais elle ne change rien au hasard. Deux dés blancs restent deux dés, et ils tombent comme avant.']] },
       { id: 'sommes', q: 'La somme peut aller de 2 à 12, soit onze valeurs. Ont-elles toutes la même chance ?', o: [
         ['Oui, une chance sur onze chacune.', "Pour obtenir 2, il faut deux fois 1. Pour obtenir 7, beaucoup de lancers conviennent : essaie d'en citer trois."],
-        ["Non, certaines s'obtiennent de plus de façons que d'autres.", 'Oui. Avant de compter des chances, il faut trouver des résultats qui ont tous la même.', 1],
+        ["Non, certaines s'obtiennent de plus de façons que d'autres.", 'Oui. Avant de calculer une probabilité, il faut trouver des résultats qui ont tous la même chance.', 1],
         ['On ne peut pas le dire sans lancer les dés.', "Les dés sont équilibrés : chaque face a la même chance. Cela suffit pour raisonner avant de lancer."]] }
     ],
     lecture: { id: 'lecture', q: 'Combien de cases compte ce tableau, et ont-elles toutes la même chance ?', o: [
@@ -379,12 +386,12 @@ const RAISONNEMENTS = [
       ['36 cases, toutes avec la même chance.', "Oui : six faces rouges et, pour chacune, six faces bleues. C'est ce qui permet de compter.", 1]] },
     demarches: [
       { id: 'tableau', ok: 1, t: 'Compter les cases du tableau', s: 'Les 36 cases ont toutes la même chance.',
-        f: 'Bon choix. Quand toutes les issues ont la même chance, une probabilité est un simple comptage.',
+        f: "Bon choix. Quand toutes les issues ont la même chance, une probabilité s'obtient en comptant.",
         aides: ["Combien de cases le tableau compte-t-il ? D'où vient ce nombre ?", 'Combien donnent 11 ? Lesquelles, exactement ?', 'Écris les deux probabilités avec le même dénominateur, puis compare-les.'] },
       { id: 'onze', t: 'Compter les sommes possibles', s: L`De 2 à 12, il y a onze sommes, donc $\dfrac{1}{11}$ chacune.`,
         f: "On ne peut faire ce calcul que si toutes les issues ont la même chance. Ici, 7 occupe six cases du tableau et 12 une seule." },
       { id: 'lancers', t: 'Lancer deux dés vingt fois et compter', s: 'Je note combien de fois sortent 11 et 12.',
-        f: "Plus d'une fois sur deux, vingt lancers ne donnent pas un seul 12 : tu ne pourrais rien conclure. Garde l'idée pour la fin, le jeu lancera les dés des milliers de fois." },
+        f: "Plus d'une fois sur deux, vingt lancers ne donnent aucun 12 : tu ne pourrais rien conclure. Garde l'idée pour la fin : le jeu lancera les dés des milliers de fois." },
       { id: 'arbre', ok: 1, t: 'Dessiner un arbre, le dé rouge puis le bleu', s: 'Six branches, puis encore six au bout de chacune.',
         f: "Bon choix. Inutile de dessiner tous les chemins : compte-les, puis suis ceux qui mènent à 11 et à 12.",
         aides: ["Six branches pour le dé rouge, puis six pour le bleu : combien de chemins en tout ?", 'Quels chemins donnent 11 ? Commence par le dé rouge.', 'Écris les deux probabilités avec le même dénominateur, puis compare-les.'] }
@@ -400,9 +407,9 @@ const RAISONNEMENTS = [
       const est = (x, y) => Math.abs(x - y) < .0009, v = [], ok11 = est(a, 2 / 36), ok12 = est(b, 1 / 36), arrondi = (x, y) => Math.round(y * 100) / 100 === x;
       if (ok11 && ok12) v.push([1, "Tes deux probabilités sont justes : 11 a deux fois plus de chances que 12."]);
       else if ((ok11 || arrondi(a, 2 / 36)) && (ok12 || arrondi(b, 1 / 36))) v.push([2, "Tu y es, à l'arrondi près. Donne plutôt deux fractions : elles sont exactes, et faciles à comparer."]);
-      else if (est(a, 1 / 36) && ok12) v.push([0, "C'est exactement l'argument de Leibniz : tu as compté 5 et 6 une seule fois. Rouge 5 et bleu 6, ou rouge 6 et bleu 5 : combien de cases ? La copie A fait la même erreur."]);
-      else if (est(a, 1 / 11) || est(b, 1 / 11)) v.push([0, "Tu as compté onze sommes. Mais elles n'ont pas toutes la même chance : ce sont les 36 cases qui l'ont. La copie B fait la même erreur."]);
-      else if (est(a, 1 / 21) || est(b, 1 / 21) || est(a, 2 / 21)) v.push([0, "Tu as compté 21 paires, sans distinguer les deux dés. Elles n'ont pas toutes la même chance : 5 et 6 sort deux fois plus souvent que le double 6."]);
+      else if (est(a, 1 / 36) && ok12) v.push([0, "C'est exactement l'argument de Leibniz : tu as compté 5 et 6 une seule fois. Rouge 5 et bleu 6, ou rouge 6 et bleu 5 : combien de cases ?", 0]);
+      else if (est(a, 1 / 11) || est(b, 1 / 11)) v.push([0, "Tu as compté onze sommes. Mais elles n'ont pas toutes la même chance : ce sont les 36 cases qui l'ont.", 1]);
+      else if (est(a, 1 / 21) || est(b, 1 / 21) || est(a, 2 / 21)) v.push([0, "Tu as compté 21 paires, sans distinguer les deux dés. Elles n'ont pas toutes la même chance : la paire 5 et 6 sort deux fois plus souvent que le double 6."]);
       else if (est(a, 2 / 12) || est(b, 1 / 12)) v.push([0, L`Tu as compté $6 + 6 = 12$ faces. Mais on lance les deux dés ensemble : pour chaque face rouge, il y a six faces bleues.`]);
       else if (a > 1 || b > 1) v.push([0, 'Une probabilité ne dépasse jamais 1. Écris-la comme une fraction : les cas qui conviennent sur tous les cas possibles.']);
       else v.push([0, `${ok11 ? "La probabilité d'obtenir 11 est juste, pas celle de 12." : ok12 ? "La probabilité d'obtenir 12 est juste, pas celle de 11." : 'Ces probabilités ne sont pas les bonnes.'} Reprends le tableau : combien de cases en tout, et combien conviennent ?`]);
@@ -423,6 +430,7 @@ const RAISONNEMENTS = [
         juste: ["C'est une expérience : on peut la croire sur parole."],
         e: "Les valeurs sont justes, mais par chance : en recommençant, la copie aurait sans doute trouvé autre chose. Ce que l'on observe est une fréquence, et elle change à chaque série de lancers. La probabilité, elle, se calcule en comptant les cas possibles." }
     ],
+    classique: 0,
     lina: [
       { q: 'Il y a combien de lancers possibles ?', bon: L`On lit 36, et d'où vient ce nombre : six faces rouges et, pour chacune, six faces bleues, donc $6 \times 6 = 36$.`, conseil: "Écris qu'il y a 36 issues, et dis pourquoi." },
       { q: 'Et ils ont tous la même chance ?', bon: "Oui, parce que les dés sont équilibrés. C'est cette phrase qui donne le droit de compter.", conseil: 'Écris que les 36 issues ont la même chance, et pourquoi.' },
@@ -466,7 +474,7 @@ const RAISONNEMENTS = [
     enonce: [
       'Lina monte en haut du phare. Ses yeux sont à 50 m au-dessus de la mer.',
       'La Terre est une boule de 6 370 km de rayon.',
-      "Le ciel est parfaitement clair. Au loin, un bateau s'en va."
+      "Le ciel est parfaitement clair. Au loin, un bateau s'éloigne."
     ],
     question: 'À quelle distance se trouve le dernier point de la mer que Lina peut voir ?',
     pari: {
@@ -475,7 +483,7 @@ const RAISONNEMENTS = [
     },
     comprendre: [
       { id: 'cache', q: "Pourquoi ne voit-on pas la mer jusqu'en Amérique ?", o: [
-        ['Parce que nos yeux ne portent pas assez loin.', "On voit la Lune, à 380 000 km. Ce n'est pas l'œil qui s'arrête : quelque chose cache la mer."],
+        ['Parce que nos yeux ne portent pas assez loin.', "On voit la Lune, qui est à 380 000 km : ce n'est donc pas l'œil qui manque de portée. Quelque chose cache la mer."],
         ['Parce que la Terre est ronde.', 'Oui. À partir d’un certain point, la mer passe derrière sa propre bosse.', 1],
         ["Parce que l'air est toujours un peu brumeux.", "La brume gêne souvent. Mais même par un temps parfaitement clair, la mer s'arrête à l'horizon."]] },
       { id: 'touche', q: 'Le regard de Lina va en ligne droite. Que fait cette ligne au dernier point visible ?', o: [
@@ -499,19 +507,19 @@ const RAISONNEMENTS = [
         f: "La démarche est juste, mais délicate : l'angle est minuscule, et le moindre arrondi se paie cher. Garde tous les chiffres de la calculatrice.",
         aides: [L`Pourquoi le triangle $OMC$ est-il rectangle, et en quel point ?`, L`$\cos \widehat{C} = \dfrac{MC}{OC}$ : quel angle trouves-tu ?`, L`$\tan \widehat{C} = \dfrac{OM}{MC}$ : tu connais l'angle et $MC$. Garde l'angle en mémoire dans la calculatrice.`] }
     ],
-    propriete: 'Tu peux utiliser cette propriété sans la démontrer : une droite tangente à un cercle est perpendiculaire au rayon qui arrive au point de contact.',
+    propriete: 'Tu peux utiliser cette propriété sans la démontrer : la tangente à un cercle en un point est perpendiculaire au rayon qui passe par ce point.',
     amorces: ['Le triangle OMC est rectangle en ', "D'après le théorème de ", '50 m = ', 'Je calcule OM² = ', 'Lina voit la mer '],
     symboles: '²√×−=≈',
     resultats: [{ id: 'd', type: 'nombre', label: "Lina voit la mer jusqu'à environ", unites: ['km', 'm'] }],
     verdict({ d: v, d_u: u }) {
       const km = u === 'm' ? v / 1000 : v;
       if (km >= 25 && km <= 25.5) return [[1, "C'est la bonne distance. Reste à savoir si ta copie le prouve."]];
-      if (proche(km, 799.7, .01)) return [[0, 'Tu as sans doute ajouté 50 km au rayon de la Terre. Le phare mesure 50 m, soit 0,05 km. La copie A fait la même erreur.']];
-      if (proche(km, 9008.6, .01)) return [[0, L`Tu as sans doute additionné les deux carrés. Or $[OC]$ est l'hypoténuse : $OM^2 = OC^2 - MC^2$. La copie B fait la même erreur.`]];
+      if (proche(km, 799.7, .01)) return [[0, 'Tu as sans doute ajouté 50 km au rayon de la Terre. Le phare mesure 50 m, soit 0,05 km.', 0]];
+      if (proche(km, 9008.6, .01)) return [[0, L`Tu as sans doute additionné les deux carrés. Or $[OC]$ est l'hypoténuse : $OM^2 = OC^2 - MC^2$.`, 1]];
       if (proche(km, 637, .001)) return [[0, L`637 est la valeur de $OM^2$. Il manque la racine carrée.`]];
       if (proche(km, 79.8, .01) || proche(km, 252.4, .01)) return [[0, L`Vérifie ta conversion : $50$ m $= 0{,}05$ km.`]];
-      if (proche(v, 25.2, .02)) return [[0, "Le nombre est bon, pas l'unité : tout ton calcul était en kilomètres."]];
-      if (km >= 22 && km < 28) return [[0, "Tu y es presque : le calcul a perdu des chiffres en route. Garde tous ceux de la calculatrice jusqu'à la fin."]];
+      if (proche(v, 25.2, .02)) return [[0, "Le nombre est bon, mais pas l'unité : tout ton calcul était en kilomètres."]];
+      if (km >= 22 && km < 28) return [[0, "Tu y es presque : le calcul a perdu des chiffres en chemin. Garde tous ceux de la calculatrice jusqu'à la fin."]];
       return [[0, L`Ce n'est pas la bonne distance. Reprends dans l'ordre : l'angle droit, les longueurs $MC$ et $OC$ en kilomètres, puis le calcul de $OM$.`]];
     },
     copies: [
@@ -528,6 +536,7 @@ const RAISONNEMENTS = [
         juste: [],
         e: "« A l'air droit » n'est pas une preuve : un dessin peut toujours tromper. L'angle est droit parce qu'un rayon est perpendiculaire à la tangente au point de contact. Le résultat est juste, mais la raison manque, et c'est elle que l'on te demande." }
     ],
+    classique: 2,
     lina: [
       { q: "Comment tu sais que l'angle est droit ?", bon: L`La copie donne la raison : la droite $(OM)$ est tangente en $M$, donc elle est perpendiculaire au rayon $[MC]$. Le triangle $OMC$ est rectangle en $M$.`, conseil: "Dis pourquoi le triangle est rectangle, et en quel point." },
       { q: 'Pourquoi 6 370,05 ?', bon: L`On voit l'addition du rayon et de la hauteur, avec la conversion : $50$ m $= 0{,}05$ km.`, conseil: 'Montre la conversion de 50 m, puis l’addition.' },
@@ -552,12 +561,12 @@ const RAISONNEMENTS = [
     feynman: {
       q: "Quand un bateau s'en va, pourquoi je vois disparaître la coque avant le mât ?",
       interdits: [['horizon', /\bhorizons?\b/], ['tangente', /\btangent\w*/], ['courbure', /\bcourb\w*/]],
-      exemple: "La mer fait une bosse, comme le dessus d'un ballon immense. Quand le bateau passe de l'autre côté, la bosse cache d'abord ses pieds, puis son ventre, et sa tête en dernier. C'est comme quelqu'un qui descend derrière une colline : on voit son chapeau jusqu'au bout."
+      exemple: "La mer fait une bosse, comme le dessus d'un ballon immense. Quand le bateau passe de l'autre côté, la bosse cache d'abord ses pieds, puis son ventre, et enfin sa tête. Pense à quelqu'un qui descend derrière une colline : son chapeau disparaît en dernier."
     },
     etsi: {
       q: 'Et si le phare était plus haut ?',
       consigne: 'Change la hauteur des yeux de Lina. Combien de fois plus haut faut-il monter pour voir deux fois plus loin ?',
-      bilan: L`Quatre fois plus haut : 200 m, pour voir à 50 km. Pour trois fois plus loin, il faudrait monter neuf fois plus haut. La distance ne suit pas la hauteur, mais sa racine carrée.`
+      bilan: L`Quatre fois plus haut : 200 m, pour voir à 50 km. Pour voir trois fois plus loin, il faudrait monter neuf fois plus haut. La distance n'est pas proportionnelle à la hauteur, mais à sa racine carrée, à très peu de chose près.`
     },
     histoire: {
       t: 'Le même triangle, à l’envers',

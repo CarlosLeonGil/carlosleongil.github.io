@@ -86,18 +86,20 @@ for (const [id, S] of Object.entries(SITUATIONS)) test(`${id} : du pari au Défi
   await clic(page, `d-${s.chemin.faux}`); await retour(page, 0); await expect(page.locator('#ra-suite')).toHaveCount(0);
   await clic(page, `d-${s.chemin.juste}`); await retour(page, 1); await tient(page); await clic(page, 'ra-suite');
 
-  // 4. Rédiger : ni copie vide, ni résultat oublié. Une propriété hors programme est donnée, comme dans un sujet.
+  // 4. Rédiger : ni copie vide, ni résultat oublié. Une propriété hors programme est donnée, comme dans un sujet ; une hypothèse permise est rappelée.
   await expect(page.locator('#ra-etape .ra-retour.t2')).toHaveCount(id === 'phare' ? 1 : 0);
+  await expect(page.locator('#ra-etape > .ra-note', { hasText: 'Tu peux supposer' })).toHaveCount(id === 'bougie' ? 1 : 0);
   await clic(page, 'ra-suite'); await expect(page.locator('#ra-msg')).toContainText('trop courte');
   await page.locator('#t1').fill("Je pars des données de l'énoncé. Je calcule ensuite étape par étape, en gardant les unités. Donc voici ma conclusion.");
   await clic(page, 'ra-suite'); await expect(page.locator('#ra-msg')).toContainText('manque un résultat');
   await S.resultats(page); await clic(page, 'ra-aide'); await expect(page.locator('.ra-aides li')).toHaveCount(1);
   await tient(page); await clic(page, 'ra-suite');
 
-  // 5. Comparer : le résultat, trois copies, Lina, la réécriture, et seulement alors une correction.
+  // 5. Comparer : le résultat, les erreurs des autres, Lina, la réécriture, et seulement alors une correction.
   await expect(titre).toHaveText('Comparer et corriger');
   await expect(page.locator('#ra-etape .ra-bloc').first().locator('.ra-retour.t1')).not.toHaveCount(0);
   await expect(page.locator('#ra-etape .ra-bloc').first().locator('.ra-retour.t0')).toHaveCount(0);
+  await expect(page.locator('#ra-lina')).toHaveCount(0); await clic(page, 'ra-cop-trois');
   for (const [i, c] of s.copies.entries()) { await clic(page, `c-${i}-${(c.err + 1) % c.n}`, `c-${i}-${c.err}`); await expect(page.locator(`#c-${i}-${c.err}`)).toHaveClass(/fausse/); }
   await tient(page);
   for (let k = 0; k < 5; k++) { if (k % 2) await clic(page, 'ph-non', 'ph-suite'); else await clic(page, 'ph-1', 'ph-oui'); }
@@ -182,6 +184,35 @@ test('le texte de l’élève reste dans l’onglet : retrouvé au rechargement,
   await expect(autre.locator('#ra-titre')).toHaveText('Comprendre la situation'); await expect(autre.locator('#raison')).not.toContainText('Zanzibar');
 });
 
+/* Trois brouillons arrivés à l'étape « Comparer » : l'erreur de la copie B, une réponse juste, et une recherche commencée avant que le choix n'existe. */
+const ARRIVES = {
+  bougie: { e: 4, max: 4, pari: 0, dem: 'brule', vue: 'brule', texte: 'Elle perd 6 cm en 2 h. Il reste 18 cm.', res: { heure: '0', eclaire: 'Non' } },
+  phare: { e: 4, max: 4, pari: 1, dem: 'pythagore', vue: 'pythagore', texte: 'Le triangle est rectangle.', res: { d: '25,2', d_u: 'km' } },
+  milliard: { e: 4, max: 4, pari: 1, texte: 'Je divise par 60.', sansRes: true, cop: { 0: 3 } }
+};
+test('avant de relire sa copie, l’élève cherche l’erreur dans trois copies, ou en lit une déjà repérée', async ({ page }) => {
+  await page.addInitScript(([k, v]) => { if (!sessionStorage.getItem(k)) sessionStorage.setItem(k, v); }, [BROUILLON, JSON.stringify(ARRIVES)]);
+  const copies = page.locator('#ra-copies .ra-copie'), bloc = page.locator('#ra-copies');
+
+  // Il peut essayer, renoncer, et lire à la place la copie qui se trompe comme lui.
+  await ouvrir(page, { query: '?raison=bougie' });
+  await expect(page.locator('#ra-etape .ra-retour.t0')).toContainText('La copie B fait la même erreur.');
+  await expect(copies).toHaveCount(0); await expect(page.locator('#ra-lina')).toHaveCount(0);
+  await clic(page, 'ra-cop-trois'); await expect(copies).toHaveCount(3); await clic(page, 'c-0-0'); await tient(page);
+  await clic(page, 'ra-cop-une'); await expect(bloc.locator('h3')).toBeFocused();
+  await expect(copies).toHaveCount(1); await expect(copies).toContainText('Copie B'); await expect(bloc).toContainText('sans doute aussi la tienne');
+  await expect(page.locator('#c-1-2')).toHaveClass(/fausse/); await expect(page.locator('#c-1-2')).toHaveAccessibleName(/^Première erreur : /); await expect(copies.locator('.ra-retour')).toContainText('périodes de 2 h');
+  await tient(page);
+  await clic(page, 'ra-copfin'); await expect(page.locator('#ra-lina h3')).toBeFocused();
+  // Le choix survit au rechargement ; les deux autres copies restent ouvertes à qui veut chercher.
+  await page.reload(); await expect(copies).toHaveCount(1); await expect(page.locator('#ra-lina')).toBeVisible();
+  await clic(page, 'ra-cop-trois'); await expect(copies).toHaveCount(3); await expect(page.locator('#c-1-2')).toHaveClass(/fausse/); await expect(page.locator('#c-0-3')).toBeEnabled();
+
+  // Réponse juste : l'erreur la plus courante. Un brouillon plus ancien retrouve ses trois copies.
+  await ouvrir(page, { query: '?raison=phare' }); await clic(page, 'ra-cop-une'); await expect(copies).toHaveCount(1); await expect(bloc).toContainText('On la rencontre souvent');
+  await ouvrir(page, { query: '?raison=milliard' }); await expect(copies).toHaveCount(3); await expect(page.locator('#c-0-3')).toHaveClass(/fausse/); await expect(page.locator('#ra-copfin')).toBeVisible();
+});
+
 const FINI = { e: 5, max: 5, pari: 0, dem: 'brule', vue: 'brule', texte: 'Elle perd <b>3 cm</b> par heure.\nDonc elle tient 8 h.', lina: { 0: { p: 'x', ok: 1 }, 2: { p: '', ok: 0 } }, feyn: 'Zanzibar, toutes les deux heures, une tranche disparaît.', fait: true };
 /* Une situation terminée, telle que l'élève la retrouve dans son onglet. */
 async function terminee(page) {
@@ -205,6 +236,26 @@ test('l’élève imprime ou copie son travail, avec les questions de Lina', asy
   await expect(feuille).toBeVisible(); await expect(page.locator('#ra-etape')).toBeHidden(); await expect(page.locator('#hud-etoiles')).toBeHidden();
   for (const t of ['Emmy', 'Elle perd <b>3 cm</b> par heure.', 'Je dois compléter ma copie.', 'Zanzibar']) await expect(feuille).toContainText(t);
   await expect(feuille.locator('b')).toHaveCount(0);
+});
+
+test('la copie imprimée est une feuille à carreaux, avec une marge pour le professeur', async ({ page, browserName }) => {
+  const carreau = 19;
+  for (const [id, dit] of [['milliard', 'Combien de temps'], ['euler', 'La formule donne-t-elle'], ['bougie', 'Tu peux supposer que'], ['leibniz', 'Leibniz a-t-il raison'], ['phare', 'Tu peux utiliser cette propriété']]) {
+    await page.addInitScript(([k, i, r]) => { window.print = () => {}; sessionStorage.setItem(k, JSON.stringify({ [i]: r })); }, [BROUILLON, id, { ...FINI, dem: '', vue: '' }]);
+    await page.emulateMedia({ media: 'screen' }); await ouvrir(page, { sauvegarde: { nom: 'Emmy' }, query: `?raison=${id}` });
+    await clic(page, 'ra-imprimer'); await page.emulateMedia({ media: 'print' });
+    await expect(page.locator('#ra-impression .ra-imp-enonce')).toContainText(dit);
+    const m = await page.evaluate(() => {
+      const z = document.querySelector('#ra-impression'), b = s => z.querySelector(s).getBoundingClientRect(), f = b('.ra-imp-feuille'), e = b('.ra-imp-enonce');
+      return { feuille: f.width, haut: [b('.ra-imp-enonce'), b('.ra-imp-reponse'), b('.ra-imp-bilan'), b('.ra-imp-explication')].map(r => r.top - f.top), enonce: e.height, gauche: Math.min(...[...z.querySelectorAll('h1, h2, p, div')].map(x => x.getBoundingClientRect().left)) - f.left, droite: Math.max(...[...z.querySelectorAll('h1, h2, p, div')].map(x => x.getBoundingClientRect().right)) - f.right, feuilles: z.querySelectorAll('.ra-imp-feuille').length };
+    });
+    const entier = x => Math.abs(x / carreau - Math.round(x / carreau)) < .06;
+    expect(entier(m.enonce) && m.haut.every(entier), `${id} : l'écriture ne tombe pas sur les lignes ${JSON.stringify(m)}`).toBe(true);
+    expect(m.feuille).toBeCloseTo(37 * carreau, 0); expect(m.gauche).toBeCloseTo(7 * carreau, 0); expect(m.droite).toBeLessThan(0);
+    // Safari n'imprime un élément fixe qu'une fois : il a une feuille par page. Ailleurs, la même se répète.
+    if (browserName === 'webkit') expect(m.feuilles).toBeGreaterThan(1); else expect(m.feuilles).toBe(1);
+    if (browserName === 'chromium') expect((await page.pdf({ format: 'A4', preferCSSPageSize: false })).toString('latin1').match(/\/Type\s*\/Page\b(?!s)/g), `${id} : une copie courte tient sur une page`).toHaveLength(1);
+  }
 });
 
 for (const [acte, nom] of [['progression', 'Emmy'], ['tout', '']]) test(`effacer (${acte}) efface aussi les brouillons`, async ({ page }) => {

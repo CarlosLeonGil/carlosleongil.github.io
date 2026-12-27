@@ -41,8 +41,8 @@ const ATELIERS = {
   milliard: (() => {
     const UNITES = ['secondes', 'minutes', 'heures', 'jours', 'années'], PAR = [60, 60, 24, 365], CHOIX = [12, 24, 30, 60, 100, 365];
     const AUTRE = [
-      ['Combien de secondes y a-t-il dans une minute ?', { 100: "Une minute dure 60 secondes, pas 100 : les durées ne se comptent pas comme l'argent." }],
-      ['Combien de minutes y a-t-il dans une heure ?', { 100: "Une heure dure 60 minutes, pas 100." }],
+      ['Combien de secondes y a-t-il dans une minute ?', { 100: "Une minute compte 60 secondes, et non 100 : les durées ne se comptent pas comme l'argent." }],
+      ['Combien de minutes y a-t-il dans une heure ?', { 100: "Une heure compte 60 minutes, et non 100." }],
       ['Combien d’heures y a-t-il dans un jour entier, nuit comprise ?', { 12: 'Douze heures, c’est un tour de cadran : la moitié d’un jour.' }],
       ['Combien de jours y a-t-il dans une année ?', { 30: 'Trente jours, c’est un mois environ.', 12: 'Douze, c’est le nombre de mois. On passe ici des jours aux années.' }]
     ];
@@ -262,7 +262,7 @@ const ATELIERS = {
         if (acte === 'case') { a.der = d.v; a.sel = a.sel.includes(d.v) ? a.sel.filter(x => x !== d.v) : [...a.sel, d.v]; a.msg = ''; return; }
         const s = SOMMES[a.k], bonnes = ISSUES(s), faux = a.sel.find(x => !bonnes.includes(x));
         if (!a.sel.length) a.msg = 'Touche au moins une case.';
-        else if (faux) a.msg = `Rouge ${faux[0]} et bleu ${faux[1]} donnent ${+faux[0] + +faux[1]}, pas ${s}.`;
+        else if (faux) a.msg = `Rouge ${faux[0]} et bleu ${faux[1]} donnent ${+faux[0] + +faux[1]}, et non ${s}.`;
         else if (a.sel.length < bonnes.length) a.msg = `Il en manque une. Tu as rouge ${a.sel[0][0]} et bleu ${a.sel[0][1]} : et si c'était le dé bleu qui donnait ${a.sel[0][0]} ?`;
         else { a.su = [...a.su, ...a.sel]; a.sel = []; a.k++; a.msg = a.k === 1 ? 'Deux cases pour 11. Passe à la somme 12.' : ''; }
       },
@@ -309,7 +309,7 @@ const ATELIERS = {
       html(a) {
         return `<div class="ra-bloc">${consigneAt(!a.ok ? "Éloigne le bateau jusqu'au dernier endroit où Lina peut le voir en entier." : a.droit !== 'M' ? L`Le bateau est au dernier point visible : c'est $M$. Dans le triangle $OMC$, où est l'angle droit ?` : L`Le triangle $OMC$ est rectangle en $M$.`)}
           <svg id="at-dessin" class="ra-dessin" role="img"></svg>
-          <p class="ra-note">${ftx(`${a.ok ? L`$O$ est l'œil de Lina et $C$ le centre de la Terre.` : L`$O$ est l'œil de Lina.`} Le phare est dessiné beaucoup trop grand, pour que l'on voie quelque chose.`)}</p>
+          <p class="ra-note">${ftx(`${a.ok ? L`$O$ est l'œil de Lina et $C$ le centre de la Terre.` : L`$O$ est l'œil de Lina.`} Le phare est dessiné beaucoup trop grand, pour que la figure soit lisible.`)}</p>
           ${!a.ok ? `<div class="ra-pas"><button class="btn" id="at-m" data-at="pas" data-v="-1" aria-label="Rapprocher le bateau">−</button><input type="range" class="ra-curseur" id="at-c" min="1" max="${MAX}" step="1" value="${a.i}" aria-label="Éloignement du bateau"><button class="btn" id="at-p" data-at="pas" data-v="1" aria-label="Éloigner le bateau">+</button></div>
           <p class="ra-lu" id="at-lu"></p><div class="ra-rang"><button class="btn primaire" id="at-ok" data-at="valider">C'est le dernier endroit</button></div>`
             : a.droit !== 'M' ? `<div class="ra-rang">${[['O', "En O, dans l'œil de Lina"], ['M', 'En M, au point de contact'], ['C', 'En C, au centre de la Terre']].map(([k, t]) => `<button class="btn" id="at-d-${k}" data-at="droit" data-v="${k}">${ftx(t)}</button>`).join('')}</div>` : ''}${retourAt(a.msg, a.droit === 'M' ? 1 : 0)}</div>`;
@@ -331,8 +331,8 @@ const ATELIERS = {
         else if (acte === 'valider') { if (a.i === CIBLE) { a.ok = true; a.msg = ''; } else a.msg = a.i < CIBLE ? 'Lina voit ce bateau en entier, mais il peut aller encore plus loin.' : 'La ligne de visée entre dans la mer : le bas du bateau est déjà caché.'; }
         else if (acte === 'droit') {
           a.droit = d.v;
-          a.msg = { M: L`Oui. La droite $(OM)$ touche la Terre en un seul point : elle est tangente. Et une tangente est toujours perpendiculaire au rayon qui arrive au point de contact, $[MC]$.`,
-            O: L`En $O$, le regard descend vers la mer : l'angle avec le phare est plus petit qu'un angle droit.`, C: L`En $C$, l'angle est même minuscule en réalité : le bateau n'est pas si loin du phare. Regarde plutôt là où le regard touche la mer.` }[d.v];
+          a.msg = { M: L`Oui. La droite $(OM)$ touche la Terre en un seul point : elle est tangente en $M$. Or la tangente en un point est toujours perpendiculaire au rayon qui passe par ce point, ici $[MC]$.`,
+            O: L`En $O$, le regard descend vers la mer : l'angle avec le phare est plus petit qu'un angle droit.`, C: L`En $C$, l'angle est même minuscule en réalité : le bateau n'est pas si loin du phare. Cherche plutôt à l'endroit où le regard touche la mer.` }[d.v];
         }
       },
       si0: () => ({ h: 50, rep: '', vu: false }),

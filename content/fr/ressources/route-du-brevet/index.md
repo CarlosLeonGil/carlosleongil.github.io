@@ -30,9 +30,9 @@ Dans chaque monde, Lina, onze ans, qui habite un phare, envoie une question à r
 - [Le pari de Leibniz](/fr/jeux/route-du-brevet/?raison=leibniz) : avec deux dés, est-il aussi facile d’obtenir 11 que 12 ? (probabilités)
 - [L’horizon du phare](/fr/jeux/route-du-brevet/?raison=phare) : d’en haut, jusqu’où voit-on la mer ? (théorème de Pythagore)
 
-L’élève parie sur la réponse, manipule un dessin, choisit une démarche, rédige, puis compare. Le jeu vérifie les résultats, jamais la rédaction : l’élève cherche lui-même l’erreur de trois copies, puis relit la sienne avec les questions de Lina, avant de voir une correction possible. Chaque problème se termine par un « Défi Feynman » : expliquer l’idée à Lina, en trois phrases au plus et sans les mots savants.
+L’élève parie sur la réponse, manipule un dessin, choisit une démarche, rédige, puis compare. Le jeu vérifie les résultats, jamais la rédaction : l’élève cherche l’erreur dans trois copies, ou en lit une déjà repérée et expliquée, puis relit la sienne avec les questions de Lina, avant de voir une correction possible. Chaque problème se termine par un « Défi Feynman » : expliquer l’idée à Lina, en trois phrases au plus et sans les mots savants.
 
-Rien de ce que l’élève écrit n’est enregistré ni envoyé : le texte reste dans l’onglet et disparaît à sa fermeture. Il s’imprime ou se copie, pour le montrer à un professeur.
+Rien de ce que l’élève écrit n’est enregistré ni envoyé : le texte reste dans l’onglet et disparaît à sa fermeture. Pour le montrer à un professeur, il se copie, ou s’imprime sur une feuille à petits carreaux, avec une marge pour les annotations.
 
 ## À savoir
 

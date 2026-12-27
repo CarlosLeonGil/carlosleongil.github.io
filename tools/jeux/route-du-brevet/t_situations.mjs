@@ -114,10 +114,10 @@ for (const s of RAISONNEMENTS) {
   V(s.lecture.id === 'lecture', 'lecture'); V(new Set([...s.comprendre, s.lecture].map(q => q.o.findIndex(o => o[2]))).size > 1, 'la bonne réponse est toujours au même rang');
   V(s.demarches.length === 4 && s.demarches.filter(d => d.ok).length === 2, 'quatre démarches, dont deux valables');
   for (const d of s.demarches) { T(d.t, `démarche ${d.id}`); T(d.s, `démarche ${d.id} résumé`); T(d.f, `démarche ${d.id} retour`); V(d.ok ? d.aides.length === 3 : !d.aides, `démarche ${d.id} : trois indices, si elle est valable`); (d.aides || []).forEach((a, i) => T(a, `démarche ${d.id} indice ${i}`)); }
-  if (s.propriete !== undefined) T(s.propriete, 'propriété');
+  if (s.propriete !== undefined) T(s.propriete, 'propriété'); if (s.hypothese !== undefined) T(s.hypothese, 'hypothèse');
   V(s.amorces.length >= 4, 'amorces'); s.amorces.forEach((a, i) => { V(/ $/.test(a), `amorce ${i} : espace finale`); T(a.trim(), `amorce ${i}`); }); V(new Set(s.symboles).size === s.symboles.length, 'symboles');
   for (const r of s.resultats) { T(r.label, `résultat ${r.id}`); V(['nombre', 'choix', 'liste', 'proba'].includes(r.type) && (r.type === 'nombre' || r.type === 'proba' || r.o.length > 1), `résultat ${r.id}`); }
-  V(s.copies.length === 3, 'trois copies');
+  V(s.copies.length === 3, 'trois copies'); V(s.copies[s.classique], 'erreur classique : le rang de la copie à lire');
   for (const [i, c] of s.copies.entries()) {
     V(c.err < c.l.length && c.juste.length === c.err, c.nom, 'un retour pour chaque ligne juste'); T(c.nom, `copie ${i}`); T(c.e, `copie ${i} explication`);
     c.l.forEach((l, j) => { T(l, `copie ${i} ligne ${j}`); if (j < c.err) V(!FAUSSES[`${s.id} copie ${i} ligne ${j}`], c.nom, 'erreur avant la ligne annoncée'); }); c.juste.forEach((j, k) => T(j, `copie ${i} juste ${k}`));
@@ -138,13 +138,27 @@ for (const [ou, l] of Object.entries(FAUSSES)) vrai(l.every(t => (vues[ou] || []
 const S = Object.fromEntries(RAISONNEMENTS.map(s => [s.id, s]));
 
 /* ------------------------------------------------------------------ Verdicts */
-/* Chaque réponse étudiée : ce que l'on répond, si tout est juste, et un mot attendu dans le retour. */
-function verdict(id, r, juste, mot) {
-  nbVerdicts++; const v = S[id].verdict(r), ok = v.some(([t]) => t === 1) && !v.some(([t]) => t === 0);
-  if (!v.length || v.some(([t, x]) => ![0, 1, 2].includes(t) || !x)) E(id, 'verdict mal formé', JSON.stringify(r));
-  v.forEach(([, x]) => texte(x, `${id} verdict`, id));
+/* Chaque réponse étudiée : ce que l'on répond, si tout est juste, un mot attendu dans le retour, et le rang de la copie qui fait la même erreur. */
+function verdict(id, r, juste, mot, copie) {
+  nbVerdicts++; const v = S[id].verdict(r), ok = v.some(([t]) => t === 1) && !v.some(([t]) => t === 0), rangs = v.map(x => x[2]).filter(c => c !== undefined);
+  if (!v.length || v.some(([t, x, c]) => ![0, 1, 2].includes(t) || !x || c !== undefined && t !== 0)) E(id, 'verdict mal formé', JSON.stringify(r));
+  if (rangs.join() !== (copie === undefined ? '' : String(copie))) E(id, JSON.stringify(r), 'copie désignée :', rangs.join() || 'aucune', '; attendue :', copie ?? 'aucune');
+  v.forEach(([, x]) => { texte(x, `${id} verdict`, id); if (/copie [ABC]\b/.test(x)) E(id, 'le moteur nomme lui-même la copie', x); });
   if (ok !== juste) E(id, JSON.stringify(r), juste ? 'réponse juste refusée' : 'réponse fausse acceptée', v[0][1]);
   if (mot && !v.some(([, x]) => x.includes(mot))) E(id, JSON.stringify(r), `« ${mot} » attendu`, v[0][1]);
+}
+
+/* La réponse à laquelle arrive chaque copie, lue dans ses lignes : le jeu doit y reconnaître son erreur, ou la déclarer juste (copies C : le résultat est bon, pas la preuve). */
+const ARRIVEES = {
+  milliard: [['761 ans', { duree: 761, duree_u: 'années' }], ['quatre mois', { duree: 4, duree_u: 'mois' }], ['31 ans et 7 mois', { duree: 31 + 7 / 12, duree_u: 'années' }]],
+  euler: [['donne un nombre premier', { rep: 'Oui' }], null, ['ne donne donc pas toujours', { rep: 'Non', n: 40 }]], // B répond « oui » comme A
+  bougie: [['5 h du matin', { heure: 5, eclaire: 'Oui' }], ['à minuit', { heure: 0, eclaire: 'Non' }], null], // C ne donne pas d'heure
+  leibniz: [['ont la même chance', { p11: 1 / 36, p12: 1 / 36, rep: 'Oui' }], ['Leibniz a raison', { p11: 1 / 11, p12: 1 / 11, rep: 'Oui' }], ['Leibniz se trompe', { p11: 2 / 36, p12: 1 / 36, rep: 'Non' }]],
+  phare: [['800', { d: 800, d_u: 'km' }], ['9\\,009', { d: 9009, d_u: 'km' }], ['25 km environ', { d: 25.2, d_u: 'km' }]]
+};
+for (const s of RAISONNEMENTS) {
+  const l = ARRIVEES[s.id]; vrai(l && l.length === 3, s.id, "la réponse de chaque copie");
+  l.forEach((a, i) => { if (!a) return; vrai(s.copies[i].l.at(-1).includes(a[0]), s.id, s.copies[i].nom, 'ne finit pas par', a[0]); verdict(s.id, a[1], i === 2, '', i === 2 ? undefined : i); });
 }
 
 /* Un milliard de secondes, au calendrier : du 1er janvier 2027 au jour où Lina a fini. */
@@ -153,9 +167,9 @@ function verdict(id, r, juste, mot) {
   vrai(ans === 31 && mois === 8, 'calendrier : 31 ans et 8 mois', ans, mois);
   const an = 1e9 / 31536000; vrai(11 + an > 42 && 11 + an < 43, 'Lina, onze ans, finit à plus de quarante-deux ans'); vrai(1e6 / 86400 > 11.5 && 1e6 / 86400 < 12, 'un million de secondes');
   vrai(89 * 1000 / 365 > 240 && 89 * 1000 / 365 < 250, 'le rythme de Jeremy Harper');
-  const D = (v, u, j, m) => verdict('milliard', { duree: v, duree_u: u }, j, m);
+  const D = (v, u, j, m, c) => verdict('milliard', { duree: v, duree_u: u }, j, m, c);
   for (const v of [31, 31.7, 31.71, 32]) D(v, 'années', true); D(11574, 'jours', true, 'Convertis'); D(380, 'mois', true, 'Convertis'); D(.317, 'siècles', true);
-  D(1e9 / 60 / 60 / 365, 'années', false, 'copie A'); D(1e9 / 60 / 24 / 365, 'années', false, 'deux fois'); D(1e6 / 86400, 'jours', false, 'un million'); D(116, 'jours', false, 'copie B'); D(1e9 / 100 / 100 / 24 / 365, 'années', false, 'pas 100');
+  D(1e9 / 60 / 60 / 365, 'années', false, 'par 365', 0); D(1e9 / 60 / 24 / 365, 'années', false, 'deux fois'); D(1e6 / 86400, 'jours', false, 'un million'); D(116, 'jours', false, 'dix millions', 1); D(1e9 / 100 / 100 / 24 / 365, 'années', false, 'non 100');
   D(31.7, 'mois', false, "pas l'unité"); D(3.17, 'années', false, 'zéros'); D(317, 'années', false, 'zéros'); for (const v of [0, 1, 12, 30.5, 33, 100, 1e6]) D(v, 'années', false);
   const A = ATELIERS.milliard, a = A.etat0(); A.faire('placer', {}, a); for (const v of [60, 60, 24]) A.faire('par', { v }, a); A.faire('par', { v: 12 }, a); vrai(a.k === 3 && /mois/.test(a.msg), 'chaîne : 12 refusé pour une année'); A.faire('par', { v: 365 }, a); vrai(A.fini(a), 'chaîne complète');
   const f = (r, h) => A.annees({ r, h }); vrai(pres(f(0, 3), an), 'variation au départ'); vrai(pres(f(1, 3), 2 * f(0, 3)) && pres(f(3, 3), 4 * f(0, 3)), 'proportionnel aux secondes par nombre'); vrai(pres(f(0, 1), 2 * f(0, 3)), 'deux fois moins d’heures, deux fois plus d’années');
@@ -171,7 +185,7 @@ function verdict(id, r, juste, mot) {
   const chance = []; for (let c = 2; c <= 60; c++) { if (tenue(c) === c - 1) chance.push(c); vrai((c - 1) ** 2 + c - 1 + c === c * c, 'dernière case'); }
   vrai(chance.join() === '2,3,5,11,17,41' && S.euler.etsi.bilan.includes('2, 3, 5, 11, 17 et 41'), 'nombres qui tiennent jusqu’au bout', chance);
   const A = ATELIERS.euler, s = A.si0(); while (s.c > 2) A.siFaire('c', { v: -1 }, s); while (s.c < 60) A.siFaire('c', { v: 1 }, s); vrai(s.vus.join() === chance.join() && A.siFini(s), 'variation', s.vus);
-  verdict('euler', { rep: 'Oui' }, false, 'copie A'); verdict('euler', { rep: 'Non', n: 2.5 }, false, 'entier'); verdict('euler', { rep: 'Non', n: -3 }, false, 'entier'); vrai(S.euler.verdict({ rep: 'Non', n: 1e7 })[0][0] === 2, 'grand exemple');
+  verdict('euler', { rep: 'Oui' }, false, 'toujours', 0); verdict('euler', { rep: 'Non', n: 2.5 }, false, 'entier'); verdict('euler', { rep: 'Non', n: -3 }, false, 'entier'); vrai(S.euler.verdict({ rep: 'Non', n: 1e7 })[0][0] === 2, 'grand exemple');
   /* Le dessin : n rangées de n + 1 carreaux et une bande de 41, donc autant de carreaux que la formule. */
   for (const n of [1, 4, 40, 45]) {
     const a = { ...A.etat0(), n, ok: n === 40 }; A.dessin(null, a); const r = [...toile.innerHTML.matchAll(/<rect class="ra-c\d" x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)].map(m => m.slice(1).map(Number)), c = r[2][3];
@@ -184,7 +198,7 @@ function verdict(id, r, juste, mot) {
 {
   let cm = 24, min = 0; const perte = (24 - 18) / 120; while (cm > 1e-9) { cm -= perte; min++; } const h = (19 + min / 60) % 24; vrai(h === 3 && min === 480, 'elle s’éteint à 3 h', h);
   for (const [heure] of S.bougie.resultats[0].o) for (const eclaire of ['Oui', 'Non']) {
-    const allumee = heure > 4 && heure < 12 || heure === 4; verdict('bougie', { heure, eclaire }, heure === 3 && eclaire === 'Non', heure === 5 ? 'copie A' : heure === 0 ? 'copie B' : '');
+    const allumee = heure > 4 && heure < 12 || heure === 4; verdict('bougie', { heure, eclaire }, heure === 3 && eclaire === 'Non', '', { 5: 0, 0: 1 }[heure]);
     const v = S.bougie.verdict({ heure, eclaire }).some(([, x]) => x.includes('se contredisent')); if (heure !== 4) vrai(v === ((eclaire === 'Oui') !== allumee), 'contradiction', heure, eclaire);
   }
   const A = ATELIERS.bougie, a = A.etat0(); for (const [x, y] of [[0, 24], [2, 18]]) { Object.assign(a, { x, y }); A.faire('point', {}, a); } Object.assign(a, { x: 4, y: 9 }); A.faire('point', {}, a); vrai(/la moitié/.test(a.msg), 'moitié de 18'); a.y = 12; A.faire('point', {}, a); A.faire('regle', {}, a); vrai(A.fini(a), 'trois points et la règle');
@@ -198,9 +212,9 @@ function verdict(id, r, juste, mot) {
   const n = Array(13).fill(0), P = []; for (let r = 1; r <= 6; r++) for (let b = 1; b <= 6; b++) { n[r + b]++; P.push([r, b]); }
   vrai(P.length === 36 && n[11] === 2 && n[12] === 1 && n[7] === 6 && n.slice(2).join() === '1,2,3,4,5,6,5,4,3,2,1', 'les 36 lancers'); vrai(P.filter(([r, b]) => r <= b).length === 21, '21 paires');
   const rien = (35 / 36) ** 20; vrai(rien > .5 && rien < .6, 'vingt lancers sans double 6, plus d’une fois sur deux', rien);
-  const D = (p11, p12, rep, j, m) => verdict('leibniz', { p11, p12, rep }, j, m);
-  D(2 / 36, 1 / 36, 'Non', true); D(1 / 18, .028, 'Non', true); D(.056, .0278, 'Non', true); D(2 / 36, 1 / 36, 'Oui', false, 'ne va pas'); D(1 / 36, 1 / 36, 'Oui', false, 'Leibniz'); D(1 / 36, 1 / 36, 'Non', false, 'ne va pas'); D(1 / 11, 1 / 11, 'Oui', false, 'onze sommes'); D(1 / 21, 1 / 21, 'Oui', false, '21 paires'); D(2 / 12, 1 / 12, 'Non', false, '12$ faces'); D(2, 1, 'Non', false, 'ne dépasse jamais'); D(2 / 36, 2 / 36, 'Oui', false, 'pas celle de 12'); D(3 / 36, 1 / 36, 'Non', false, 'pas celle de 11'); D(.06, .03, 'Non', false, 'arrondi près'); D(.056, .03, 'Non', false, 'arrondi près'); D(.05, .03, 'Non', false, 'pas les bonnes'); D(.06, .03, 'Oui', false, 'ne va pas');
-  const A = ATELIERS.leibniz, a = A.etat0(), C = (...l) => l.forEach(v => A.faire('case', { v }, a)); C('56'); A.faire('valider', {}, a); vrai(/manque une/.test(a.msg), 'une seule case'); C('65', '66'); A.faire('valider', {}, a); vrai(/donnent 12, pas 11/.test(a.msg), 'case en trop'); C('66'); A.faire('valider', {}, a); C('66'); A.faire('valider', {}, a); vrai(A.fini(a) && a.su.sort().join() === '56,65,66', 'tableau');
+  const D = (p11, p12, rep, j, m, c) => verdict('leibniz', { p11, p12, rep }, j, m, c);
+  D(2 / 36, 1 / 36, 'Non', true); D(1 / 18, .028, 'Non', true); D(.056, .0278, 'Non', true); D(2 / 36, 1 / 36, 'Oui', false, 'ne va pas'); D(1 / 36, 1 / 36, 'Oui', false, 'Leibniz', 0); D(1 / 36, 1 / 36, 'Non', false, 'ne va pas', 0); D(1 / 11, 1 / 11, 'Oui', false, 'onze sommes', 1); D(1 / 21, 1 / 21, 'Oui', false, '21 paires'); D(2 / 12, 1 / 12, 'Non', false, '12$ faces'); D(2, 1, 'Non', false, 'ne dépasse jamais'); D(2 / 36, 2 / 36, 'Oui', false, 'pas celle de 12'); D(3 / 36, 1 / 36, 'Non', false, 'pas celle de 11'); D(.06, .03, 'Non', false, 'arrondi près'); D(.056, .03, 'Non', false, 'arrondi près'); D(.05, .03, 'Non', false, 'pas les bonnes'); D(.06, .03, 'Oui', false, 'ne va pas');
+  const A = ATELIERS.leibniz, a = A.etat0(), C = (...l) => l.forEach(v => A.faire('case', { v }, a)); C('56'); A.faire('valider', {}, a); vrai(/manque une/.test(a.msg), 'une seule case'); C('65', '66'); A.faire('valider', {}, a); vrai(/donnent 12, et non 11/.test(a.msg), 'case en trop'); C('66'); A.faire('valider', {}, a); C('66'); A.faire('valider', {}, a); vrai(A.fini(a) && a.su.sort().join() === '56,65,66', 'tableau');
   /* Des lancers réguliers à la place du hasard : chaque face autant de fois. */
   let k = 0; const hasard = vm.runInContext('Math', ctx), avant = hasard.random; hasard.random = () => { const t = Math.floor(k / 2) % 36, x = k++ % 2 ? t % 6 : Math.floor(t / 6); return (x + .5) / 6; };
   const s = A.si0(); A.siFaire('lancer', { v: 3600 }, s); hasard.random = avant; vrai(s.c.join() === n.slice(2).map(x => x * 100).join(), 'variation : répartition', s.c); vrai(s.g.join() === '1,0,0', '11 gagne'); vrai([0, 1, 2, 3].filter(k => k & 1 || k & 2).length === 3, 'croix ou pile : trois lancers sur quatre, et non deux cas sur trois');
@@ -214,8 +228,8 @@ function verdict(id, r, juste, mot) {
   /* Al-Biruni (Mercier, 1992) : une montagne de 652 coudées 3' 18'', soit 321,5 m, un angle de 34' et un rayon de 12 851 370 coudées. */
   const rayon = m => { const a = m / 60 * Math.PI / 180; return .3215 * Math.cos(a) / (1 - Math.cos(a)); }, perte = rayon(34) - rayon(35);
   vrai(perte > 360 && perte < 400 && 34 / 60 > .5 && 34 / 60 < .6, 'Al-Biruni : un soixantième de degré en plus', perte); vrai(Math.abs(12851370 * .3215 / 652.055 / RT - 1) < .01, 'Al-Biruni : un rayon très proche du nôtre');
-  const D = (v, u, j, m) => verdict('phare', { d: v, d_u: u }, j, m);
-  for (const v of [25, 25.2, 25.24, 25.239]) D(v, 'km', true); D(25239, 'm', true); D(Math.sqrt(6420 ** 2 - RT ** 2), 'km', false, 'copie A'); D(Math.sqrt(OC ** 2 + RT ** 2), 'km', false, 'copie B'); D(637.0025, 'km', false, 'racine'); D(Math.sqrt(6370.5 ** 2 - RT ** 2), 'km', false, 'conversion'); D(25.2, 'm', false, "pas l'unité"); D(23, 'km', false, 'chiffres en route'); for (const v of [0, 50, 100, 6370]) D(v, 'km', false);
+  const D = (v, u, j, m, c) => verdict('phare', { d: v, d_u: u }, j, m, c);
+  for (const v of [25, 25.2, 25.24, 25.239]) D(v, 'km', true); D(25239, 'm', true); D(Math.sqrt(6420 ** 2 - RT ** 2), 'km', false, '50 km', 0); D(Math.sqrt(OC ** 2 + RT ** 2), 'km', false, 'additionné', 1); D(637.0025, 'km', false, 'racine'); D(Math.sqrt(6370.5 ** 2 - RT ** 2), 'km', false, 'conversion'); D(25.2, 'm', false, "pas l'unité"); D(23, 'km', false, 'chiffres en chemin'); for (const v of [0, 50, 100, 6370]) D(v, 'km', false);
   /* Le dessin : le triangle tracé est rectangle en M, et le bateau y est visible jusqu'à M, pas au-delà. */
   const A = ATELIERS.phare, a = A.etat0(); a.i = A.CIBLE + 1; A.faire('valider', {}, a); vrai(!a.ok, 'trop loin'); a.i = A.CIBLE - 1; A.faire('valider', {}, a); vrai(!a.ok, 'trop près'); a.i = A.CIBLE; A.faire('valider', {}, a); A.faire('droit', { v: 'O' }, a); vrai(!A.fini(a), 'angle en O'); A.faire('droit', { v: 'M' }, a); vrai(A.fini(a), 'angle en M');
   A.dessin(null, a); const [O, M, C] = /class="ra-tri" d="M([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)L([\d.]+) ([\d.]+)Z"/.exec(toile.innerHTML).slice(1).map(Number).reduce((l, x, i) => (i % 2 ? l.at(-1).push(x) : l.push([x]), l), []);

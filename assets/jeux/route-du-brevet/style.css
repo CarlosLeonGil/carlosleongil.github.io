@@ -1109,7 +1109,7 @@ body.confort .ra-route { letter-spacing: 0; word-spacing: 0; }
 .raison .ra-relire { display: none; width: 100%; min-height: 48px; padding: 12px 20px; border: 0; background: none; text-align: left; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .ra-travail { padding: clamp(20px, 3.2vw, 32px); }
 .ra-travail > h2 { font-size: clamp(23px, 3vw, 29px); margin-bottom: 10px; outline: none; }
-.ra-travail h3 { font-size: 19px; margin-bottom: 8px; }
+.ra-travail h3 { font-size: 19px; margin-bottom: 8px; outline: none; }
 .ra-bloc { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--ra-bord); }
 .ra-travail > h2 + .ra-bloc { margin-top: 14px; padding-top: 0; border-top: 0; }
 .ra-pied { max-width: 1120px; margin: 18px auto 0 !important; font-size: 15px; }
@@ -1164,6 +1164,7 @@ body.confort .ra-route { letter-spacing: 0; word-spacing: 0; }
 .ra-feuille.ra-moi { white-space: pre-wrap; }
 .ra-feuille p:last-child { margin: 0; }
 .ra-feuille em { display: block; font-style: normal; font-size: 14px; font-weight: 700; color: var(--ra-acc); }
+.ra-copie + p { margin-top: 14px; }
 .ra-copie .opt, .ra-phrases .opt { min-height: 44px; padding: 7px 12px; border-color: transparent !important; background: transparent; box-shadow: none; }
 .ra-copie .opt:hover:not(:disabled), .ra-phrases .opt:hover { border-color: var(--ra-acc) !important; }
 .ra-copie .opt.vue { opacity: .8; }
@@ -1357,17 +1358,36 @@ body.confort .ra-route { letter-spacing: 0; word-spacing: 0; }
   #ciel, #fx { display: none !important; }
 }
 
-/* ---------- Impression du travail de l'élève (mode Raisonnement) : la feuille seule, sur autant de pages qu'il faut ---------- */
+/* ---------- Copie imprimée du mode Raisonnement : des petits carreaux, comme sur le site, et la marge du professeur ----------
+   Tout se compte en carreaux : une ligne d'écriture en prend deux, chaque bloc un nombre entier. Un carreau mesure 19 px, soit 5 mm :
+   Safari ramène l'interligne à un nombre entier de pixels. Une page A4 en contient 37 sur 54, marges de @page déduites.
+   L'écriture remonte d'un tiers de cadratin, pour se poser sur les lignes. */
+.ra-impression { --c: 19px; max-width: calc(37 * var(--c)); padding: 0 var(--c) 0 calc(7 * var(--c)); font-size: 16px; line-height: calc(2 * var(--c)); color: #1E3A6E; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ra-impression > :not(svg), .ra-imp-bloc > * { position: relative; } /* au-dessus de la feuille */
+.ra-impression p, .raison .ra-impression h2 { top: -.36em; margin: 0; }
+.ra-impression h1, .raison .ra-impression h2 { line-height: inherit; text-decoration: underline #B3261E 1.5px; text-underline-offset: 4px; text-decoration-skip-ink: none; }
+.ra-impression h1 { top: -.28em; margin: var(--c) 0; font-family: 'STIX Two Text', Georgia, serif; font-size: 25px; font-weight: 600; text-align: center; }
+.raison .ra-impression h2 { font-family: inherit; font-size: inherit; color: inherit; break-after: avoid; }
+.ra-imp-bloc { margin-top: var(--c); }
+.ra-imp-bloc:not(.ra-imp-reponse) { break-inside: avoid; }
+.ra-imp-pari { display: flex; gap: 14px; }
+.ra-imp-pari h2 { flex: none; }
+.ra-imp-texte { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ra-imp-deux { display: flex; justify-content: space-between; gap: var(--c); }
+/* L'énoncé, comme une étiquette collée ; puis les questions de Lina, une par carreau. */
+.ra-imp-enonce { padding: calc(var(--c) / 2) 15px; background: #fff; outline: 1px solid #1E3A6E; color: #1C1C1C; font-size: 14px; line-height: var(--c); break-inside: avoid; }
+.ra-imp-enonce .katex { line-height: 1; }
+.ra-impression .ra-imp-enonce p { top: 0; text-wrap: pretty; }
+.ra-imp-bilan { padding-bottom: var(--c); }
+.ra-impression .ra-imp-bilan .ra-imp-deux { top: .31em; font-size: 14px; line-height: var(--c); }
+.ra-imp-bilan + .ra-imp-bloc { margin-top: 0; }
+.ra-impression .ra-imp-pied { top: .31em; font-size: 12px; line-height: var(--c); color: #5A6172; }
 @media print {
   body.sur-raison, .sur-raison .app, .sur-raison main, .sur-raison #ecran-raison, .sur-raison .raison { position: static; height: auto; overflow: visible; padding: 0; background: #fff !important; }
   .sur-raison .app > :not(main), .sur-raison .ecran:not(.actif), .sur-raison .raison > :not(.ra-impression) { display: none !important; }
-  .sur-raison .ra-impression { display: block; font-size: 12pt; line-height: 1.5; }
-  .sur-raison .ra-impression, .sur-raison .ra-impression * { visibility: visible !important; color: #000 !important; }
-  .ra-impression h1 { font-family: var(--affichage); font-size: 19pt; line-height: 1.2; margin: 0 0 4mm; }
-  .ra-impression h2 { font-size: 13pt; margin: 6mm 0 2mm; break-after: avoid; }
-  .ra-impression p { margin: 0 0 2mm; }
-  .ra-imp-qui { display: flex; justify-content: space-between; gap: 10mm; }
-  .ra-imp-enonce { padding: 3mm 4mm; border: .4mm solid #000; }
-  .ra-imp-texte { white-space: pre-wrap; overflow-wrap: anywhere; }
-  .ra-imp-pied { margin-top: 8mm !important; font-size: 9pt; }
+  .sur-raison .ra-impression { display: block; }
+  .sur-raison .ra-impression, .sur-raison .ra-impression * { visibility: visible !important; }
+  .ra-imp-feuille { position: fixed; left: 0; width: calc(37 * var(--c)); height: 100%; max-height: calc(54 * var(--c)); fill: none; }
+  .ra-imp-feuille .ligne { stroke: #BCC6D8; stroke-dasharray: .04 .96; stroke-dashoffset: .02; }
+  .ra-imp-feuille .marge { stroke: #C9554F; stroke-width: .07; }
 }

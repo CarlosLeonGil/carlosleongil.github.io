@@ -29,7 +29,7 @@ function nombreR(t, pct) {
 /* ---------- Brouillon de l'élève ---------- */
 let RS = null, R = null; // situation ouverte, réponses de l'élève
 const R0 = s => ({ e: 0, max: 0, pari: -1, q: {}, at: ATELIERS[s.id].etat0(), dem: '', vue: '', texte: '', cahier: false, aide: 0, res: {}, sansRes: false, msg: '',
-  cop: {}, copFin: false, file: [0, 1, 2, 3, 4], li: 0, lina: {}, texte2: '', corr: false, mod: '', feyn: '', voix: false, feynMsg: '', fait: false, lu: [], si: ATELIERS[s.id].si0() });
+  copMode: '', copLue: -1, cop: {}, copFin: false, file: [0, 1, 2, 3, 4], li: 0, lina: {}, texte2: '', corr: false, mod: '', feyn: '', voix: false, feynMsg: '', fait: false, lu: [], si: ATELIERS[s.id].si0() });
 function brouillonsR() { try { const x = JSON.parse(sessionStorage.getItem(CLE_R)); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; } }
 /* Un champ absent, ou d'une autre forme que prévu, reprend sa valeur de départ ; les états des dessins (at, si) se vérifient champ par champ. */
 function lireR(s) {
@@ -68,7 +68,7 @@ function rendreR(nouvelle) {
   $('#ra-sit').classList.toggle('reductible', R.e > 0); if (nouvelle) plierR(R.e > 0);
   sceneR();
   if (R.e === 1) ATELIERS[RS.id].dessin(z, R.at);
-  if (R.e === DEFI_R && R.fait) ATELIERS[RS.id].siDessin?.(z, R.si);
+  if (R.e === DEFI_R && R.fait) { ATELIERS[RS.id].siDessin?.(z, R.si); document.fonts?.load("600 1em 'STIX Two Text'"); } // le titre de la copie à imprimer
   garderR();
   if (nouvelle) { boite.scrollTop = 0; setTimeout(() => { if (!z.contains(document.activeElement)) $('#ra-titre')?.focus({ preventScroll: true }); }, 60); } // sauf si l'élève a déjà touché un champ
   else if (actif) { const a = document.getElementById(actif); if (a && !a.disabled) a.focus({ preventScroll: true }); else if (document.activeElement === document.body) $('#ra-titre').focus({ preventScroll: true }); }
@@ -133,28 +133,24 @@ const VUES_R = [
   /* 4. Rédiger : comme sur une copie ; des indices si l'on bloque ; les résultats à part. */
   () => {
     const d = demR(R.dem) || RS.demarches.find(x => x.ok);
-    return `<p>${ftx("Écris comme sur ta copie : quelqu'un qui n'a pas fait l'exercice doit pouvoir te suivre. Au brevet, une piste inachevée compte aussi.")}</p>${RS.propriete ? retourR(RS.propriete, 2, 'Une propriété à ta disposition') : ''}
+    return `<p>${ftx("Écris comme sur ta copie : quelqu'un qui n'a pas fait l'exercice doit pouvoir te suivre. Au brevet, une piste inachevée compte aussi.")}</p>${RS.hypothese ? `<p class="ra-note">${ftx(RS.hypothese)}</p>` : ''}${RS.propriete ? retourR(RS.propriete, 2, 'Une propriété à ta disposition') : ''}
       <div class="ra-bloc"><label class="ra-consigne" for="t1">Ma réponse, rédigée</label><textarea id="t1" class="ra-ecrit" spellcheck="true" maxlength="4000">${echap(R.texte)}</textarea>
       <div class="ra-rang ra-signes" role="group" aria-label="Signes à insérer">${[...RS.symboles].map((c, i) => `<button class="btn" id="sy-${i}" data-ra="signe" data-v="${echap(c)}" aria-label="Insérer ${echap({ '√': 'racine carrée', '²': 'au carré' }[c] || c)}">${echap(c)}</button>`).join('')}</div>
       <p class="ra-sous">Pour démarrer une phrase :</p><div class="ra-rang">${RS.amorces.map((a, i) => `<button class="btn ra-amorce" id="am-${i}" data-ra="amorce" data-v="${i}">${ftx(a.replace(/[ ,:]+$/, '') + '…')}</button>`).join('')}</div>
       <label class="ra-coche"><input type="checkbox" id="ra-cahier"${R.cahier ? ' checked' : ''}><span>${ftx("J'ai rédigé dans mon cahier.")}</span></label>
       ${R.aide ? `<ol class="ra-aides">${d.aides.slice(0, R.aide).map(a => `<li>${ftx(a)}</li>`).join('')}</ol>` : ''}${R.aide < d.aides.length ? `<button class="btn" id="ra-aide" data-ra="aide">${ICONE.pouce}<span>${R.aide ? 'Un autre indice' : 'Je bloque : un indice'}</span></button>` : ''}</div>
-      <div class="ra-bloc"><h3>Mes résultats</h3><p class="ra-note">${ftx('Le jeu peut les vérifier. Ta rédaction, non : à l’étape suivante, c’est toi qui la reliras.')}</p><div class="ra-champs"${R.sansRes ? ' hidden' : ''}>${RS.resultats.map(champR).join('')}</div>
+      <div class="ra-bloc"><h3>Mes résultats</h3><p class="ra-note">${ftx('Le jeu peut les vérifier, mais pas ta rédaction : à l’étape suivante, c’est toi qui la reliras.')}</p><div class="ra-champs"${R.sansRes ? ' hidden' : ''}>${RS.resultats.map(champR).join('')}</div>
       <label class="ra-coche"><input type="checkbox" id="ra-sansres"${R.sansRes ? ' checked' : ''}><span>${ftx("Je n'ai pas encore trouvé.")}</span></label></div>
       <div id="ra-msg">${R.msg ? retourR(R.msg, 0) : ''}</div>${suiteR('Comparer avec d’autres copies')}`;
   },
-  /* 5. Comparer : le résultat, trois copies, les questions de Lina, la réécriture, et seulement alors une correction. */
+  /* 5. Comparer : le résultat, une erreur au moins dans la copie d'un autre, les questions de Lina, la réécriture, et seulement alors une correction. */
   () => {
     const lu = resultatsR(), P = RS.pari;
     let h = `<p>${ftx('Le jeu vérifie tes résultats. Pour ta rédaction, la meilleure juge est une personne qui ne sait pas encore : ce sera Lina.')}</p>
-      <div class="ra-bloc"><h3>Tes résultats</h3>${R.sansRes || !lu.r ? retourR("Tu n'as pas donné de résultat. Une piste inachevée rapporte aussi des points au brevet : étudie les copies ci-dessous, puis reprends la tienne.", 2) : RS.verdict(lu.r).map(([ton, t]) => retourR(t, ton)).join('')}
+      <div class="ra-bloc"><h3>Tes résultats</h3>${R.sansRes || !lu.r ? retourR("Tu n'as pas donné de résultat. Une piste inachevée rapporte aussi des points au brevet : regarde où d'autres se sont trompés, puis reprends ta copie.", 2) : RS.verdict(lu.r).map(([ton, t, c]) => retourR(c === undefined ? t : `${t} La copie ${'ABC'[c]} fait la même erreur.`, ton)).join('')}
       <div class="ra-pari${R.pari === P.juste ? ' gagne' : ''}"><p>${ftx(`Ton pari de départ : <strong>${P.o[R.pari]}</strong>. ${R.pari === P.juste ? 'Ton intuition voyait juste.' : 'Ton intuition voyait autre chose, et c’est cela qui est intéressant.'}`)}</p><p>${ftx(P.retour)}</p></div></div>`;
-    h += `<div class="ra-bloc" id="ra-copies"><h3>Trois copies, trois erreurs</h3><p>${ftx('Dans chaque copie, touche la première ligne où le raisonnement se trompe.')}</p>${RS.copies.map((c, i) => {
-      const s = R.cop[i], ok = s === c.err;
-      return `<div class="ra-copie"><strong>${ftx(c.nom)}</strong>${c.l.map((l, j) => `<button class="opt${ok ? (j === c.err ? ' fausse' : ' vue') : s === j ? ' choisie' : ''}" id="c-${i}-${j}" data-ra="copie" data-i="${i}" data-v="${j}"${ok ? ' disabled' : ''}><span class="contenu">${ftx(l)}</span></button>`).join('')}${s === undefined ? '' : ok ? retourR(c.e, 1, "C'est ici que le raisonnement se trompe") : retourR(s < c.err ? `${c.juste[s]} Cherche plus bas.` : "Cette ligne découle d'une erreur déjà commise. Remonte dans la copie.", 2)}</div>`;
-    }).join('')}</div>`;
-    const toutes = RS.copies.every((c, i) => R.cop[i] === c.err);
-    if (!toutes && !R.copFin) return h + `<div class="ra-suite"><button class="btn" id="ra-copfin" data-ra="copfin">Passer à ma copie</button></div>`;
+    h += blocCopies();
+    if (!R.copFin && trouveesR() < RS.copies.length) return h;
     h += blocLina();
     if (R.li < R.file.length) return h;
     h += blocReecrire();
@@ -172,26 +168,48 @@ const VUES_R = [
       <div class="ra-bloc"><p class="ra-consigne">${ftx(`Réponds à Lina, qui est en 6e, en ${enLettres(PHRASES_MAX)} phrases au plus, sans les mots barrés.`)}</p>
       <ul class="ra-interdits" id="ra-interdits" aria-label="Mots interdits">${F.interdits.map(([m]) => `<li class="${vus.includes(m) ? 'vu' : ''}" data-mot="${echap(m)}"><s>${m}</s></li>`).join('')}</ul>`;
     if (!R.fait) return h + (R.voix
-      ? `<p>${ftx("Trouve quelqu'un qui n'a pas fait l'exercice et explique-lui, à voix haute. S'il te pose une question, tu sais quelle phrase refaire.")}</p><div class="ra-rang"><button class="btn primaire" id="ra-dit" data-ra="dit">C'est fait</button><button class="btn" id="ra-ecrire" data-ra="voix">Je préfère l'écrire</button></div></div>`
+      ? `<p>${ftx("Trouve quelqu'un qui n'a pas fait l'exercice et explique-lui ta réponse à voix haute. Si l'on te pose une question, tu sauras quelle phrase refaire.")}</p><div class="ra-rang"><button class="btn primaire" id="ra-dit" data-ra="dit">C'est fait</button><button class="btn" id="ra-ecrire" data-ra="voix">Je préfère l'écrire</button></div></div>`
       : `<label class="sr" for="t3">Mon explication pour Lina</label><textarea id="t3" class="ra-ecrit court" spellcheck="true" maxlength="900">${echap(R.feyn)}</textarea><p class="ra-note" id="ra-compte">${compteR(n)}</p><div id="ra-msg">${R.feynMsg ? retourR(R.feynMsg, 0) : ''}</div>
       <div class="ra-rang"><button class="btn primaire" id="ra-envoyer" data-ra="envoyer">Envoyer à Lina</button><button class="btn" id="ra-voix" data-ra="voix">Je l'explique à voix haute</button></div></div>`);
     const A = ATELIERS[RS.id], E = RS.etsi, H = RS.histoire;
-    h += `${R.feyn.trim() && !R.voix ? `<div class="ra-feuille ra-moi">${echap(R.feyn)}</div>` : ''}${retourR(R.voix ? "Si on t'a posé une question, c'est la bonne nouvelle du jour : tu sais quelle phrase refaire." : "C'est envoyé. Le jeu ne juge pas ton texte : fais le vrai test, lis-le à voix haute à quelqu'un. S'il te pose une question, tu sais quelle phrase refaire.", 1)}
+    h += `${R.feyn.trim() && !R.voix ? `<div class="ra-feuille ra-moi">${echap(R.feyn)}</div>` : ''}${retourR(R.voix ? "Si l'on t'a posé une question, c'est la bonne nouvelle du jour : tu sais quelle phrase refaire." : "C'est envoyé. Le jeu ne juge pas ton texte. Fais le vrai test : lis-le à voix haute à quelqu'un. Si l'on te pose une question, tu sauras quelle phrase refaire.", 1)}
       <details class="ra-exemple"><summary>Une explication possible</summary><p>${ftx(F.exemple)}</p></details></div>
       <div class="ra-bloc" id="ra-si"><h3>${ftx(E.q)}</h3><p>${ftx(E.consigne)}</p><div id="ra-si-zone">${A.siHtml(R.si)}</div>${A.siFini(R.si) ? retourR(E.bilan, 1) : ''}</div>
       <div class="ra-bloc"><h3>Le savais-tu ?</h3><p class="ra-consigne">${ftx(H.t)}</p>${H.p.map(p => `<p>${ftx(p)}</p>`).join('')}<p class="ra-note">${ftx(`Source : ${H.source}.`)}</p></div>
-      <div class="ra-bloc"><h3>Garde ton travail</h3><p>${ftx("Rien de ce que tu as écrit n'est enregistré : tout disparaît quand tu fermes l'onglet. Imprime-le ou copie-le si tu veux le montrer à ton professeur.")}</p>
+      <div class="ra-bloc"><h3>Garde ton travail</h3><p>${ftx("Rien de ce que tu as écrit n'est enregistré : tout disparaît quand tu fermes l'onglet. Si tu veux montrer ton travail à ton professeur, imprime-le : il sort sur une feuille à carreaux, avec une marge pour ses annotations. Tu peux aussi copier le texte.")}</p>
       <div class="ra-rang"><button class="btn" id="ra-imprimer" data-ra="imprimer">Imprimer</button><button class="btn" id="ra-copier" data-ra="copier">Copier le texte</button><span class="ra-note" id="ra-copie-ok" role="status"></span></div></div>
       <div class="ra-suite"><button class="btn" id="ra-neuf" data-ra="neuf">Recommencer</button><button class="btn primaire" id="ra-carte" data-ra="carte">Retour à la carte</button></div>`;
     return h;
   }
 ];
 
+/* ---------- Copies d'élèves : chercher l'erreur dans trois copies, ou en lire une, déjà repérée et expliquée ---------- */
+const trouveesR = () => RS.copies.filter((c, i) => R.cop[i] === c.err).length;
+/* La copie qui fait la même erreur que l'élève, si le jeu l'a reconnue ; sinon undefined. */
+const copieSemblableR = () => { const lu = resultatsR(); return R.sansRes || !lu.r ? undefined : RS.verdict(lu.r).map(v => v[2]).find(c => c !== undefined); };
+function copieR(c, i) {
+  const s = R.cop[i], ok = s === c.err, lue = i === R.copLue;
+  return `<div class="ra-copie"><strong>${ftx(c.nom)}</strong>${c.l.map((l, j) => `<button class="opt${ok ? (j === c.err ? ' fausse' : ' vue') : s === j ? ' choisie' : ''}" id="c-${i}-${j}" data-ra="copie" data-i="${i}" data-v="${j}"${ok ? ' disabled' : ''}><span class="contenu">${ok && j === c.err ? '<span class="sr">Première erreur : </span>' : ''}${ftx(l)}</span></button>`).join('')}${s === undefined ? '' : ok ? retourR(c.e, lue ? 2 : 1, lue ? "Quelle est l'erreur ?" : "L'erreur est bien à cette ligne") : retourR(s < c.err ? `${c.juste[s]} Cherche plus bas.` : "Cette ligne découle d'une erreur déjà commise. Remonte dans la copie.", 2)}</div>`;
+}
+function blocCopies() {
+  const bloc = (titre, texte, suite) => `<div class="ra-bloc" id="ra-copies"><h3>${titre}</h3><p>${ftx(texte)}</p>${suite}</div>`;
+  const choix = (v, t, s) => `<button class="opt" id="ra-cop-${v}" data-ra="copies" data-v="${v}"><span class="contenu"><strong>${ftx(t)}</strong><small>${ftx(s)}</small></span></button>`;
+  const autres = '<button class="btn" id="ra-cop-trois" data-ra="copies" data-v="trois">Chercher dans les deux autres copies</button>', finir = (t, cl = '') => `<button class="btn${cl}" id="ra-copfin" data-ra="copfin">${t}</button>`;
+  /* Un brouillon commencé avant que ce choix n'existe garde ses trois copies. */
+  const mode = R.copMode || (R.copFin || Object.keys(R.cop).length ? 'trois' : '');
+  if (!mode) return bloc('Avant de relire ta copie', "Apprendre à voir une erreur dans la copie d'un autre, c'est s'entraîner à voir les siennes. Choisis ton chemin.",
+    `<div class="ra-opts deux">${choix('trois', "Chercher l'erreur dans trois copies", 'À toi de trouver, dans chacune, la première ligne où se glisse une erreur.')}${choix('une', 'Lire une erreur classique', "Une seule copie, où l'erreur est déjà repérée et expliquée.")}</div>`);
+  if (mode === 'une') return bloc('Une erreur classique', `${copieSemblableR() === R.copLue ? "C'est sans doute aussi la tienne." : 'On la rencontre souvent.'} La ligne encadrée est la première où se glisse une erreur.`,
+    copieR(RS.copies[R.copLue], R.copLue) + (R.copFin ? `<div class="ra-rang">${autres}</div>` : `<p>${ftx('Cette erreur se trouve-t-elle dans ta copie ?')}</p><div class="ra-suite">${autres}${finir('Relire ma copie', ' primaire')}</div>`));
+  const n = trouveesR(), reste = R.copFin || n === RS.copies.length ? '' : `<div class="ra-suite">${n ? finir('Passer à ma copie') : '<button class="btn" id="ra-cop-une" data-ra="copies" data-v="une">Lire plutôt une erreur classique</button>'}</div>`;
+  return bloc('Trois copies, trois erreurs', 'Dans chaque copie, touche la première ligne où se glisse une erreur.', RS.copies.map(copieR).join('') + reste);
+}
+
 /* ---------- Lina lit la copie ---------- */
 function blocLina() {
   const fini = R.li >= R.file.length, i = R.file[Math.min(R.li, R.file.length - 1)], q = RS.lina[i], a = R.lina[i], T = phrasesR(texteR()), cahier = R.cahier && !texteR().trim();
   const points = `<ol class="ra-points" aria-label="Questions de Lina">${RS.lina.map((x, k) => { const r = R.lina[k]; return `<li class="${r && r.ok === 1 ? 'oui' : r && r.ok === 0 ? 'non' : ''}${!fini && k === i ? ' ici' : ''}">${k + 1}<span class="sr">${r && r.ok === 1 ? ', ma copie répond' : r && r.ok === 0 ? ', à compléter' : ''}</span></li>`; }).join('')}</ol>`;
-  let h = `<div class="ra-bloc" id="ra-lina"><h3>Lina lit ta copie</h3><p>${ftx("Elle est en 6e et n'a pas fait l'exercice. Elle va te poser cinq questions. Ta copie y répond-elle, avec des mots écrits et pas seulement dans ta tête ?")}</p>${points}`;
+  let h = `<div class="ra-bloc" id="ra-lina"><h3>Lina lit ta copie</h3><p>${ftx("Elle est en 6e et n'a pas fait l'exercice. Elle va te poser cinq questions. Ta copie y répond-elle, avec des mots écrits, et non seulement dans ta tête ?")}</p>${points}`;
   if (fini) { const n = RS.lina.filter((x, k) => R.lina[k] && R.lina[k].ok === 1).length; return h + retourR(n === RS.lina.length ? "Ta copie répond à ses cinq questions. C'est le meilleur signe : elle se lit sans toi." : `Ta copie répond à ${n === 0 ? 'aucune de ses questions' : `${enLettres(n)} de ses questions`}. Pour les autres, il manque des mots : c'est réparable.`, n === RS.lina.length ? 1 : 2) + '</div>'; }
   h += `${bulleR(q.q)}<p class="ra-consigne">${ftx(cahier ? 'Cherche dans ton cahier la phrase qui lui répond, et souligne-la.' : 'Touche la phrase qui lui répond.')}</p>`;
   h += cahier ? '' : `<div class="ra-feuille ra-phrases">${T.map((p, k) => `<button class="opt${a && a.p === p ? ' choisie' : ''}" id="ph-${k}" data-ra="phrase" data-v="${k}" aria-pressed="${!!(a && a.p === p)}"><span class="contenu">${echap(p)}</span></button>`).join('') || `<p class="ra-note">Ta copie est vide pour l'instant.</p>`}</div>`;
@@ -220,13 +238,26 @@ function finirR() {
 
 /* ---------- À emporter : impression et copie ---------- */
 /* Avec les questions de Lina : le professeur voit comment l'élève a jugé sa copie. */
-const bilanLinaR = () => RS.lina.map((q, k) => (R.lina[k] && R.lina[k].ok >= 0 ? `« ${brut(ftx(q.q))} » ${R.lina[k].ok ? 'Ma copie répond.' : 'Je dois compléter ma copie.'}` : '')).filter(Boolean).join('\n');
-const textesR = () => [['Mon pari', brut(RS.pari.o[R.pari] || '')], ['Ma réponse', texteR().trim() || (R.cahier ? 'Rédigée dans mon cahier.' : '')], ["Les questions de Lina, d'après moi", bilanLinaR()], ['Mon explication pour Lina', R.voix ? 'Donnée à voix haute.' : R.feyn.trim()]].filter(x => x[1]);
+const bilanLinaR = () => RS.lina.map((q, k) => [`« ${q.q} »`, R.lina[k] && R.lina[k].ok]).filter(([, ok]) => ok >= 0).map(([q, ok]) => [q, ok ? 'Ma copie répond.' : 'Je dois compléter ma copie.']);
+const textesR = () => [['Mon pari', brut(RS.pari.o[R.pari] || '')], ['Ma réponse', texteR().trim() || (R.cahier ? 'Rédigée dans mon cahier.' : '')], ["Les questions de Lina, d'après moi", bilanLinaR().map(([q, x]) => `${brut(ftx(q))} ${x}`).join('\n')], ['Mon explication pour Lina', R.voix ? 'Donnée à voix haute.' : R.feyn.trim()]];
+/* La feuille imprimée ressemble à une copie : petits carreaux, marge à gauche pour le professeur (style.css). */
+const CARREAUX = [37, 54]; // une page A4, marges de l'imprimante déduites (@page)
+/* Chaque pointillé, aussi large que la page, dessine toutes les lignes d'une direction ; puis la marge, à six carreaux du bord. */
+const FEUILLE = (([l, h]) => `<svg class="ra-imp-feuille" viewBox="0 0 ${l} ${h}" preserveAspectRatio="xMinYMin slice" aria-hidden="true"><path class="ligne" stroke-width="${l}" d="M${l / 2} 0V${h}"/><path class="ligne" stroke-width="${h}" d="M0 ${h / 2}H${l}"/><path class="marge" d="M6 0V${h}"/></svg>`)(CARREAUX);
 function preparerImpression() {
-  $('#ra-impression').innerHTML = `<h1>${ftx(RS.titre)}</h1><p class="ra-imp-qui">${echap(S.nom || 'Nom : ....................................')} <span>${dateLongue(Date.now())}</span></p><div class="ra-imp-enonce">${RS.enonce.map(p => `<p>${ftx(p)}</p>`).join('')}<p><strong>${ftx(RS.question)}</strong></p></div>${textesR().map(([a, b]) => `<h2>${ftx(a)}</h2><p class="ra-imp-texte">${echap(b)}</p>`).join('')}<p class="ra-imp-pied">La Route du Brevet, mode Raisonnement</p>`;
+  const z = $('#ra-impression'), deux = (a, b = '') => `<p class="ra-imp-deux"><span>${a}</span><span>${b}</span></p>`;
+  const bloc = (nom, titre, corps) => (corps ? `<div class="ra-imp-bloc ra-imp-${nom}"><h2>${ftx(titre)}</h2>${corps}</div>` : ''), texte = x => (x ? `<p class="ra-imp-texte">${echap(x)}</p>` : '');
+  const [pari, reponse, , explication] = textesR();
+  /* Un élément fixe se répète sur chaque page imprimée, sauf dans Safari : il lui faut une feuille par page, l'une sous l'autre. Celles qui dépassent le texte ne s'impriment pas. */
+  const feuilles = /AppleWebKit(?!.*Chrom)/.test(navigator.userAgent) ? 12 : 1;
+  z.innerHTML = `${FEUILLE.repeat(feuilles)}${deux(`Nom : ${echap(S.nom)}`, dateLongue(Date.now()))}${deux('Classe :')}<h1>${ftx(RS.titre)}</h1>
+    <div class="ra-imp-enonce">${[...RS.enonce, `<strong>${RS.question}</strong>`, RS.hypothese, RS.propriete].filter(Boolean).map(x => `<p>${ftx(x)}</p>`).join('')}</div>
+    ${bloc('pari', pari[0], texte(pari[1]))}${bloc('reponse', reponse[0], texte(reponse[1]))}${bloc('bilan', "Les questions de Lina, d'après moi", bilanLinaR().map(([q, x]) => deux(ftx(q), ftx(x))).join(''))}${bloc('explication', explication[0], texte(explication[1]))}
+    <p class="ra-imp-pied">La Route du Brevet, mode Raisonnement</p>`;
+  $$('.ra-imp-feuille', z).forEach((f, k) => { f.style.top = `${100 * k}%`; });
 }
 async function copierR() {
-  const t = `${RS.titre}\n${brut(RS.question)}\n\n${textesR().map(([a, b]) => `${a}\n${b}`).join('\n\n')}`;
+  const t = `${RS.titre}\n${brut(RS.question)}\n\n${textesR().filter(x => x[1]).map(([a, b]) => `${a}\n${b}`).join('\n\n')}`;
   let ok = true; try { await navigator.clipboard.writeText(t); } catch (e) { ok = false; }
   $('#ra-copie-ok').textContent = ok ? 'Texte copié.' : 'La copie est bloquée par ce navigateur : utilise Imprimer.';
 }
@@ -237,6 +268,8 @@ function insererR(id, x, ligne) {
   t.dispatchEvent(new Event('input', { bubbles: true }));
 }
 const voirR = sel => { const e = $(sel), b = $('#raison'); if (e) b.scrollTo({ top: b.scrollTop + e.getBoundingClientRect().top - b.getBoundingClientRect().top - ($('.ra-route').offsetHeight + 12), behavior: reduit() ? 'auto' : 'smooth' }); };
+/* Mène à un bloc qui vient d'apparaître : à l'écran, et au clavier par son titre. */
+const menerR = sel => { voirR(sel); const h = $(`${sel} h3`); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } };
 
 /* ---------- Gestes ---------- */
 const FAIRE_R = {
@@ -262,13 +295,18 @@ const FAIRE_R = {
   aide() { R.aide++; rendreR(); direR($$('.ra-aides li').pop()); },
   res(d) { R.res[d.c] = d.v; R.msg = ''; rendreR(); },
   copie(d) { const c = RS.copies[+d.i]; R.cop[d.i] = +d.v; if (+d.v === c.err) Son.bon(); else Son.refus(); rendreR(); direR(dernierRetour($(`#c-${d.i}-0`).parentElement)); },
-  copfin() { R.copFin = true; rendreR(); voirR('#ra-lina'); },
+  copies(d) {
+    R.copMode = d.v;
+    if (d.v === 'une') { R.copLue = copieSemblableR() ?? RS.classique; R.cop[R.copLue] = RS.copies[R.copLue].err; }
+    rendreR(); menerR('#ra-copies');
+  },
+  copfin() { R.copFin = true; rendreR(); menerR('#ra-lina'); },
   phrase(d) { const i = R.file[R.li]; R.lina[i] = { p: d.v === 'cahier' ? '' : phrasesR(texteR())[+d.v], ok: -1 }; rendreR(); direR(dernierRetour($('#ra-lina'))); },
   absente() { const i = R.file[R.li]; R.lina[i] = { p: '', ok: 0 }; rendreR(); direR(dernierRetour($('#ra-lina'))); },
   juge(d) { R.lina[R.file[R.li]].ok = +d.v; if (+d.v) Son.bon(); this.linaSuite(); },
-  linaSuite() { R.li++; rendreR(); voirR('#ra-lina'); if (R.li < R.file.length) annoncer(brut(RS.lina[R.file[R.li]].q)); else direR(dernierRetour($('#ra-lina'))); },
-  relit() { R.file = RS.lina.map((q, k) => k).filter(k => !(R.lina[k] && R.lina[k].ok === 1)); R.li = 0; for (const k of R.file) delete R.lina[k]; rendreR(); voirR('#ra-lina'); },
-  corr() { R.corr = true; rendreR(); voirR('#ra-corr'); },
+  linaSuite() { R.li++; rendreR(); menerR('#ra-lina'); if (R.li < R.file.length) annoncer(brut(RS.lina[R.file[R.li]].q)); else direR(dernierRetour($('#ra-lina'))); },
+  relit() { R.file = RS.lina.map((q, k) => k).filter(k => !(R.lina[k] && R.lina[k].ok === 1)); R.li = 0; for (const k of R.file) delete R.lina[k]; rendreR(); menerR('#ra-lina'); },
+  corr() { R.corr = true; rendreR(); menerR('#ra-corr'); },
   mod: d => { R.mod = d.v; rendreR(); },
   voix() { R.voix = !R.voix; R.feynMsg = ''; rendreR(); },
   dit: () => finirR(),
