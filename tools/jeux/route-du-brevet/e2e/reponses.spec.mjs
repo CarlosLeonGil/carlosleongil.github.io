@@ -121,9 +121,10 @@ test('erreur reconnue : nombres, expressions, rangements et questions à choix',
   await partie(page, ['lit.identite']);
   const [faux, texte] = await lire(q => q.pieges[0]); await champ(faux);
   await expect(motif).toContainText(texte.split('$')[0].trim().replaceAll("'", '’'));
-  await partie(page, ['lit.developper']); await champ('x'); await expect(motif).toContainText('Teste avec un nombre');
+  // 99x et 987 : hors de portée des erreurs prévues (x en est une pour 4(−3x − 4)), donc toujours le constat général.
+  await partie(page, ['lit.developper']); await champ('99x'); await expect(motif).toContainText('Teste avec un nombre');
   await partie(page, ['ari.decomp']); await champ('2*3'); await expect(motif).toContainText('Ce calcul donne');
-  await partie(page, ['eq.lineaire']); await champ('99'); await expect(motif).toContainText('le membre de gauche vaut');
+  await partie(page, ['eq.lineaire']); await champ('987'); await expect(motif).toContainText('le membre de gauche vaut');
   await partie(page, ['rel.ordre']); await repondre(page, false); await expect(motif).toContainText('ordre décroissant');
   await partie(page, ['thales#2']); await repondre(page, false); await expect(motif).not.toBeEmpty();
 });
