@@ -199,10 +199,50 @@ function degreMonome(u) {
   return nbNum > 1 || nbVar > 1 ? -1 : deg;
 }
 function estReduite(a) { const vus = new Set(); for (const { a: t } of termes(a)) { const d = degreMonome(t); if (d < 0 || vus.has(d)) return false; vus.add(d); } return true; }
-function estFactorisee(a) {
-  const u = a.k === 'neg' ? a.a : a, fs = facteurs(u);
-  const somme = f => { const g = f.k === '^' ? f.a : f; return g.k === '()' && (g.a.k === '+' || g.a.k === '-'); };
-  return fs.length === 1 ? u.k === '^' && somme(u) : fs.some(somme);
+/* Coefficients d'un polynôme de degré 2 au plus, du terme constant au terme en x² ; null si l'expression n'en est pas un (6/x, x^3). */
+function coefficients(a) {
+  const somme = (u, v, s) => u && v && [0, 1, 2].map(i => u[i].plus(v[i].fois(s)));
+  const produit = (u, v) => { if (!u || !v) return null; const r = [0, 0, 0, 0, 0].map(() => new Q(0)); u.forEach((x, i) => v.forEach((y, j) => { r[i + j] = r[i + j].plus(x.fois(y)); })); return r[3].nul && r[4].nul ? r.slice(0, 3) : null; };
+  const seul = k => [k, new Q(0), new Q(0)];
+  switch (a.k) {
+    case 'n': return seul(a.v);
+    case 'x': return [new Q(0), new Q(1), new Q(0)];
+    case '()': return coefficients(a.a);
+    case 'neg': return produit(seul(new Q(-1)), coefficients(a.a));
+    case '+': return somme(coefficients(a.a), coefficients(a.b), 1);
+    case '-': return somme(coefficients(a.a), coefficients(a.b), -1);
+    case '*': return produit(coefficients(a.a), coefficients(a.b));
+    case '/': { const d = coefficients(a.b); return d && d[1].nul && d[2].nul && !d[0].nul ? produit(coefficients(a.a), seul(new Q(1).div(d[0]))) : null; }
+    case '^': { const e = a.b.k === 'n' && a.b.v.entier ? Number(a.b.v.n) : 0, u = coefficients(a.a); return e === 1 ? u : e === 2 ? produit(u, u) : null; }
+    default: return null;
+  }
+}
+/* Facteurs d'un produit, signes, parenthèses et carrés ouverts : 2((x + 1)(x - 1)) a trois facteurs. */
+function facteursOuverts(a) {
+  if (a.k === '*') return [...facteursOuverts(a.a), ...facteursOuverts(a.b)];
+  if (a.k === 'neg') return [{ k: 'n', v: new Q(-1) }, ...facteursOuverts(a.a)];
+  if (a.k === '/' && a.b.k === 'n' && !a.b.v.nul) return [...facteursOuverts(a.a), { k: 'n', v: new Q(1).div(a.b.v) }];
+  if (a.k === '()' && a.a.k !== '+' && a.a.k !== '-') return facteursOuverts(a.a);
+  if (a.k === '^' && a.b.k === 'n' && a.b.v.egal(2)) return [...facteursOuverts(a.a), ...facteursOuverts(a.a)];
+  return [a];
+}
+/* Forme d'une expression qu'on devait factoriser : 'totale' ; 'partielle', un vrai produit dont un facteur se factorise encore, comme
+   x(4x - 4) ou 2(2x + 6) ; 'non' : une somme, ou un produit qui ne fait rien gagner, comme 1(4x + 12) ou (x + 0)(4x - 4). */
+function factorisation(a) {
+  let constante = new Q(1), encore = false, sommes = 0; const variables = [];
+  for (const f of facteursOuverts(a)) {
+    const c = coefficients(f); if (!c) return 'non';
+    if (f.k === '+' || f.k === '-') return 'non';
+    if (f.k === '()') { sommes++; if (!estReduite(f.a)) return 'non'; }
+    if (c[1].nul && c[2].nul) constante = constante.fois(c[0]); else variables.push(c);
+  }
+  if (!sommes || !variables.length || (variables.length === 1 && constante.abs().egal(1))) return 'non';
+  for (const [c, b, a] of variables) {
+    const delta = b.fois(b).moins(a.fois(c).fois(4));
+    if (!a.nul && racineExacte(delta)) encore = true; // un facteur du second degré qui est lui-même un produit
+    if ([a, b, c].every(k => k.entier) && [a, b, c].reduce((g, k) => pgcdB(g, k.n), 0n) > 1n) encore = true;
+  }
+  return encore ? 'partielle' : 'totale';
 }
 function estPremier(n) { n = bi(n); if (n < 2n) return false; for (let k = 2n; k * k <= n; k++) if (n % k === 0n) return false; return true; }
 function valeurSeule(a) {
@@ -236,7 +276,7 @@ function corrigerNombre(texte, spec) {
   return { ok: true };
 }
 const POINTS_TEST = [new Q(2), new Q(-3), new Q(5, 2), new Q(7), new Q(-11, 3), new Q(1, 7), new Q(13, 5)];
-/** spec : { rep: 'x^2-9', forme: 'libre' | 'reduite' | 'developpee' | 'factorisee' } */
+/** spec : { rep: 'x^2-9', forme: 'libre' | 'reduite' | 'developpee' | 'factorisee' } ; remarque : réponse juste, qu'on peut encore améliorer */
 function corrigerExpr(texte, spec) {
   if (!String(texte == null ? '' : texte).trim()) return { ok: false, motif: 'vide' };
   let a; try { a = analyser(texte); } catch (e) { return { ok: false, motif: 'syntaxe' }; }
@@ -245,8 +285,9 @@ function corrigerExpr(texte, spec) {
   catch (e) { return { ok: false, motif: 'valeur' }; }
   const f = spec.forme || 'libre';
   if ((f === 'reduite' || f === 'developpee') && !estReduite(a)) return { ok: false, motif: 'forme', detail: f };
-  if (f === 'factorisee' && !estFactorisee(a)) return { ok: false, motif: 'forme', detail: f };
-  return { ok: true };
+  const produit = f === 'factorisee' && factorisation(a);
+  if (produit === 'non') return { ok: false, motif: 'forme', detail: f };
+  return produit === 'partielle' ? { ok: true, remarque: REMARQUES.factorisable } : { ok: true };
 }
 /** Décomposition en produit de facteurs premiers de N. */
 function corrigerDecomp(texte, N) {
@@ -263,6 +304,7 @@ function corrigerDecomp(texte, N) {
   }
   return { ok: true };
 }
+const REMARQUES = { factorisable: "C'est bien factorisé, et tu peux encore factoriser : compare avec l'explication." };
 const MOTIFS = {
   vide: 'Aucune réponse saisie.',
   syntaxe: 'Ta saisie ne se lit pas comme une écriture mathématique.',
@@ -272,7 +314,7 @@ const MOTIFS = {
   decimal: 'La valeur est juste, mais on attend une écriture décimale.',
   reduite: "Ton expression est égale à la bonne réponse, mais elle n'est pas réduite.",
   developpee: "Ton expression est égale à la bonne réponse, mais elle n'est pas développée et réduite.",
-  factorisee: "Ton expression est égale à la bonne réponse, mais elle n'est pas factorisée.",
+  factorisee: "Ton expression est égale à la bonne réponse, mais elle n'est pas factorisée : on attend un produit qui met en évidence un facteur commun ou une identité remarquable.",
   premiers: "Le produit est juste, mais tous les facteurs ne sont pas des nombres premiers.",
   produit: 'On attend un produit de facteurs premiers, comme 2^3 × 5.',
   scientifique: "La valeur est juste, mais en écriture scientifique le premier nombre doit être compris entre 1 et 10 (10 exclu).",
@@ -299,6 +341,13 @@ function constat(q, lu) {
     return '';
   }
   return q.essai && court(lu) ? q.essai(lu) : '';
+}
+/* L'explication contient-elle la réponse, sans que l'énoncé la contienne déjà ? On ne la montre alors pas avant le second essai. */
+function revele(q, texte) {
+  const net = s => String(s).replace(/\\[,;]|\{,\}/g, m => (m === '{,}' ? ',' : '')).replace(/\s+/g, '');
+  const ecritures = q.type === 'num' ? ['auto', 'dec', 'frac'].map(m => texQ(q.rep, m)) : q.repTex ? [q.repTex] : [];
+  const contient = (t, e) => { for (let i = t.indexOf(e); i >= 0; i = t.indexOf(e, i + 1)) if (!/[\d,]/.test(t[i - 1] || '') && !/^,?\d/.test(t.slice(i + e.length))) return true; return false; };
+  return ecritures.map(net).some(e => contient(net(texte), e) && !contient(net(q.q), e));
 }
 /* Explication propre à une réponse fausse : le texte prévu par la question (pieges), sinon un constat, sinon ''.
    QCM : pieges[i] répond à la proposition o[i]. Autres types : pieges = [[réponse, texte], …], où réponse est un nombre, la liste des

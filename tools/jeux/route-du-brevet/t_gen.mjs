@@ -5,8 +5,8 @@ const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.
 const lire = f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8');
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(lire('noyau') + '\n' + lire('generateurs') +
-  ';Object.assign(globalThis,{Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,diagnostic,memeReponse,bezier,ALLURES,tortue,GEN,R});', ctx);
-const { Q, texQ, txtQ, corrigerNombre, corrigerExpr, corrigerDecomp, analyser, evaluer, diagnostic, memeReponse, GEN, R } = ctx;
+  ';Object.assign(globalThis,{GENS_VF,avecGraine,Q,texQ,txtQ,decimales,corrigerNombre,corrigerExpr,corrigerDecomp,analyser,evaluer,diagnostic,memeReponse,bezier,ALLURES,tortue,GEN,R});', ctx);
+const { GENS_VF, Q, texQ, txtQ, corrigerNombre, corrigerExpr, corrigerDecomp, analyser, evaluer, diagnostic, memeReponse, GEN, R } = ctx;
 function graine(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const N = +process.argv[2] || 600;
 let erreurs = 0, avert = 0, total = 0;
@@ -59,6 +59,7 @@ for (const [nom, f] of Object.entries(GEN)) {
     R.alea = graine(i * 7919 + nom.length * 104729); let o;
     try { o = f(); } catch (e) { err(nom, 'exception ' + e.message); continue; }
     total++;
+    if ((o.type === 'vf') !== GENS_VF.includes(nom)) err(nom, 'vrai ou faux : GENS_VF (generateurs.js) doit nommer ce générateur, et lui seul s’il en pose');
     tex(o.q, nom, 'q'); tex(o.e, nom, 'e');
     if (o.fig && o.fig.nom === 'quadrillage') verifieDessin(nom, o);
     if (nom.startsWith('lec.')) verifieLecture(nom, o, ctx, err);
@@ -75,7 +76,7 @@ for (const [nom, f] of Object.entries(GEN)) {
       const t1 = texQ(o.rep), t2 = texQ(o.rep, 'frac'), t3 = texQ(o.rep, 'dec');
       if (![t1, t2, t3].some(t => o.e.includes(t))) { avert++; if (avert < 12) console.log('avert.', nom, ': réponse absente de l’explication', t1, '|', o.e.slice(0, 160)); }
     } else if (o.type === 'expr') {
-      const r = corrigerExpr(o.rep, { rep: o.rep, forme: o.forme }); if (!r.ok) err(nom, 'expr canonique refusée ' + r.motif + ' ' + (r.detail || ''), o.rep);
+      const r = corrigerExpr(o.rep, { rep: o.rep, forme: o.forme }); if (!r.ok) err(nom, 'expr canonique refusée ' + r.motif + ' ' + (r.detail || ''), o.rep); if (r.remarque) err(nom, 'la réponse donnée se factorise encore', o.rep);
       if (!o.repTex) err(nom, 'repTex manquant');
     } else if (o.type === 'qcm') {
       if (!Array.isArray(o.o) || o.o.length !== 4 || new Set(o.o).size !== 4) err(nom, 'options QCM', o.o);
@@ -103,6 +104,10 @@ for (const [nom, f] of Object.entries(GEN)) {
     if (o.controle) { try { const v = evaluer(analyser(o.controle)); if (!v.egal(o.rep)) err(nom, `contrôle ${o.controle} = ${txtQ(v)} ≠ ${txtQ(o.rep)}`); } catch (e) { err(nom, 'contrôle illisible ' + o.controle + ' ' + e.message); } }
   }
 }
+/* Une copie de brevet blanc interrompue refait ses questions à partir de leur graine : la même graine doit donner la même question. */
+R.alea = vm.runInContext('() => Math.random()', ctx);
+const forme = o => JSON.stringify(o, (k, v) => (typeof v === 'bigint' ? String(v) : typeof v === 'function' ? undefined : v));
+for (const [nom, f] of Object.entries(GEN)) for (const g of [1, 123456789, 4294967295]) if (forme(ctx.avecGraine(g, f)) !== forme(ctx.avecGraine(g, f))) err(nom, 'question différente avec la même graine', g);
 for (const nom of plusPrevus) if (!plusVus.has(nom)) err(nom, 'question « Pour aller plus loin » prévue dans plus.mjs, mais absente de la banque');
 console.log(`${plusVus.size} questions « Pour aller plus loin » résolues par une seconde méthode.`);
 console.log(`${Object.values(vus).reduce((s, v) => s + v.size, 0)} erreurs différentes, recalculées à partir de l'énoncé.`);

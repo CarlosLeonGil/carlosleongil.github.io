@@ -776,6 +776,14 @@ body.theme-galaxie {
 .ap-attente { color: var(--encre-2); }
 .s-aide { margin: 0; font-weight: 700; color: var(--ko); }
 .s-aide:empty { display: none; }
+/* Main rendue à l'élève avant la correction : second essai, ou écriture à revoir. */
+.s-essai { padding: 12px 16px; border-radius: 3px; border-left: 5px solid var(--ko); animation: deplie .3s ease-out; }
+.s-essai.presque { border-left-color: var(--ok); }
+.theme-archipel .s-essai { background: #F6EED8; }
+.theme-galaxie .s-essai { background: rgba(255,93,115,.08); }
+.theme-galaxie .s-essai.presque { background: rgba(79,209,197,.08); }
+.s-essai p { margin: 0 0 8px; }
+.s-essai-titre { font-weight: 700; }
 .refus { animation: refus .42s ease-in-out; }
 @keyframes refus { 20% { transform: translateX(-6px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
 .s-champ.juste, .g-champ.juste { border-color: var(--ok) !important; background: var(--ok-fond) !important; }

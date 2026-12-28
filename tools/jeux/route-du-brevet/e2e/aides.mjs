@@ -55,6 +55,8 @@ export async function saisir(page, juste = true) {
 export async function repondre(page, juste = true) {
   const type = await saisir(page, juste);
   if (!['qcm', 'vf'].includes(type)) await page.locator('#b-valider').click();
+  // Réponse écrite et fausse : le jeu propose un second essai, que l'élève refuse ici.
+  if (!juste && !['qcm', 'vf'].includes(type)) await page.locator('#s-essai [data-act="voir"]').click();
   await expect(page.locator('#q-retour')).toHaveClass(juste ? /\bbon\b/ : /\bfaux\b/);
 }
 /* verdicts : une réponse par question, juste (true) ou fausse (false). */

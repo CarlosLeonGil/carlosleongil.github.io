@@ -109,14 +109,15 @@ test('brevet blanc : 6 bonnes réponses sur 9 font 4 points sur 6', async ({ pag
   await expect(page.locator('.j-dernier')).toContainText('4 sur 6');
 });
 
-test('brevet blanc : Thalès à chaque fois, une suite d’instructions ou un cosinus de temps en temps, jamais de question en plus', async ({ page }) => {
+test('brevet blanc : Thalès une fois sur deux, trois questions de proportions, fonctions et données, jamais de vrai ou faux ni de question en plus', async ({ page }) => {
   await ouvrir(page); await demarrer(page);
-  const { thales, suites, cosinus, trigo, plus, tailles } = await page.evaluate(() => {
-    const r = { thales: 0, suites: 0, cosinus: 0, trigo: 0, plus: 0, tailles: new Set() };
-    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.cosinus += qs.some(q => q.comp === 'tri.cosinus'); r.trigo += qs.some(q => q.etape === 'trigonometrie' && q.comp !== 'tri.cosinus'); r.plus += qs.filter(q => q.plus).length; }
-    return { ...r, tailles: [...r.tailles] };
+  const { thales, donnees, vf, suites, cosinus, trigo, plus, tailles } = await page.evaluate(() => {
+    const DONNEES = ['pourcentages', 'fonctions', 'graphiques', 'statistiques', 'probabilites'], r = { thales: 0, donnees: new Set(), vf: 0, suites: 0, cosinus: 0, trigo: 0, plus: 0, tailles: new Set() };
+    for (let i = 0; i < 200; i++) { const qs = window.__route.epreuve(); r.tailles.add(qs.length); r.thales += qs.some(q => q.etape === 'thales'); r.donnees.add(qs.filter(q => DONNEES.includes(q.etape)).length); r.vf += qs.filter(q => q.type === 'vf').length; r.suites += qs.some(q => /^scr\.|^pc\.valeur/.test(q.comp)); r.cosinus += qs.some(q => q.comp === 'tri.cosinus'); r.trigo += qs.some(q => q.etape === 'trigonometrie' && q.comp !== 'tri.cosinus'); r.plus += qs.filter(q => q.plus).length; }
+    return { ...r, tailles: [...r.tailles], donnees: [...r.donnees] };
   });
-  expect(tailles).toEqual([9]); expect(thales).toBe(200); expect(plus).toBe(0);
+  expect(tailles).toEqual([9]); expect(plus).toBe(0); expect(vf).toBe(0); expect(donnees).toEqual([3]);
+  expect(thales).toBeGreaterThan(65); expect(thales).toBeLessThan(135);
   expect(suites).toBeGreaterThan(10); expect(suites).toBeLessThan(80);
   expect(cosinus).toBeGreaterThan(10); expect(cosinus).toBeLessThan(80); expect(trigo).toBe(0);
 });
@@ -200,10 +201,10 @@ test('énigmes du jour : après un jour manqué, la série repart de 1', async (
 
 test('énigmes du jour : la question en plus vient d’une étape déjà travaillée, celle qui a été ratée d’abord', async ({ page }) => {
   const faite = { etoiles: 1, meilleur: 3, essais: 1, faite: true }, comp = { b: 1, due: Date.now() + 1e7, n: 1, ok: 0, der: Date.now(), dr: 0, ew: 0 };
-  await ouvrir(page, { sauvegarde: { etapes: { fonctions: faite, thales: faite }, comp: { 'plus:thales': comp } } });
+  await ouvrir(page, { sauvegarde: { etapes: { fonctions: faite, thales: faite }, comp: { 'plus:thales:12': comp } } });
   const series = await page.evaluate(() => Array.from({ length: 40 }, () => window.__route.jour().map(q => [q.comp, q.plus])));
   for (const s of series) {
     expect(s).toHaveLength(6); expect(s.map(q => q[1])).toEqual([false, false, false, false, false, true]);
-    expect(s[5][0]).toBe('plus:thales');
+    expect(s[5][0]).toBe('plus:thales:12');
   }
 });

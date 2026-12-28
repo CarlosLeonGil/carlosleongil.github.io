@@ -16,13 +16,22 @@
    Les nombres sont choisis pour que tout se fasse sans calculatrice.
    ===================================================================== */
 const R = {
-  alea: Math.random,
+  alea: () => Math.random(),
   ent(a, b) { return a + Math.floor(R.alea() * (b - a + 1)); },
   nz(a, b) { let x; do { x = R.ent(a, b); } while (x === 0); return x; },
   choix(t) { return t[Math.floor(R.alea() * t.length)]; },
   melange(t) { const u = t.slice(); for (let i = u.length - 1; i > 0; i--) { const j = Math.floor(R.alea() * (i + 1)); [u[i], u[j]] = [u[j], u[i]]; } return u; },
   vrai(p = 0.5) { return R.alea() < p; }
 };
+/* Générateurs de questions « vrai ou faux » : les brevets blancs les laissent de côté, l'épreuve n'en pose pas (t_gen.mjs vérifie cette liste). */
+const GENS_VF = ['ari.divisible', 'prop.reconnaitre', 'pyth.reciproque'];
+/* Hasard rejouable : pendant f, tous les tirages viennent de la graine g (entier sur 32 bits, algorithme mulberry32). La même graine
+   refait la même question, ce qui permet de retrouver un brevet blanc interrompu sans enregistrer d'énoncé. */
+function avecGraine(g, f) {
+  const hasardDuNavigateur = Math.random;
+  Math.random = () => { g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  try { return f(); } finally { Math.random = hasardDuNavigateur; }
+}
 const tq = (x, m) => texQ(Q.de(x), m);
 const Pa = x => (Q.de(x).negatif ? `(${tq(x)})` : tq(x));
 const Fr = x => tq(x, 'frac');
@@ -668,7 +677,9 @@ const GEN = {
     const forme = R.ent(1, 3); let q, e, rep, repTex, pieges;
     if (forme === 1) { const a = R.ent(1, 9); rep = `(x-${a})*(x+${a})`; repTex = L`(x - ${a})(x + ${a})`; q = L`Factorise $x^2 - ${a * a}$.`; e = L`$x^2 - ${a * a} = x^2 - ${a}^2$, de la forme $u^2 - v^2 = (u - v)(u + v)$. Donc $x^2 - ${a * a} = ${repTex}$.`; pieges = [[`(x-${a})^2`, L`En développant $(x - ${a})^2$, on trouve $x^2 - ${2 * a}x + ${a * a}$. Pour une différence de deux carrés, les deux parenthèses ont des signes contraires.`], [`(x+${a})^2`, L`En développant $(x + ${a})^2$, on trouve $x^2 + ${2 * a}x + ${a * a}$. Pour une différence de deux carrés, les deux parenthèses ont des signes contraires.`], [`(x-${a * a})*(x+${a * a})`, L`Dans les parenthèses, on écrit le nombre dont le carré vaut $${a * a}$, et non $${a * a}$ lui-même.`], [`x*(x-${a * a})`, L`$x$ n'est pas un facteur commun : $${a * a}$ n'est pas un multiple de $x$.`]]; }
     else if (forme === 2) { let k, m, n; do { k = R.ent(2, 7); m = R.ent(1, 6); n = R.nz(-9, 9); } while (pgcdN(m, n) !== 1 || m === 1); rep = `${k}*(${m}*x${n < 0 ? '' : '+'}${n})`; repTex = L`${k}(${lin(m, n)})`; q = L`Factorise $${lin(k * m, k * n)}$.`; e = L`$${k}$ est un facteur commun : $${lin(k * m, k * n)} = ${k} \times ${mono(m)} ${n < 0 ? '-' : '+'} ${k} \times ${Math.abs(n)} = ${repTex}$.`; pieges = [[polyTxt([k * k * n, k * m]), L`Le premier terme est juste. Dans la parenthèse, on écrit le second terme divisé par $${k}$ : développe pour vérifier.`], [polyTxt([k * n, k * k * m]), L`Le second terme est juste. Dans la parenthèse, on écrit le premier terme divisé par $${k}$ : développe pour vérifier.`], [polyTxt([-k * n, k * m]), 'Les nombres sont justes, mais le signe dans la parenthèse est à revoir.'], [polyTxt([0, k * m + k * n]), L`Les deux termes ont été ajoutés. Or l'un est un nombre de $x$ et l'autre un nombre seul : ils ne se regroupent pas.`]]; }
-    else { const a = R.nz(-6, 6), b = R.nz(-9, 9); rep = `x*(${a}*x${b < 0 ? '' : '+'}${b})`; repTex = L`x(${lin(a, b)})`; q = L`Factorise $${polyTex([0, b, a])}$.`; e = L`$x$ est un facteur commun aux deux termes : $${polyTex([0, b, a])} = ${repTex}$.`; pieges = [[polyTxt([0, a + b]), L`$x$ est bien en facteur, mais $x^2 = x \times x$ : une fois $x$ sorti, il en reste un dans la parenthèse.`], [polyTxt([0, 0, a + b]), L`$x^2$ n'est pas un facteur commun : le second terme ne contient qu'un seul $x$.`], [polyTxt([0, 0, b, a]), L`On a mis $x$ en facteur sans l'enlever de la parenthèse : développe pour vérifier.`], [polyTxt([0, -b, a]), 'Les nombres sont justes, mais le signe dans la parenthèse est à revoir.']]; }
+    else { // x en facteur et, s'il y en a un, le facteur commun des deux coefficients : 4x² - 4x = 4x(x - 1)
+      const a = R.nz(-6, 6), b = R.nz(-9, 9), k = pgcdN(a, b), kx = mono(k); rep = `${k === 1 ? '' : `${k}*`}x*(${a / k}*x${b < 0 ? '' : '+'}${b / k})`; repTex = L`${kx}(${lin(a / k, b / k)})`; q = L`Factorise $${polyTex([0, b, a])}$.`;
+      e = k === 1 ? L`$x$ est un facteur commun aux deux termes : $${polyTex([0, b, a])} = ${repTex}$.` : L`$x$ est un facteur commun aux deux termes, et $${k}$ aussi. On met donc $${kx}$ en facteur : $${polyTex([0, b, a])} = ${kx} \times ${a / k === 1 ? 'x' : `${a < 0 ? '(' : ''}${mono(a / k)}${a < 0 ? ')' : ''}`} ${b < 0 ? '-' : '+'} ${kx} \times ${Math.abs(b / k)} = ${repTex}$.`; pieges = [[polyTxt([0, a + b]), L`$x$ est bien en facteur, mais $x^2 = x \times x$ : une fois $x$ sorti, il en reste un dans la parenthèse.`], [polyTxt([0, 0, a + b]), L`$x^2$ n'est pas un facteur commun : le second terme ne contient qu'un seul $x$.`], [polyTxt([0, 0, b, a]), L`On a mis $x$ en facteur sans l'enlever de la parenthèse : développe pour vérifier.`], [polyTxt([0, -b, a]), 'Les nombres sont justes, mais le signe dans la parenthèse est à revoir.']]; }
     return { type: 'expr', pieges: fautes(rep, ...pieges), forme: 'factorisee', rep, repTex, q, e };
   },
   'lit.valeur'() {

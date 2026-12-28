@@ -4,8 +4,8 @@ import { verifieConstat } from './scripts.mjs'; import { verifieValeurs } from '
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext(['noyau', 'generateurs', 'mondes'].map(f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8')).join('\n') +
-  ';Object.assign(globalThis,{Q,GEN,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ,diagnostic});', ctx);
-const { GEN, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ, diagnostic } = ctx;
+  ';Object.assign(globalThis,{Q,GEN,GENS_VF,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ,diagnostic});', ctx);
+const { GEN, GENS_VF, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ, diagnostic } = ctx;
 let err = 0; const E = (...a) => { err++; console.log('ERREUR', ...a); };
 const FIGS = ['hauteur', 'mediane', 'mediatrice', 'bissectrice', 'thales', 'thales-np', 'papillon', 'repere', 'vignettes', 'barres', 'script', 'rectangle', 'cercle'];
 function tex(s, ou) {
@@ -23,6 +23,8 @@ for (const m of MONDES) {
     if (e.bientot) continue;
     if (!e.items || !e.items.length) E(e.id, 'aucun item');
     if (e.items.filter(it => it.horsPlan).length < 2) E(e.id, 'chaque étape doit avoir au moins deux questions « Pour aller plus loin »');
+    const numeros = e.items.filter(it => !it.gen).map(it => it.id);
+    if (!numeros.every(n => Number.isInteger(n) && n > 0) || new Set(numeros).size !== numeros.length) E(e.id, 'chaque question fixe doit avoir son numéro (id), unique dans l’étape', numeros.join());
     for (const [i, it] of e.items.entries()) {
       const ou = `${e.id}#${i}`;
       if (it.horsPlan) { nbPlus++; if (!it.aide) E(ou, 'question « Pour aller plus loin » sans coup de pouce'); else tex(it.aide, ou + ' aide'); } else if (it.aide) E(ou, 'coup de pouce jamais affiché');
@@ -42,7 +44,7 @@ for (const m of MONDES) {
   }
 }
 for (const g of Object.keys(GEN)) if (!MONDES.some(m => m.etapes.some(e => (e.items || []).some(it => it.gen === g)))) E('générateur jamais utilisé', g);
-for (const s of PLAN_BREVET) { for (const e of s.etapes || []) if (!ids.has(e)) E('plan', s.nom, 'étape inconnue', e); for (const g of (s.gens || []).flat()) if (!GEN[g]) E('plan', s.nom, 'générateur inconnu', g); }
+for (const s of PLAN_BREVET.flatMap(s => (s.ou ? [s, s.ou] : [s]))) { for (const e of s.etapes || []) if (!ids.has(e)) E('plan', s.nom, 'étape inconnue', e); for (const g of (s.gens || []).flat()) if (!GEN[g] || GENS_VF.includes(g)) E('plan', s.nom, 'générateur inconnu, ou qui pose un vrai ou faux', g); }
 if (PLAN_BREVET.length !== 9) E('le plan doit compter 9 questions');
 const cles = o => Object.keys(o).sort().join(',');
 if (cles(UNIVERS.archipel) !== cles(UNIVERS.galaxie)) E('UNIVERS : clés différentes', cles(UNIVERS.archipel), '|', cles(UNIVERS.galaxie));

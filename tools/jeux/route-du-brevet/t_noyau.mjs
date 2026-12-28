@@ -33,6 +33,11 @@ t('fact', r(E('(x-3)(x+3)', { rep: '(x-3)*(x+3)', forme: 'factorisee' })), 'ok')
 t('fact ordre', r(E('(x+3)(x−3)', { rep: '(x-3)*(x+3)', forme: 'factorisee' })), 'ok');
 t('fact non', r(E('x^2-9', { rep: '(x-3)*(x+3)', forme: 'factorisee' })), 'forme:factorisee');
 t('fact k', r(E('3(2x+5)', { rep: '3*(2*x+5)', forme: 'factorisee' })), 'ok');
+for (const [saisie, rep, attendu] of [
+  ['1(4x+12)', '4x+12', 'forme:factorisee'], ['-1(-4x-12)', '4x+12', 'forme:factorisee'], ['2(2x+6)', '4x+12', 'ok, encore'], ['8(0,5x+1,5)', '4x+12', 'ok'], ['(4x+12)', '4x+12', 'forme:factorisee'],
+  ['4(x+1+2)', '4x+12', 'forme:factorisee'], ['2(2(x+3))', '4x+12', 'ok'], ['x(4x-4)', '4x^2-4x', 'ok, encore'], ['4(x^2-x)', '4x^2-4x', 'ok, encore'], ['-4x(1-x)', '4x^2-4x', 'ok'],
+  ['(x+0)(4x-4)', '4x^2-4x', 'forme:factorisee'], ['x^2(4-4/x)', '4x^2-4x', 'forme:factorisee'], ['(2x+8)(x+4)/2', 'x^2+8x+16', 'ok, encore'], ['(x)(x+7)', 'x^2+7x', 'ok'], ['1(x^2-9)', 'x^2-9', 'forme:factorisee']
+]) { const c = E(saisie, { rep, forme: 'factorisee' }); t(`fact ${saisie}`, r(c) + (c.remarque ? ', encore' : ''), attendu); }
 t('carre', r(E('(x+4)^2', { rep: 'x^2+8x+16', forme: 'factorisee' })), 'ok');
 t('faux expr', r(E('x^2+9', { rep: 'x^2-9', forme: 'developpee' })), 'valeur');
 t('2x*x', r(E('2x×x+1', { rep: '2*x^2+1', forme: 'reduite' })), 'forme:reduite');
