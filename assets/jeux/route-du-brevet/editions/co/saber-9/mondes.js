@@ -5,6 +5,12 @@
    (guide d'orientation Saber 9, Icfes, 2025). Seul « aleatorio » est écrit : les autres sont annoncés, sans date (OUVERTURE : false).
    Références : Estándares Básicos de Competencias (pensée aléatoire, 8.° et 9.°) et Derechos Básicos de Aprendizaje, 8.° et 9.°.
    L'id d'une question fixe est unique dans son étape, ne change jamais et ne se réutilise pas.
+   Faits cités par les lieux de l'univers « colombia » :
+   - Tribugá, baleines de juillet à octobre : colombia.travel/es/blog/ballenas-jorobadas-en-el-pacifico-colombiano ;
+   - Lloró, 7 806 mm de pluie par an, moyenne de l'IDEAM pour 1981-2010 : tableau repris par en.wikipedia.org/wiki/Lloró ;
+   - Atrato, sept bouches principales : J. D. Vélez-Castaño, G. L. Betancurth-Montes et J. E. Cañón-Barriga, « Erosion and progradation in the Atrato River
+     delta », Revista Facultad de Ingeniería Universidad de Antioquia, n.º 99, 2021, p. 83-98 (revistas.udea.edu.co/index.php/ingenieria/article/view/340933) ;
+   - tortue caná, une sur mille : Ministerio de Ambiente, Día mundial de las tortugas marinas ; chute de Tilupo, 100 m : whc.unesco.org/es/list/711.
    ===================================================================== */
 const MONDES = [
   {
