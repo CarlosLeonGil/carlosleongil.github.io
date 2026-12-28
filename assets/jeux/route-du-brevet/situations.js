@@ -134,7 +134,7 @@ const RAISONNEMENTS = [
     },
     histoire: {
       t: "Ils l'ont fait, jusqu'à un million",
-      p: ["En 2007, l'Américain Jeremy Harper a compté à voix haute jusqu'à un million. Il lui a fallu 89 jours, seize heures par jour, sans sortir de chez lui. En 2025, la Nigériane Favour Ogechi Ani est allée jusqu'à 1 070 000, en 70 jours.",
+      p: ["En 2007, l'États-Unien Jeremy Harper a compté à voix haute jusqu'à un million. Il lui a fallu 89 jours, seize heures par jour, sans sortir de chez lui. En 2025, la Nigériane Favour Ogechi Ani est allée jusqu'à 1 070 000, en 70 jours.",
         'Au rythme de Jeremy Harper, un milliard demanderait plus de 240 ans.'],
       source: 'Guinness World Records'
     }
