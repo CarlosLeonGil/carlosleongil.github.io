@@ -127,13 +127,13 @@ const GEN = {
     q: L`Estas son las notas de ${quien} en matemáticas: ${lista(v.map(x => `$${nota(x)}$`))}. ¿Cuál es su promedio?`, e: L`Se suman las notas: $${v.map(nota).join(' + ')} = ${nota(s)}$. Se divide entre el número de notas: $${nota(s)} \div ${n} = ${nota(s / n)}$.` };
   },
   'med.mediana'() {
-    const n = R.choix([5, 7, 6]); let v, t; do { v = Array.from({ length: n }, () => R.ent(1, 24)); t = v.slice().sort((x, y) => x - y); } while (v.join() === t.join());
+    const n = R.choix([5, 7, 6]), ORD = { 3: 'tercer', 4: 'cuarto' }; let v, t; do { v = Array.from({ length: n }, () => R.ent(1, 24)); t = v.slice().sort((x, y) => x - y); } while (v.join() === t.join());
     const impar = n % 2 === 1, med = impar ? new Q(t[(n - 1) / 2]) : new Q(t[n / 2 - 1] + t[n / 2], 2), s = somme(v);
     return { type: 'num', rep: med, forme: 'libre', pieges: fautes(med,
       [impar ? v[(n - 1) / 2] : new Q(v[n / 2 - 1] + v[n / 2], 2), 'Ese es el valor central en el orden del enunciado. Primero hay que ordenar los datos.'], !impar && [t[n / 2 - 1], `Con ${n} datos hay dos valores centrales: se toma el promedio de los dos.`], !impar && [t[n / 2], `Con ${n} datos hay dos valores centrales: se toma el promedio de los dos.`],
       [new Q(s, n), 'Ese es el promedio. La mediana es el valor que divide los datos ordenados en dos mitades.'], [new Q(t[0] + t[n - 1], 2), 'Ese es el punto medio entre el menor y el mayor. La mediana depende de la posición de los datos ordenados.'], [t[n - 1] - t[0], 'Ese es el rango: el mayor dato menos el menor.']),
     q: L`En un año, los ${n} estudiantes de un club de lectura leyeron estas cantidades de libros: ${lista(v.map(x => `$${x}$`))}. ¿Cuál es la mediana?`,
-    e: `Primero se ordenan los datos: ${lista(t.map(x => `$${x}$`))}. ` + (impar ? L`Son ${n} datos, así que la mediana es el que ocupa el lugar ${(n + 1) / 2}: $${tq(med)}$.` : L`Son ${n} datos, así que la mediana es el promedio de los que ocupan los lugares ${n / 2} y ${n / 2 + 1}: $\dfrac{${t[n / 2 - 1]} + ${t[n / 2]}}{2} = ${tq(med)}$.`) };
+    e: `Primero se ordenan los datos: ${lista(t.map(x => `$${x}$`))}. ` + (impar ? L`Son ${n} datos, así que la mediana es el que ocupa el ${ORD[(n + 1) / 2]} lugar: $${tq(med)}$.` : L`Son ${n} datos, así que la mediana es el promedio de los que ocupan el ${ORD[n / 2]} y el ${ORD[n / 2 + 1]} lugar: $\dfrac{${t[n / 2 - 1]} + ${t[n / 2]}}{2} = ${tq(med)}$.`) };
   },
   'med.moda'() {
     const c = R.melange([35, 36, 37, 38, 39, 40, 41]).slice(0, 4).map((x, i) => [x, [4, 2, 2, 1][i]]);
