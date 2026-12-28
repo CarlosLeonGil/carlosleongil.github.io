@@ -182,7 +182,7 @@ Chaque PR vers `main` déclenche `.github/workflows/check.yml`, qui lance `tools
 3. liens internes et ancres (`tools/ci/liens.mjs`, sans dépendance) : liens, images, plans du site ;
 4. questions de La Route du Brevet (`tools/jeux/route-du-brevet/`) : correcteur, générateurs, banque de questions, validation de la sauvegarde.
 
-Une seconde tâche, « jeu », joue La Route du Brevet dans de vrais navigateurs (voir « Jeux », Tests).
+Quatre autres tâches, « jeu (Chrome et Android) », « jeu (Firefox) », « jeu (Safari) » et « jeu (iPhone) », jouent La Route du Brevet et ses éditions étrangères dans de vrais navigateurs, en parallèle (voir « Jeux », Tests). WebKit y est le plus lent : un test ne doit pas y répondre à plus d'une quinzaine de questions.
 
 En local (Java 11 et Node 18 ou plus) : `(cd tools/ci && npm ci --ignore-scripts)` une fois, puis `tools/ci/verifier.sh`. Les liens externes ne sont pas vérifiés automatiquement (réseau, sites lents) : les contrôler de temps en temps, par exemple avec le W3C Link Checker. Une fois que le contrôle a tourné sur une PR, on peut l'exiger avant toute fusion (règle de `main`, *Require status checks to pass*, vérification « check »).
 

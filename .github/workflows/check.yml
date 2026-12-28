@@ -44,9 +44,19 @@ jobs:
           java -version
           tools/ci/verifier.sh
 
+  # Un travail par famille de navigateurs, en parallèle : à eux tous, ces tests dépassent vingt minutes.
   jeu:
+    name: jeu (${{ matrix.nom }})
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { nom: Chrome et Android, navigateur: chromium, projets: '--project=chromium --project=android --project=publie-chromium' }
+          - { nom: Firefox, navigateur: firefox, projets: '--project=firefox' }
+          - { nom: Safari, navigateur: webkit, projets: '--project=webkit' }
+          - { nom: iPhone, navigateur: webkit, projets: '--project=iphone --project=publie-iphone' }
     steps:
       - name: Install Hugo (version figée, somme de contrôle vérifiée)
         run: |
@@ -56,11 +66,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Playwright and its browsers (version figée par package-lock.json, sans script d'installation)
+      - name: Install Playwright and its browser (version figée par package-lock.json, sans script d'installation)
         working-directory: tools/jeux/route-du-brevet/e2e
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
-          npx playwright install --with-deps chromium firefox webkit
+          npx playwright install --with-deps ${{ matrix.navigateur }}
       - name: Play the game (parcours, réponses, sauvegarde, version publiée)
         working-directory: tools/jeux/route-du-brevet/e2e
-        run: npm test
+        run: npm test -- ${{ matrix.projets }}

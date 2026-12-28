@@ -2,7 +2,11 @@
 import { test, expect, demarrer, lieu, jouer, repondre, epreuve, modale, N } from './aides.mjs';
 const PAGE = '/es/juegos/saber-9/', CLE = 'ruta-saber:9:v1';
 const FRANCAIS = /[èêëàâçùûîïôœ]|(?<![\p{L}-])(une|est|dans|pour|avec|ou|et|du|sur|pas|réponse|question|partie|étape|carte|jour|sans|tes)(?![\p{L}-])/iu;
-const ouvrirCo = async (page, query = '') => { await page.goto(PAGE + query); await expect(page.locator('#hud-etoiles')).toHaveText(/^\d+\/15$/); };
+const ouvrirCo = async (page, etapes) => {
+  if (etapes) await page.addInitScript(([cle, v]) => { if (!localStorage.getItem(cle)) localStorage.setItem(cle, v); }, [CLE, JSON.stringify({ etapes })]);
+  await page.goto(PAGE); await expect(page.locator('#hud-etoiles')).toHaveText(/^\d+\/15$/);
+};
+const ETAPES = ['tablas', 'medidas', 'conteo', 'probabilidad'], faite = etoiles => ({ etoiles, meilleur: 2 + etoiles, essais: 1, faite: true });
 const lueCo = page => page.evaluate(c => JSON.parse(localStorage.getItem(c)), CLE);
 
 /* Tout ce qu'un élève lit ou entend sur l'écran affiché, formules et mots écrits par la feuille de style compris. */
@@ -20,7 +24,8 @@ async function sansFrancais(page, ou) {
   expect(textes.filter(t => FRANCAIS.test(t)), ou).toEqual([]);
 }
 
-test('Ruta Saber 9 : une étape, le défi, la bitácora et les écrans en espagnol', async ({ page }) => {
+/* Une partie par test : dans WebKit, une réponse tapée au clavier du jeu prend une à deux secondes sur GitHub. */
+test('Ruta Saber 9 : une étape, son résultat et les écrans en espagnol', async ({ page }) => {
   await ouvrirCo(page);
   await expect(page.locator('html')).toHaveAttribute('lang', 'es-CO');
   await sansFrancais(page, 'accueil');
@@ -32,12 +37,13 @@ test('Ruta Saber 9 : une étape, le défi, la bitácora et les écrans en espagn
   await page.locator('#q-zone [data-act="passer"]').click();
   await expect(page.locator('#modale-boite .res-ok')).toContainText('4');
   await sansFrancais(page, 'résultat');
-  expect((await lueCo(page)).etapes.tablas).toEqual({ etoiles: 2, meilleur: 4, essais: 1, faite: true });
+  expect((await lueCo(page)).etapes.tablas).toEqual(faite(2));
   expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([CLE]);
-  await modale(page, 'carte').click();
-  for (const e of ['medidas', 'conteo', 'probabilidad']) {
-    await lieu(page, e, 'etape'); await jouer(page, N(5)); await page.locator('#q-zone [data-act="passer"]').click(); await modale(page, 'carte').click();
-  }
+});
+
+test('Ruta Saber 9 : le défi donne la relique, la bitácora la garde', async ({ page }) => {
+  await ouvrirCo(page, Object.fromEntries(ETAPES.map(e => [e, faite(e === 'tablas' ? 2 : 3)])));
+  await demarrer(page); await lieu(page, 'aleatorio', 'explorer');
   await lieu(page, 'defi:aleatorio', 'defi'); await jouer(page, N(6)); await page.locator('#q-zone [data-act="passer"]').click();
   await sansFrancais(page, 'relique');
   expect((await lueCo(page)).mondes.aleatorio.relique).toBe(true);
@@ -77,10 +83,10 @@ for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : 
   expect((await lueCo(page)).univers).toBe(univers);
 });
 
-test('Ruta Saber 9 : chaque question tient dans l’écran, avant et après la réponse', async ({ page }) => {
+for (const etape of ETAPES) test(`Ruta Saber 9 : chaque question tient dans l’écran, avant et après la réponse (${etape})`, async ({ page }) => {
   await ouvrirCo(page); await demarrer(page);
-  const gens = await page.evaluate(() => ['tablas', 'medidas', 'conteo', 'probabilidad'].flatMap(e => Array.from({ length: 40 }, (_, i) => `${e}#${i}`)).filter(g => { try { window.__route.essai([g]); return true; } catch { return false; } }));
-  expect(gens.length).toBeGreaterThan(50);
+  const gens = await page.evaluate(e => Array.from({ length: 40 }, (_, i) => `${e}#${i}`).filter(g => { try { window.__route.essai([g]); return true; } catch { return false; } }), etape);
+  expect(gens.length).toBeGreaterThan(11);
   for (const g of gens) {
     await page.evaluate(g => window.__route.essai([g]), g);
     const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml, .paisaje') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName).slice(0, 3); });
