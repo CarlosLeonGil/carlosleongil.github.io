@@ -11,27 +11,31 @@ const MONDES = [
     id: 'numerico', titre: 'Números y variación', glyphe: 'nombres', relique: 'el Ábaco de oro',
     lieux: {
       archipel: { nom: 'Archipiélago de los Números', de: 'del Archipiélago de los Números', recit: 'Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' },
-      galaxie: { nom: 'Sistema Aritmos', de: 'del Sistema Aritmos', recit: 'Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' }
+      galaxie: { nom: 'Sistema Aritmos', de: 'del Sistema Aritmos', recit: 'Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' },
+      colombia: { nom: 'Andes', de: 'de los Andes', recit: 'Tres cordilleras, valles cálidos y cumbres con nieve: en los Andes, la temperatura es función de la altura. Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' }
     },
-    defi: { archipel: { nom: 'El Faro de los Números', recit: '' }, galaxie: { nom: 'Estación Aritmos', recit: '' } },
+    defi: { archipel: { nom: 'El Faro de los Números', recit: '' }, galaxie: { nom: 'Estación Aritmos', recit: '' }, colombia: { nom: 'Nevado del Ruiz', recit: '' } },
     etapes: []
   },
   {
     id: 'aleatorio', titre: 'Datos y azar', glyphe: 'hasard', relique: 'el Dado de tagua',
     lieux: {
       archipel: { nom: 'Archipiélago del Azar', de: 'del Archipiélago del Azar', recit: 'En estas islas todo se anota y todo se apuesta. El templo guarda el Dado de tagua, tallado en la semilla que llaman marfil vegetal.' },
-      galaxie: { nom: 'Cinturón del Azar', de: 'del Cinturón del Azar', recit: 'Un cinturón de asteroides impredecibles. Para cruzarlo hay que resumir los datos y calcular las probabilidades.' }
+      galaxie: { nom: 'Cinturón del Azar', de: 'del Cinturón del Azar', recit: 'Un cinturón de asteroides impredecibles. Para cruzarlo hay que resumir los datos y calcular las probabilidades.' },
+      colombia: { nom: 'Pacífico', de: 'del Pacífico', recit: 'Ballenas, aguaceros, un río que se abre en siete bocas y tortugas que nacen de noche: en el Chocó hay mucho que contar, y el azar hace el resto.' }
     },
     defi: {
       archipel: { nom: 'El Templo de los Augurios', recit: 'Aquí se leía el futuro en los dados. El desafío mezcla gráficas, medidas, conteo y probabilidad.' },
-      galaxie: { nom: 'Estación Aleatoria', recit: 'La estación calcula cada trayectoria entre los asteroides. Sus códigos mezclan gráficas, medidas, conteo y probabilidad.' }
+      galaxie: { nom: 'Estación Aleatoria', recit: 'La estación calcula cada trayectoria entre los asteroides. Sus códigos mezclan gráficas, medidas, conteo y probabilidad.' },
+      colombia: { nom: 'Salto de Tilupo', recit: 'En el Parque Los Katíos, el agua cae desde cien metros de altura. Al pie de la cascada te espera el desafío: gráficas, medidas, conteo y probabilidad, todo mezclado.' }
     },
     etapes: [
       {
         id: 'tablas', titre: 'Tablas y gráficas', niveau: '8.° y 9.°', glyphe: 'statistiques',
         lieux: {
           archipel: { nom: 'Isla de los Registros', recit: 'Los sabios de la isla lo dibujan todo: barras, círculos y tablas. Aprende a leer sus registros, y a desconfiar de los que engañan.' },
-          galaxie: { nom: 'Grafía', planete: 'anneaux', recit: 'Las sondas de Grafía envían miles de datos en tablas y gráficas. Léelos antes de que saturen la memoria de la nave.' }
+          galaxie: { nom: 'Grafía', planete: 'anneaux', recit: 'Las sondas de Grafía envían miles de datos en tablas y gráficas. Léelos antes de que saturen la memoria de la nave.' },
+          colombia: { nom: 'Golfo de Tribugá', recit: 'Entre julio y octubre, las ballenas jorobadas llegan a estas aguas cálidas para tener sus crías. Cuéntalas desde la orilla y organiza tus avistamientos en tablas y gráficas.' }
         },
         items: [
           { gen: 'rep.tabla', poids: 2 }, { gen: 'rep.barras' }, { gen: 'rep.circular' }, { gen: 'rep.sector' }, { gen: 'rep.intervalos', poids: 2 }, { gen: 'rep.afirmacion', poids: 2 },
@@ -57,7 +61,8 @@ const MONDES = [
         id: 'medidas', titre: 'Medidas estadísticas', niveau: '8.° y 9.°', glyphe: 'cajas',
         lieux: {
           archipel: { nom: 'Isla del Equilibrio', recit: 'Promedio, mediana, moda, rango: con pocos números, los navegantes de esta isla resumen un cuaderno entero.' },
-          galaxie: { nom: 'Mediana', planete: 'geante', recit: 'Mediana gira justo en la mitad del cinturón. Sus habitantes resumen mil mediciones en un solo diagrama de caja.' }
+          galaxie: { nom: 'Mediana', planete: 'geante', recit: 'Mediana gira justo en la mitad del cinturón. Sus habitantes resumen mil mediciones en un solo diagrama de caja.' },
+          colombia: { nom: 'Lloró', recit: 'Es uno de los lugares más lluviosos del planeta: casi ocho metros de agua en un año promedio. ¿Qué cuenta ese promedio, y qué se calla?' }
         },
         items: [
           { gen: 'med.promedio' }, { gen: 'med.mediana' }, { gen: 'med.moda', poids: .6 }, { gen: 'med.rango', poids: .6 }, { gen: 'med.tabla' }, { gen: 'med.caja', poids: 2 }, { gen: 'med.falta' }, { gen: 'med.agrupados', poids: 2 },
@@ -84,7 +89,8 @@ const MONDES = [
         id: 'conteo', titre: 'Técnicas de conteo', niveau: '8.° y 9.°', glyphe: 'conteo',
         lieux: {
           archipel: { nom: 'Isla de los Caminos', recit: 'Cada sendero se divide en otros, y esos en otros más. Aquí nadie cuenta los caminos uno por uno: hay métodos más rápidos.' },
-          galaxie: { nom: 'Ramal', planete: 'desert', recit: 'Las rutas de Ramal se abren como las ramas de un árbol. Para no perderte, cuéntalas antes de despegar.' }
+          galaxie: { nom: 'Ramal', planete: 'desert', recit: 'Las rutas de Ramal se abren como las ramas de un árbol. Para no perderte, cuéntalas antes de despegar.' },
+          colombia: { nom: 'Bocas del Atrato', recit: 'Antes de llegar al mar, el Atrato se divide, y sus brazos se vuelven a dividir: el delta tiene siete bocas principales. ¿Cuántos caminos puede seguir una canoa?' }
         },
         items: [
           { gen: 'con.menu' }, { gen: 'con.clave', poids: 2 }, { gen: 'con.fila' }, { gen: 'con.podio' }, { gen: 'con.parejas', poids: 2 }, { gen: 'con.pares' }, { gen: 'con.espacio' },
@@ -107,7 +113,8 @@ const MONDES = [
         id: 'probabilidad', titre: 'Probabilidad', niveau: '8.° y 9.°', glyphe: 'probabilites',
         lieux: {
           archipel: { nom: 'Isla de las Balotas', recit: 'En esta isla todo se decide con dados y balotas. Los mejores jugadores no confían en la suerte: calculan.' },
-          galaxie: { nom: 'Fortuna', planete: 'ocean', recit: 'Fortuna gira al azar entre dos estrellas. Los pilotos calculan sus probabilidades antes de cada maniobra.' }
+          galaxie: { nom: 'Fortuna', planete: 'ocean', recit: 'Fortuna gira al azar entre dos estrellas. Los pilotos calculan sus probabilidades antes de cada maniobra.' },
+          colombia: { nom: 'Playona', recit: 'De noche, la tortuga caná sube a esta playa a poner sus huevos. De mil crías, apenas una llegará a la edad adulta: aquí la probabilidad es cosa seria.' }
         },
         items: [
           { gen: 'pro.balotas' }, { gen: 'pro.complemento' }, { gen: 'pro.union' }, { gen: 'pro.reemplazo' }, { gen: 'pro.sinreemplazo', poids: 2 }, { gen: 'pro.cantidad' }, { gen: 'pro.frecuencia' }, { gen: 'pro.dados' },
@@ -133,9 +140,10 @@ const MONDES = [
     id: 'espacial', titre: 'Geometría y medición', glyphe: 'geometrie', relique: 'la Escuadra de plata',
     lieux: {
       archipel: { nom: 'Archipiélago de las Formas', de: 'del Archipiélago de las Formas', recit: 'Figuras, cuerpos, transformaciones y medidas: el componente más breve de la prueba.' },
-      galaxie: { nom: 'Sistema Geométrico', de: 'del Sistema Geométrico', recit: 'Figuras, cuerpos, transformaciones y medidas: el componente más breve de la prueba.' }
+      galaxie: { nom: 'Sistema Geométrico', de: 'del Sistema Geométrico', recit: 'Figuras, cuerpos, transformaciones y medidas: el componente más breve de la prueba.' },
+      colombia: { nom: 'Amazonía y Orinoquía', de: 'de la Amazonía y la Orinoquía', recit: 'Cerros redondos, ríos que serpentean y sabanas hasta el horizonte. Figuras, cuerpos, transformaciones y medidas: el componente más breve de la prueba.' }
     },
-    defi: { archipel: { nom: 'El Faro de las Formas', recit: '' }, galaxie: { nom: 'Estación Geométrica', recit: '' } },
+    defi: { archipel: { nom: 'El Faro de las Formas', recit: '' }, galaxie: { nom: 'Estación Geométrica', recit: '' }, colombia: { nom: 'Cerros de Mavecure', recit: '' } },
     etapes: []
   }
 ];

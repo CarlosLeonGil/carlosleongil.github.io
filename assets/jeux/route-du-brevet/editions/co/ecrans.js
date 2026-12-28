@@ -64,7 +64,7 @@ function modaleAide() {
     <li>${fmt('Cuando escribes la respuesta y te equivocas, tienes un segundo intento, con una explicación. Si solo falta corregir la escritura, no pierdes nada.')}</li>
     <li>${fmt(`Cada etapa termina con una pregunta «${PLUS}»: no cuenta en tu puntaje y no te cuesta nada.`)}</li>
     <li>${fmt(`Supera todas las etapas de un ${u.monde} para abrir su desafío: ${NB_DEFI} preguntas mezcladas. Si lo ganas, te llevas la reliquia.`)}</li>
-    <li>${fmt(`La ${u.journal.toLowerCase()} propone simulacros con ${enLettres(PLAN_BREVET.length)} preguntas de selección múltiple y los ${u.defiJour.toLowerCase()}: lo que fallas vuelve al día siguiente; lo que aciertas vuelve cada vez más tarde. Un día cuenta en tu racha cuando respondes las ${enLettres(NB_JOUR)} preguntas, y el día cambia a medianoche.`)}</li>
+    <li>${fmt(`${u.elJournal} propone simulacros con ${enLettres(PLAN_BREVET.length)} preguntas de selección múltiple y los ${u.defiJour.toLowerCase()}: lo que fallas vuelve al día siguiente; lo que aciertas vuelve cada vez más tarde. Un día cuenta en tu racha cuando respondes las ${enLettres(NB_JOUR)} preguntas, y el día cambia a medianoche.`)}</li>
     <li>${fmt('Tu progreso se guarda en el navegador de este dispositivo. Abre siempre el juego con el mismo: en otro navegador, en modo privado o desde otra aplicación, podrías empezar de cero.')}</li>
     <li>${fmt('Con el teclado: A, B, C, D (o 1 a 4) para escoger, V o F para verdadero o falso, Entrar para validar o continuar. Para escribir: / para una fracción, * para multiplicar.')}</li></ol>
     <div class="actions"><button class="btn primaire" data-act="ok">Entendido</button></div>`, () => fermerModale());

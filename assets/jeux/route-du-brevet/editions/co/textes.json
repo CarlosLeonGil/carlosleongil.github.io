@@ -22,6 +22,9 @@
     ["Ce calcul donne $${texQ(lu)}$, et non $${texQ(q.rep)}$. Multiplie tes facteurs pour vérifier.", "Este cálculo da $${texQ(lu)}$, no $${texQ(q.rep)}$. Multiplica tus factores para comprobar."],
     ["Teste avec un nombre : pour $x = ${texQ(x)}$, ton expression vaut $${texQ(v)}$ alors qu'on doit trouver $${texQ(w)}$.", "Prueba con un número: para $x = ${texQ(x)}$, tu expresión vale $${texQ(v)}$, pero debe dar $${texQ(w)}$."]
   ],
+  "etat": [
+    ["univers: 'archipel', nom", "univers: 'colombia', nom"]
+  ],
   "m1-base": [
     ["'route-du-brevet:v1'", "EXAMEN.cle + ':v1'"],
     ["const DUREE_EPREUVE = 20 * 60;", "const DUREE_EPREUVE = EXAMEN.secondes;"],
@@ -32,7 +35,7 @@
     ["'angle $1'", "'ángulo $1'"],
     ["`${e.titre} : ${genre === 'plus' ? 'raisonnement' : 'questions de cours'}`", "`${e.titre}: ${genre === 'plus' ? 'para ir más lejos' : 'preguntas de teoría'}`"],
     ["MONDES.length + 1);", "MONDES.filter(mondeOuvert).length);"],
-    ["const deLieu = nom => /^(Île|Î)/.test(nom) ? `de l'${nom}` : /^L['’]/.test(nom) ? `de l${nom.slice(1)}` : /^Le /.test(nom) ? `du ${nom.slice(3)}` : /^La /.test(nom) ? `de la ${nom.slice(3)}` : /^[AEIOUYÉÈÊÎÔ]/i.test(nom) ? `d'${nom}` : `de ${nom}`;", "const deLieu = nom => (/^Isla /.test(nom) ? `de la ${nom}` : `de ${nom}`);"],
+    ["const deLieu = nom => /^(Île|Î)/.test(nom) ? `de l'${nom}` : /^L['’]/.test(nom) ? `de l${nom.slice(1)}` : /^Le /.test(nom) ? `du ${nom.slice(3)}` : /^La /.test(nom) ? `de la ${nom.slice(3)}` : /^[AEIOUYÉÈÊÎÔ]/i.test(nom) ? `d'${nom}` : `de ${nom}`;", "const deLieu = nom => (/^Isla /.test(nom) ? `de la ${nom}` : /^Bocas /.test(nom) ? `de las ${nom}` : /^(Golfo|Salto) /.test(nom) ? `del ${nom}` : `de ${nom}`);"],
     ["{ admis: 'Obtenu sans mention', ab: 'Mention Assez bien', b: 'Mention Bien', tb: 'Mention Très bien', tbf: 'Mention Très bien' }", "{}"],
     ["aria-label=\"${n} étoile${pl(n)} sur 3\"", "aria-label=\"${n} estrella${pl(n)} de 3\""],
     ["Figure de l’énoncé", "Figura del enunciado"],
@@ -155,7 +158,7 @@
     ["`, dont ${n} au second essai`", "`, ${n} al segundo intento`"],
     ["'question réussie !' : `à revoir : ce point reviendra ${quand}.`", "'¡pregunta correcta!' : `por repasar: este tema volverá ${quand}.`"],
     ["`Toutes les étapes sont franchies : ${nomDefi(r.m)} t'attend.`", "`Superaste todas las etapas. Te espera el desafío: ${nomDefi(r.m)}.`"],
-    ["`Plus que ${reste} ${u.lieu}${pl(reste)} avant le défi.`", "`${reste === 1 ? 'Falta' : 'Faltan'} ${reste} ${u.lieu}${pl(reste)} para llegar al desafío.`"],
+    ["`Plus que ${reste} ${u.lieu}${pl(reste)} avant le défi.`", "`${reste === 1 ? 'Falta' : 'Faltan'} ${reste} ${reste === 1 ? u.lieu : u.lieux} para llegar al desafío.`"],
     ["'Révision réussie : ces compétences reviendront plus tard, pour durer.'", "'Buen repaso: estos temas volverán más adelante, para que no se olviden.'"],
     ["`Le défi est ouvert : ${", "`El desafío está abierto: ${"],
     ["aria-label=\"${r.etoiles} étoile${pl(r.etoiles)} sur 3\"", "aria-label=\"${r.etoiles} estrella${pl(r.etoiles)} de 3\""],
