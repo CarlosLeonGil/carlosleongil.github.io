@@ -63,16 +63,18 @@ test('Ruta Saber 9 : simulacro de neuf questions à choix, interrompu, repris et
   expect(await page.evaluate(() => localStorage.getItem('ruta-saber:9:simulacro'))).toBeNull();
 });
 
-test('Ruta Saber 9 : mondes fermés, aide, options, univers Galaxia', async ({ page }) => {
-  await ouvrirCo(page); await page.locator('input[name="univers"][value="galaxie"]').check({ force: true });
+for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : mondes fermés, aide, options, univers ${univers}`, async ({ page }) => {
+  await ouvrirCo(page); await page.locator(`input[name="univers"][value="${univers}"]`).check({ force: true });
+  await expect(page.locator('body')).toHaveClass(new RegExp(`theme-${univers}`)); await sansFrancais(page, 'accueil');
   await page.locator('#b-aide').click(); await expect(page.locator('#modale-boite')).toContainText('Cómo jugar'); await sansFrancais(page, 'aide'); await modale(page, 'ok').click();
   await demarrer(page);
-  await sansFrancais(page, 'galaxie');
+  await sansFrancais(page, 'route'); await expect(page.locator('.relieve')).toHaveCount(univers === 'colombia' ? 1 : 0);
   const l = page.locator('#carte .lieu[data-id="numerico"]');
   await expect(async () => { await l.press('Enter'); await expect(l).toHaveClass(/choisi/, { timeout: 500 }); }).toPass();
   await expect(page.locator('#fiche')).toContainText('en construcción'); await expect(page.locator('#fiche [data-act="explorer"]')).toHaveCount(0);
   await sansFrancais(page, 'monde fermé'); await page.keyboard.press('Escape');
   await page.locator('#b-reglages').click(); await expect(page.locator('#modale-boite')).toBeVisible(); await sansFrancais(page, 'réglages');
+  expect((await lueCo(page)).univers).toBe(univers);
 });
 
 test('Ruta Saber 9 : chaque question tient dans l’écran, avant et après la réponse', async ({ page }) => {
@@ -81,8 +83,52 @@ test('Ruta Saber 9 : chaque question tient dans l’écran, avant et après la r
   expect(gens.length).toBeGreaterThan(50);
   for (const g of gens) {
     await page.evaluate(g => window.__route.essai([g]), g);
-    const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName).slice(0, 3); });
+    const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml, .paisaje') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName).slice(0, 3); });
     expect(await deborde(), g).toEqual([]);
     await repondre(page, false); expect(await deborde(), `${g}, corrigée`).toEqual([]); await sansFrancais(page, g);
+  }
+});
+
+test('Univers Colombia : le jour avance avec les questions, l’étape réussie donne une lámina', async ({ page }) => {
+  await ouvrirCo(page);
+  await expect(page.locator('body')).toHaveClass(/theme-colombia/); await expect(page.locator('.acc-paisaje .paisaje')).toBeVisible();
+  await demarrer(page); await lieu(page, 'aleatorio', 'explorer');
+  await expect(page.locator('.relieve')).toHaveAttribute('data-vista', 'aleatorio');
+  await expect(async () => { await page.locator('#carte .lieu[data-id="conteo"]').press('Enter'); await expect(page.locator('.fiche-coord')).toHaveText('8,08° N, 76,92° O', { timeout: 500 }); }).toPass();
+  await lieu(page, 'tablas', 'etape');
+  const hora = () => page.locator('#quiz-fond .paisaje').getAttribute('data-hora');
+  for (let i = 0; i < 5; i++) { expect(await hora()).toBe(String(i)); await repondre(page, true); await page.locator('#b-suivant').click(); }
+  expect(await hora()).toBe('5'); await expect(page.locator('.mariposas')).toHaveCount(0); // question facultative, de nuit ; aucun mouvement ici (mouvement réduit)
+  await page.locator('#q-zone [data-act="passer"]').click();
+  await expect(page.locator('.res-lamina')).toHaveText('Nueva lámina en tu cuaderno de campo: ballena jorobada.');
+  await expect(page.locator('#modale-boite')).toContainText('Faltan 3 lugares para llegar al desafío.');
+  await modale(page, 'carte').click(); await page.locator('#b-journal').click();
+  await expect(page.locator('.j-laminas h3')).toHaveText('Láminas: 1 de 6'); await expect(page.locator('.lamina.oculta')).toHaveCount(5);
+  await expect(page.locator('.lamina:not(.oculta)')).toContainText('Megaptera novaeangliae');
+});
+
+test('Univers Colombia : pirogue sur l’Atrato, papillons après une bonne réponse, rien ne bouge ensuite', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await ouvrirCo(page); await demarrer(page); await lieu(page, 'aleatorio', 'explorer');
+  await expect(page.locator('.relieve[data-vista="aleatorio"]')).toHaveCount(1); await expect(page.locator('.relieve')).toHaveCount(1); // l'ancien relief s'en va à la fin du zoom
+  const enCanoa = page.waitForFunction(() => document.querySelector('#navire')?.dataset.modo === 'rio');
+  await lieu(page, 'conteo', 'etape'); await enCanoa;
+  await expect(page.locator('#ecran-quiz')).toHaveClass(/actif/); await expect(page.locator('#quiz-fond .paisaje')).toHaveAttribute('data-clave', 'conteo');
+  await repondre(page, false); await expect(page.locator('#quiz-vies .vie.off')).toHaveCount(1); await expect(page.locator('.mariposas')).toHaveCount(0);
+  await page.locator('#b-suivant').click(); await repondre(page, true);
+  await expect(page.locator('.mariposas span')).toHaveCount(7); await expect(page.locator('#quiz-fond .paisaje')).toHaveClass(/pasa/);
+  await expect(page.locator('.mariposas')).toHaveCount(0);
+});
+
+test('Univers Colombia : rien ne dépasse de l’écran, de 320 à 1366 points de large', async ({ page }) => {
+  const deborde = () => page.evaluate(() => { const L = innerWidth, dibujo = '.relieve, .paisaje, .curvas, .carte-fond, #carte, .mariposas, .katex-mathml'; return [...document.querySelectorAll('.ecran.actif *, #accueil *, #modale *, #fiche.ouverte *, .hud *')].filter(e => !e.closest(dibujo) && e.checkVisibility({ visibilityProperty: true }) && (e.getBoundingClientRect().right > L + 1 || e.getBoundingClientRect().left < -1)).map(e => e.className.baseVal ?? (e.className || e.tagName)).slice(0, 4); });
+  await ouvrirCo(page);
+  for (const [w, h] of [[320, 640], [360, 740], [844, 390], [1366, 650]]) {
+    await page.setViewportSize({ width: w, height: h }); await page.reload(); expect(await deborde(), `accueil ${w}`).toEqual([]);
+    await page.locator('#b-reglages').click(); await expect(page.locator('#modale-boite')).toBeVisible(); expect(await deborde(), `réglages ${w}`).toEqual([]); await page.keyboard.press('Escape');
+    await demarrer(page); expect(await deborde(), `carte ${w}`).toEqual([]);
+    await page.locator('#b-journal').click(); await expect(page.locator('#ecran-journal')).toHaveClass(/actif/); expect(await deborde(), `cuaderno ${w}`).toEqual([]);
+    // Une feuille écrasée (hauteur presque nulle) ne dépasse pas : on contrôle aussi que le titre se lit.
+    expect((await page.locator('#journal .j-tete h2').boundingBox()).height, `titre du cuaderno ${w}`).toBeGreaterThan(24);
   }
 });
