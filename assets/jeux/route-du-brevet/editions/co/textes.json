@@ -40,7 +40,7 @@
     ["'angle $1'", "'ángulo $1'"],
     ["`${e.titre} : ${genre === 'plus' ? 'raisonnement' : 'questions de cours'}`", "`${e.titre}: ${genre === 'plus' ? 'para ir más lejos' : 'preguntas de teoría'}`"],
     ["MONDES.length + 1);", "MONDES.filter(mondeOuvert).length);"],
-    ["const deLieu = nom => /^(Île|Î)/.test(nom) ? `de l'${nom}` : /^L['’]/.test(nom) ? `de l${nom.slice(1)}` : /^Le /.test(nom) ? `du ${nom.slice(3)}` : /^La /.test(nom) ? `de la ${nom.slice(3)}` : /^[AEIOUYÉÈÊÎÔ]/i.test(nom) ? `d'${nom}` : `de ${nom}`;", "const deLieu = nom => (/^Isla /.test(nom) ? `de la ${nom}` : /^Bocas /.test(nom) ? `de las ${nom}` : /^(Golfo|Salto) /.test(nom) ? `del ${nom}` : `de ${nom}`);"],
+    ["const deLieu = nom => /^(Île|Î)/.test(nom) ? `de l'${nom}` : /^L['’]/.test(nom) ? `de l${nom.slice(1)}` : /^Le /.test(nom) ? `du ${nom.slice(3)}` : /^La /.test(nom) ? `de la ${nom.slice(3)}` : /^[AEIOUYÉÈÊÎÔ]/i.test(nom) ? `d'${nom}` : `de ${nom}`;", "const deLieu = nom => `${/^(Isla|Piedra|Laguna) /.test(nom) ? 'de la' : /^Bocas /.test(nom) ? 'de las' : /^(Golfo|Salto|Valle|Alto|Desierto|Cañón) /.test(nom) ? 'del' : 'de'} ${nom}`;"],
     ["{ admis: 'Obtenu sans mention', ab: 'Mention Assez bien', b: 'Mention Bien', tb: 'Mention Très bien', tbf: 'Mention Très bien' }", "{}"],
     ["aria-label=\"${n} étoile${pl(n)} sur 3\"", "aria-label=\"${n} estrella${pl(n)} de 3\""],
     ["Figure de l’énoncé", "Figura del enunciado"],

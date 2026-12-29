@@ -156,6 +156,9 @@ for (const m of MONDES) {
   }
 }
 for (const g of Object.keys(GEN)) if (!utiles.has(g)) E(g, 'jamais utilisé');
+/* « Viene del Valle de Cocora » : un nom de lieu de plusieurs mots commence par un nom commun, qui demande son article ; un mot absent de la liste est à y ajouter, puis dans deLieu (textes.json). */
+const ARTICLE = { Isla: 'de la', Piedra: 'de la', Laguna: 'de la', Bocas: 'de las', Golfo: 'del', Salto: 'del', Valle: 'del', Alto: 'del', Desierto: 'del', Cañón: 'del' }, deLieu = new Function(`return ${m1.match(/^const deLieu = (.*);$/m)[1]}`)();
+for (const e of MONDES.flatMap(m => m.etapes)) for (const u of Object.keys(UNIVERS)) { const nom = e.lieux[u].nom, art = nom.includes(' ') ? ARTICLE[nom.split(' ')[0]] : 'de'; if (deLieu(nom) !== `${art} ${nom}`) E(e.id, 'article du lieu', deLieu(nom)); }
 /* Plan du simulacro : 47 %, 39 % et 14 % des 24 questions du guide Icfes 2025, donc 11, 9 et 4 ; seuls les mondes écrits ont leurs cases. Trois des neuf
    questions de « aleatorio » sont de représentation. Une case ne tire que dans son monde, et jamais ce que le guide ne nomme pas. */
 const GUIDE = { numerico: 11, aleatorio: 9, espacial: 4 }, HORS_GUIDE = /^cie\.|caja|doble|grupos|comite|alguna/;
