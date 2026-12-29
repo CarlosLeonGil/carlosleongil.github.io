@@ -11,7 +11,7 @@ function estimation() {
 }
 function jaugeSVG(est, dernier) {
   const N = PLAN_BREVET.length, W = 320, x = v => f1(16 + v / N * (W - 32)); let s = '';
-  for (let v = 0; v <= N; v++) s += `<path class="j-tic" d="M${x(v)} 30V38"/><text class="j-gr" x="${x(v)}" y="54">${v}</text>`;
+  for (let v = 0; v <= N; v++) s += `<path class="j-tic" d="M${x(v)} ${N > 10 && v % 5 ? 32 : 30}V${N > 10 && v % 5 ? 36 : 38}"/>${N > 10 && v % 5 ? '' : `<text class="j-gr" x="${x(v)}" y="54">${v}</text>`}`;
   if (est.couverture > 0) s += `<rect class="j-bande" x="${x(est.bas)}" y="22" width="${f1(x(est.haut) - x(est.bas))}" height="24" rx="3"/>`;
   if (dernier) s += `<path class="j-repere" d="M${x(N * dernier.bonnes / dernier.n)} 20l-6 -10h12z"/>`;
   return `<svg class="jauge" viewBox="0 0 ${W} 60" aria-hidden="true"><path class="j-axe" d="M16 34H${W - 16}"/>${s}</svg>`;
@@ -35,9 +35,9 @@ function afficherJournal() {
     const lignes = m.etapes.map(e => `<li><button class="j-etape" data-etape="${e.id}"><span class="j-gl">${svgGlyphe(e.glyphe)}</span><span class="j-txt"><span class="j-nom">${fmt(e.titre)}</span><span class="j-lieu">${fmt(`${nomEtape(e)}, ${e.niveau}`)}</span></span>${barreMaitrise(compsEtape(e))}${etoilesHTML(progE(e.id).etoiles)}</button></li>`).join('');
     return `<section class="j-monde"><h4><span class="j-gl">${svgGlyphe(m.glyphe)}</span><span>${fmt(m.titre)}<small>${fmt(nomMonde(m))}</small></span><span class="pastille${pr.relique ? '' : ' terne'}">${fmt(`${cap(m.relique)}: ${pr.relique ? 'lo tienes' : 'por encontrar'}`)}</span></h4><ul>${lignes}</ul></section>`;
   }).join('');
-  j.innerHTML = `<header class="j-tete"><h2 tabindex="-1">${fmt(u.journal)}</h2><p class="j-compte">${fmt('Versión de prueba: por ahora solo incluye el componente de datos y azar.')}</p></header>
+  j.innerHTML = `<header class="j-tete"><h2 tabindex="-1">${fmt(u.journal)}</h2><p class="j-compte">${fmt('Versión de prueba: incluye números y variación, y datos y azar. Faltan las formas y las medidas.')}</p></header>
     <div class="j-grille">
-      <section class="j-carte j-estim"><h3>${fmt(`Simulacro ${EXAMEN.nom}: datos y azar`)}</h3>${jaugeSVG(est, dernier)}<p>${fmt(estTexte)}</p>
+      <section class="j-carte j-estim"><h3>${fmt(`Simulacro ${EXAMEN.nom}`)}</h3>${jaugeSVG(est, dernier)}<p>${fmt(estTexte)}</p>
         ${dernier ? `<p class="j-dernier">${fmt(`Último simulacro: ${dernier.bonnes} de ${dernier.n} (${dateCourte(dernier.t)}).`)}</p>` : ''}
         <div class="j-actions"><button class="btn primaire" data-act="blanc">${fmt(`Simulacro, ${dureeTexte(dureeEpreuve())}`)}</button></div>
         ${histo ? `<ol class="j-histo" aria-label="Últimos simulacros">${histo}</ol>` : ''}</section>

@@ -4,7 +4,7 @@ const UNIVERS = {
   colombia: {
     nom: 'Colombia', description: 'Nevados, selvas, ríos y dos mares',
     accroche: `La ruta hacia la prueba ${EXAMEN.nom} de matemáticas.`,
-    histoire: 'Una expedición por el relieve verdadero de Colombia, del Pacífico a la Sierra Nevada de Santa Marta. En cada lugar te esperan cinco preguntas; cada etapa superada agrega una lámina a tu cuaderno de campo. En esta versión de prueba solo está abierto el Pacífico.',
+    histoire: 'Una expedición por el relieve verdadero de Colombia, del Pacífico a la Sierra Nevada de Santa Marta. En cada lugar te esperan cinco preguntas; cada etapa superada abre dos páginas de tu cuaderno de campo: una de naturaleza y otra de cultura. En esta versión de prueba están abiertos el Pacífico y los Andes.',
     titreCarte: `Expedición a ${EXAMEN.nom}`,
     demarrer: 'Empezar la expedición', reprendre: 'Continuar la expedición',
     monde: 'territorio', lieu: 'lugar', lieux: 'lugares', unLieu: 'un lugar', entrer: 'Explorar este lugar', explorer: 'Recorrer este territorio', retourRoute: 'Colombia',
@@ -32,7 +32,7 @@ const UNIVERS = {
   archipel: {
     nom: 'Archipiélago', description: 'Mapa del tesoro, templos y antorchas',
     accroche: `La ruta hacia la prueba ${EXAMEN.nom} de matemáticas.`,
-    histoire: `Tres archipiélagos separan tu barco de la Isla del Examen. En cada uno hay islas por explorar y un desafío final que guarda una reliquia. En esta versión de prueba solo está abierto el Archipiélago del Azar. En cada isla te esperan cinco acertijos y solo tienes tres antorchas: cada error apaga una.`,
+    histoire: `Tres archipiélagos separan tu barco de la Isla del Examen. En cada uno hay islas por explorar y un desafío final que guarda una reliquia. En esta versión de prueba están abiertos el Archipiélago de los Números y el del Azar. En cada isla te esperan cinco acertijos y solo tienes tres antorchas: cada error apaga una.`,
     titreCarte: `Carta de navegación hacia ${EXAMEN.nom}`,
     demarrer: 'Desplegar el mapa', reprendre: 'Continuar la ruta',
     monde: 'archipiélago', lieu: 'isla', lieux: 'islas', unLieu: 'una isla', entrer: 'Desembarcar', explorer: 'Explorar este archipiélago', retourRoute: 'Ruta',
@@ -60,7 +60,7 @@ const UNIVERS = {
   galaxie: {
     nom: 'Galaxia', description: 'Planetas, nave y escudos',
     accroche: `La misión hacia la prueba ${EXAMEN.nom} de matemáticas.`,
-    histoire: `Tres sistemas estelares separan tu nave de la estación Examen. En cada uno hay planetas por explorar y una estación que guarda una reliquia. En esta versión de prueba solo está abierto el Cinturón del Azar. En cada planeta te esperan cinco códigos y solo tienes tres escudos: cada error quema uno.`,
+    histoire: `Tres sistemas estelares separan tu nave de la estación Examen. En cada uno hay planetas por explorar y una estación que guarda una reliquia. En esta versión de prueba están abiertos el Sistema Aritmos y el Cinturón del Azar. En cada planeta te esperan cinco códigos y solo tienes tres escudos: cada error quema uno.`,
     titreCarte: `Ruta estelar hacia ${EXAMEN.nom}`,
     demarrer: 'Encender los motores', reprendre: 'Continuar la misión',
     monde: 'sistema', lieu: 'planeta', lieux: 'planetas', unLieu: 'un planeta', entrer: 'Aterrizar', explorer: 'Entrar en este sistema', retourRoute: 'Ruta',

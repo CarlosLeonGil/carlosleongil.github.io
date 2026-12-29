@@ -4,9 +4,9 @@ const PAGE = '/es/juegos/saber-9/', CLE = 'ruta-saber:9:v1';
 const FRANCAIS = /[èêëàâçùûîïôœ]|(?<![\p{L}-])(une|est|dans|pour|avec|ou|et|du|sur|pas|réponse|question|partie|étape|carte|jour|sans|tes)(?![\p{L}-])/iu;
 const ouvrirCo = async (page, etapes) => {
   if (etapes) await page.addInitScript(([cle, v]) => { if (!localStorage.getItem(cle)) localStorage.setItem(cle, v); }, [CLE, JSON.stringify({ etapes })]);
-  await page.goto(PAGE); await expect(page.locator('#hud-etoiles')).toHaveText(/^\d+\/15$/);
+  await page.goto(PAGE); await expect(page.locator('#hud-etoiles')).toHaveText(/^\d+\/42$/);
 };
-const ETAPES = ['tablas', 'medidas', 'conteo', 'probabilidad'], faite = etoiles => ({ etoiles, meilleur: 2 + etoiles, essais: 1, faite: true });
+const ETAPES = ['tablas', 'medidas', 'conteo', 'probabilidad'], ANDES = ['reales', 'proporcion', 'lineal', 'cientifica', 'ecuaciones', 'sistemas', 'exponencial', 'cuadratica'], faite = etoiles => ({ etoiles, meilleur: 2 + etoiles, essais: 1, faite: true });
 const lueCo = page => page.evaluate(c => JSON.parse(localStorage.getItem(c)), CLE);
 
 /* Tout ce qu'un élève lit ou entend sur l'écran affiché, formules et mots écrits par la feuille de style compris. */
@@ -48,25 +48,28 @@ test('Ruta Saber 9 : le défi donne la relique, la bitácora la garde', async ({
   await sansFrancais(page, 'relique');
   expect((await lueCo(page)).mondes.aleatorio.relique).toBe(true);
   await page.reload(); await demarrer(page);
-  await expect(page.locator('#hud-etoiles')).toHaveText('14/15');
+  await expect(page.locator('#hud-etoiles')).toHaveText('14/42');
   await page.locator('#b-journal').click(); await expect(page.locator('#ecran-journal')).toHaveClass(/actif/);
   await sansFrancais(page, 'bitácora');
 });
 
-test('Ruta Saber 9 : simulacro de neuf questions à choix, interrompu, repris et corrigé', async ({ page }) => {
+test('Ruta Saber 9 : simulacro de vingt questions à choix, interrompu, repris et corrigé', async ({ page }) => {
   await ouvrirCo(page); await demarrer(page);
   await page.locator('#b-journal').click(); await page.locator('#journal [data-act="blanc"]').click();
+  await expect(page.locator('#modale-boite')).toContainText('Veinte preguntas de selección múltiple con única respuesta: once de números y variación y nueve de datos y azar');
   await sansFrancais(page, 'annonce du simulacro'); await modale(page, 'go').click();
   await expect(page.locator('#minuterie')).toBeVisible();
-  const qs = () => page.evaluate(() => window.__route.partie.qs.map(q => [q.type, q.q, q.ordre, q.o]));
-  const avant = await qs(); expect(avant).toHaveLength(9); expect(avant.every(q => q[0] === 'qcm' && q[3].length === 4)).toBe(true);
+  const qs = () => page.evaluate(() => window.__route.partie.qs.map(q => [q.type, q.q, q.ordre, q.o, q.slot]));
+  const avant = await qs(); expect(avant).toHaveLength(20); expect(avant.every(q => q[0] === 'qcm' && q[3].length === 4)).toBe(true); expect(new Set(avant.map(q => q[4])).size).toBe(20);
   await page.locator('#q-zone .opt').nth(1).click(); await sansFrancais(page, 'question du simulacro');
   await page.reload(); await sansFrancais(page, 'reprise');
   await modale(page, 'reprendre').click();
   await expect(page.locator('#minuterie')).toBeVisible(); expect(await qs()).toEqual(avant);
-  await epreuve(page, [true, true, false, true, true, true, null, true, true]);
-  await expect(page.locator('#copie .c-note')).toHaveText('7'); await sansFrancais(page, 'copie corrigée');
-  expect(await page.evaluate(() => localStorage.getItem('ruta-saber:9:simulacro'))).toBeNull();
+  await page.locator('#quiz-pips .n-q').nth(19).click(); await expect(page.locator('#ecran-quiz')).toContainText('Eventos sucesivos'); await page.locator('#quiz-pips .n-q').first().click();
+  // Huit questions sur vingt : le reste est rendu sans réponse, comme un élève pris par le temps.
+  await epreuve(page, [true, true, false, true, true, true, null, true]);
+  await expect(page.locator('#copie .c-note')).toHaveText('6'); await expect(page.locator('#copie .c-item')).toHaveCount(20); await sansFrancais(page, 'copie corrigée');
+  expect(await page.evaluate(() => Object.keys(localStorage))).toEqual([CLE]);
 });
 
 for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : mondes fermés, aide, options, univers ${univers}`, async ({ page }) => {
@@ -75,7 +78,7 @@ for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : 
   await page.locator('#b-aide').click(); await expect(page.locator('#modale-boite')).toContainText('Cómo jugar'); await sansFrancais(page, 'aide'); await modale(page, 'ok').click();
   await demarrer(page);
   await sansFrancais(page, 'route'); await expect(page.locator('.relieve')).toHaveCount(univers === 'colombia' ? 1 : 0);
-  const l = page.locator('#carte .lieu[data-id="numerico"]');
+  const l = page.locator('#carte .lieu[data-id="espacial"]');
   await expect(async () => { await l.press('Enter'); await expect(l).toHaveClass(/choisi/, { timeout: 500 }); }).toPass();
   await expect(page.locator('#fiche')).toContainText('en construcción'); await expect(page.locator('#fiche [data-act="explorer"]')).toHaveCount(0);
   await sansFrancais(page, 'monde fermé'); await page.keyboard.press('Escape');
@@ -83,19 +86,22 @@ for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : 
   expect((await lueCo(page)).univers).toBe(univers);
 });
 
-for (const etape of ETAPES) test(`Ruta Saber 9 : chaque question tient dans l’écran, avant et après la réponse (${etape})`, async ({ page }) => {
+/* Les huit étapes des Andes ne passent que dans Chromium, sur ordinateur et sur téléphone : la mise en page est la même ailleurs, et le contrôle est long. */
+for (const etape of [...ETAPES, ...ANDES]) test(`Ruta Saber 9 : chaque question tient dans l’écran, avant et après la réponse (${etape})`, async ({ page, browserName }) => {
+  test.skip(ANDES.includes(etape) && browserName !== 'chromium', 'Chromium suffit pour les étapes des Andes');
   await ouvrirCo(page); await demarrer(page);
+  // .hide-tail : KaTeX trace le trait d'une racine très long, puis le coupe à la bonne largeur.
   const gens = await page.evaluate(e => Array.from({ length: 40 }, (_, i) => `${e}#${i}`).filter(g => { try { window.__route.essai([g]); return true; } catch { return false; } }), etape);
   expect(gens.length).toBeGreaterThan(11);
   for (const g of gens) {
     await page.evaluate(g => window.__route.essai([g]), g);
-    const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml, .paisaje') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName).slice(0, 3); });
+    const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml, .paisaje, .hide-tail') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName).slice(0, 3); });
     expect(await deborde(), g).toEqual([]);
-    await repondre(page, false); expect(await deborde(), `${g}, corrigée`).toEqual([]); await sansFrancais(page, g);
+    await repondre(page, false); expect(await deborde(), `${g}, corrigée`).toEqual([]); await sansFrancais(page, g); await expect(page.locator('.katex-error')).toHaveCount(0);
   }
 });
 
-test('Univers Colombia : le jour avance avec les questions, l’étape réussie donne une lámina', async ({ page }) => {
+test('Univers Colombia : le jour avance avec les questions, l’étape réussie ouvre deux pages du cuaderno', async ({ page }) => {
   await ouvrirCo(page);
   await expect(page.locator('body')).toHaveClass(/theme-colombia/); await expect(page.locator('.acc-paisaje .paisaje')).toBeVisible();
   await demarrer(page); await lieu(page, 'aleatorio', 'explorer');
@@ -108,11 +114,35 @@ test('Univers Colombia : le jour avance avec les questions, l’étape réussie 
   for (let i = 0; i < 5; i++) { expect(await hora()).toBe(String(i)); await repondre(page, true); await page.locator('#b-suivant').click(); }
   expect(await hora()).toBe('5'); await expect(page.locator('.mariposas')).toHaveCount(0); // question facultative, de nuit ; aucun mouvement ici (mouvement réduit)
   await page.locator('#q-zone [data-act="passer"]').click();
-  await expect(page.locator('.res-lamina')).toHaveText('Nueva lámina en tu cuaderno de campo: ballena jorobada.');
+  await expect(page.locator('.res-paginas')).toHaveText('Dos páginas nuevas en tu cuaderno: Ballena jorobada y Marimba de chonta.');
   await expect(page.locator('#modale-boite')).toContainText('Faltan 3 lugares para llegar al desafío.');
-  await modale(page, 'carte').click(); await page.locator('#b-journal').click();
-  await expect(page.locator('.j-laminas h3')).toHaveText('Láminas: 1 de 6'); await expect(page.locator('.lamina.oculta')).toHaveCount(5);
-  await expect(page.locator('.lamina:not(.oculta)')).toContainText('Megaptera novaeangliae');
+  await page.locator('.res-paginas').click(); await expect(page.locator('#ecran-journal')).toHaveClass(/actif/);
+  await expect(page.locator('.libro h3')).toHaveText('Páginas descubiertas: 1 de 15'); await expect(page.locator('.indice .cerrada')).toHaveCount(14);
+  await expect(page.locator('.hoja.lamina')).toContainText('Megaptera novaeangliae'); await expect(page.locator('.hoja.huella')).toContainText('Litoral Pacífico');
+});
+
+test('Univers Colombia : le cuaderno se feuillette, au bouton et par l’index', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await ouvrirCo(page, { tablas: faite(2), reales: faite(3) }); await demarrer(page); await page.locator('#b-journal').click();
+  const lam = page.locator('.pliego > .lamina:not(.queda) h4'), hue = page.locator('.pliego > .huella:not(.queda) h4'), sig = page.getByRole('button', { name: 'Páginas siguientes' });
+  await expect(page.locator('.libro h3')).toHaveText('Páginas descubiertas: 2 de 15');
+  await expect(lam).toHaveText('Barranquero'); await expect(hue).toHaveText('Zócalos de Guatapé'); // la dernière page découverte
+  await page.locator('[data-pagina="0"]').click(); await expect(lam).toHaveText('Ballena jorobada'); await expect(hue).toHaveText('Marimba de chonta');
+  await expect(page.getByRole('button', { name: 'Páginas anteriores' })).toBeDisabled();
+  await sig.click(); await expect(page.locator('.libro-lugar')).toContainText('Supera la etapa «Medidas estadísticas» para abrir estas dos páginas.');
+  await expect(page.locator('.pliego > .hoja.oculta')).toHaveCount(2); await expect(page.locator('.gira, .queda')).toHaveCount(0); // la feuille tournée est retirée
+  await expect(sig).toBeFocused(); await sansFrancais(page, 'cuaderno');
+});
+
+test('Univers Colombia : les Andes en chiva, avec l’altitude du parcours', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await ouvrirCo(page, { reales: faite(2) }); await demarrer(page); await lieu(page, 'numerico', 'explorer');
+  await expect(page.locator('.relieve[data-vista="numerico"]')).toHaveCount(1); await expect(page.locator('.relieve')).toHaveCount(1);
+  await expect(page.locator('#carte .lieu')).toHaveCount(9); await sansFrancais(page, 'Andes');
+  const altura = page.locator('.altimetria .l-altura'); await expect(altura).not.toHaveText('3110 m');
+  await lieu(page, 'sistemas', 'etape'); await expect(page.locator('#ecran-quiz')).toHaveClass(/actif/);
+  await expect(altura).toHaveText('3110 m'); // la chiva est arrivée à la laguna de Guatavita
+  await expect(page.locator('#quiz-fond .paisaje')).toHaveAttribute('data-clave', 'sistemas'); await expect(page.locator('.katex-error')).toHaveCount(0);
 });
 
 test('Univers Colombia : pirogue sur l’Atrato, papillons après une bonne réponse, rien ne bouge ensuite', async ({ page }) => {

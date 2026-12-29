@@ -68,12 +68,13 @@ function tirerEpreuve() {
 }
 
 /* ---------- Simulacro ---------- */
+const COMPONENTES = [['numerico', 'números y variación'], ['aleatorio', 'datos y azar'], ['espacial', 'formas y medidas']], faltan = EXAMEN.total - PLAN_BREVET.length;
 const correctas = n => `${n} ${n === 1 ? 'respuesta correcta' : 'respuestas correctas'}`;
 function introEpreuve(mode) {
   const gardee = lireCopie(); if (gardee) return proposerReprise(gardee, () => introEpreuve(mode));
   const regles = () => `${ICONE.sablier}<span>${fmt(`${dureeTexte(dureeEpreuve())}, sin calculadora${S.tiers ? ', con el tiempo adicional incluido' : ''}. Estas dos reglas las fija el juego: no son datos oficiales.`)}</span>`;
-  ouvrirModale(`<h2 id="modale-titre">Simulacro: datos y azar</h2>
-    <p>${fmt(`${cap(enLettres(PLAN_BREVET.length))} preguntas de selección múltiple con única respuesta, como en la prueba ${EXAMEN.nom}. Es el peso aproximado de este componente en una prueba de 24 preguntas.`)}</p>
+  ouvrirModale(`<h2 id="modale-titre">Simulacro ${EXAMEN.nom}</h2>
+    <p>${fmt(`${cap(enLettres(PLAN_BREVET.length))} preguntas de selección múltiple con única respuesta: ${COMPONENTES.map(([id, nom]) => [enLettres(PLAN_BREVET.filter(s => s.monde === id).length), nom]).filter(([n]) => n !== 'cero').map(([n, nom]) => `${n} de ${nom}`).join(' y ')}, según los pesos que publica el Icfes.${faltan ? ` Las ${enLettres(faltan)} de formas y medidas llegarán con el tercer componente.` : ''}`)}</p>
     <ul class="regles"><li id="regle-duree">${regles()}</li>
       <li>${ICONE.journal}<span>${fmt('Puedes pasar de una pregunta a otra y cambiar tus respuestas hasta que entregues.')}</span></li>
       <li>${ICONE.v}<span>${fmt('Las respuestas correctas aparecen cuando entregas.')}</span></li>
@@ -84,7 +85,8 @@ function introEpreuve(mode) {
   $('#intro-tiers').addEventListener('change', e => { S.tiers = e.target.checked; sauver(); $('#regle-duree').innerHTML = regles(); });
 }
 function afficherCopie(res) {
-  const u = U(), c = $('#copie'), pr = res.precedent, diff = pr ? res.bonnes - pr.bonnes : 0;
+  /* Deux simulacros ne se comparent que s'ils ont le même nombre de questions : les premiers n'en avaient que neuf. */
+  const u = U(), c = $('#copie'), pr = res.precedent && res.precedent.n === res.N ? res.precedent : null, diff = pr ? res.bonnes - pr.bonnes : 0;
   const actions = `<button class="btn primaire" data-act="journal">${fmt(u.journal)}</button><button class="btn" data-act="blanc">Nuevo simulacro</button><button class="btn" data-act="carte">Volver al mapa</button>`;
   c.innerHTML = `<header class="c-tete"><h2>Simulacro: tus respuestas</h2>${res.auto ? `<p class="c-auto">${fmt('Se acabó el tiempo: las respuestas se entregaron automáticamente.')}</p>` : ''}
     <div class="c-score"><span class="c-note">${res.bonnes}</span><span class="c-sur">/${res.N}</span></div>

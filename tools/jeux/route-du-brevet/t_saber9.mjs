@@ -16,7 +16,7 @@ const adaptations = lire(CO + 'adaptations.js'), enChoixSrc = adaptations.slice(
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext([traduire('noyau'), ...['', '-numeros', '-ecuaciones', '-funciones'].map(f => lire(`${CO}generateurs${f}.js`)), lire(CO + 'saber-9/examen.js'), lire(CO + 'saber-9/numerico.js'), lire(CO + 'saber-9/mondes.js'), lire(CO + 'univers.js'), enChoixSrc].join('\n') +
   ';Object.assign(globalThis,{Q,texQ,txtQ,GEN,GENS_VF,NOMS_GEN,MONDES,OUVERTURE,PLAN_BREVET,UNIVERS,EXAMEN,avecGraine,corrigerNombre,corrigerExpr,diagnostic,evaluer,analyser,enChoix});', ctx);
-const { Q, texQ, txtQ, GEN, GENS_VF, NOMS_GEN, MONDES, OUVERTURE, PLAN_BREVET, UNIVERS, avecGraine, corrigerNombre, corrigerExpr, diagnostic, evaluer, analyser, enChoix } = ctx;
+const { Q, texQ, txtQ, GEN, GENS_VF, NOMS_GEN, MONDES, OUVERTURE, PLAN_BREVET, UNIVERS, EXAMEN, avecGraine, corrigerNombre, corrigerExpr, diagnostic, evaluer, analyser, enChoix } = ctx;
 const N = +process.argv[2] || 400, SEUL = process.argv[3] || ''; // node t_saber9.mjs 1000 cie. : seulement les générateurs dont le nom commence ainsi
 
 /* ---------- Texte ---------- */
@@ -156,8 +156,17 @@ for (const m of MONDES) {
   }
 }
 for (const g of Object.keys(GEN)) if (!utiles.has(g)) E(g, 'jamais utilisé');
-if (PLAN_BREVET.length !== 9) E('plan : neuf questions'); if (PLAN_BREVET.slice(0, 3).some(s => s.gens.flat().some(g => !g.startsWith('rep.'))) || PLAN_BREVET.slice(3).some(s => s.gens.flat().some(g => g.startsWith('rep.')))) E('plan : trois questions de représentation, six de résolution');
-for (const s of PLAN_BREVET) { texte(s.nom, 'plan'); for (const g of s.gens.flat()) if (!GEN[g] || GENS_VF.includes(g) || /doble|grupos|comite|alguna/.test(g)) E('plan', s.nom, g); }
+/* Plan du simulacro : 47 %, 39 % et 14 % des 24 questions du guide Icfes 2025, donc 11, 9 et 4 ; seuls les mondes écrits ont leurs cases. Trois des neuf
+   questions de « aleatorio » sont de représentation. Une case ne tire que dans son monde, et jamais ce que le guide ne nomme pas. */
+const GUIDE = { numerico: 11, aleatorio: 9, espacial: 4 }, HORS_GUIDE = /^cie\.|caja|doble|grupos|comite|alguna/;
+if (som(Object.values(GUIDE)) !== EXAMEN.total) E('plan : total du guide');
+for (const m of MONDES) { const n = PLAN_BREVET.filter(s => s.monde === m.id).length, voulu = m.etapes.length ? GUIDE[m.id] : 0; if (n !== voulu) E('plan', m.id, n, 'questions au lieu de', voulu); }
+if (PLAN_BREVET.filter(s => s.monde === 'aleatorio' && s.gens.every(g => g.startsWith('rep.'))).length !== 3) E('plan : trois questions de représentation');
+if (new Set(PLAN_BREVET.map(s => s.nom)).size !== PLAN_BREVET.length) E('plan : deux cases du même nom');
+for (const s of PLAN_BREVET) {
+  texte(s.nom, 'plan'); const items = MONDES.find(m => m.id === s.monde).etapes.flatMap(e => e.items);
+  for (const g of s.gens) if (!GEN[g] || GENS_VF.includes(g) || HORS_GUIDE.test(g) || !items.some(it => it.gen === g && !it.horsPlan)) E('plan', s.nom, g);
+}
 for (const [k, u] of Object.entries(UNIVERS)) for (const [c, v] of Object.entries(u)) for (const t of [v].flat()) if (typeof t === 'string' && t) texte(t, `${k}.${c}`);
 
 /* ---------- Moteur traduit : les fonctions récrites par l'édition et les figures qu'elle n'emploie pas sont mises de côté. ---------- */
