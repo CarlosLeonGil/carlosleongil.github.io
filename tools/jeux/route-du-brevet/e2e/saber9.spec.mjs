@@ -82,7 +82,7 @@ for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : 
   await expect(async () => { await l.press('Enter'); await expect(l).toHaveClass(/choisi/, { timeout: 500 }); }).toPass();
   await expect(page.locator('#fiche')).toContainText('en construcción'); await expect(page.locator('#fiche [data-act="explorer"]')).toHaveCount(0);
   await sansFrancais(page, 'monde fermé'); await page.keyboard.press('Escape');
-  await page.locator('#b-reglages').click(); await expect(page.locator('#modale-boite')).toBeVisible(); await sansFrancais(page, 'réglages');
+  await page.locator('#b-reglages').click(); await expect(page.locator('#modale-boite')).toBeVisible(); await expect(page.locator('#modale-boite')).toContainText('60 min en lugar de 45 min'); await sansFrancais(page, 'réglages');
   expect((await lueCo(page)).univers).toBe(univers);
 });
 

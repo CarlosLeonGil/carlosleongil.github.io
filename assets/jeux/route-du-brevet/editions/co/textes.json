@@ -221,7 +221,7 @@
     ["id=\"modale-titre\">Réglages<", "id=\"modale-titre\">Ajustes<"],
     ["<span class=\"i-titre\">Univers</span><div class=\"segment\" role=\"group\" aria-label=\"Univers\">", "<span class=\"i-titre\">Universo</span><div class=\"segment\" role=\"group\" aria-label=\"Universo\">"],
     ["'Mode chrono', '30 secondes par question à choix, 60 secondes par question à écrire (hors épreuves)'", "'Modo cronómetro', '30 segundos por pregunta de selección, 60 por pregunta escrita (no se aplica en los simulacros)'"],
-    ["'Tiers-temps', 'Brevets blancs et épreuve finale : 26 min 40 s au lieu de 20 min'", "'Tiempo adicional', 'Simulacros: 26 min 40 s en lugar de 20 min'"],
+    ["'Tiers-temps', 'Brevets blancs et épreuve finale : 26 min 40 s au lieu de 20 min'", "'Tiempo adicional', `Simulacros: ${dureeTexte(DUREE_EPREUVE * 4 / 3)} en lugar de ${dureeTexte(DUREE_EPREUVE)}`"],
     ["'Clavier de la tablette ou du téléphone', 'Utiliser le clavier de l’appareil à la place du clavier mathématique'", "'Teclado de la tableta o del celular', 'Usar el teclado del dispositivo en lugar del teclado matemático'"],
     ["'Lecture confortable', 'Texte plus grand et plus espacé'", "'Lectura cómoda', 'Texto más grande y más espaciado'"],
     ["'Sons', 'Effets sonores du jeu'", "'Sonidos', 'Efectos de sonido del juego'"],
