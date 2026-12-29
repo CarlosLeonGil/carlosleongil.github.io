@@ -2,7 +2,7 @@
    ÉDITION COLOMBIENNE · Saber 9 : mondes, étapes et questions fixes, en espagnol
    ---------------------------------------------------------------------
    Même format que mondes.js (voir son en-tête). Les trois mondes suivent les trois composantes de l'épreuve de mathématiques
-   (guide d'orientation Saber 9, Icfes, 2025). Seul « aleatorio » est écrit : les autres sont annoncés, sans date (OUVERTURE : false).
+   (guide d'orientation Saber 9, Icfes, 2025). « numerico » a ses étapes dans numerico.js ; « espacial » est annoncé, sans date (OUVERTURE : false).
    Références : Estándares Básicos de Competencias (pensée aléatoire, 8.° et 9.°) et Derechos Básicos de Aprendizaje, 8.° et 9.°.
    L'id d'une question fixe est unique dans son étape, ne change jamais et ne se réutilise pas.
    Faits cités par les lieux de l'univers « colombia » :
@@ -16,12 +16,16 @@ const MONDES = [
   {
     id: 'numerico', titre: 'Números y variación', glyphe: 'nombres', relique: 'el Ábaco de oro',
     lieux: {
-      archipel: { nom: 'Archipiélago de los Números', de: 'del Archipiélago de los Números', recit: 'Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' },
-      galaxie: { nom: 'Sistema Aritmos', de: 'del Sistema Aritmos', recit: 'Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' },
-      colombia: { nom: 'Andes', de: 'de los Andes', recit: 'Tres cordilleras, valles cálidos y cumbres con nieve: en los Andes, la temperatura es función de la altura. Números reales, proporciones, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' }
+      archipel: { nom: 'Archipiélago de los Números', de: 'del Archipiélago de los Números', recit: 'Ocho islas donde todo se mide, se compara y se despeja. Números, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' },
+      galaxie: { nom: 'Sistema Aritmos', de: 'del Sistema Aritmos', recit: 'En Aritmos, cada órbita obedece una fórmula. Números, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' },
+      colombia: { nom: 'Andes', de: 'de los Andes', recit: 'Tres cordilleras que se recorren en chiva, de Medellín a la nieve del Cocuy. Números, ecuaciones y funciones: este componente reúne casi la mitad de la prueba.' }
     },
-    defi: { archipel: { nom: 'El Faro de los Números', recit: '' }, galaxie: { nom: 'Estación Aritmos', recit: '' }, colombia: { nom: 'Nevado del Ruiz', recit: '' } },
-    etapes: []
+    defi: {
+      archipel: { nom: 'El Faro de los Números', recit: 'Su luz gira al ritmo de una cuenta secreta. El desafío mezcla números reales, proporciones, ecuaciones y funciones.' },
+      galaxie: { nom: 'Estación Aritmos', recit: 'La estación gobierna las órbitas de todo el sistema. Sus códigos mezclan números reales, proporciones, ecuaciones y funciones.' },
+      colombia: { nom: 'Sierra Nevada del Cocuy', recit: 'Para el pueblo U’wa, esta nieve es sagrada: se mira, pero no se pisa. Al pie de los glaciares te espera el desafío: números, ecuaciones y funciones, todo mezclado.' }
+    },
+    etapes: ETAPES_NUMERICO
   },
   {
     id: 'aleatorio', titre: 'Datos y azar', glyphe: 'hasard', relique: 'el Dado de tagua',
@@ -153,4 +157,4 @@ const MONDES = [
     etapes: []
   }
 ];
-const OUVERTURE = { numerico: false, aleatorio: true, espacial: false };
+const OUVERTURE = { numerico: true, aleatorio: true, espacial: false };

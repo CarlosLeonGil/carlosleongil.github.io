@@ -260,16 +260,17 @@ Object.assign(GEN, {
     };
   },
   'cua.altura'() {
-    const m = R.ent(1, 5), v = 10 * m, H = 5 * m * m, intro = L`Se lanza una pelota hacia arriba. Después de $t$ segundos, su altura en metros es, aproximadamente, $h = ${v}t - 5t^2$.`;
-    if (R.vrai()) return {
-      type: 'num', rep: new Q(2 * m), forme: 'libre', unite: 's', q: `${intro} ¿Después de cuántos segundos vuelve al suelo?`, pieges: fautes(2 * m,
+    /* Entre 10 et 30 m/s : une balle lancée à la main ne va pas plus vite. */
+    const vuelve = R.vrai(), k = vuelve ? R.ent(2, 6) : 2 * R.ent(1, 3), m = new Q(k, 2), v = 5 * k, H = new Q(5 * k * k, 4), intro = L`Se lanza una pelota hacia arriba. Después de $t$ segundos, su altura en metros es, aproximadamente, $h = ${v}t - 5t^2$.`;
+    if (vuelve) return {
+      type: 'num', rep: new Q(k), forme: 'libre', unite: 's', q: `${intro} ¿Después de cuántos segundos vuelve al suelo?`, pieges: fautes(k,
         [m, 'En ese momento está en el punto más alto. Todavía tiene que bajar.'], [0, L`$t = 0$ es el momento del lanzamiento. La ecuación $h = 0$ tiene otra solución.`], [H, 'Esa es la altura máxima, en metros.'], [new Q(v - 5), L`Se restó $5$ de $${v}$. Pero $${v}t$ y $5t^2$ no son términos semejantes.`], [v, L`Eso es $${v}$, el coeficiente de $t$. Falta dividir entre $5$.`]),
-      e: L`En el suelo, $h = 0$. Se factoriza: $5t(${v / 5} - t) = 0$, luego $t = 0$, el lanzamiento, o $t = ${v / 5}$, el regreso.`
+      e: L`En el suelo, $h = 0$. Se factoriza: $5t(${k} - t) = 0$, luego $t = 0$, el lanzamiento, o $t = ${k}$, el regreso.`
     };
     return {
-      type: 'num', rep: new Q(H), forme: 'libre', unite: 'm', q: `${intro} ¿Cuál es la altura máxima que alcanza?`, pieges: fautes(H,
-        [2 * m, 'Ese es el tiempo que tarda en volver al suelo, en segundos.'], [m, 'Ese es el momento en que alcanza la altura máxima, en segundos. Falta calcular la altura.'], [v * m, L`Falta restar $5t^2$: $5 \times ${m}^2 = ${H}$.`], [v, L`Se tomó el coeficiente de $t$. Primero se busca en qué momento está más alta.`], [v - 5, L`Esa es la altura cuando $t = 1$.`]),
-      e: L`La altura es cero para $t = 0$ y para $t = ${2 * m}$. Por simetría, el punto más alto se alcanza en la mitad, para $t = ${m}$. Allí, $${v} \times ${m} - 5 \times ${m}^2 = ${v * m} - ${H} = ${H}$ metros.`
+      type: 'num', rep: H, forme: 'libre', unite: 'm', q: `${intro} ¿Cuál es la altura máxima que alcanza?`, pieges: fautes(H,
+        [k, 'Ese es el tiempo que tarda en volver al suelo, en segundos.'], [k / 2, 'Ese es el momento en que alcanza la altura máxima, en segundos. Falta calcular la altura.'], [v * k / 2, L`Falta restar $5t^2$: $5 \times ${k / 2}^2 = ${5 * k * k / 4}$.`], [v, L`Se tomó el coeficiente de $t$. Primero se busca en qué momento está más alta.`], [v - 5, L`Esa es la altura cuando $t = 1$.`]),
+      e: L`La altura es cero para $t = 0$ y para $t = ${k}$. Por simetría, el punto más alto se alcanza en la mitad, para $t = ${k / 2}$. Allí, $${v} \times ${k / 2} - 5 \times ${k / 2}^2 = ${v * k / 2} - ${5 * k * k / 4} = ${5 * k * k / 4}$ metros.`
     };
   },
   'cua.cortes'() {

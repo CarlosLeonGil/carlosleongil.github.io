@@ -4,17 +4,17 @@
 Écrit assets/jeux/route-du-brevet/editions/co/colombia/relieve.js à partir de deux sources ouvertes :
   - altitudes : Terrain Tiles, format terrarium, AWS Open Data (s3.amazonaws.com/elevation-tiles-prod ; en Colombie :
     SRTM, GMTED2010, ETOPO1 ; mentions : github.com/tilezen/joerd/blob/master/docs/attribution.md) ;
-  - côtes, frontières, départements, fleuves : Natural Earth 5.1.2, domaine public (github.com/nvkelso/natural-earth-vector).
+  - côtes, frontières, départements, fleuves, routes : Natural Earth 5.1.2, domaine public (github.com/nvkelso/natural-earth-vector).
 
-Usage, depuis la racine du dépôt (environ une minute une fois les sources téléchargées, 85 Mo) :
+Usage, depuis la racine du dépôt (environ une minute une fois les sources téléchargées, 140 Mo) :
   python3 -m venv /tmp/relieve && /tmp/relieve/bin/pip install numpy scipy shapely contourpy pillow
   /tmp/relieve/bin/python tools/jeux/route-du-brevet/relieve/relieve.py [--cache DOSSIER] [--verifie]
 --verifie compare le résultat au fichier du dépôt sans l'écrire. Même sources, mêmes bibliothèques : même fichier, octet pour octet
 (écrit avec numpy 2.6.0, scipy 1.18.1, shapely 2.2.0, contourpy 1.4.0, pillow 13.0.0).
 
-Ajouter une région : une entrée dans REGIONS, puis son cadrage dans CUADROS et ses lieux dans SITIOS (mapa.js).
+Ajouter une région : une entrée dans REGIONS, puis son cadrage dans CUADROS et ses lieux dans SITIOS (mapa.js) ; un parcours par la route : RUTAS.
 """
-import argparse, json, math, os, pathlib, sys, tempfile, urllib.request
+import argparse, heapq, json, math, os, pathlib, sys, tempfile, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -181,9 +181,11 @@ def carte_pais():
     return F
 
 
-# cadre : ouest, sud, est, nord ; rios : noms de Natural Earth, dans l'ordre des couches.
+# cadre : ouest, sud, est, nord ; rios : noms de Natural Earth, dans l'ordre des couches ; niveaux : (altitude, aire minimale d'un anneau) ; tol : simplification.
 REGIONS = {
     'aleatorio': {'u': 360, 'lon': -82., 'lat': 10.6, 'cadre': (-81.9, 3.4, -71.9, 10.55), 'grille': (-81.95, -71.95, 3.35, 10.6), 'rios': ('Atrato', 'Cauca', 'Magdalena')},
+    # Les Andes : seulement les altitudes (montes), dans un cadre plus petit que l'écran ; le relief du pays continue autour (mapa.js).
+    'numerico': {'montes': True, 'u': 300, 'lon': -79.4, 'lat': 9., 'cadre': (-79.3, 1.2, -68.6, 8.9), 'grille': (-79.35, -68.55, 1.15, 8.95), 'rios': ('Cauca', 'Magdalena'), 'niveaux': ((300, 200), (800, 150), (1800, 100), (2800, 60), (3500, 30), (4500, 5)), 'tol': .0075},
 }
 
 
@@ -191,15 +193,16 @@ def carte_region(r):
     F, cadre = Feuilles(r['u'], r['lon'], r['lat']), box(*r['cadre'])
     pays, col, _ = frontieres()
     terre, ici = terres(pays, cadre, .002, .0004), col.intersection(cadre)
-    F.met('tierra', terre, .008, 30)
-    F.met('colombia', ici, .004)
+    if not r.get('montes'):
+        F.met('tierra', terre, .008, 30)
+        F.met('colombia', ici, .004)
     lons, lats, Z = altitudes(8, *r['grille'], .008)
     doux = gaussian_filter(Z, 1.5)
-    for h, aire in ((100, 260), (300, 160), (800, 120), (1800, 90), (2800, 70), (3500, 40), (4500, 6)):
+    for h, aire in r.get('niveaux', ((100, 260), (300, 160), (800, 120), (1800, 90), (2800, 70), (3500, 40), (4500, 6))):
         g = niveau(lons, lats, doux if h < 4000 else gaussian_filter(Z, .8), h).intersection(ici)
-        F.met(f'h{h}', g.buffer(.012).buffer(-.012) if h < 800 else g, .0055, aire)
+        F.met(f'h{h}', g.buffer(.012).buffer(-.012) if h < 800 else g, r.get('tol', .0055), aire)
     fonds, mer = gaussian_filter(Z, 6), cadre.difference(terre.buffer(-.03))
-    for h in (100, 1000, 2500):
+    for h in () if r.get('montes') else (100, 1000, 2500):
         F.met(f'p{h}', niveau(lons, lats, -fonds, h).intersection(mer), .02, 900)
     rios = {}
     for f in natural_earth('ne_10m_rivers_lake_centerlines'):
@@ -208,6 +211,88 @@ def carte_region(r):
     for n in rios:
         F.met(n.lower(), unary_union(rios[n]), .004, ferme=False)
     return F
+
+
+# ---------- Parcours par la route ----------
+# Pour chaque étape, des points de passage (longitude, latitude), presque tous des villes. Entre deux points : le plus court chemin sur le réseau de
+# Natural Earth ; après « - », une ligne droite, là où le réseau n'a pas la route. Le parcours des Andes part de Medellín.
+RUTAS = {'numerico': {
+    'reales': [(-75.5658, 6.2476), '-', (-75.4431, 6.2787), '-', (-75.336, 6.1735), '-', (-75.18, 6.22)],
+    'proporcion': [(-75.18, 6.22), '-', (-75.336, 6.1735), '-', (-75.429, 6.0307), '-', (-75.566, 5.874), '-', (-75.606, 5.745), (-75.6036, 4.9825), (-75.6961, 4.8133), '-', (-75.5708, 4.6372), '-', (-75.49, 4.64)],
+    'lineal': [(-75.49, 4.64), '-', (-75.5708, 4.6372), '-', (-75.6961, 4.8133), (-75.6036, 4.9825), (-75.5174, 5.0689), (-75.33, 5.05)],
+    'cientifica': [(-75.33, 5.05), (-75.0361, 5.1528), (-74.8947, 5.1989), (-75.2322, 4.4389), (-74.8843, 4.1492), (-75.095, 3.6233), (-75.2, 3.3), '-', (-75.17, 3.23)],
+    'ecuaciones': [(-75.17, 3.23), '-', (-75.2, 3.3), (-75.095, 3.6233), (-74.8061, 4.3009), (-74.3638, 4.3439), (-74.2168, 4.5794), '-', (-74.3, 4.575)],
+    'sistemas': [(-74.3, 4.575), '-', (-74.2168, 4.5794), (-74.0817, 4.6097), (-73.7972, 5.0445), '-', (-73.78, 4.98)],
+    'exponencial': [(-73.78, 4.98), '-', (-73.7972, 5.0445), '-', (-73.878, 5.067), '-', (-73.8145, 5.3073), (-73.75, 5.47)],
+    'cuadratica': [(-73.75, 5.47), (-73.82, 5.6187), '-', (-73.763, 5.698), '-', (-73.678, 5.878), '-', (-73.6153, 5.9316), (-73.2603, 6.4686), (-73.1345, 6.5553), (-73.0178, 6.6944), (-73., 6.79)],
+    'defi': [(-73., 6.79), '-', (-72.99, 6.823), '-', (-72.99, 6.885), '-', (-72.848, 6.811), '-', (-72.7325, 6.6988), (-72.6956, 6.5294), '-', (-72.46, 6.443), '-', (-72.4106, 6.4622), '-', (-72.33, 6.41)],
+}}
+
+
+def reseau(cadre, colle=.035):
+    """Graphe des routes ; un bout de tronçon proche d'une autre route lui est relié (colle, en degrés)."""
+    G, bouts = {}, []
+
+    def lie(a, b):
+        G.setdefault(a, {})[b] = G.setdefault(b, {})[a] = math.hypot(a[0] - b[0], a[1] - b[1])
+    for f in natural_earth('ne_10m_roads'):
+        for h in morceaux(shape(f['geometry']), LineString) if f['geometry'] else []:
+            if h.intersects(cadre):
+                P = [(round(x, 4), round(y, 4)) for x, y in h.segmentize(.02).coords]
+                for a, b in zip(P, P[1:]):
+                    if a != b:
+                        lie(a, b)
+                bouts += [P[0], P[-1]]
+    T = np.array(sorted(G))
+    for b in bouts:
+        d = np.hypot(T[:, 0] - b[0], T[:, 1] - b[1])
+        for i in np.argsort(d, kind='stable')[:12]:
+            if 0 < d[i] < colle:
+                lie(b, tuple(T[i]))
+    return G, T
+
+
+def chemin(G, T, a, b):
+    s, t = (tuple(T[np.argmin(np.hypot(T[:, 0] - p[0], T[:, 1] - p[1]))]) for p in (a, b))
+    D_, avant, tas = {s: 0}, {}, [(0, s)]
+    while tas:
+        d, n = heapq.heappop(tas)
+        if n == t:
+            break
+        for m, w in G[n].items():
+            if d + w < D_.get(m, 1e9):
+                D_[m], avant[m] = d + w, n
+                heapq.heappush(tas, (d + w, m))
+    r = [t]
+    while r[-1] != s:
+        r.append(avant[r[-1]])
+    return r[::-1]
+
+
+def parcours(etapes, r):
+    """Tracé de chaque étape, codé comme les reliefs de la région, et altitude des points de passage : [kilomètres depuis le départ, mètres]."""
+    P = [p for L in etapes.values() for p in L if p != '-']
+    O, S, E, N = min(p[0] for p in P) - .4, min(p[1] for p in P) - .4, max(p[0] for p in P) + .4, max(p[1] for p in P) + .4
+    G, T = reseau(box(O, S, E, N))
+    lons, lats, Z = altitudes(10, O, E, S, N, .002)
+    alt = lambda p: float(map_coordinates(Z, [[(lats[0] - p[1]) / .002], [(p[0] - lons[0]) / .002]], order=1)[0])
+    long = lambda L: sum(math.hypot((a[0] - b[0]) * math.cos(math.radians(a[1])), a[1] - b[1]) * 111.2 for a, b in zip(L, L[1:]))
+    F, km, profil, rangs = Feuilles(r['u'], r['lon'], r['lat']), 0, [], []
+    for nom, L in etapes.items():
+        trace, direct = [L[0]], False
+        if not profil:
+            profil.append((0, round(alt(L[0]))))
+        for p in L[1:]:
+            if p == '-':
+                direct = True
+                continue
+            morceau = [trace[-1], p] if direct else [trace[-1], *chemin(G, T, trace[-1], p), p]
+            km, direct = km + long(morceau), False
+            trace += morceau[1:]
+            profil.append((round(km), round(alt(p))))
+        F.met(nom, LineString(trace), .005, ferme=False)
+        rangs.append(len(profil) - 1)
+    return F.capas, profil, rangs
 
 
 # ---------- Lignes de crête vues d'un point du pays ----------
@@ -273,6 +358,11 @@ def fichier():
         capas = ',\n'.join(f"      {c}: '{v}'" for c, v in F.capas.items())
         t += f'  {k}: {{\n    u: {F.u}, lon: {entier(F.lon)}, lat: {entier(F.lat)}, capas: {{\n{capas}\n    }}\n  }},\n'
     t += f"  /* Coupe d'ouest en est vers 4,85° N, de 79° O à 69° O : 87 = 5 400 m. */\n  perfil: '{coupe()}',\n"
+    t += '  /* Parcours par la route : tracé de chaque étape, dans le repère de sa région ; perfil : altitude des points de passage, [km, m] ; hitos : rang des lieux du parcours. */\n  rutas: {\n'
+    for k, etapes in RUTAS.items():
+        tramos, profil, rangs = parcours(etapes, REGIONS[k])
+        t += f'    {k}: {{\n      tramos: {{ ' + ', '.join(f"{n}: '{v}'" for n, v in tramos.items()) + f' }},\n      perfil: {json.dumps(profil)}, hitos: {json.dumps(rangs)}\n    }}\n'
+    t += '  },\n'
     t += "  /* Lignes de crête vues d'un point réel, de la plus proche à la plus lointaine : 87 = le point le plus haut de la vue. */\n  panoramas: {\n"
     t += ',\n'.join(f"    {k}: [{', '.join(repr(s) for s in panorama(**p))}]" for k, p in PANORAMAS.items()) + '\n  }\n};\n'
     assert '\\' not in t.split('*/')[1]

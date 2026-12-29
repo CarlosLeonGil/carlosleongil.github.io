@@ -8,7 +8,11 @@
 Object.assign(ASTRE_MONDE, { numerico: 'desert', aleatorio: 'ocean', espacial: 'glace' });
 Object.assign(GLYPHE, {
   cajas: G(TRAIT + ' stroke-width="1.7"', '<path d="M-17 0H-8M8 0H17M-17 -4V4M17 -4V4"/><rect x="-8" y="-7" width="16" height="14" fill="currentColor" fill-opacity=".3"/><path d="M-2 -7V7" stroke-width="2.4"/>'),
-  conteo: G(TRAIT + ' stroke-width="1.6"', '<path d="M-14 0L0 -8L13 -13M0 -8L13 -4M-14 0L0 8L13 4M0 8L13 13"/><g fill="currentColor" stroke="none"><circle cx="-14" cy="0" r="2.6"/><circle cx="0" cy="-8" r="2.2"/><circle cx="0" cy="8" r="2.2"/><circle cx="13" cy="-13" r="2"/><circle cx="13" cy="-4" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="13" r="2"/></g>')
+  conteo: G(TRAIT + ' stroke-width="1.6"', '<path d="M-14 0L0 -8L13 -13M0 -8L13 -4M-14 0L0 8L13 4M0 8L13 13"/><g fill="currentColor" stroke="none"><circle cx="-14" cy="0" r="2.6"/><circle cx="0" cy="-8" r="2.2"/><circle cx="0" cy="8" r="2.2"/><circle cx="13" cy="-13" r="2"/><circle cx="13" cy="-4" r="2"/><circle cx="13" cy="4" r="2"/><circle cx="13" cy="13" r="2"/></g>'),
+  /* Deux droites et leur point commun ; une courbe qui double à chaque pas ; un arc et son sommet. */
+  sistemas: G(TRAIT, '<path d="M-16 12H16M-11 16V-16" stroke-width="1.4"/><path d="M-15 9L15 -11M-14 -12L14 7" stroke-width="2"/><circle cx="-.4" cy="-1.6" r="3" fill="currentColor" stroke="none"/>'),
+  exponencial: G(TRAIT, '<path d="M-16 12H16M-11 16V-16" stroke-width="1.4"/><path d="M-15 9.6C-4 9 5 6 11 -14" stroke-width="2.1"/><g fill="currentColor" stroke="none"><circle cx="-5" cy="8.4" r="1.8"/><circle cx="2" cy="4.6" r="1.8"/><circle cx="7.4" cy="-4.2" r="1.8"/></g>'),
+  parabola: G(TRAIT, '<path d="M-16 12H16M-11 16V-16" stroke-width="1.4"/><path d="M-9 12C-4 -14 8 -14 13 12" stroke-width="2.1"/><path d="M2 -7.5V12" stroke-width="1.2" stroke-dasharray="2.4 2.2"/><circle cx="2" cy="-7.5" r="2.4" fill="currentColor" stroke="none"/>')
 });
 
 /* Diagrammes de caja : cajas = [{ nom, v: [minimum, Q1, médiane, Q3, maximum] }], sur un même axe de min à max, un carreau tous les pas. */

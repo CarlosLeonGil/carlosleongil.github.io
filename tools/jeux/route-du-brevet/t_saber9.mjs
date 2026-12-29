@@ -14,7 +14,7 @@ let err = 0; const vues = new Map(), E = (...a) => { err++; const cle = `${a[0]}
 const traduire = f => { let s = lire(f + '.js'); for (const [de, a] of textes[f] || []) { if (!s.includes(de)) E('textes.json', f, 'texte introuvable :', de); s = s.replaceAll(de, a); } return s; };
 const adaptations = lire(CO + 'adaptations.js'), enChoixSrc = adaptations.slice(adaptations.indexOf('function enChoix'), adaptations.indexOf('function tirerEpreuve'));
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext([traduire('noyau'), ...['', '-numeros', '-ecuaciones', '-funciones'].map(f => lire(`${CO}generateurs${f}.js`)), lire(CO + 'saber-9/examen.js'), lire(CO + 'saber-9/mondes.js'), lire(CO + 'univers.js'), enChoixSrc].join('\n') +
+vm.runInContext([traduire('noyau'), ...['', '-numeros', '-ecuaciones', '-funciones'].map(f => lire(`${CO}generateurs${f}.js`)), lire(CO + 'saber-9/examen.js'), lire(CO + 'saber-9/numerico.js'), lire(CO + 'saber-9/mondes.js'), lire(CO + 'univers.js'), enChoixSrc].join('\n') +
   ';Object.assign(globalThis,{Q,texQ,txtQ,GEN,GENS_VF,NOMS_GEN,MONDES,OUVERTURE,PLAN_BREVET,UNIVERS,EXAMEN,avecGraine,corrigerNombre,corrigerExpr,diagnostic,evaluer,analyser,enChoix});', ctx);
 const { Q, texQ, txtQ, GEN, GENS_VF, NOMS_GEN, MONDES, OUVERTURE, PLAN_BREVET, UNIVERS, avecGraine, corrigerNombre, corrigerExpr, diagnostic, evaluer, analyser, enChoix } = ctx;
 const N = +process.argv[2] || 400, SEUL = process.argv[3] || ''; // node t_saber9.mjs 1000 cie. : seulement les générateurs dont le nom commence ainsi
@@ -146,9 +146,9 @@ for (const m of MONDES) {
     for (const it of e.items) {
       const ou = `${e.id}#${it.gen || it.id}`; if (it.horsPlan) texte(it.aide, ou);
       if (it.gen) { if (!GEN[it.gen]) E(ou, 'générateur inconnu'); utiles.add(it.gen); continue; }
-      fixes++; texte(it.q, ou); texte(it.e, ou);
+      fixes++; texte(it.q, ou); texte(it.e, ou); for (const t of [it.e, ...(it.pieges || []).flat()]) if (typeof t === 'string') NUM.relire(t, it.id === 2 && e.id === 'lineal' ? [{ f: x => 2 * x + 3 }, { f: x => 2 * x, m: 2, x: 1 }] : [], (...a) => E(ou, ...a));
       if (it.type === 'vf') { if (it.rep !== /^Verdadero/.test(it.e)) E(ou, 'vrai ou faux'); }
-      else if (it.type === 'num') { const q = { ...it, rep: evaluer(analyser(it.rep)) }; for (const [v, t] of it.pieges) { texte(t, ou); if (diagnostic(q, String(v)) !== t) E(ou, 'piège non reconnu', v); } if (!it.e.includes(it.rep)) E(ou, 'réponse absente de l’explication'); }
+      else if (it.type === 'num') { const q = { ...it, rep: evaluer(analyser(it.rep)) }; for (const [v, t] of it.pieges) { texte(t, ou); if (diagnostic(q, String(v)) !== t) E(ou, 'piège non reconnu', v); } if (!it.e.includes(it.rep.replace(',', '{,}'))) E(ou, 'réponse absente de l’explication'); }
       else { if (it.o.length !== 4 || new Set(it.o).size !== 4 || it.pieges.length !== 4 || it.pieges[0]) E(ou, 'quatre propositions'); it.o.forEach(o => texte(o, ou)); it.pieges.slice(1).forEach(t => texte(t, ou)); }
     }
   }
