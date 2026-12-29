@@ -1,0 +1,7 @@
+{{- /* Remplace, dans l'ordre, chaque texte de la table [[français, espagnol], …]. Un texte introuvable arrête la construction. */ -}}
+{{- $s := .source }}{{ $nom := .nom }}
+{{- range .table }}
+  {{- if not (in $s (index . 0)) }}{{ errorf "textes.json, « %s » : texte introuvable dans le moteur : %s" $nom (index . 0) }}{{ end }}
+  {{- $s = replace $s (index . 0) (index . 1) }}
+{{- end -}}
+{{ return $s }}

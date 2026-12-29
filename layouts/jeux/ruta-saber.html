@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+{{- /* Éditions colombiennes de La Route du Brevet, une page par examen (paramètre « examen », dossier du même nom dans
+       assets/jeux/route-du-brevet/editions/co/). Le moteur est celui du jeu français : ses textes sont traduits ici, à la
+       construction, par la table textes.json, et ce qui change de règle est récrit dans adaptations.js et ecrans.js (README, « Jeux »).
+       Une entrée de la table qui ne correspond plus au moteur arrête la construction. CSP : comme route-du-brevet.html. */}}
+{{- $d := "jeux/route-du-brevet/" }}{{ $co := printf "%seditions/co/" $d }}{{ $ex := printf "%s%s/" $co .Params.examen }}
+{{- $katex := "vendor/katex-0.19.1/" }}
+{{- $textes := transform.Unmarshal (resources.Get (printf "%stextes.json" $co)) }}
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+{{ with .Params.robots }}<meta name="robots" content="{{ . }}">
+{{ end -}}
+<title>{{ .Title }} · {{ site.Title }}</title>
+<meta name="description" content="{{ .Description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta name="theme-color" content="#0B3B34">
+<link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+<link rel="stylesheet" href="{{ printf "%skatex.min.css" $katex | relURL }}">
+{{ $css := slice }}{{ range slice "polices.css" "style.css" "editions/co/edition.css" "editions/co/colombia/ambiente.css" }}{{ $css = $css | append (resources.Get (printf "%s%s" $d .)) }}{{ end -}}
+{{ with $css | resources.Concat (printf "%ssaber.css" $d) | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
+<script defer src="{{ printf "%skatex.min.js" $katex | relURL }}"></script>
+{{- /* Les fichiers du moteur (dossier principal) passent par la table ; ceux de l'édition sont déjà en espagnol. */}}
+{{- $moteur := slice "m1-base" "m2-carte" "m3-jeu" "co:sans-raisonnement" "co:adaptations" "co:colombia/relieve" "co:colombia/dioramas" "co:colombia/mapa" "co:colombia/paisajes" "co:colombia/ambiente" "m4-interface" "co:ecrans" }}
+{{- if eq hugo.Environment "essais" }}{{ $moteur = $moteur | append "m5-essais" }}{{ end }}
+{{- $src := "(() => {\n'use strict';\n" }}
+{{- range slice "noyau" "co:generateurs" "ex:examen" "ex:mondes" "co:univers" "etat" "debut" }}
+  {{- if eq . "debut" }}{{ $src = printf "%s(() => {\n" $src }}{{ else }}{{ $src = printf "%s%s\n" $src (partial "jeux/source.html" (dict "nom" . "d" $d "co" $co "ex" $ex "textes" $textes)) }}{{ end }}
+{{- end }}
+{{- range $moteur }}{{ $src = printf "%s%s\n" $src (partial "jeux/source.html" (dict "nom" . "d" $d "co" $co "ex" $ex "textes" $textes)) }}{{ end }}
+{{- $src = printf "%s})();\n})();\n" $src }}
+{{- with resources.FromString (printf "jeux/ruta-saber/%s.js" .Params.examen) $src | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+</head>
+<body class="theme-colombia">
+{{ partial "jeux/traduire.html" (dict "source" (string (partial "jeux/route-du-brevet-corps.html" dict)) "table" $textes.page "nom" "page") | safeHTML }}
+</body>
+</html>

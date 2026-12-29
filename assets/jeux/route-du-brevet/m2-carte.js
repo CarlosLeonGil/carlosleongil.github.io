@@ -327,7 +327,7 @@ function barreMaitrise(comps) {
   const c = { auto: 0, maitrise: 0, cours: 0, revoir: 0, nouveau: 0 };
   for (const x of comps) c[niveauComp(x)]++;
   const n = comps.length || 1, libelles = { auto: 'automatisée', maitrise: 'maîtrisée', cours: 'en cours', revoir: 'à revoir', nouveau: 'jamais travaillée' };
-  const desc = Object.keys(c).filter(k => c[k]).map(k => `${c[k]} ${libelles[k]}${c[k] > 1 ? 's' : ''}`).join(', ');
+  const desc = Object.keys(c).filter(k => c[k]).map(k => `${c[k]} ${libelles[k]}${c[k] > 1 && !/^(en|à) /.test(libelles[k]) ? 's' : ''}`).join(', ');
   return `<span class="barre-maitrise" role="img" aria-label="Compétences : ${desc}">${Object.keys(c).filter(k => c[k]).map(k => `<span class="bm-${k}" style="flex-grow:${c[k] / n}"></span>`).join('')}</span>`;
 }
 function ouvrirFiche(id, silence) {

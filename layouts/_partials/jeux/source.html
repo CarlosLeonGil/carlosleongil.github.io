@@ -1,0 +1,5 @@
+{{- /* Une source d'une édition : « co:nom » et « ex:nom » viennent de l'édition, telles quelles ; « nom », du moteur, traduit par la table. */ -}}
+{{- $p := split .nom ":" }}{{ $s := "" }}
+{{- if eq (len $p) 2 }}{{ $s = (resources.Get (printf "%s%s.js" (cond (eq (index $p 0) "co") .co .ex) (index $p 1))).Content }}
+{{- else }}{{ $s = (resources.Get (printf "%s%s.js" .d .nom)).Content }}{{ with index .textes .nom }}{{ $s = partial "jeux/traduire.html" (dict "source" $s "table" . "nom" $.nom) }}{{ end }}{{ end -}}
+{{ return $s }}

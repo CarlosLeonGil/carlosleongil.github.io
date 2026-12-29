@@ -1,0 +1,18 @@
+/* Édition colombienne : ce que la feuille du jeu français écrit en toutes lettres, et des tableaux de cinq colonnes sur téléphone. */
+.s-apercu::before { content: 'Vista previa'; }
+@media (max-width: 480px) {
+  .donnees th, .donnees td { padding-inline: 3px; }
+  .donnees { font-size: 14px; }
+}
+/* Trois univers au choix : une colonne chacun ; sur téléphone, une ligne chacun. */
+.choix-univers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.univers-opt { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'v' 'nom' 'desc'; align-content: start; gap: 1px; padding: 10px 11px 11px; }
+.univers-opt .vignette { width: 65px; height: 50px; margin-bottom: 4px; }
+@media (max-width: 600px) {
+  .choix-univers { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .univers-opt { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'v nom' 'v desc'; gap: 0 12px; padding: 8px 38px 9px 10px; }
+  .univers-opt .vignette { width: 52px; height: 40px; margin: 0; }
+  .reglage:has(> .segment) { flex-direction: column; align-items: stretch; gap: 8px; }
+  .reglage > .segment { display: flex; }
+  .reglage > .segment button { flex: 1 1 auto; padding-inline: 6px; }
+}
