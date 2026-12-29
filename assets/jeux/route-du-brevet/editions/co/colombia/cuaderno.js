@@ -21,7 +21,8 @@
    - loro orejiamarillo : elespectador.com/ambiente (« La milagrosa fortuna del loro orejiamarillo »), Ministerio de Ambiente ; poporo : Museo del Oro, pièce O00015 ;
    - chivito : elpais.com.co, en.wikipedia.org/wiki/Buffy_helmetcrest ; escarabajo : elcolombiano.com (« Por qué los ciclistas de Colombia son conocidos como
      los escarabajos »). Le nom du narrateur varie selon les récits : il n'est pas donné ;
-   - Purussaurus : elcolombiano.com (« Nuevos monstruos en la Tatacoa »), en.wikipedia.org/wiki/La_Venta_(Colombia) pour le climat ; Garavito : Banco de la
+   - Purussaurus : elcolombiano.com (« Nuevos monstruos en la Tatacoa »), muyinteresante.okdiario.com (« cocodrilo gigante Purussaurus »),
+     en.wikipedia.org/wiki/La_Venta_(Colombia) pour le climat ; Garavito : Banco de la
      República, billet de 20 000 pesos, mathshistory.st-andrews.ac.uk ; tour octogonale : bogota.gov.co (« Observatorio Astronómico, una obra para el pensamiento y la ciencia ») ;
    - inca negro : en.wikipedia.org/wiki/Black_inca, keybiodiversityareas.org (19131) ; Bochica et la mesure de Humboldt : semana.com (692535) ;
    - esmeralda : A. García-Toloza et al., Boletín Geológico y Minero, vol. 135, n.º 4, 2024 ; offrandes : sogeocol.edu.co/documentos/la_lag_guat.pdf ; balsa : Museo del Oro, pièce O11373 ;
