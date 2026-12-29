@@ -73,7 +73,7 @@ const ETAPES_NUMERICO = [
     ]
   },
   {
-    id: 'lineal', titre: 'Funciones lineales y afines', niveau: '8.° y 9.°', glyphe: 'fonctions',
+    id: 'lineal', titre: 'Funciones lineales y afines', corto: 'Función lineal', niveau: '8.° y 9.°', glyphe: 'fonctions',
     lieux: {
       archipel: { nom: 'Isla de la Cuesta', recit: 'Un solo sendero, siempre con la misma inclinación. Quien conoce el punto de partida y la pendiente sabe a qué altura está en cada paso.' },
       galaxie: { nom: 'Rampa', planete: 'ocean', recit: 'En Rampa, todas las naves despegan en línea recta. Dos puntos bastan para conocer la trayectoria completa.' },
@@ -100,7 +100,7 @@ const ETAPES_NUMERICO = [
     ]
   },
   {
-    id: 'cientifica', titre: 'Potencias y notación científica', niveau: '8.° y 9.°', glyphe: 'puissances',
+    id: 'cientifica', titre: 'Potencias y notación científica', corto: 'Notación científica', niveau: '8.° y 9.°', glyphe: 'puissances',
     lieux: {
       archipel: { nom: 'Isla de las Potencias', recit: 'En esta isla, cada escalón es diez veces más alto que el anterior. Con pocos pasos se llega a las estrellas; hacia abajo, a lo invisible.' },
       galaxie: { nom: 'Década', planete: 'anneaux', recit: 'Cada anillo de Década está diez veces más lejos que el anterior. Nadie escribe todos los ceros: se cuentan.' },
@@ -127,7 +127,7 @@ const ETAPES_NUMERICO = [
     ]
   },
   {
-    id: 'ecuaciones', titre: 'Ecuaciones lineales y cuadráticas', niveau: '8.° y 9.°', glyphe: 'equations',
+    id: 'ecuaciones', titre: 'Ecuaciones lineales y cuadráticas', corto: 'Ecuaciones', niveau: '8.° y 9.°', glyphe: 'equations',
     lieux: {
       archipel: { nom: 'Isla de la Balanza', recit: 'La puerta del templo es una balanza. Lo que hagas en un platillo, hazlo también en el otro: así aparece el número escondido.' },
       galaxie: { nom: 'Equis', planete: 'geante', recit: 'Nadie sabe qué esconde Equis bajo sus nubes. Despeja la incógnita y despejarás el cielo.' },
@@ -154,7 +154,7 @@ const ETAPES_NUMERICO = [
     ]
   },
   {
-    id: 'sistemas', titre: 'Sistemas de dos ecuaciones', niveau: '8.° y 9.°', glyphe: 'sistemas',
+    id: 'sistemas', titre: 'Sistemas de dos ecuaciones', corto: 'Sistemas 2×2', niveau: '8.° y 9.°', glyphe: 'sistemas',
     lieux: {
       archipel: { nom: 'Isla de los Dos Caminos', recit: 'Dos caminos rectos cruzan la isla, y el cofre está donde se encuentran. ¿Y si los caminos son paralelos?' },
       galaxie: { nom: 'Binaria', planete: 'desert', recit: 'Dos soles, dos trayectorias y un solo punto de encuentro. Para calcularlo necesitas las dos ecuaciones.' },

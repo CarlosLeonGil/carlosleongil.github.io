@@ -296,7 +296,7 @@ def parcours(etapes, r):
 
 
 # ---------- Lignes de crête vues d'un point du pays ----------
-# z : niveau des tuiles ; boite : ouest, est, sud, nord ; ojo : longitude et latitude de l'œil, alt : son altitude ; az : direction du regard, semi :
+# z : niveau des tuiles ; boite : ouest, est, sud, nord (à défaut, tout ce que l'œil peut voir) ; ojo : longitude et latitude de l'œil, alt : son altitude ; az : direction du regard, semi :
 # demi-angle, en degrés ; bandas : distances en mètres, une ligne de crête par bande ; desde : première bande dessinée ; pas : en mètres.
 PANORAMAS = {
     'pacifico': dict(z=9, boite=(-78.55, -75.25, 4.65, 9.15), ojo=(-77.75, 6.25), alt=15, az=90, semi=35, bandas=[(6e3, 25e3), (25e3, 60e3), (60e3, 150e3)], desde=1),
@@ -305,12 +305,30 @@ PANORAMAS = {
     'mavecure': dict(z=11, boite=(-68.28, -67.62, 3.22, 3.78), ojo=(-68.02, 3.52), alt=110, az=150, semi=30, bandas=[(500, 3e3), (3e3, 6e3), (6e3, 12e3), (12e3, 25e3)], pas=40),
     'darien': dict(z=9, boite=(-78.55, -75.25, 4.65, 9.15), ojo=(-77.2, 8.62), alt=15, az=215, semi=33, bandas=[(6e3, 25e3), (25e3, 60e3)]),
     'citara': dict(z=9, boite=(-76.7, -75.42, 4.72, 6.4), ojo=(-76.541, 5.498), alt=70, az=90, semi=38, bandas=[(6e3, 20e3), (20e3, 38e3), (38e3, 58e3), (58e3, 90e3)]),
+    # Les neuf lieux des Andes. Letras : le Nevado del Ruiz ; Tequendama : les nevados del Tolima et del Ruiz, au-delà du Magdalena ; Cocuy : la ligne des neiges.
+    'penol': dict(z=10, ojo=(-75.16, 6.23), alt=1950, az=285, semi=35, bandas=[(5e3, 14e3), (14e3, 30e3), (30e3, 60e3)]),
+    'cocora': dict(z=10, ojo=(-75.53, 4.652), alt=2150, az=180, semi=36, bandas=[(2e3, 5e3), (5e3, 10e3), (10e3, 30e3)]),
+    'letras': dict(z=10, ojo=(-75.33, 5.05), alt=3680, az=196, semi=30, bandas=[(1.5e3, 5e3), (5e3, 12e3), (12e3, 20e3)]),
+    'tatacoa': dict(z=9, ojo=(-75.17, 3.23), alt=440, az=252, semi=34, bandas=[(14e3, 35e3), (35e3, 65e3), (65e3, 115e3)]),
+    'tequendama': dict(z=10, ojo=(-74.295, 4.575), alt=2450, az=285, semi=34, bandas=[(4e3, 12e3), (12e3, 40e3), (40e3, 120e3)]),
+    'guatavita': dict(z=10, ojo=(-73.775, 4.977), alt=3000, az=110, semi=34, bandas=[(1.2e3, 4e3), (4e3, 10e3), (10e3, 20e3)]),
+    'fuquene': dict(z=10, ojo=(-73.78, 5.45), alt=2545, az=70, semi=34, bandas=[(7e3, 14e3), (14e3, 26e3), (26e3, 50e3)]),
+    'chicamocha': dict(z=10, ojo=(-73., 6.79), alt=1500, az=100, semi=36, bandas=[(4e3, 9e3), (9e3, 20e3), (20e3, 45e3)]),
+    'cocuy': dict(z=10, ojo=(-72.41, 6.46), alt=3600, az=80, semi=34, bandas=[(1.2e3, 4e3), (4e3, 8e3), (8e3, 25e3)]),
 }
 
 
-def panorama(z, boite, ojo, alt, az, semi, bandas, desde=0, n=220, pas=150):
+def alrededor(ojo, az, semi, d):
+    """Boîte qui contient tout ce qu'on voit jusqu'à la distance d (en mètres)."""
+    a, la = np.radians(np.linspace(az - semi, az + semi, 31)), math.degrees(d / TERRE)
+    x = np.append(ojo[0] + la / math.cos(math.radians(ojo[1])) * np.sin(a), ojo[0])
+    y = np.append(ojo[1] + la * np.cos(a), ojo[1])
+    return tuple(round(float(v), 2) for v in (x.min() - .03, x.max() + .03, y.min() - .03, y.max() + .03))
+
+
+def panorama(z, ojo, alt, az, semi, bandas, boite=None, desde=0, n=220, pas=150):
     """Pour chaque direction, la plus grande pente (h - courbure) / distance ; la réfraction ordinaire enlève 13 % de la courbure."""
-    o, e, s, nord = boite
+    o, e, s, nord = boite or alrededor(ojo, az, semi, bandas[-1][1])
     maille = .0025
     _, _, Z = altitudes(z, o, e, s, nord, maille)
     A, crêtes = np.radians(np.linspace(az - semi, az + semi, n)), []
@@ -341,12 +359,13 @@ TETE = '''/* ===================================================================
    ---------------------------------------------------------------------
    Fichier produit par tools/jeux/route-du-brevet/relieve/ : ne pas le modifier à la main.
    Altitudes : Terrain Tiles (AWS Open Data ; SRTM de la NASA et de l'USGS, GMTED2010 de l'USGS, ETOPO1 de la NOAA).
-   Côtes, frontières et fleuves : Natural Earth (domaine public). Les seuils sont ceux des pisos térmicos de Caldas
+   Côtes, frontières, fleuves et routes : Natural Earth (domaine public). Les seuils sont ceux des pisos térmicos de Caldas
    dans la mise à jour de l'IDEAM (nota técnica IDEAM-2025-003) : 800, 1800, 2800, 3500 et 4500 m.
    Chaque anneau est une suite de points : le premier sur 4 caractères, les suivants par écarts d'un caractère (voir trazo, mapa.js).
    ===================================================================== */
 const RELIEVE = {
-  /* u : unités par degré ; (lon, lat) : coin nord-ouest. h800 : terres à plus de 800 m ; p200 : mer à plus de 200 m de fond. */
+  /* u : unités par degré ; (lon, lat) : coin nord-ouest. h800 : terres à plus de 800 m ; p200 : mer à plus de 200 m de fond ;
+     marco : cadre d'une région qui n'a que ses altitudes (ouest, sud, est, nord). */
 '''
 
 
@@ -356,7 +375,8 @@ def fichier():
     t = TETE
     for k, F in cartes.items():
         capas = ',\n'.join(f"      {c}: '{v}'" for c, v in F.capas.items())
-        t += f'  {k}: {{\n    u: {F.u}, lon: {entier(F.lon)}, lat: {entier(F.lat)}, capas: {{\n{capas}\n    }}\n  }},\n'
+        marco = f' marco: {json.dumps(REGIONS[k]["cadre"])},' if k in REGIONS and REGIONS[k].get('montes') else ''
+        t += f'  {k}: {{\n    u: {F.u}, lon: {entier(F.lon)}, lat: {entier(F.lat)},{marco} capas: {{\n{capas}\n    }}\n  }},\n'
     t += f"  /* Coupe d'ouest en est vers 4,85° N, de 79° O à 69° O : 87 = 5 400 m. */\n  perfil: '{coupe()}',\n"
     t += '  /* Parcours par la route : tracé de chaque étape, dans le repère de sa région ; perfil : altitude des points de passage, [km, m] ; hitos : rang des lieux du parcours. */\n  rutas: {\n'
     for k, etapes in RUTAS.items():

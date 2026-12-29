@@ -15,6 +15,27 @@ Object.assign(GLYPHE, {
   parabola: G(TRAIT, '<path d="M-16 12H16M-11 16V-16" stroke-width="1.4"/><path d="M-9 12C-4 -14 8 -14 13 12" stroke-width="2.1"/><path d="M2 -7.5V12" stroke-width="1.2" stroke-dasharray="2.4 2.2"/><circle cx="2" cy="-7.5" r="2.4" fill="currentColor" stroke="none"/>')
 });
 
+/* ---------- Cartes : mondes de plus de six étapes ----------
+   Le moteur place six étapes et un défi sur deux rangs. Au-delà : en largeur, des rangs de trois parcourus en lacet ; en hauteur, la carte s'allonge. */
+const mundoGrande = () => vue !== 'route' && (monde(vue)?.etapes.length || 0) > 6;
+const DISPOS_BASE = { paysage: { ...DISPOS.paysage }, portrait: { ...DISPOS.portrait } };
+const DISPOS_GRANDE = { paysage: { r: 43, depart: [78, 592], rose: [92, 330], roseR: 44, police: [18, 13] }, portrait: { h: 1060, r: 48, depart: [462, 1010] } };
+const quelleDispoMoteur = quelleDispo;
+quelleDispo = () => { const n = quelleDispoMoteur(); Object.assign(DISPOS[n], DISPOS_BASE[n], mundoGrande() ? DISPOS_GRANDE[n] : null); return n; };
+const lieuxVueBase = lieuxVue;
+lieuxVue = D => {
+  const L = lieuxVueBase(D); if (!mundoGrande()) return L;
+  const n = L.length, rnd = graine(hache(vue) + (D.w > D.h ? 1 : 2)), rangs = Math.ceil(n / 3), azar = a => (rnd() - .5) * a;
+  L.forEach((p, k) => {
+    const j = k === n - 1 ? 0 : 1, r = Math.floor(k / 3);
+    if (D.w > D.h) { p.x = f1([262, 550, 838][r % 2 ? 2 - k % 3 : k % 3] + azar(44) * j); p.y = f1(510 - r * 338 / (rangs - 1) + azar(18) * j); }
+    else { p.x = f1((k % 2 ? 440 : 160) + azar(30) * j); p.y = f1(930 - k * 800 / (n - 1) + azar(12) * j); }
+  });
+  return L;
+};
+/* Titre d'une étape sous son lieu : court dans une carte en hauteur ou très remplie. */
+const tituloMapa = e => ((quelleDispo() === 'portrait' || mundoGrande()) && e.corto) || e.titre;
+
 /* Diagrammes de caja : cajas = [{ nom, v: [minimum, Q1, médiane, Q3, maximum] }], sur un même axe de min à max, un carreau tous les pas. */
 FIGURES.cajas = ({ cajas, min, max, pas, ecrit, x }) => {
   const W = 340, n = Math.round((max - min) / pas), G0 = cajas.some(c => c.nom) ? 30 : 14, k = (W - G0 - 14) / n, X = v => f1(G0 + (v - min) / pas * k), haut = 14, bas = haut + 58 * cajas.length;

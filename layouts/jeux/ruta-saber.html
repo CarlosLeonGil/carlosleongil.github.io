@@ -25,7 +25,7 @@
 {{ with $css | resources.Concat (printf "%ssaber.css" $d) | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
 <script defer src="{{ printf "%skatex.min.js" $katex | relURL }}"></script>
 {{- /* Les fichiers du moteur (dossier principal) passent par la table ; ceux de l'édition sont déjà en espagnol. */}}
-{{- $moteur := slice "m1-base" "m2-carte" "m3-jeu" "co:sans-raisonnement" "co:adaptations" "co:colombia/relieve" "co:colombia/dioramas" "co:colombia/mapa" "co:colombia/paisajes" "co:colombia/ambiente" "m4-interface" "co:ecrans" }}
+{{- $moteur := slice "m1-base" "m2-carte" "m3-jeu" "co:sans-raisonnement" "co:adaptations" "co:colombia/relieve" "co:colombia/dioramas" "co:colombia/dioramas-andes" "co:colombia/huellas" "co:colombia/mapa" "co:colombia/paisajes" "co:colombia/paisajes-andes" "co:colombia/ambiente" "m4-interface" "co:ecrans" }}
 {{- if eq hugo.Environment "essais" }}{{ $moteur = $moteur | append "m5-essais" }}{{ end }}
 {{- $src := "(() => {\n'use strict';\n" }}
 {{- range slice "noyau" "co:generateurs" "co:generateurs-numeros" "co:generateurs-ecuaciones" "co:generateurs-funciones" "ex:examen" "ex:numerico" "ex:mondes" "co:univers" "etat" "debut" }}

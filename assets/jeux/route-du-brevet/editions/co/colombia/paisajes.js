@@ -4,6 +4,8 @@
    Les lignes de crête sont celles qu'on voit vraiment depuis un point du pays (panoramas de relieve.js). Un élément qui porte data-c change de
    couleur avec l'heure ; les éléments d'un groupe .vivo gardent la leur, teintée par la lumière. Une question fait avancer la journée d'un pas.
    La scène ne bouge qu'après une bonne réponse : l'élève réfléchit devant une image fixe.
+   Un paysage : sol = chemin du soleil ; dibujo ; et, s'il le faut, horas (rang dans HORAS à chaque question), cielo (ce qui s'ajoute aux étoiles),
+   paso (ce qui avance d'une question à l'autre) ; un élément data-p="k" n'apparaît qu'à partir de la question k (0 pour la première).
    ===================================================================== */
 const mezcla = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
 /* cielo : du halo du soleil au bord du ciel ; bruma : couleur du lointain ; monte : relief le plus proche ; luz : teinte et force de la lumière. */
@@ -13,7 +15,9 @@ const HORAS = [
   { cielo: ['#FFFFFF', '#DDF3F1', '#B9E5E8', '#95D5E0', '#72C3D7'], sol: '#FFFFFF', bruma: '#BEE4E2', monte: '#1A774B', agua: ['#7DD4D0', '#3BAAB4', '#1A7F96'], arena: '#F8E6BC', nube: '#FFFFFF', luz: ['#FFFFFF', 0], noche: 0 },
   { cielo: ['#FFFBE6', '#FDF1C9', '#F5E6B8', '#DDE0C0', '#B8D6CA'], sol: '#FFF8DC', bruma: '#E6E2C1', monte: '#3B7749', agua: ['#CFDDB8', '#7DBCA8', '#3C8E8F'], arena: '#F3DBA2', nube: '#FFFBEC', luz: ['#F2CF6B', .14], noche: 0 },
   { cielo: ['#FFEBB0', '#FFC96F', '#FA9A58', '#E36C53', '#AC455E'], sol: '#FFF1C9', bruma: '#EE935F', monte: '#41344D', agua: ['#FBB069', '#C4635D', '#6A3A58'], arena: '#C98C62', nube: '#FFC591', luz: ['#5B2F52', .46], noche: 0 },
-  { cielo: ['#41677F', '#2D4F6D', '#1E3A58', '#152C49', '#0D1E36'], sol: '#F7F2DC', bruma: '#2B4A63', monte: '#0B2A2A', agua: ['#33607A', '#1E435D', '#112B42'], arena: '#59626B', nube: '#36546E', luz: ['#0A2036', .66], noche: 1 }
+  { cielo: ['#41677F', '#2D4F6D', '#1E3A58', '#152C49', '#0D1E36'], sol: '#F7F2DC', bruma: '#2B4A63', monte: '#0B2A2A', agua: ['#33607A', '#1E435D', '#112B42'], arena: '#59626B', nube: '#36546E', luz: ['#0A2036', .66], noche: 1 },
+  /* 6 : la nuit qui tombe, pour les lieux qui se jouent sous les étoiles (horas). */
+  { cielo: ['#C9808A', '#84608F', '#514A83', '#30386D', '#1B2852'], sol: '#F7F2DC', bruma: '#6A5688', monte: '#1D2440', agua: ['#8A7096', '#4C4C7C', '#26305A'], arena: '#7E6670', nube: '#6D5F8E', luz: ['#1C1F4C', .58], noche: .62 }
 ];
 const AN = 1600, AL = 1000;
 const suave = P => { const m = (a, b) => `${f1((a[0] + b[0]) / 2)} ${f1((a[1] + b[1]) / 2)}`; return `L${P[0].map(f1).join(' ')}${P.slice(1, -1).map((p, i) => `Q${p.map(f1).join(' ')} ${m(p, P[i + 2])}`).join('')}L${P[P.length - 1].map(f1).join(' ')}`; };
@@ -45,7 +49,8 @@ const SOLES = {
   este: [[285, 560], [330, 330], [520, 60], [700, -260, 0], [800, 640, 0], [1360, 300]],
   oeste: [[240, 620, 0], [300, -240, 0], [980, 60], [1290, 290], [1470, 535], [1400, 230]],
   sur: [[170, 560], [310, 250], [800, 60], [1300, 250], [1450, 545], [1330, 210]],
-  cartel: [[640, 520], [660, 260], [800, 110], [950, 250], [985, 540], [930, 170]]
+  cartel: [[640, 520], [660, 260], [800, 110], [950, 250], [985, 540], [930, 170]],
+  desierto: [[1290, 290], [1470, 535], [1520, 700, 0], [1560, 760, 0], [1560, 800, 0], [1560, 820, 0]]
 };
 /* La Croix du Sud à sa place dans le ciel du sud, d'après les coordonnées de ses cinq étoiles (ascension droite en heures, déclinaison, éclat). */
 const CRUZ = [[12.443, -63.1, 7], [12.795, -59.69, 6.4], [12.52, -57.11, 5.8], [12.252, -58.75, 4.6], [12.356, -60.4, 3.4]].map(([a, d, r]) => [-(a - 12.45) * 15 * Math.cos(60 * Math.PI / 180) * 26, -(d + 60) * 26, r]);
@@ -83,15 +88,16 @@ const nubarron = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})">$
 
 function paisaje(clave, caja = `0 0 ${AN} ${AL}`, ancla = 'xMidYMax') {
   const P = PAISAJES[clave], a = graine(hache(clave)); let e = '', c = '';
+  if (P.cielo) for (let i = 0; i < 150; i++) e += lucero(a() * AN, a() * 600, 1 + a() * 2.2);
   for (let i = 0; i < 70; i++) e += lucero(P.marco ? P.marco[0] + a() * P.marco[1] : a() * AN, a() * 560, 1.6 + a() * 3.4);
   for (let i = 0; i < 16; i++) { const lado = P.marco ? P.marco[0] + a() * P.marco[1] : i % 2 ? 1290 + a() * 290 : 20 + a() * 280; c += `<g transform="translate(${f1(lado)} ${f1(560 + a() * 380)})"><g class="cocuyo" style="--d:${f1(a() * 4)}s;--v:${f1(3 + a() * 3)}s"><circle r="17" fill="#D8F26B" opacity=".22"/><circle r="8" fill="#E6F98A" opacity=".5"/><circle r="3.4" fill="#FCFFDC"/></g></g>`; }
   const cruz = P.cruz ? `<g transform="translate(${P.cruz.join(' ')})"><path d="${CRUZ.map(([x, y, r]) => lucero(x, y, r * 1.5)).join('')}" fill="#fff"/></g>` : '';
-  return `<svg class="paisaje" viewBox="${caja}" preserveAspectRatio="${ancla} slice" aria-hidden="true" data-clave="${clave}"><rect x="-400" y="-3000" width="2400" height="4400" data-c="c4"/><g class="astro">${[1180, 820, 540, 300].map((r, i) => `<circle r="${r}" data-c="c${3 - i}"/>`).join('')}<g class="disco"><circle r="74" data-c="sol"/></g></g><g class="estrellas"><path d="${e}" fill="#DCE9F2"/>${cruz}</g>${P.dibujo()}<g class="cocuyos">${c}</g></svg>`;
+  return `<svg class="paisaje" viewBox="${caja}" preserveAspectRatio="${ancla} slice" aria-hidden="true" data-clave="${clave}"><rect x="-400" y="-3000" width="2400" height="4400" data-c="c4"/><g class="astro">${[1180, 820, 540, 300].map((r, i) => `<circle r="${r}" data-c="c${3 - i}"/>`).join('')}<g class="disco"><circle r="74" data-c="sol"/></g></g><g class="estrellas"><path d="${e}" fill="#DCE9F2"/>${cruz}${P.cielo ? P.cielo() : ''}</g>${P.dibujo()}<g class="cocuyos">${c}</g></svg>`;
 }
 /* Peint le paysage à une heure donnée (rang dans HORAS). */
 function pintarHora(svg, h) {
   if (!svg || svg.dataset.hora === String(h)) return;
-  const P = PAISAJES[svg.dataset.clave], H = HORAS[h], g = P.gris || 0, gris = h === 5 ? '#26384A' : h === 4 ? '#8A7C86' : '#9DB3B3', c = x => (g ? mezcla(x, gris, g) : x), [luz, k] = H.luz, [x, y, ve = 1] = SOLES[P.sol][h], bosque = H.monte;
+  const P = PAISAJES[svg.dataset.clave], H = HORAS[P.horas ? P.horas[h] : h], g = P.gris || 0, gris = h === 5 ? '#26384A' : h === 4 ? '#8A7C86' : '#9DB3B3', c = x => (g ? mezcla(x, gris, g) : x), [luz, k] = H.luz, [x, y, ve = 1] = SOLES[P.sol][h], bosque = H.monte;
   const T = { sol: H.sol, nieve: mezcla('#FFFFFF', luz, k * .7), arena: mezcla(H.arena, H.arena, 0), nube: g ? mezcla(c(H.nube), gris, .25) : H.nube, espuma: mezcla('#F4FBF8', luz, k * .8), agua: mezcla('#CFEDEA', luz, k), pasto: mezcla(H.monte, '#C9D65B', .42), a0: c(H.agua[0]), a1: c(H.agua[1]), a2: c(H.agua[2]), a3: mezcla(c(H.agua[2]), '#04231D', .22), f0: mezcla(bosque, '#04231D', .5), f1: mezcla(bosque, '#04231D', .2), f2: mezcla(bosque, H.bruma, .16), f3: mezcla(bosque, H.bruma, .45) };
   H.cielo.forEach((t, i) => { T['c' + i] = c(t); }); for (let i = 0; i < 4; i++) T['m' + i] = c(mezcla(H.monte, H.bruma, [.24, .46, .64, .8][i]));
   $$('[data-c]', svg).forEach(e => { e.style.fill = T[e.dataset.c]; });
@@ -99,6 +105,7 @@ function pintarHora(svg, h) {
   $$('.vivo [stroke^="#"]', svg).forEach(e => { e.style.stroke = k ? mezcla(e.getAttribute('stroke'), luz, k) : ''; });
   $('.astro', svg).style.transform = `translate(${x}px, ${y}px)`; $('.disco', svg).style.opacity = ve && !g ? 1 : 0;
   svg.style.setProperty('--noche', g && h === 5 ? .25 : H.noche);
+  $$('[data-p]', svg).forEach(e => e.classList.toggle('visto', h >= +e.dataset.p)); if (P.paso) P.paso(svg, h);
   svg.dataset.hora = h;
 }
 /* Bonne réponse : les animaux, la pluie, l'eau bougent une fois, puis s'arrêtent. */

@@ -26,6 +26,10 @@
     ["univers: 'archipel', nom", "univers: 'colombia', nom"]
   ],
   "m1-base": [
+    ["r = /[{}]|\\\\left|\\\\right|(?:=", "r = /[{}]|\\\\(?:left|right|begin|end)(?![a-z])|(?:="],
+    ["m[0] === '{' || m[0] === '\\\\left'", "m[0] === '{' || /left|begin/.test(m[0])"],
+    ["m[0] === '}' || m[0] === '\\\\right'", "m[0] === '}' || /right|end/.test(m[0])"],
+    ["[/\\\\left|\\\\right/g, '']", "[/\\{,\\}/g, ','], [/\\^\\{([^{}]*)\\}/g, '<sup>$1</sup>'], [/\\\\sqrt\\[3\\]\\{([^{}]*)\\}/g, '∛($1)'], [/\\\\overline\\{(\\d+)\\}/g, (m, d) => [...d].map(x => x + '\\u0305').join('')], [/\\\\pi(?![a-z])/g, 'π'], [/\\\\pm/g, '±'], [/\\\\ldots/g, '…'], [/\\\\begin\\{cases\\}(.*?)\\\\\\\\(.*?)\\\\end\\{cases\\}/g, '$1 y $2'], [/\\\\begin\\{vmatrix\\}(.*?)&(.*?)\\\\\\\\(.*?)&(.*?)\\\\end\\{vmatrix\\}/g, '|$1 $2; $3 $4|'], [/\\\\ /g, ' '], [/\\\\left|\\\\right/g, '']"],
     ["'route-du-brevet:v1'", "EXAMEN.cle + ':v1'"],
     ["const DUREE_EPREUVE = 20 * 60;", "const DUREE_EPREUVE = EXAMEN.secondes;"],
     ["['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix']", "['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez']"],
@@ -53,6 +57,7 @@
     ["${norme ? 'Repère orthonormé' : 'Graphique'}. ${alt}", "${norme ? 'Plano cartesiano' : 'Gráfica'}. ${alt}"]
   ],
   "m2-carte": [
+    ["`${e.titre} (${e.niveau})`", "tituloMapa(e)"],
     ["`${u.message}. Raisonnement : ${s.titre}. ${raisonFaite(s.id) ? 'Terminé.' : 'Question à résoudre.'}`", "''"],
     ["', réussie'", "', superada'"],
     ["`${u.finale.inconnu} : ${u.finale", "`${u.finale.inconnu}: ${u.finale"],

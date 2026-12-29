@@ -11,7 +11,7 @@ const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.
 const D = new URL('../../../assets/jeux/route-du-brevet/', import.meta.url), lire = f => fs.readFileSync(new URL(f, D), 'utf8'), CO = 'editions/co/';
 const textes = JSON.parse(lire(CO + 'textes.json'));
 let err = 0; const vues = new Map(), E = (...a) => { err++; const cle = `${a[0]}`.replace(/ #\d+/, "") + a[1], n = (vues.get(cle) || 0) + 1; vues.set(cle, n); if (n <= 3) console.log("ERREUR", ...a); }; // trois exemples par sorte d’erreur
-const traduire = f => { let s = lire(f + '.js'); for (const [de, a] of textes[f] || []) { if (!s.includes(de)) E('textes.json', f, 'texte introuvable :', de); s = s.replaceAll(de, a); } return s; };
+const traduire = f => { let s = lire(f + '.js'); for (const [de, a] of textes[f] || []) { if (!s.includes(de)) E('textes.json', f, 'texte introuvable :', de); s = s.replaceAll(de, () => a); } return s; };
 const adaptations = lire(CO + 'adaptations.js'), enChoixSrc = adaptations.slice(adaptations.indexOf('function enChoix'), adaptations.indexOf('function tirerEpreuve'));
 const ctx = { console }; vm.createContext(ctx);
 vm.runInContext([traduire('noyau'), ...['', '-numeros', '-ecuaciones', '-funciones'].map(f => lire(`${CO}generateurs${f}.js`)), lire(CO + 'saber-9/examen.js'), lire(CO + 'saber-9/numerico.js'), lire(CO + 'saber-9/mondes.js'), lire(CO + 'univers.js'), enChoixSrc].join('\n') +
@@ -20,11 +20,13 @@ const { Q, texQ, txtQ, GEN, GENS_VF, NOMS_GEN, MONDES, OUVERTURE, PLAN_BREVET, U
 const N = +process.argv[2] || 400, SEUL = process.argv[3] || ''; // node t_saber9.mjs 1000 cie. : seulement les générateurs dont le nom commence ainsi
 
 /* ---------- Texte ---------- */
+/* Le moteur coupe une suite d'égalités après chaque signe = (bouts, m1-base.js) : chaque morceau doit rester une formule. Sans KaTeX, il en écrit une version simple (texRepli). */
+const m1 = traduire('m1-base'), fonction = n => new Function(`${m1.match(new RegExp(`^function ${n}[\\s\\S]*?^}`, 'm'))[0]};return ${n}`)(), bouts = fonction('bouts'), texRepli = fonction('texRepli');
 const FRANCAIS = /[èêëàâçùûîïôœ]|(?<![\p{L}-])(une|est|dans|pour|avec|ou|et|du|sur|pas|réponse|question|partie|étape|sans|tes)(?![\p{L}-])/iu;
 function texte(s, ou) {
   if (typeof s !== 'string' || !s.trim()) return E(ou, 'texte vide');
   if ((s.match(/\$/g) || []).length % 2) E(ou, '$ impair', s);
-  for (const m of s.matchAll(/\$([^$]+)\$/g)) { try { katex.renderToString(m[1], { throwOnError: true, strict: 'error' }); } catch (e) { E(ou, m[1], e.message); } }
+  for (const m of s.matchAll(/\$([^$]+)\$/g)) { for (const x of new Set([m[1], ...bouts(m[1])])) try { katex.renderToString(x, { throwOnError: true, strict: 'error' }); } catch (e) { E(ou, x, e.message); } if (/\\/.test(texRepli(m[1]))) E(ou, 'écriture sans KaTeX', texRepli(m[1])); }
   const nu = s.replace(/<td>\?<\/td>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\$[^$]*\$/g, '0');
   if (/undefined|NaN|\[object|\bnull\b/.test(s)) E(ou, 'valeur perdue', s);
   if (FRANCAIS.test(nu)) E(ou, 'français ?', nu.match(FRANCAIS)[0], nu);

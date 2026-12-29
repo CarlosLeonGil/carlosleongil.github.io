@@ -37,6 +37,8 @@ body.theme-colombia {
 .ruta.sombra { stroke: #04231D; stroke-opacity: .28; stroke-width: 3; transform: translate(1px, 2px); }
 .ruta.vuelo { stroke: #FBF5E6; stroke-width: 2.6; stroke-dasharray: .1 8; }
 .ruta.rio { stroke: #F7C548; stroke-width: 2.6; stroke-dasharray: 7 6; }
+.ruta.camino { stroke: #FBF5E6; stroke-width: 4.2; } .ruta.sombra.camino { stroke: #04231D; stroke-opacity: .4; stroke-width: 6.6; } .ruta.eje { stroke: #C6452B; stroke-width: 1.3; stroke-dasharray: 5 5; }
+.rango { font: 700 12px var(--texto); fill: #fff; text-anchor: middle; }
 .theme-colombia .etoile { stroke: #7A5310; fill: #FBF5E6; stroke-width: 1.2; } .theme-colombia .etoile.pleine { fill: #F7C548; }
 .theme-colombia .progres-pt { fill: #FBF5E6; stroke: #14302B; stroke-width: 1.3; } .theme-colombia .progres-pt.plein { fill: #F7C548; }
 .velo { fill: #FBF5E6; opacity: .62; }
@@ -49,7 +51,10 @@ body.theme-colombia {
 .theme-colombia .titre-carte { font-size: 38px; text-anchor: end; fill: #0B3B34; font-weight: 400; letter-spacing: 0; } .theme-colombia .sous-titre-carte { font-size: 15px; text-anchor: end; fill: #14302B; font-style: normal; }
 .leyenda .l-titre { font-weight: 700; font-size: 15.5px; fill: #14302B; } .leyenda .l-sous, .leyenda .l-num { font-size: 12px; fill: #3F5B54; } .leyenda .l-curva { fill: none; stroke: #14302B; stroke-width: 1.3; } .leyenda .l-nivel { stroke: #14302B; stroke-opacity: .35; stroke-width: .8; stroke-dasharray: 2 3; fill: none; }
 .leyenda.corta .l-titre { font-size: 20px; } .leyenda.corta .l-num { font-size: 16px; }
-#navire .v-rio { display: none; } #navire[data-modo="rio"] .v-rio { display: inline; } #navire[data-modo="rio"] .v-vuelo { display: none; }
+.leyenda .l-eje { stroke: #14302B; stroke-width: 1.2; fill: none; } .leyenda .l-hito { font-size: 12px; font-weight: 700; fill: #6E1A4D; text-anchor: middle; paint-order: stroke; stroke: #FBF5E6; stroke-width: 3px; } .leyenda .l-altura { font-size: 15.5px; font-weight: 700; fill: #A62B77; text-anchor: end; }
+.leyenda .l-aqui path { stroke: #A62B77; stroke-width: 1.6; fill: none; } .leyenda .l-aqui circle { fill: #A62B77; stroke: #FBF5E6; stroke-width: 1.8; }
+.leyenda.corta .l-altura { font-size: 20px; } .leyenda.corta .l-hito { font-size: 15px; }
+.theme-colombia #navire > g { display: none; } #navire[data-modo="vuelo"] .v-vuelo, #navire[data-modo="rio"] .v-rio, #navire[data-modo="camino"] .v-camino { display: inline; }
 
 /* ---------- Barre du haut ---------- */
 .theme-colombia .hud { border-bottom: 3px solid #F7C548; }
@@ -110,6 +115,7 @@ body.theme-colombia {
 .paisaje [data-c], .paisaje .vivo * { transition: fill 1.6s ease, stroke 1.6s ease; }
 .paisaje .astro { transition: transform 2.2s cubic-bezier(.4,0,.2,1); } .paisaje .disco { transition: opacity .8s; }
 .estrellas, .cocuyos { opacity: var(--noche, 0); transition: opacity 1.6s; }
+.paisaje [data-p] { opacity: 0; transition: opacity 1.4s ease .3s; } .paisaje [data-p].visto { opacity: 1; } .paisaje .paso { transition: transform 2.4s cubic-bezier(.45,0,.25,1); }
 .theme-colombia .quiz-tete { position: relative; z-index: 1; background: var(--papel); border-radius: 12px 12px 0 0; padding: 10px 16px 6px; }
 .theme-colombia .quiz-lieu { color: #0B3B34; font-weight: 400; font-size: clamp(25px, 3.4vw, 32px); line-height: 1.05; }
 .theme-colombia .pips, .theme-colombia .nav-ep { background: var(--papel); border-radius: 0 0 12px 12px; margin: 0 0 14px; padding: 5px 16px 13px; box-shadow: var(--sombra); }
