@@ -101,6 +101,8 @@ test('Univers Colombia : le jour avance avec les questions, l’étape réussie 
   await demarrer(page); await lieu(page, 'aleatorio', 'explorer');
   await expect(page.locator('.relieve')).toHaveAttribute('data-vista', 'aleatorio');
   await expect(async () => { await page.locator('#carte .lieu[data-id="conteo"]').press('Enter'); await expect(page.locator('.fiche-coord')).toHaveText('8,08° N, 76,92° O', { timeout: 500 }); }).toPass();
+  // Le jeu met le focus sur « Entrar » 80 ms après l'ouverture : sans cette attente, la touche Entrée suivante pouvait lancer cette étape-ci.
+  await expect(page.locator('#fiche .btn.primaire')).toBeFocused();
   await lieu(page, 'tablas', 'etape');
   const hora = () => page.locator('#quiz-fond .paisaje').getAttribute('data-hora');
   for (let i = 0; i < 5; i++) { expect(await hora()).toBe(String(i)); await repondre(page, true); await page.locator('#b-suivant').click(); }
