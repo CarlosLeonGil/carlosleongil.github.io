@@ -12,6 +12,7 @@ export function valeur(tex, vars = {}) {
     if (c() === '#') { i++; const a = groupe(); v = a / groupe(); }
     else if (c() === '~') { i++; let n = 2; if (c() === '[') { i++; n = somme(); prends(']'); } v = groupe() ** (1 / n); }
     else if (c() === '(') { i++; v = somme(); prends(')'); }
+    else if (c() === '{') v = groupe();   // accolades autour d'une parenthèse : KaTeX ne la coupe pas en deux
     else if (/[a-zA-Z]/.test(c() || '')) { const x = s[i++]; if (!(x in vars)) throw Error(`lettre ${x}`); v = vars[x]; if (typeof v === 'function') { prends('('); v = v(somme()); prends(')'); } }
     else { const m = /^\d+(\.\d+)?/.exec(s.slice(i)); if (!m) throw Error(`illisible : ${s.slice(i) || 'fin'} dans ${tex}`); i += m[0].length; v = +m[0]; }
     while (c() === '^') { i++; v **= c() === '{' ? groupe() : /[a-z]/.test(c()) ? vars[s[i++]] : +s[i++]; }

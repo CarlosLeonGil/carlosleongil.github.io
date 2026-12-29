@@ -87,7 +87,7 @@ for (const univers of ['colombia', 'archipel', 'galaxie']) test(`Ruta Saber 9 : 
 });
 
 /* Les huit étapes des Andes ne passent que dans Chromium, sur ordinateur et sur téléphone : la mise en page est la même ailleurs, et le contrôle est long. */
-for (const etape of [...ETAPES, ...ANDES]) test(`Ruta Saber 9 : chaque question tient dans l’écran, avant et après la réponse (${etape})`, async ({ page, browserName }) => {
+for (const etape of [...ETAPES, ...ANDES]) test(`Ruta Saber 9 : chaque question tient dans sa carte, avant et après la réponse (${etape})`, async ({ page, browserName }) => {
   test.skip(ANDES.includes(etape) && browserName !== 'chromium', 'Chromium suffit pour les étapes des Andes');
   await ouvrirCo(page); await demarrer(page);
   // .hide-tail : KaTeX trace le trait d'une racine très long, puis le coupe à la bonne largeur.
@@ -95,7 +95,7 @@ for (const etape of [...ETAPES, ...ANDES]) test(`Ruta Saber 9 : chaque question 
   expect(gens.length).toBeGreaterThan(11);
   for (const g of gens) {
     await page.evaluate(g => window.__route.essai([g]), g);
-    const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml, .paisaje, .hide-tail') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName).slice(0, 3); });
+    const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), carte = z.querySelector('#carte-question'), bord = carte.getBoundingClientRect().right; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml, .paisaje, .hide-tail') && e.checkVisibility() && e.getBoundingClientRect().right > (carte.contains(e) ? bord : innerWidth) + 1).map(e => e.className || e.tagName).slice(0, 3); });
     expect(await deborde(), g).toEqual([]);
     await repondre(page, false); expect(await deborde(), `${g}, corrigée`).toEqual([]); await sansFrancais(page, g); await expect(page.locator('.katex-error')).toHaveCount(0);
   }

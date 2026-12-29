@@ -7,7 +7,7 @@
    ===================================================================== */
 const PAREJA = '<span class="g-par">(</span>[[0]]<span class="g-par">,</span>[[1]]<span class="g-par">)</span>';
 /* Cadre plus haut que bas, pour les exponentielles. */
-const PLANO_ALTO = { x: { min: -6, max: 6, pas: 1, ecrit: 1 }, y: { min: -1, max: 8, pas: 1, ecrit: 1 } };
+const PLANO_ALTO = { x: { min: -5, max: 5, pas: 1, ecrit: 1 }, y: { min: -1, max: 7, pas: 1, ecrit: 1 } };
 /* (x - 3), (x + 3) ou x si h = 0 ; puis a(x - h)² + k. */
 const canonica = (a, h, k) => `${a === 1 ? '' : a === -1 ? '-' : a}${h ? `(${pol([1, -h])})` : 'x'}^2${mas(k)}`;
 
@@ -140,7 +140,7 @@ Object.assign(GEN, {
     const baja = R.vrai(), p = R.choix(baja ? [2, 3, 4, 5, 8, 10, 15, 20, 30] : [2, 4, 5, 6, 8, 10, 15, 20, 25]), rep = new Q(baja ? 100 - p : 100 + p, 100), algo = R.choix(baja ? ['El valor de una moto disminuye', 'La superficie de un nevado disminuye', 'La cantidad de peces de un río disminuye'] : ['La población de un municipio aumenta', 'El número de visitantes de un parque aumenta', 'El dinero de una cuenta de ahorros aumenta']);
     return {
       type: 'num', rep, forme: 'libre', q: L`${algo} un $${p}$ % cada año. ¿Por qué número se multiplica cada año?`, pieges: fautes(rep,
-        [new Q(p, 100), baja ? L`Así se calcula solo lo que se pierde. Cada año queda el $${100 - p}$ %.` : L`Así se calcula solo el aumento. Falta contar el $100$ % que ya había.`], [new Q(baja ? 100 + p : 100 - p, 100), baja ? 'Con un factor mayor que 1, la cantidad aumentaría.' : 'Con un factor menor que 1, la cantidad disminuiría.'], [baja ? 100 - p : 100 + p, L`Falta dividir entre $100$: $${baja ? 100 - p : 100 + p}$ % es $${Dec(rep)}$.`],
+        [new Q(p, 100), baja ? L`Así se calcula solo lo que se pierde. Cada año queda el $${100 - p}$ %.` : L`Así se calcula solo el aumento. Falta contar el $100$ % que ya había.`], [new Q(baja ? 100 + p : 100 - p, 100), baja ? 'Con un factor mayor que $1$, la cantidad aumentaría.' : 'Con un factor menor que $1$, la cantidad disminuiría.'], [baja ? 100 - p : 100 + p, L`Falta dividir entre $100$: $${baja ? 100 - p : 100 + p}$ % es $${Dec(rep)}$.`],
         p < 10 ? [new Q(baja ? 10 - p : 10 + p, 10), L`$${p}$ % es $${Dec(new Q(p, 100))}$, no $${Dec(new Q(p, 10))}$.`] : [new Q(baja ? 1000 - p : 1000 + p, 1000), L`$${p}$ % es $${Dec(new Q(p, 100))}$, no $${Dec(new Q(p, 1000))}$.`], [p, L`Multiplicar por $${p}$ es mucho más que cambiar un $${p}$ %.`]),
       e: L`Cada año, la cantidad pasa del $100$ % al $${baja ? 100 - p : 100 + p}$ % de la anterior: $100 ${baja ? '-' : '+'} ${p} = ${baja ? 100 - p : 100 + p}$. Se multiplica por $\dfrac{${baja ? 100 - p : 100 + p}}{100} = ${Dec(rep)}$. Después de $x$ años, por $${Dec(rep)}^x$.`
     };

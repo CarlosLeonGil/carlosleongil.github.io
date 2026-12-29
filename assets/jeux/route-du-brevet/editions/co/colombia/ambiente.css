@@ -166,7 +166,7 @@ body.theme-colombia {
 .theme-colombia .barre-maitrise { outline: 1px solid rgba(20,48,43,.55); }
 
 /* ---------- Cuaderno : un livre ouvert, la lámina à gauche, la huella à droite ---------- */
-.libro { margin-top: 28px; scroll-margin-top: 76px; } .libro > h3 { font-family: var(--affichage); font-weight: 400; font-size: 28px; line-height: 1.05; margin: 0 0 8px; }
+.libro { margin: 28px 0 38px; scroll-margin-top: 76px; } .libro > h3 { font-family: var(--affichage); font-weight: 400; font-size: 28px; line-height: 1.05; margin: 0 0 8px; }
 .libro-intro { max-width: 70ch; margin: 0 0 16px; line-height: 1.45; }
 .indice { display: flex; flex-wrap: wrap; gap: 10px 20px; margin-bottom: 18px; }
 .indice-grupo > p { margin: 0 0 5px; font-weight: 700; font-size: 15px; } .indice-grupo ul { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
@@ -194,10 +194,11 @@ body.theme-colombia {
 .ubica { flex: none; width: 56px; height: 75px; } .ubica path { fill: rgba(251,245,230,.3); } .ubica circle { fill: #F7C548; } .ubica .halo { opacity: .35; }
 .libro-pasos { display: flex; gap: 8px; } .libro-pasos .btn-ic { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 1.5px solid rgba(251,245,230,.6); border-radius: 50%; background: none; color: var(--papel); cursor: pointer; } .libro-pasos svg { width: 24px; height: 24px; } .libro-pasos .btn-ic:hover:not(:disabled) { background: rgba(251,245,230,.18); } .libro-pasos .btn-ic:disabled { opacity: .35; cursor: default; }
 @media (min-width: 701px) { .hoja { min-height: 642px; } } @media (min-width: 900px) { .hoja { min-height: 602px; } }
-/* La feuille qui tourne : deux faces dos à dos, et l'ombre du pli qui passe dessus. */
+/* La feuille qui tourne : deux faces dos à dos, et l'ombre du pli qui passe dessus. Chaque face est montrée ou cachée à l'instant où la feuille est de profil :
+   dans WebKit, backface-visibility laisse voir à travers la page ce qui est dessiné dans une couche à part (l'ombre, le liseré). */
 .gira, .queda { position: absolute !important; top: 0; bottom: 0; width: 50%; } .queda { z-index: 1; } .queda.lamina { left: 0; } .queda.huella { right: 0; }
 .gira { z-index: 2; transform-style: preserve-3d; } .gira.der { left: 50%; transform-origin: 0 50%; } .gira.izq { right: 50%; transform-origin: 100% 50%; }
-.gira > .hoja { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; box-shadow: none; } .gira > .hoja:last-child { transform: rotateY(180deg); }
+.gira > .hoja { position: absolute; inset: 0; box-shadow: none; } .gira > .hoja:last-child { transform: rotateY(180deg); }
 .hoja > .velo { position: absolute; inset: 0; border-radius: inherit; background: #14302B; opacity: 0; pointer-events: none; }
 @media (max-width: 700px) {
   .pliego { grid-template-columns: minmax(0, 1fr); } .hoja { padding: 28px 30px 24px; } .hoja.lamina { border-radius: 14px 14px 3px 3px; background-image: linear-gradient(to top, rgba(20,48,43,.2), transparent 30px); box-shadow: none; } .hoja.huella { border-radius: 3px 3px 14px 14px; background-image: linear-gradient(to bottom, rgba(20,48,43,.26), transparent 26px); }
@@ -213,7 +214,10 @@ body.theme-colombia {
 .mariposas { position: fixed; inset: 0; z-index: 45; pointer-events: none; overflow: hidden; }
 .mariposas span { position: absolute; width: 40px; height: 34px; margin: -17px 0 0 -20px; } .mariposas svg { width: 100%; height: 100%; overflow: visible; }
 .mariposas .ala { animation: co-ala var(--v, .2s) ease-in-out infinite alternate; }
-@keyframes co-pasa-der { to { transform: rotateY(-180deg); } } @keyframes co-pasa-izq { to { transform: rotateY(180deg); } } @keyframes co-velo { 42% { opacity: .24; } 76% { opacity: .04; } } @keyframes co-entra { from { opacity: 0; transform: translateY(18px); } }
+@keyframes co-pasa-der { from { transform: rotateY(0); animation-timing-function: cubic-bezier(.5,.04,.8,.6); } 46% { transform: rotateY(-90deg); animation-timing-function: cubic-bezier(.2,.47,.4,1); } to { transform: rotateY(-180deg); } }
+@keyframes co-pasa-izq { from { transform: rotateY(0); animation-timing-function: cubic-bezier(.5,.04,.8,.6); } 46% { transform: rotateY(90deg); animation-timing-function: cubic-bezier(.2,.47,.4,1); } to { transform: rotateY(180deg); } }
+@keyframes co-recto { from, 46% { visibility: visible; } 46.1%, to { visibility: hidden; } } @keyframes co-verso { from, 46% { visibility: hidden; } 46.1%, to { visibility: visible; } }
+@keyframes co-velo { 46% { opacity: .24; } 78% { opacity: .04; } } @keyframes co-entra { from { opacity: 0; transform: translateY(18px); } }
 @keyframes co-ala { from { transform: scaleX(1); } to { transform: scaleX(.22); } }
 @media (prefers-reduced-motion: no-preference) {
   .anima { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -230,7 +234,7 @@ body.theme-colombia {
   :is(.lieu:hover, .lieu:focus-visible, .lieu.choisi, .fiche-sceau, .res-medaille, .hoja:hover, .pasa) .remonta { animation-name: co-remonta; }
   :is(.lieu:hover, .lieu:focus-visible, .lieu.choisi, .fiche-sceau, .res-medaille, .hoja:hover, .pasa) .corre { animation-name: co-corre; }
   :is(.lieu:hover, .lieu:focus-visible, .lieu.choisi, .fiche-sceau, .res-medaille, .hoja:hover, .pasa) .planea { animation-name: co-planea; animation-duration: 2.8s; transform-origin: 50% 50%; }
-  .gira { animation: co-pasa-der .72s cubic-bezier(.42,.02,.36,1) both; } .gira.izq { animation-name: co-pasa-izq; } .gira .velo { animation: co-velo .72s ease-in-out both; }
+  .gira { animation: co-pasa-der .74s both; } .gira.izq { animation-name: co-pasa-izq; } .gira > .hoja { animation: co-recto .74s linear both; } .gira > .hoja:last-child { animation-name: co-verso; } .gira .velo { animation: co-velo .74s linear both; }
   .pliego.entra { animation: co-entra .32s ease-out both; }
   .pasa .corre { --cx: 26px; --cy: 40px; } .pasa .llueve { --lx: -30px; --ly: 104px; } .pasa .cae { --ly: 40px; } .pasa :is(.ola, .ola2) { --ox: 46px; } .pasa .nada { --ox: 60px; } .pasa .planea { --ox: 90px; } .pasa .cocuyo { animation: co-late 1.1s ease-in-out 4 alternate; }
 }

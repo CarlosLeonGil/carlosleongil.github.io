@@ -134,7 +134,7 @@ Object.assign(GEN, {
   'rea.generatriz'() {
     const tipo = R.ent(1, 3), d = R.ent(1, 8); let c, m, tex, cuenta, rep, mal;
     if (tipo === 1) { rep = new Q(d, 9); tex = L`0{,}\overline{${d}}`; cuenta = [10, 1, `${d}{,}${`${d}`.repeat(3)}\\ldots`, d, 9]; mal = [[new Q(d, 10), L`$${Fr(new Q(d, 10))}$ es $0{,}${d}$, con una sola cifra decimal. Aquí el $${d}$ se repite sin fin.`], [new Q(d, 90), L`Así se obtendría $0{,}0${d}${d}${d}\ldots$, diez veces menor.`], [new Q(d, 99), L`Con $99$ en el denominador, el período tendría dos cifras: $0{,}0${d}0${d}\ldots$`]]; }
-    else if (tipo === 2) { do { m = R.ent(12, 87); } while (m % 11 === 0); rep = new Q(m, 99); tex = L`0{,}\overline{${m}}`; cuenta = [100, 1, `${m}{,}${`${m}`.repeat(2)}\\ldots`, m, 99]; mal = [[new Q(m, 100), L`$${Fr(new Q(m, 100))}$ es $0{,}${m}$, con dos cifras decimales. Aquí el bloque $${m}$ se repite sin fin.`], [new Q(m, 90), 'El período tiene dos cifras: el denominador es 99, no 90.'], [new Q(m, 999), 'El período tiene dos cifras: el denominador tiene dos nueves, no tres.']]; }
+    else if (tipo === 2) { do { m = R.ent(12, 87); } while (m % 11 === 0); rep = new Q(m, 99); tex = L`0{,}\overline{${m}}`; cuenta = [100, 1, `${m}{,}${`${m}`.repeat(2)}\\ldots`, m, 99]; mal = [[new Q(m, 100), L`$${Fr(new Q(m, 100))}$ es $0{,}${m}$, con dos cifras decimales. Aquí el bloque $${m}$ se repite sin fin.`], [new Q(m, 90), 'El período tiene dos cifras: el denominador es $99$, no $90$.'], [new Q(m, 999), 'El período tiene dos cifras: el denominador tiene dos nueves, no tres.']]; }
     else { do { c = R.ent(1, 8); } while (c === d); m = 10 * c + d; rep = new Q(m - c, 90); tex = L`0{,}${c}\overline{${d}}`; cuenta = [100, 10, `${m}{,}${`${d}`.repeat(3)}\\ldots`, m - c, 90, `${c}{,}${`${d}`.repeat(3)}\\ldots`]; mal = [[new Q(m, 90), L`Falta restar la parte que no se repite: $${m} - ${c} = ${m - c}$.`], [new Q(m, 99), L`Así se obtiene $0{,}\overline{${m}}$, donde se repiten las dos cifras. Aquí solo se repite el $${d}$.`], [new Q(m, 100), L`Ese es el decimal finito $0{,}${m}$. Aquí el $${d}$ se repite sin fin.`]]; }
     const [A, B, xA, dif, den, xB] = cuenta, xs = B === 1 ? 'x' : `${B}x`;
     return {
@@ -266,7 +266,7 @@ Object.assign(GEN, {
   'cie.negativa'() {
     if (R.vrai(.35)) {
       const [p, q] = R.choix([[2, 3], [3, 4], [2, 5], [3, 5], [4, 5], [5, 2], [3, 2]]), rep = new Q(q * q, p * p), f = L`\left(\dfrac{${p}}{${q}}\right)`;
-      return { type: 'num', rep, forme: 'libre', ecr: 'frac', q: L`¿Cuánto vale $${f}^{-2}$?`, pieges: fautes(rep, [new Q(p * p, q * q), L`Ese es $${f}^2$. El signo menos del exponente pide invertir la fracción.`], [new Q(-p * p, q * q), 'Un exponente negativo no vuelve negativo el número: indica que se toma el inverso.'], [new Q(-2 * p, q), 'Se multiplicó la fracción por el exponente.'], [new Q(q, p), L`Ese es el inverso de la fracción. Falta elevarlo al cuadrado.`], [new Q(2 * q, p), 'Se multiplicó el inverso por 2. Hay que elevarlo al cuadrado.']), e: L`Un exponente negativo indica el inverso: $${f}^{-2} = \left(\dfrac{${q}}{${p}}\right)^2 = ${Fr(rep)}$.` };
+      return { type: 'num', rep, forme: 'libre', ecr: 'frac', q: L`¿Cuánto vale $${f}^{-2}$?`, pieges: fautes(rep, [new Q(p * p, q * q), L`Ese es $${f}^2$. El signo menos del exponente pide invertir la fracción.`], [new Q(-p * p, q * q), 'Un exponente negativo no vuelve negativo el número: indica que se toma el inverso.'], [new Q(-2 * p, q), 'Se multiplicó la fracción por el exponente.'], [new Q(q, p), L`Ese es el inverso de la fracción. Falta elevarlo al cuadrado.`], [new Q(2 * q, p), 'Se multiplicó el inverso por $2$. Hay que elevarlo al cuadrado.']), e: L`Un exponente negativo indica el inverso: $${f}^{-2} = \left(\dfrac{${q}}{${p}}\right)^2 = ${Fr(rep)}$.` };
     }
     const [a, k] = R.choix([[2, 3], [2, 4], [2, 5], [3, 2], [3, 3], [4, 2], [5, 2], [6, 2], [7, 2], [10, 3]]), N = a ** k, rep = new Q(1, N);
     return {
@@ -291,7 +291,7 @@ Object.assign(GEN, {
     return {
       type: 'num', rep, forme: k > 0 ? 'entier' : 'decimal', ecr: 'dec', q: L`Escribe $${tq(m)} \times 10^{${k}}$ sin potencias de $10$.`, pieges: fautes(rep,
         [val(k - 1), k > 0 ? 'Falta correr la coma un lugar más.' : 'La coma se corrió un lugar de más: hay un cero de más.'], [val(k + 1), k > 0 ? L`Hay un cero de más: la coma se corre $${k}$ lugares${nd ? ', contando las cifras decimales' : ''}.` : L`La coma se corre $${-k}$ lugares hacia la izquierda. Aquí se corrió uno menos.`],
-        [val(-k), k > 0 ? 'Con un exponente positivo, el número es mayor que 1.' : 'Con un exponente negativo, el número es menor que 1.'], k < 0 && [val(k).neg(), 'El exponente negativo no vuelve negativo el número.'], k > 0 && nd > 0 && [val(k + nd), L`Se escribieron $${k}$ ceros después de las cifras. Lo que se corre $${k}$ lugares es la coma.`]),
+        [val(-k), k > 0 ? 'Con un exponente positivo, el número es mayor que $1$.' : 'Con un exponente negativo, el número es menor que $1$.'], k < 0 && [val(k).neg(), 'El exponente negativo no vuelve negativo el número.'], k > 0 && nd > 0 && [val(k + nd), L`Se escribieron $${k}$ ceros después de las cifras. Lo que se corre $${k}$ lugares es la coma.`]),
       e: L`${k > 0 ? 'Exponente positivo' : 'Exponente negativo'}: la coma se corre $${Math.abs(k)}$ lugares hacia la ${k > 0 ? 'derecha' : 'izquierda'}. Entonces, $${tq(m)} \times 10^{${k}} = ${Dec(rep)}$.`
     };
   },
@@ -323,13 +323,13 @@ Object.assign(GEN, {
   },
   'cie.veces'() {
     const [grande, chico, mG, eG, mC, eC, v] = R.choix([
-      ['Una hormiga mide', 'un ácaro del polvo mide', R.choix([4, 6, 8]), -3, R.choix([2, 4]), -4, 'más larga es la hormiga'], ['Una bacteria mide', 'un virus mide', R.choix([2, 4, 6]), -6, R.choix([2, 5, 8]), -8, 'más larga es la bacteria'],
-      ['Un grano de polen mide', 'una bacteria mide', R.choix([3, 6, 9]), -5, R.choix([2, 3]), -6, 'más ancho es el grano de polen'], ['Una sonda espacial recorrió', 'otra recorrió', R.choix([6, 8, 9]), R.ent(8, 9), R.choix([2, 3, 4]), 6, 'más lejos llegó la primera']
+      ['Una hormiga mide', 'un ácaro del polvo mide', R.choix([4, 6, 8]), -3, R.choix([2, 4]), -4, '¿Cuántos ácaros en fila igualan el largo de la hormiga?'], ['Una bacteria mide', 'un virus mide', R.choix([2, 4, 6]), -6, R.choix([2, 5, 8]), -8, '¿Cuántos virus en fila igualan el largo de la bacteria?'],
+      ['Un grano de polen mide', 'una bacteria mide', R.choix([3, 6, 9]), -5, R.choix([2, 3]), -6, '¿Cuántas bacterias en fila igualan el ancho del grano de polen?'], ['Una sonda espacial recorrió', 'otra recorrió', R.choix([6, 8, 9]), R.ent(8, 9), R.choix([2, 3, 4]), 6, '¿Por cuánto hay que multiplicar la segunda distancia para obtener la primera?']
     ]), sonda = eG > 0, u = sonda ? 'km' : 'm', cien = new Q(10).puiss(eG - eC), rep = new Q(mG, mC).fois(cien);
     return {
       type: 'num', rep, forme: 'libre', pieges: fautes(rep,
-        [new Q(mG, mC), L`Se dividieron solo los primeros factores. Falta $10^{${eG}} \div 10^{${eC}} = 10^{${eG - eC}}$.`], [cien, 'Se compararon solo las potencias de 10. Faltan los primeros factores.'], [cien.fois(mG * mC), 'Los primeros factores se multiplicaron. «¿Cuántas veces?» pide una división.'], [rep.div(10), 'Falta un factor 10: revisa la resta de los exponentes.'], [rep.fois(10), 'Sobra un factor 10: revisa la resta de los exponentes.'], [new Q(mG - mC), 'Se restaron los primeros factores. «¿Cuántas veces?» pide una división.']),
-      q: L`${grande} $${mG} \times 10^{${eG}}$ ${u} y ${chico} $${mC} \times 10^{${eC}}$ ${u}. ¿Cuántas veces ${v}?`,
+        [new Q(mG, mC), L`Se dividieron solo los primeros factores. Falta $10^{${eG}} \div 10^{${eC}} = 10^{${eG - eC}}$.`], [cien, 'Se compararon solo las potencias de $10$. Faltan los primeros factores.'], [cien.fois(mG * mC), 'Los primeros factores se multiplicaron. Para saber cuántas veces cabe una medida en la otra, se divide.'], [rep.div(10), 'Falta un factor $10$: revisa la resta de los exponentes.'], [rep.fois(10), 'Sobra un factor $10$: revisa la resta de los exponentes.'], [new Q(mG - mC), 'Se restaron los primeros factores. Para saber cuántas veces cabe una medida en la otra, se divide.']),
+      q: L`${grande} $${mG} \times 10^{${eG}}$ ${u} y ${chico} $${mC} \times 10^{${eC}}$ ${u}. ${v}`,
       e: L`Se divide: $\dfrac{${mG}}{${mC}} \times \dfrac{10^{${eG}}}{10^{${eC}}} = ${tq(new Q(mG, mC))} \times 10^{${eG - eC}} = ${tq(rep)}$.`
     };
   },

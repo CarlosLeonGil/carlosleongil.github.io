@@ -1,8 +1,15 @@
 /* Édition colombienne : ce que la feuille du jeu français écrit en toutes lettres, et des tableaux de cinq colonnes sur téléphone. */
 .s-apercu::before { content: 'Vista previa'; }
+/* « Verdadero » et « Falso », avec leur marque de correction, ne tiennent pas côte à côte sur un téléphone. */
 @media (max-width: 480px) {
+  .q-options.vf { grid-template-columns: minmax(0, 1fr); }
   .donnees th, .donnees td { padding-inline: 3px; }
   .donnees { font-size: 14px; }
+}
+@media (max-width: 340px) {
+  .donnees th, .donnees td { padding-inline: 2px; }
+  .donnees { font-size: 12px; }
+  .q-options .opt { padding-inline: 9px; gap: 9px; }
 }
 /* Trois univers au choix : une colonne chacun ; sur téléphone, une ligne chacun. */
 .choix-univers { grid-template-columns: repeat(3, minmax(0, 1fr)); }

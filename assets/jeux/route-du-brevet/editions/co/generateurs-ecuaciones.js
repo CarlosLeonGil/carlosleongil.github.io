@@ -26,7 +26,7 @@ const PROBLEMAS = [
   () => {
     const x = R.ent(6, 40), S = 3 * x + 3;
     return { x, ok: true, txt: L`La suma de tres números enteros consecutivos es $${S}$.`, sea: 'el menor de los tres', ec: `x + (x + 1) + (x + 2) = ${S}`,
-      mal: [[`3x = ${S}`, 'Así, los tres números serían iguales. Son consecutivos: cada uno supera en 1 al anterior.'], [`x(x + 1)(x + 2) = ${S}`, 'Se multiplicaron los tres números. El enunciado habla de su suma.'], [`x + (x + 2) + (x + 4) = ${S}`, 'Esos números van de dos en dos. Los consecutivos van de uno en uno.']],
+      mal: [[`3x = ${S}`, 'Así, los tres números serían iguales. Son consecutivos: cada uno supera en $1$ al anterior.'], [`x(x + 1)(x + 2) = ${S}`, 'Se multiplicaron los tres números. El enunciado habla de su suma.'], [`x + (x + 2) + (x + 4) = ${S}`, 'Esos números van de dos en dos. Los consecutivos van de uno en uno.']],
       preg: '¿Cuál es el menor de los tres?', pieges: [[x + 1, 'Ese es el número del medio.'], [x + 2, 'Ese es el mayor de los tres.'], [new Q(S - 1, 3), L`Se restó $1$ en vez de $1 + 2 = 3$.`], [S - 3, L`Falta dividir entre $3$.`]], sol: L`$3x + 3 = ${S}$, luego $3x = ${S - 3}$ y $x = ${S - 3} \div 3 = ${x}$` };
   },
   () => {
@@ -49,7 +49,7 @@ const PROBLEMAS = [
   },
   () => {
     const x = 5 * R.ent(8, 16), a = 5 * R.ent(1, 3), b = a + 5 * R.ent(1, 3), S = 3 * x + a + b;
-    return { x, ok: true, txt: L`Un arriero reparte $${S}$ kg de carga entre tres mulas. La segunda lleva $${a}$ kg más que la primera y la tercera, $${b}$ kg más que la primera.`, sea: 'la carga de la primera mula, en kilogramos', ec: `x + (x + ${a}) + (x + ${b}) = ${S}`,
+    return { x, ok: true, txt: L`Un arriero reparte $${S}$ kg de carga entre tres mulas. La segunda lleva $${a}$ kg más que la primera y la tercera, $${b}$ kg más que la primera.`, sea: 'la carga de la primera mula, en kilogramos', ec: `x + {(x + ${a})} + {(x + ${b})} = ${S}`,
       mal: [[`3x = ${S}`, 'Así, las tres mulas llevarían lo mismo.'], [`x + ${a} + ${b} = ${S}`, 'La segunda y la tercera también llevan la carga de la primera, además de la diferencia.'], [`x + ${a}x + ${b}x = ${S}`, L`«$${a}$ kg más» es una suma, no una multiplicación.`]],
       preg: '¿Cuántos kilogramos lleva la primera?', unite: 'kg', pieges: [[x + a, 'Esa es la carga de la segunda mula.'], [x + b, 'Esa es la carga de la tercera mula.'], [new Q(S, 3), 'Eso sería repartir la carga en partes iguales.'], [new Q(S - a, 3), L`También hay que restar los $${b}$ kg de más de la tercera.`]], sol: L`$3x + ${a + b} = ${S}$, luego $3x = ${S - a - b}$ y $x = ${S - a - b} \div 3 = ${x}$` };
   }
