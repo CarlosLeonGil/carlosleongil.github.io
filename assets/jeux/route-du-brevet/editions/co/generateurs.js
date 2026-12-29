@@ -13,6 +13,8 @@
 const R = {
   alea: () => Math.random(),
   ent(a, b) { return a + Math.floor(R.alea() * (b - a + 1)); },
+  otro(a, b, y) { let x; do { x = R.ent(a, b); } while (x === y); return x; }, // un entier de a à b, sauf y
+  nz(a, b) { return R.otro(a, b, 0); },
   choix(t) { return t[Math.floor(R.alea() * t.length)]; },
   melange(t) { const u = t.slice(); for (let i = u.length - 1; i > 0; i--) { const j = Math.floor(R.alea() * (i + 1)); [u[i], u[j]] = [u[j], u[i]]; } return u; },
   vrai(p = 0.5) { return R.alea() < p; }

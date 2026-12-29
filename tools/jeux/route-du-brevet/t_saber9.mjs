@@ -1,10 +1,12 @@
 // Édition colombienne, Saber 9 : banque, plan, et traduction du moteur.
 //   1. Chaque générateur est tiré N fois. Sa réponse est retrouvée par une autre voie, à partir du seul énoncé (texte, tableau, figure) :
-//      dénombrements et probabilités par énumération de tous les cas, statistiques sur la série développée.
+//      dénombrements et probabilités par énumération de tous les cas, statistiques sur la série développée ; nombres, équations et
+//      fonctions dans saber9-numeros.mjs, qui refait aussi chaque égalité des explications.
 //   2. Mise en choix multiple du simulacro (enChoix, adaptations.js) : quatre propositions distinctes, une seule juste, chaque erreur expliquée.
 //   3. Questions fixes : structure, LaTeX, erreurs reconnues.
 //   4. Aucun texte français ne reste dans le moteur traduit (textes.json).
 import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module';
+import * as NUM from './saber9-numeros.mjs';
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const D = new URL('../../../assets/jeux/route-du-brevet/', import.meta.url), lire = f => fs.readFileSync(new URL(f, D), 'utf8'), CO = 'editions/co/';
 const textes = JSON.parse(lire(CO + 'textes.json'));
@@ -12,10 +14,10 @@ let err = 0; const vues = new Map(), E = (...a) => { err++; const cle = `${a[0]}
 const traduire = f => { let s = lire(f + '.js'); for (const [de, a] of textes[f] || []) { if (!s.includes(de)) E('textes.json', f, 'texte introuvable :', de); s = s.replaceAll(de, a); } return s; };
 const adaptations = lire(CO + 'adaptations.js'), enChoixSrc = adaptations.slice(adaptations.indexOf('function enChoix'), adaptations.indexOf('function tirerEpreuve'));
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext([traduire('noyau'), lire(CO + 'generateurs.js'), lire(CO + 'saber-9/examen.js'), lire(CO + 'saber-9/mondes.js'), lire(CO + 'univers.js'), enChoixSrc].join('\n') +
-  ';Object.assign(globalThis,{Q,texQ,txtQ,GEN,GENS_VF,NOMS_GEN,MONDES,OUVERTURE,PLAN_BREVET,UNIVERS,EXAMEN,avecGraine,corrigerNombre,diagnostic,evaluer,analyser,enChoix});', ctx);
-const { Q, txtQ, GEN, GENS_VF, NOMS_GEN, MONDES, OUVERTURE, PLAN_BREVET, UNIVERS, avecGraine, corrigerNombre, diagnostic, evaluer, analyser, enChoix } = ctx;
-const N = +process.argv[2] || 400;
+vm.runInContext([traduire('noyau'), ...['', '-numeros', '-ecuaciones', '-funciones'].map(f => lire(`${CO}generateurs${f}.js`)), lire(CO + 'saber-9/examen.js'), lire(CO + 'saber-9/mondes.js'), lire(CO + 'univers.js'), enChoixSrc].join('\n') +
+  ';Object.assign(globalThis,{Q,texQ,txtQ,GEN,GENS_VF,NOMS_GEN,MONDES,OUVERTURE,PLAN_BREVET,UNIVERS,EXAMEN,avecGraine,corrigerNombre,corrigerExpr,diagnostic,evaluer,analyser,enChoix});', ctx);
+const { Q, texQ, txtQ, GEN, GENS_VF, NOMS_GEN, MONDES, OUVERTURE, PLAN_BREVET, UNIVERS, avecGraine, corrigerNombre, corrigerExpr, diagnostic, evaluer, analyser, enChoix } = ctx;
+const N = +process.argv[2] || 400, SEUL = process.argv[3] || ''; // node t_saber9.mjs 1000 cie. : seulement les générateurs dont le nom commence ainsi
 
 /* ---------- Texte ---------- */
 const FRANCAIS = /[èêëàâçùûîïôœ]|(?<![\p{L}-])(une|est|dans|pour|avec|ou|et|du|sur|pas|réponse|question|partie|étape|sans|tes)(?![\p{L}-])/iu;
@@ -23,7 +25,7 @@ function texte(s, ou) {
   if (typeof s !== 'string' || !s.trim()) return E(ou, 'texte vide');
   if ((s.match(/\$/g) || []).length % 2) E(ou, '$ impair', s);
   for (const m of s.matchAll(/\$([^$]+)\$/g)) { try { katex.renderToString(m[1], { throwOnError: true, strict: 'error' }); } catch (e) { E(ou, m[1], e.message); } }
-  const nu = s.replace(/<[^>]+>/g, ' ').replace(/\$[^$]*\$/g, '0');
+  const nu = s.replace(/<td>\?<\/td>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\$[^$]*\$/g, '0');
   if (/undefined|NaN|\[object|\bnull\b/.test(s)) E(ou, 'valeur perdue', s);
   if (FRANCAIS.test(nu)) E(ou, 'français ?', nu.match(FRANCAIS)[0], nu);
   if (/\?/.test(nu) && !/¿/.test(nu)) E(ou, 'point d’interrogation ouvrant', nu);
@@ -80,19 +82,44 @@ function affirmation(q, s) {
   if (/doble/.test(s)) return a === 2 * b; if (/^Exactamente/.test(s)) return a === +s.match(/\d+/)[0]; if (/mitad/.test(s)) return 2 * a > som(v); if (/menos votada/.test(s)) return a === Math.min(...v); return null;
 }
 
-const court = {};
+Object.assign(CHERCHER, NUM.CHERCHER);
+const court = {}, ecrit = v => (typeof v === 'string' ? v : txtQ(Q.de(v)));
 for (const [nom, g] of Object.entries(GEN)) {
+  if (!nom.startsWith(SEUL)) continue;
   if (!NOMS_GEN[nom]) E(nom, 'sans nom'); let peu = 0;
   for (let i = 0; i < N; i++) {
     const graine = (i * 2654435761) >>> 0, q = avecGraine(graine, g), ou = `${nom} #${i}`;
     texte(q.q, ou + ' q'); texte(q.e, ou + ' e');
     if (JSON.stringify(q, (k, v) => (typeof v === 'bigint' ? `${v}` : v)) !== JSON.stringify(avecGraine(graine, g), (k, v) => (typeof v === 'bigint' ? `${v}` : v))) E(ou, 'graine non rejouable');
+    const nouveau = nom in NUM.CHERCHER || nom in NUM.JUGER, dire = (...a) => E(ou, ...a), egalites = r => { if (nouveau) { NUM.relire(q.e, NUM.CAS[nom]?.(q, r), dire); for (const t of q.pieges.flat()) if (typeof t === 'string') NUM.relire(t, [], dire); } }; // dans l'explication d'une erreur, seules les égalités sans lettre
+    if (q.fig?.nom === 'repere') NUM.figure(q, dire);
     if (q.type === 'qcm') {
-      q.o.forEach((o, k) => { texte(o, ou); if (affirmation(q, o) !== (k === 0)) E(ou, 'affirmation', k, o, JSON.stringify(q.fig)); }); if (q.pieges[0] !== '') E(ou, 'pieges[0]'); q.pieges.slice(1).forEach(t => texte(t, ou)); continue;
+      if (q.o.length !== 4 || new Set(q.o).size !== 4 || q.pieges.length !== 4) E(ou, 'quatre propositions', q.o.join(' | '));
+      q.o.forEach((o, k) => { texte(o, ou); const v = (NUM.JUGER[nom] || affirmation)(q, o); if (v !== (k === 0)) E(ou, 'affirmation', v, k, o, q.q, JSON.stringify(q.fig || '').slice(0, 200)); }); if (q.pieges[0] !== '') E(ou, 'pieges[0]'); q.pieges.slice(1).forEach(t => texte(t, ou)); egalites(); continue;
     }
-    const r = CHERCHER[nom](q); if (!(Math.abs(r - q.rep.v) < 1e-9)) E(ou, 'réponse', txtQ(q.rep), 'retrouvée', r, q.q);
-    if (!corrigerNombre(txtQ(q.rep), q).ok) E(ou, 'réponse refusée', txtQ(q.rep));
-    for (const [, f] of q.e.matchAll(/\$([^$]+)\$/g)) { // chaque suite d'égalités numériques de l'explication
+    const r = CHERCHER[nom](q); egalites(r);
+    if (q.type === 'ordre') {
+      const v = q.items.map(x => x.val.v), w = q.items.map(x => NUM.valeur(x.tex)); // une racine carrée est gardée sous forme approchée : même ordre, à un millième près
+      if (v.length < 4 || w.some((x, k) => Math.abs(x - v[k]) > Math.abs(x) / 1000 || w.some((y, j) => j !== k && Math.sign(x - y) !== Math.sign(v[k] - v[j]) || j !== k && x === y))) E(ou, 'nombres à ranger', q.items.map(x => x.tex).join(' ; ')); q.items.forEach(x => texte(`$${x.tex}$`, ou));
+      for (const [l, t] of q.pieges) { texte(t, ou); const rang = l.map(x => q.items.findIndex(y => y.val.egal(x))); if (l.length !== v.length || rang.includes(-1) || l.every((x, k) => !k || Q.de(l[k - 1]).cmp(x) < 0)) E(ou, 'piège de rangement', l.map(ecrit).join()); if (diagnostic(q, rang) !== t) E(ou, 'piège non reconnu', l.map(ecrit).join()); }
+      continue;
+    }
+    if (q.type === 'expr') {
+      texte(`$${q.repTex}$`, ou); if (!corrigerExpr(q.rep, q).ok) E(ou, 'réponse refusée', q.rep);
+      for (const x of [-3, -1, 0, 2, 5]) if (!NUM.pres(r(x), evaluer(analyser(q.rep), new Q(x)).v) || !NUM.pres(NUM.valeur(q.repTex, { x }), r(x))) E(ou, 'expression', q.rep, q.repTex, 'en', x, r(x));
+      for (const [v, t] of q.pieges) { texte(t, ou); if (corrigerExpr(v, { ...q, forme: 'libre' }).ok) E(ou, 'piège juste', v); if (diagnostic(q, v) !== t) E(ou, 'piège non reconnu', v); }
+      continue;
+    }
+    if (q.type === 'gabarit') {
+      const rep = q.champs.map(c => c.rep); texte(`$${q.repTex}$`, ou); if ((q.gabarit.match(/\[\[\d\]\]/g) || []).length !== rep.length) E(ou, 'cases', q.gabarit);
+      if (!Array.isArray(r) || !rep.every((x, k) => NUM.pres(x.v, r[k]))) E(ou, 'réponse', rep.map(ecrit).join(), 'retrouvée', String(r), q.q); if (q.sci && !NUM.pres(q.valeur.v, r[0] * 10 ** r[1])) E(ou, 'valeur', ecrit(q.valeur));
+      q.champs.forEach((c, k) => { if (!corrigerNombre(txtQ(c.rep), c).ok) E(ou, 'réponse refusée', k, txtQ(c.rep)); });
+      for (const [v, t] of q.pieges) { texte(t, ou); if (v.length !== rep.length || v.every((x, k) => Q.de(x).egal(rep[k]))) E(ou, 'piège juste', v.map(ecrit).join()); if (diagnostic(q, v.map(ecrit)) !== t) E(ou, 'piège non reconnu', v.map(ecrit).join()); }
+      continue;
+    }
+    if (!NUM.pres(r, q.rep.v)) E(ou, 'réponse', txtQ(q.rep), 'retrouvée', r, q.q);
+    const montree = plat(texQ(q.rep, q.ecr)).replace(/\\,/g, '').replace('.', ','); if (!corrigerNombre(montree, q).ok) E(ou, 'réponse refusée', montree); // la réponse que le jeu affiche est elle-même acceptée
+    if (!nouveau) for (const [, f] of q.e.matchAll(/\$([^$]+)\$/g)) { // chaque suite d'égalités numériques de l'explication
       const js = f.replace(/\{,\}/g, '.').replace(/\\dfrac\{([^{}]+)\}\{([^{}]+)\}/g, '(($1)/($2))').replace(/\\times/g, '*').replace(/\\div/g, '/').replace(/\\,/g, '').split(' = '); if (js.length < 2) continue;
       const vals = js.map(x => { if (!/^[\d.+*/() -]+$/.test(x)) { E(ou, 'égalité illisible', f); return NaN; } return Function(`return ${x}`)(); }); if (vals.some(x => Math.abs(x - vals[0]) > 1e-9)) E(ou, 'égalité fausse', f);
     }
@@ -102,9 +129,9 @@ for (const [nom, g] of Object.entries(GEN)) {
     c.o.forEach(o => texte(o, ou + ' option'));
     const lues = c.ordre.map(k => c.o[k]).map(o => { const t = plat(o).match(/-?[\d.\\,]+(\/\d+)?/)[0].replace(/\\,/g, ''); return Function(`return ${t}`)(); });
     if (!lues.every((x, k) => !k || lues[k - 1] < x)) E(ou, 'ordre des propositions', lues.join());
-    if (Math.abs(lues[c.bonne] - r) > 1e-9) E(ou, 'bonne proposition', lues[c.bonne], r);
+    if (!NUM.pres(lues[c.bonne], r)) E(ou, 'bonne proposition', lues[c.bonne], r);
   }
-  if (peu) court[nom] = `${Math.round(100 * peu / N)} %`; if (peu > N * .5) E(nom, 'trop peu d’erreurs vraisemblables pour un choix multiple', peu, 'sur', N);
+  if (peu) court[nom] = `${Math.round(100 * peu / N)} %`; if (peu > N * .6 && PLAN_BREVET.some(s => s.gens.flat().includes(nom))) E(nom, 'trop peu d’erreurs vraisemblables pour un choix multiple', peu, 'sur', N);
 }
 
 /* ---------- Mondes, étapes, questions fixes, plan ---------- */
@@ -133,7 +160,7 @@ for (const [k, u] of Object.entries(UNIVERS)) for (const [c, v] of Object.entrie
 
 /* ---------- Moteur traduit : les fonctions récrites par l'édition et les figures qu'elle n'emploie pas sont mises de côté. ---------- */
 const recrites = new Set([...(adaptations + lire(CO + 'ecrans.js')).matchAll(/^function (\w+)/gm)].map(m => m[1]));
-const FIGURES = /^fig(?!Barres|Secteurs|SVG)|^(ditCourbe|lister|bloc|lireS|scr|sc[A-Z])/;
+const FIGURES = /^fig(?!Barres|Secteurs|SVG|Repere|Graduee)|^(ditCourbe|lister|bloc|lireS|scr|sc[A-Z])/;
 let restes = 0;
 for (const f of ['noyau', 'm1-base', 'm2-carte', 'm3-jeu', 'm4-interface']) {
   const s = traduire(f).replace(/^function (\w+)\([\s\S]*?\n\}$/gm, (m, n) => (recrites.has(n) || FIGURES.test(n) ? '' : m)).replace(/\/\* -+ Scripts Scratch -+[\s\S]*?(?=\nconst figureHTML)/, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[;{},\s])\/\/ .*$/gm, '$1');

@@ -44,7 +44,13 @@
     ["aria-label=\"Diagramme en barres. ", "aria-label=\"Diagrama de barras. "],
     ["`En bas, ${x}. `", "`Abajo, ${x}. `"],
     ["`Barre ${c} : ${(v[i] - min) / pas} carreau${(v[i] - min) / pas > 1 ? 'x' : ''} de haut.`", "`Barra ${c}: ${(v[i] - min) / pas} ${(v[i] - min) / pas === 1 ? 'cuadro' : 'cuadros'} de alto.`"],
-    ["aria-label=\"Diagramme circulaire. ${parts.map(([nom, g]) => `${nom} : ${g} degrés.`)", "aria-label=\"Gráfica circular. ${parts.map(([nom, g]) => `${nom}: ${g} grados.`)"]
+    ["aria-label=\"Diagramme circulaire. ${parts.map(([nom, g]) => `${nom} : ${g} degrés.`)", "aria-label=\"Gráfica circular. ${parts.map(([nom, g]) => `${nom}: ${g} grados.`)"],
+    ["`Droite graduée. Nombres écrits : ${reperes.map(ecrit).join(' ; ')}. Il y a ${n} intervalles égaux entre deux nombres écrits. Le point A est ${k % n} graduation${k % n > 1 ? 's' : ''} après ${ecrit(reperes[g])}.`", "`Recta numérica. Números escritos: ${reperes.map(ecrit).join('; ')}. Hay ${n} intervalos iguales entre dos números escritos. El punto A está ${k % n} ${k % n === 1 ? 'división' : 'divisiones'} después de ${ecrit(reperes[g])}.`"],
+    ["`${Math.abs(n)} carreau${Math.abs(n) > 1 ? 'x' : ''} ${n < 0 ? moins : plus}`", "`${Math.abs(n)} ${Math.abs(n) === 1 ? 'cuadro' : 'cuadros'} ${n < 0 ? moins : plus}`"],
+    ["`Courbe de ${g.t}`) : 'La courbe'} passe par ", "`Curva de ${g.t}`) : 'La curva'} pasa por "],
+    ["`(${nbFr(+x.toFixed(2))} ; ${nbFr(+y.toFixed(2))})`", "`(${nbFr(+x.toFixed(2))}; ${nbFr(+y.toFixed(2))})`"],
+    ["`Point ${nom} : depuis l’origine, ${enCarreaux(x / X.pas, 'vers la droite', 'vers la gauche')} et ${enCarreaux(y / Y.pas, 'vers le haut', 'vers le bas')}.`", "`Punto ${nom}: desde el origen, ${enCarreaux(x / X.pas, 'hacia la derecha', 'hacia la izquierda')} y ${enCarreaux(y / Y.pas, 'hacia arriba', 'hacia abajo')}.`"],
+    ["${norme ? 'Repère orthonormé' : 'Graphique'}. ${alt}", "${norme ? 'Plano cartesiano' : 'Gráfica'}. ${alt}"]
   ],
   "m2-carte": [
     ["`${u.message}. Raisonnement : ${s.titre}. ${raisonFaite(s.id) ? 'Terminé.' : 'Question à résoudre.'}`", "''"],
