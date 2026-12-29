@@ -1,5 +1,5 @@
 /* =====================================================================
-   AMBIANCE « COLOMBIA » · le reste du jeu : accueil, paysages des questions, vies, papillons, sons, cuaderno de campo
+   AMBIANCE « COLOMBIA » · le reste du jeu : accueil, paysages des questions, vies, papillons, sons, fiches
    ---------------------------------------------------------------------
    Comme dans mapa.js, une fonction du moteur est enveloppée : l'univers « colombia » ajoute son dessin, les autres gardent le leur.
    ===================================================================== */
@@ -66,89 +66,11 @@ gerbeSur = (el, o = {}) => {
   celebrar($('#quiz-fond .paisaje')); mariposas(el, o.n > 60 ? 28 : o.n > 40 ? 16 : 7);
 };
 
-/* ---------- Sons : marimba de chonta, bombo et guasá, synthétisés ----------
-   L'accord de la marimba du Pacífico sud tend vers sept intervalles égaux par octave : 1 200 / 7 ≈ 171 cents en théorie, 161 en moyenne sur les instruments
-   mesurés (C. Miñana Blasco, « Afinación de las marimbas en la costa pacífica colombiana », Universidad Nacional de Colombia ;
-   humanas.unal.edu.co/colantropos/files/1514/5615/3583/marimbas.pdf). La note k a donc pour fréquence f₀·2^(k/7). */
-const Marimba = (() => {
-  let ctx = null, salida = null, ruido = null, gesto = false;
-  for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => { gesto = true; }, { capture: true, passive: true });
-  const ac = () => {
-    if (!S.son || !gesto) return null;
-    try {
-      if (!ctx) { const C = window.AudioContext || window.webkitAudioContext; if (!C) return null; ctx = new C(); salida = ctx.createGain(); salida.gain.value = .3; salida.connect(ctx.destination); }
-      if (ctx.state === 'suspended') ctx.resume()?.catch?.(() => { /* page quittée avant le premier son */ });
-      return ctx;
-    } catch (e) { return null; }
-  };
-  const golpe = (c, f, t, d, g, f2) => { const o = c.createOscillator(), v = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d); v.gain.setValueAtTime(.0001, t); v.gain.exponentialRampToValueAtTime(g, t + .006); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v); v.connect(salida); o.start(t); o.stop(t + d + .03); };
-  /* Une lame : la fondamentale, puis deux partiels brefs, le bois frappé. */
-  const lame = (k, t = 0, g = .5, d = .6) => { const c = ac(); if (!c) return; const f = 220 * 2 ** (k / 7), t0 = c.currentTime + t; golpe(c, f, t0, d, g); golpe(c, f * 3.9, t0, d * .25, g * .2); golpe(c, f * 9.2, t0, .05, g * .08); };
-  const bombo = (t = 0, g = .7) => { const c = ac(); if (c) golpe(c, 118, c.currentTime + t, .34, g, 50); };
-  /* Guasá : un tube de guadua plein de graines, donc un bruit bref et aigu. */
-  const guasa = (t = 0, g = .1, d = .13) => {
-    const c = ac(); if (!c) return; const t0 = c.currentTime + t;
-    if (!ruido) { ruido = c.createBuffer(1, c.sampleRate * .3, c.sampleRate); const x = ruido.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; }
-    const s = c.createBufferSource(), f = c.createBiquadFilter(), v = c.createGain(); s.buffer = ruido; f.type = 'bandpass'; f.frequency.value = 6200; f.Q.value = .9; v.gain.setValueAtTime(.0001, t0); v.gain.linearRampToValueAtTime(g, t0 + d * .4); v.gain.exponentialRampToValueAtTime(.0001, t0 + d); s.connect(f); f.connect(v); v.connect(salida); s.start(t0); s.stop(t0 + d);
-  };
-  /* Six croches par mesure, comme dans un currulao ; chaque ligne donne les degrés de l'échelle, null pour un silence. */
-  const compas = (L, paso = .125) => L.forEach((k, i) => { if (k !== null) lame(k, i * paso, i % 3 ? .3 : .42, .5); if (i % 6 === 0 || i % 6 === 4) bombo(i * paso, .4); if (i % 3 !== 0) guasa(i * paso, .05, .09); });
-  return {
-    clic() { lame(9, 0, .2, .14); }, touche() { lame(12, 0, .1, .08); },
-    bon() { lame(4, 0, .4); lame(6, .09, .4); lame(9, .18, .46, .8); }, faux() { bombo(0, .8); bombo(.17, .45); lame(0, .02, .16, .3); },
-    refus() { lame(2, 0, .3, .2); lame(0, .12, .28, .26); }, tic() { lame(14, 0, .14, .05); },
-    depart() { guasa(0, .1, .2); [0, 2, 4, 7].forEach((k, i) => lame(k, .05 + i * .08, .3, .4)); },
-    etape() { compas([4, null, 7, 6, 4, 7, 9, null, 7, 11, null, null]); }, relique() { compas([4, 7, 4, 9, 7, 9, 11, 9, 11, 14, 11, 14, 16, null, 14, 18, null, null], .115); },
-    deverrou() { bombo(0, .8); compas([0, null, 4, 2, null, 6, 7, null, null], .14); }, tresor() { compas([4, 7, 9, 11, 9, 11, 14, null, 11, 16, null, 14, 18, null, null], .12); }
-  };
-})();
-for (const k of Object.keys(Marimba)) { const moteur = Son[k]; Son[k] = () => (esColombia() ? Marimba[k]() : moteur()); }
-
 /* ---------- Fiche d'un lieu : son diorama et ses vraies coordonnées ---------- */
-const coordenadas = ([lon, lat]) => `${nbFr(Math.abs(lat).toFixed(2))}° ${lat < 0 ? 'S' : 'N'}, ${nbFr(Math.abs(lon).toFixed(2))}° O`;
+const coordenadas = ([lon, lat]) => `${nbFr(Math.abs(lat).toFixed(2))}°\u00a0${lat < 0 ? 'S' : 'N'}, ${nbFr(Math.abs(lon).toFixed(2))}°\u00a0O`;
 const ouvrirFicheMoteur = ouvrirFiche;
 ouvrirFiche = (id, silence) => {
   ouvrirFicheMoteur(id, silence); const s = esColombia() && sitio(id); if (!s) return;
   $('#fiche .fiche-sceau').innerHTML = medallon(s.escena);
   $('#fiche .fiche-chap').insertAdjacentHTML('afterend', `<p class="fiche-coord">${coordenadas(s.en)}</p>`);
-};
-
-/* ---------- Cuaderno de campo ----------
-   Une lámina par étape réussie, une pour le défi, une pour le premier simulacro. Rien n'est enregistré en plus : tout se lit dans la sauvegarde.
-   Sources, une par lámina :
-   - ballena : colombia.travel/es/blog/ballenas-jorobadas-en-el-pacifico-colombiano ;
-   - rana : R. Ángel Mejía, « Ranas venenosas de Colombia », Medicina & Laboratorio, vol. 12, n.º 1-2, 2006, p. 73-76 (dialnet.unirioja.es/descarga/articulo/8741829.pdf) ;
-   - manatí : Ministerio de Ambiente, « Programa nacional de manejo y conservación de manatíes en Colombia » ; taille : même ministère, Día del Manatí ;
-   - caná : Parques Nacionales Naturales, guide des tortues marines ; « una de mil » : Ministerio de Ambiente, Día mundial de las tortugas marinas ;
-   - danta : Ministerio de Ambiente, « Programa nacional para la conservación del género Tapirus en Colombia », 2005 ; chute de Tilupo : whc.unesco.org/es/list/711 ;
-   - cóndor : Parques Nacionales Naturales, infographie sur le cóndor de los Andes. */
-const LAMINAS = [
-  { id: 'tablas', escena: 'ballena', nombre: 'Ballena jorobada', latin: 'Megaptera novaeangliae', texto: 'Huye del invierno polar y nada unos 8500 km para tener su cría en aguas cálidas. Entre julio y octubre se deja ver frente a Nuquí, en el golfo de Tribugá.', fuente: 'Colombia Travel' },
-  { id: 'medidas', escena: 'lluvia', nombre: 'Rana kokoi', latin: 'Phyllobates aurotaenia', texto: 'Negra, con dos franjas amarillas, anaranjadas o verdes. Vive en los bosques bajos donde nacen el Atrato y el San Juan. Su piel tiene batracotoxina: se mira y no se toca.', fuente: 'R. Ángel Mejía, «Ranas venenosas de Colombia», Medicina & Laboratorio, 2006' },
-  { id: 'conteo', escena: 'delta', nombre: 'Manatí antillano', latin: 'Trichechus manatus', texto: 'En Colombia hay dos especies de manatíes. Esta vive en ríos y ciénagas del norte, como los del Atrato. Un adulto mide entre 2,8 y 3,5 m.', fuente: 'Ministerio de Ambiente' },
-  { id: 'probabilidad', escena: 'tortugas', nombre: 'Tortuga caná', latin: 'Dermochelys coriacea', texto: 'En lugar de un caparazón duro tiene una piel gruesa. Come aguamalas y entierra unos cien huevos en cada nido. De mil crías, apenas una llega a la edad adulta.', fuente: 'Parques Nacionales Naturales; Ministerio de Ambiente' },
-  { id: 'defi:aleatorio', escena: 'salto', nombre: 'Danta centroamericana', latin: 'Tapirus bairdii', texto: 'En Colombia vive solo en el noroccidente: el alto Sinú y el Chocó. Aquí bebe al pie del salto de Tilupo, de 100 m de altura, en el Parque Los Katíos.', fuente: 'Ministerio de Ambiente; Unesco' },
-  { id: 'simulacro', escena: 'condor', nombre: 'Cóndor de los Andes', latin: 'Vultur gryphus', texto: 'Con las alas abiertas mide unos 3,3 m. Pone un solo huevo cada dos o tres años: por eso cada cría cuenta.', fuente: 'Parques Nacionales Naturales' }
-];
-const laminaAbierta = ({ id }) => (id === 'simulacro' ? S.blancs.length > 0 : id.startsWith('defi:') ? !!progM(id.slice(5)).relique : !!progE(id).faite);
-const pista = ({ id }) => (id === 'simulacro' ? 'Termina un simulacro para descubrir esta lámina.' : id.startsWith('defi:') ? 'Gana el desafío para descubrir esta lámina.' : `Supera la etapa «${etape(id).titre}» para descubrir esta lámina.`);
-function laminasHTML() {
-  const n = LAMINAS.filter(laminaAbierta).length;
-  return `<section class="j-laminas"><h3>${fmt(`Láminas: ${n} de ${LAMINAS.length}`)}</h3><ul>${LAMINAS.map(l => (laminaAbierta(l)
-    ? `<li class="lamina">${medallon(l.escena)}<div><h4>${fmt(l.nombre)}</h4><p class="lam-latin" lang="la">${l.latin}</p><p>${fmt(l.texto)}</p><p class="lam-fuente">${fmt(`Fuente: ${l.fuente}.`)}</p></div></li>`
-    : `<li class="lamina oculta"><svg class="medallon" viewBox="-64 -63 128 129" aria-hidden="true"><circle r="58" class="hueco"/><path d="M-13 -11C-13 -32 17 -31 16 -11C15 2 1 1 1 14" class="duda"/><circle cx="1" cy="27" r="4.6" class="duda-pt"/></svg><p>${fmt(pista(l))}</p></li>`)).join('')}</ul></section>`;
-}
-const afficherJournalMoteur = afficherJournal;
-afficherJournal = () => {
-  afficherJournalMoteur(); if (!esColombia()) return;
-  const j = $('#journal');
-  $('.j-tete', j).insertAdjacentHTML('afterbegin', `<div class="j-paisaje" aria-hidden="true">${paisaje('andes', '0 250 1600 560', 'xMidYMin')}</div>`); pintarHora($('.j-paisaje', j).firstChild, horaReal());
-  $('.j-progres', j).insertAdjacentHTML('beforebegin', laminasHTML());
-};
-const modaleResultatMoteur = modaleResultat;
-modaleResultat = r => {
-  modaleResultatMoteur(r); if (!esColombia()) return;
-  const defi = r.mode === 'defi', s = (SITIOS[r.m.id] || {})[defi ? 'defi' : r.id], l = r.reussi && r.nouveau && LAMINAS.find(x => x.id === (defi ? 'defi:' : '') + r.id);
-  if (s) $('.res-medaille').innerHTML = medallon(s.escena);
-  if (l) $('.res-etoiles').insertAdjacentHTML('beforebegin', `<p class="res-lamina">${fmt(`Nueva lámina en tu cuaderno de campo: ${l.nombre.toLowerCase()}.`)}</p>`);
 };

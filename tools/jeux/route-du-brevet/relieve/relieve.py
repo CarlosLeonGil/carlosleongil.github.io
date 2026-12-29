@@ -185,7 +185,7 @@ def carte_pais():
 REGIONS = {
     'aleatorio': {'u': 360, 'lon': -82., 'lat': 10.6, 'cadre': (-81.9, 3.4, -71.9, 10.55), 'grille': (-81.95, -71.95, 3.35, 10.6), 'rios': ('Atrato', 'Cauca', 'Magdalena')},
     # Les Andes : seulement les altitudes (montes), dans un cadre plus petit que l'écran ; le relief du pays continue autour (mapa.js).
-    'numerico': {'montes': True, 'u': 300, 'lon': -79.4, 'lat': 9., 'cadre': (-79.3, 1.2, -68.6, 8.9), 'grille': (-79.35, -68.55, 1.15, 8.95), 'rios': ('Cauca', 'Magdalena'), 'niveaux': ((300, 200), (800, 150), (1800, 100), (2800, 60), (3500, 30), (4500, 5)), 'tol': .0075},
+    'numerico': {'montes': True, 'u': 300, 'lon': -79.4, 'lat': 9., 'cadre': (-79.3, -.7, -68.6, 8.9), 'grille': (-79.35, -68.55, -.75, 8.95), 'rios': ('Cauca', 'Magdalena'), 'niveaux': ((300, 200), (800, 150), (1800, 100), (2800, 60), (3500, 30), (4500, 5)), 'tol': .0075},
 }
 
 
