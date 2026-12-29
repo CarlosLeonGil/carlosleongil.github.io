@@ -341,7 +341,8 @@ function init() {
   $('#b-demarrer').addEventListener('click', () => {
     Son.clic(); const annonce = fermerAccueil();
     if (!annonce && quelleDispo() === 'portrait') setTimeout(() => toast(vue === 'route' ? U().indice : U().indiceMonde, 3800, vue !== 'route'), 500);
-    setTimeout(() => $('#carte .lieu')?.focus({ preventScroll: true }), 520);
+    // Un joueur rapide a pu ouvrir un lieu ou les réglages entre-temps : la carte ne prend le focus que si personne ne l'a.
+    setTimeout(() => { const f = document.activeElement; if (!f || f === document.body || $('#accueil').contains(f)) $('#carte .lieu')?.focus({ preventScroll: true }); }, 520);
   });
   $('#b-aide').addEventListener('click', modaleAide);
   $('#b-reglages').addEventListener('click', modaleReglages);

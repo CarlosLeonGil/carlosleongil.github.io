@@ -34,6 +34,15 @@ test('changer d’univers depuis les réglages, journal affiché : le focus rest
   await expect(page.locator('#modale-boite [data-val="galaxie"]')).toBeFocused();
 });
 
+test('un lieu ou les réglages ouverts dès le départ gardent le focus', async ({ page }) => {
+  await ouvrir(page); await demarrer(page); await page.locator('#carte .lieu[data-id="litteral"]').press('Enter');
+  await expect(page.locator('#fiche .btn.primaire')).toBeFocused();
+  await page.waitForTimeout(600); // la carte prenait le focus 520 ms après « Commencer », même si une fiche était déjà ouverte
+  await expect(page.locator('#fiche .btn.primaire')).toBeFocused();
+  await page.reload(); await demarrer(page); await page.locator('#b-reglages').click(); await expect(modale(page, 'fermer')).toBeFocused();
+  await page.waitForTimeout(600); await expect(modale(page, 'fermer')).toBeFocused();
+});
+
 test('nom et réglages retrouvés au rechargement', async ({ page }) => {
   await ouvrir(page); await page.locator('#acc-nom').fill('Sophie'); await demarrer(page);
   await page.locator('#b-reglages').click();
