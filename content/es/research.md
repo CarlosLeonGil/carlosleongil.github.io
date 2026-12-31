@@ -45,6 +45,8 @@ lastmodFrom: ["data/research.yaml"]
 
 {{< publications >}}
 
+En curso: un artículo derivado de la tesis, sobre la integrabilidad algebraica de los sistemas de Bogoyavlenskij–Itoh deformados de 5 partículas.
+
 ## Formación
 
 {{< education >}}

@@ -4,6 +4,7 @@ slug: "notas"
 description: "Notas de clase, charlas de divulgación y actividades de difusión de las matemáticas de Carlos León: Doctoriales del LMA, MATh.en.JEANS, Concurso de Integrales."
 # Traducción de la versión inglesa, validada por Carlos el 8 de diciembre de 2026. Peso de los PDF calculado al construir el sitio ({{< doc >}}).
 # Línea sobre Poisson_Pol.pdf (pregunta 5, 8 de diciembre de 2026): nueva redacción, por revisar.
+# Divulgación: funciones y fechas tomadas de los CV de diciembre de 2026; redacción por revisar por Carlos.
 ---
 
 ## Doctoriales del LMA
@@ -20,11 +21,13 @@ description: "Notas de clase, charlas de divulgación y actividades de difusión
 ## Divulgación
 
 - MATh.en.JEANS 2021: {{< fr "COngrès VIDéo" >}}
-- {{< fr "Fête de la Science" >}} 2018: [artículo](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (copia archivada)
-- MATh.en.JEANS 2018: [artículo](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (copia archivada)
-- Invitación al XI Concurso de Integrales: [video](https://www.youtube.com/watch?v=uSPdB2hYMAE)
-- VI Concurso de Integrales: “Para perder el miedo a las matemáticas”
-- Testimonio de los V & VI Concursos de Integrales: [video](https://www.youtube.com/watch?v=lWjH6tICD1k)
+- {{< fr "Fête de la Science" >}} 2018 (fiesta nacional de la ciencia), Espace Mendès France, Poitiers: talleres y carteles sobre objetos matemáticos cotidianos · [artículo](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (copia archivada)
+- MATh.en.JEANS 2018, congreso organizado por la Universidad de Poitiers en el que alumnos de secundaria presentan sus investigaciones: miembro del equipo organizador · [artículo](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (copia archivada)
+- Concurso de Integrales, Universidad Nacional de Colombia, Medellín: primer puesto en 2012 y 2013 (V y VI Concurso), y luego jurado y organizador de 2014 a 2016
+  - Invitación al XI Concurso de Integrales: [video](https://www.youtube.com/watch?v=uSPdB2hYMAE)
+  - VI Concurso de Integrales: “Para perder el miedo a las matemáticas”
+  - Testimonio de los V & VI Concursos de Integrales: [video](https://www.youtube.com/watch?v=lWjH6tICD1k)
+- Encuentro con los Números y Festival de los Números, Envigado (Colombia), 2013 y 2014: instructor
 
 ## Recursos favoritos
 
