@@ -20,6 +20,9 @@
 <meta name="theme-color" content="#0B3B34">
 <link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">
 <link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+{{- /* Polices du premier écran, chargées d'avance : sans cela, le texte se redessine et l'accueil bouge. */}}
+{{ range slice "atkinson-hyperlegible-next-latin-wght-normal" "macondo-regular" }}<link rel="preload" href="{{ printf "fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
+{{ end -}}
 <link rel="stylesheet" href="{{ printf "%skatex.min.css" $katex | relURL }}">
 {{ $css := slice }}{{ range slice "polices.css" "style.css" "editions/co/edition.css" "editions/co/colombia/ambiente.css" }}{{ $css = $css | append (resources.Get (printf "%s%s" $d .)) }}{{ end -}}
 {{ with $css | resources.Concat (printf "%ssaber.css" $d) | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}

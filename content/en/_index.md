@@ -22,7 +22,7 @@ formulas:
 explore:
   - { title: "Research", page: "/research", text: "Integrable systems, Poisson geometry, non-linear evolution equations: theses, publication, talks." }
   - { title: "Teaching", page: "/teaching", text: "Current positions with their dates, previous experience in France and Colombia." }
-  - { title: "Resources", url: "/fr/ressources/", lang: "fr", text: "Documents for mathematics classes, reusable for non-commercial purposes." }
+  - { title: "Resources", url: "/fr/ressources/", lang: "fr", text: "Documents for mathematics classes and an exam revision game, reusable for non-commercial purposes." }
   - { title: "Notes & outreach", page: "/notes", text: "Lecture notes, popularization talks and outreach activities." }
   - { title: "Photos", page: "/photos", text: "Talks, thesis defenses and outreach events." }
   - { title: "Contact", page: "/contact", text: "Email, LinkedIn and ORCID." }

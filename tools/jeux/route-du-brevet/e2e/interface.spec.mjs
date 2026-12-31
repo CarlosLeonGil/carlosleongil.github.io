@@ -61,3 +61,11 @@ test.describe('avec les animations', () => {
     await expect(page.locator('#ecran-quiz')).toHaveClass(/actif/);
   });
 });
+
+test('une fiche ouverte aussitôt après le départ garde le focus sur son bouton', async ({ page }) => {
+  await ouvrir(page);
+  // Départ et ouverture dans le même souffle : le focus différé de la carte ne doit pas quitter la fiche.
+  await page.evaluate(() => { document.querySelector('#b-demarrer').click(); document.querySelector('#carte .lieu').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
+  await page.waitForTimeout(900);
+  await expect(page.locator('#fiche .btn.primaire')).toBeFocused();
+});
