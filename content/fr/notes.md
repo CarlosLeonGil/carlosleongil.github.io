@@ -20,14 +20,14 @@ description: "Notes de cours, exposés de vulgarisation et actions de diffusion 
 
 ## Vulgarisation
 
-- MATh.en.JEANS 2021 : COngrès VIDéo
-- Fête de la science 2018, Espace Mendès France, Poitiers : animations et affiches sur les objets mathématiques du quotidien · [article](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (copie archivée)
-- MATh.en.JEANS 2018, congrès de collégiens et de lycéens organisé par l’Université de Poitiers : membre de l’équipe d’organisation · [article](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (copie archivée)
-- {{< es "Concurso de Integrales" >}} (concours de calcul d’intégrales), Université nationale de Colombie, Medellín : première place en 2012 et en 2013 (5e et 6e éditions), puis membre du jury et organisateur de 2014 à 2016
-  - {{< es "Invitación al XI Concurso de Integrales" >}} : [vidéo](https://www.youtube.com/watch?v=uSPdB2hYMAE)
+- MATh.en.JEANS 2021 : COngrès VIDéo
+- Fête de la science 2018, Espace Mendès France, Poitiers : animations et affiches sur les objets mathématiques du quotidien · [article](https://web.archive.org/web/20220303092931/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article46) (copie archivée)
+- MATh.en.JEANS 2018, congrès de collégiens et de lycéens organisé par l’Université de Poitiers : membre de l’équipe d’organisation · [article](https://web.archive.org/web/20230604070611/http://rech-math.sp2mi.univ-poitiers.fr/spip.php?article43) (copie archivée)
+- {{< es "Concurso de Integrales" >}} (concours de calcul d’intégrales), Université nationale de Colombie, Medellín : première place en 2012 et en 2013 (5e et 6e éditions), puis membre du jury et organisateur de 2014 à 2016
+  - {{< es "Invitación al XI Concurso de Integrales" >}} : [vidéo](https://www.youtube.com/watch?v=uSPdB2hYMAE)
   - {{< es "VI Concurso de Integrales: “Para perder el miedo a las matemáticas”" >}}
-  - {{< es "Testimonio de los V & VI Concursos de Integrales" >}} : [vidéo](https://www.youtube.com/watch?v=lWjH6tICD1k)
-- {{< es "Encuentro con los Números" >}} et {{< es "Festival de los Números" >}}, Envigado (Colombie), 2013 et 2014 : intervenant
+  - {{< es "Testimonio de los V & VI Concursos de Integrales" >}} : [vidéo](https://www.youtube.com/watch?v=lWjH6tICD1k)
+- {{< es "Encuentro con los Números" >}} et {{< es "Festival de los Números" >}}, Envigado (Colombie), 2013 et 2014 : intervenant
 
 ## Mes ressources préférées
 

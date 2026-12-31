@@ -63,7 +63,7 @@ experience:
     courses: { lang: "es", items: ["Ecuaciones diferenciales"] }
   # Repris des CV de décembre 2026, qui ne donnent que les années : « years » remplace from et to.
   - title: { en: "Teacher trainer", es: "Formador de maestros", fr: "Formateur d’enseignants" }
-    place: { en: "Plan de Mejoramiento de la Enseñanza y Apropiación de las Matemáticas, Antioquia (Colombia): precalculus for primary and secondary school teachers, in Santa Rosa de Osos", es: "Plan de Mejoramiento de la Enseñanza y Apropiación de las Matemáticas, Antioquia: precálculo para maestros de escuelas y colegios, en Santa Rosa de Osos", fr: "Plan de Mejoramiento de la Enseñanza y Apropiación de las Matemáticas, Antioquia (Colombie) : précalcul pour des enseignants d’écoles, de collèges et de lycées, à Santa Rosa de Osos" }
+    place: { en: "Plan de Mejoramiento de la Enseñanza y Apropiación de las Matemáticas, Antioquia (Colombia): precalculus for primary and secondary school teachers, in Santa Rosa de Osos", es: "Plan de Mejoramiento de la Enseñanza y Apropiación de las Matemáticas, Antioquia: precálculo para maestros de escuelas y colegios, en Santa Rosa de Osos", fr: "Plan de Mejoramiento de la Enseñanza y Apropiación de las Matemáticas, Antioquia (Colombie) : précalcul pour des enseignants d’écoles, de collèges et de lycées, à Santa Rosa de Osos" }
     years: "2012–2013"
 
 # Concours et qualifications : libellés repris mot pour mot des CV de décembre 2026 (FR, EN, ES).

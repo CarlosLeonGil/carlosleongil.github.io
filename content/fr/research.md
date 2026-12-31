@@ -45,7 +45,7 @@ Peut-on comprendre les solutions d’un problème issu de la physique sans les c
 
 {{< publications >}}
 
-En cours : un article issu de la thèse, sur l’intégrabilité algébrique des systèmes de Bogoyavlenskij–Itoh déformés à 5 particules.
+En cours : un article issu de la thèse, sur l’intégrabilité algébrique des systèmes de Bogoyavlenskij–Itoh déformés à 5 particules.
 
 ## Formation
 
