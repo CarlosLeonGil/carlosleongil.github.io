@@ -165,3 +165,16 @@ test('au clavier physique : lettre, saisie, Entrée', async ({ page }) => {
   await page.keyboard.type(await page.evaluate(() => window.__route.solution().t)); await page.keyboard.press('Enter');
   await expect(page.locator('#q-retour')).toHaveClass(/bon/);
 });
+
+test('lecteurs d’écran : après une erreur, chaque formule est dite une seule fois', async ({ page }) => {
+  await ouvrir(page); await partie(page, ['frac.somme', 'pui.sci']);
+  const dites = page.locator('#annonce');
+  for (let i = 0; i < 2; i++) {
+    await repondre(page, false); await expect(dites).not.toHaveText('');
+    const { dit, vues } = await page.evaluate(() => ({ dit: document.querySelector('#annonce').textContent, vues: document.querySelectorAll('#q-retour .r-motif .katex-mathml, #q-retour .r-bonne .katex-mathml').length }));
+    expect(vues).toBeGreaterThan(0);
+    expect(dit).not.toMatch(/\\|[{}$]/);                       // aucun code LaTeX
+    expect(dit).not.toMatch(/(\S*\d\S*) \1( |$)/);            // aucune valeur répétée à la suite
+    if (i === 0) await page.locator('#b-suivant').click();
+  }
+});
