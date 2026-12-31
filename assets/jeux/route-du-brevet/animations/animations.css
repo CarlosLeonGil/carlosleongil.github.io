@@ -1,0 +1,73 @@
+/* Animations (animations.js). Les états sont décrits pour tous ; les mouvements, seulement sous body.anime. */
+body.fige *, body.fige *::before, body.fige *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+
+/* ---------- Carte ---------- */
+#carte-vivante { display: none; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.anime #carte-vivante { display: block; }
+#carte-vivante i { position: absolute; display: block; }
+body.anime #ecran-carte:not(.actif) *, body.anime #ecran-quiz:not(.actif) * { animation-play-state: paused; }
+.anime .houle { animation: houle 5s ease-in-out infinite alternate; }
+.anime .houle.h1 { animation-duration: 6.4s; animation-delay: -2s; }
+.anime .houle.h2 { animation-duration: 7.6s; animation-delay: -5s; }
+@keyframes houle { from { transform: translate(-5px, 1.5px); opacity: .5; } to { transform: translate(6px, -2px); opacity: 1; } }
+.anime .navire-forme { transform-origin: 0 12px; animation: tangage 3.4s ease-in-out infinite alternate; }
+@keyframes tangage { from { transform: translateY(1px) rotate(-4deg); } to { transform: translateY(-2px) rotate(4deg); } }
+.anime .vaisseau-forme { animation: derive 3s ease-in-out infinite alternate; }
+@keyframes derive { from { transform: translateY(1.5px); } to { transform: translateY(-2.5px); } }
+.nuage { left: 0; width: 46vmax; height: 24vmax; background: radial-gradient(closest-side, rgba(43,29,18,.13), transparent); }
+.nuage.n1 { top: 4%; animation: nuage 70s linear infinite; }
+.nuage.n2 { top: 52%; width: 34vmax; animation: nuage 96s -40s linear infinite; }
+@keyframes nuage { from { transform: translateX(-50vmax); } to { transform: translateX(104vw); } }
+.mouette { left: 0; width: 26px; height: 13px; }
+.mouette svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.mouette path { fill: #2B1D12; opacity: .72; }
+.mouette.m1 { top: 22%; animation: vol 34s 3s linear infinite both; }
+.mouette.m2 { top: 24.5%; width: 20px; animation: vol 34s 4.1s linear infinite both; }
+@keyframes vol { 0% { transform: translate(-60px, 30px); } 22% { transform: translate(38vw, -26px); } 40% { transform: translate(72vw, 10px); } 56%, 100% { transform: translate(108vw, -50px); } }
+.mouette .aile { transform-origin: 0 3px; animation: aile .9s ease-in-out infinite alternate; }
+@keyframes aile { 0%, 35% { transform: none; } 100% { transform: scaleY(-.35); } }
+.filante { width: 130px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #FFF1D6); opacity: 0; }
+.filante.f1 { left: 12%; top: 12%; animation: filante 13s 3s ease-in infinite; }
+.filante.f2 { left: 58%; top: 7%; animation: filante 19s 9s ease-in infinite; }
+@keyframes filante { 0% { transform: rotate(24deg) translateX(-60px); opacity: 0; } 2% { opacity: .9; } 7%, 100% { transform: rotate(24deg) translateX(420px); opacity: 0; } }
+
+/* ---------- Décor des questions ---------- */
+.quiz-fond .gravure { transition: opacity .9s ease, color .9s ease; }
+.quiz-fond.avance .gravure { opacity: calc(.04 + .3 * var(--avance, 0)); }
+.lampes { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); width: min(780px, 100%); display: flex; justify-content: space-evenly; padding: 0 10px 10px; border-bottom: 8px solid #3A2A1B; }
+.lampe { width: clamp(30px, 9vw, 58px); height: auto; overflow: visible; }
+.lampe .halo { fill: #FFAA46; opacity: 0; transform-box: fill-box; transform-origin: center; transition: opacity .7s ease; }
+.lampe .feu { opacity: 0; transform-box: fill-box; transform-origin: 50% 100%; transform: scale(.2); transition: opacity .35s ease, transform .6s cubic-bezier(.2,1.6,.4,1); }
+.lampe.allumee .halo { opacity: .2; }
+.lampe.allumee .feu { opacity: 1; transform: none; }
+.anime .lampe.allumee .feu path { transform-box: fill-box; transform-origin: 50% 100%; animation: flamme 1.4s ease-in-out infinite alternate; }
+.quiz-fond.avance .astre { transform-origin: 72% 72%; transform: scale(calc(.62 + .5 * var(--avance, 0))); transition: transform 1.3s cubic-bezier(.3,.1,.2,1); }
+/* La fusée longe le bord gauche puis le bas, vers l'astre : elle ne passe jamais devant la question. */
+.cap { position: absolute; left: 0; bottom: 5vmin; width: calc(100% - 50vmin); transform: translateX(calc(4% + 78% * var(--avance, 0))); transition: transform 1.3s cubic-bezier(.3,.1,.2,1); }
+.fusee .coque { fill: #E9E7F2; stroke: #4FD1C5; stroke-width: 1; } .fusee .cockpit { fill: #4FD1C5; } .fusee .flamme-moteur { fill: #FFB347; }
+.fusee { width: 34px; height: auto; transform: rotate(78deg); overflow: visible; }
+.anime .fusee .flamme-moteur { transform-box: fill-box; transform-origin: 50% 0; animation: moteur .5s ease-in-out infinite alternate; }
+@keyframes moteur { from { transform: scaleY(.75); } to { transform: scaleY(1.2); } }
+
+/* ---------- Gain d'un objet ---------- */
+body .res-ok .res-medaille.gain { position: relative; display: block; animation: none; }
+.gain-etat { position: absolute; inset: 0; animation: gain-entre .8s var(--d) cubic-bezier(.2,.9,.3,1) both; }
+.gain-etat.acquis { animation: none; }
+.gain-etat.passe > svg { animation: gain-sort .5s calc(var(--f) + .45s) ease-in both; }
+@keyframes gain-entre { from { opacity: 0; transform: scale(.6); } }
+@keyframes gain-sort { to { opacity: 0; } }
+/* Archipel : la pierre sort de l'eau dans sa roche, la roche tombe, la monture d'or se referme. */
+.theme-archipel .gain-etat.e1:not(.acquis) { animation-name: emerge; }
+@keyframes emerge { from { opacity: 0; transform: translateY(55px) rotate(-10deg); } }
+.theme-archipel .gain-etat.e1.passe .pierre-brute ~ path { animation: roche .75s var(--f) cubic-bezier(.5,0,.9,.6) both; }
+.theme-archipel .gain-etat.e1.passe .pierre-brute ~ path:nth-of-type(2) { animation-delay: calc(var(--f) + .06s); }
+@keyframes roche { 20% { transform: translate(1.5px, 0); } 30% { transform: translate(-1.5px, 0); opacity: 1; } to { transform: translateY(46px) rotate(7deg); opacity: 0; } }
+.theme-archipel .gain-etat.e2:not(.acquis) { animation-name: apparait; }
+@keyframes apparait { from { opacity: 0; } 40% { opacity: 1; filter: brightness(1.9); } }
+.theme-archipel .gain-etat.e3 { animation-name: sertit; }
+@keyframes sertit { from { opacity: 0; transform: scale(1.7) rotate(-120deg); } 60% { opacity: 1; } }
+/* Galaxie : le segment arrive de l'espace, puis le polissage et l'or le couvrent d'un bord à l'autre. */
+.theme-galaxie .gain-etat.e1:not(.acquis) { animation-name: amarre; }
+@keyframes amarre { from { opacity: 0; transform: translate(-90px, -70px) scale(.25) rotate(-150deg); } }
+.theme-galaxie .gain-etat.e2:not(.acquis), .theme-galaxie .gain-etat.e3 { animation-name: depose; animation-duration: 1s; animation-timing-function: ease-in-out; }
+@keyframes depose { from { clip-path: polygon(0 0, 0 0, -40% 100%, -40% 100%); filter: brightness(1.7); } to { clip-path: polygon(0 0, 140% 0, 100% 100%, -40% 100%); filter: none; } }

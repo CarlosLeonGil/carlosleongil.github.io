@@ -429,7 +429,7 @@ function conclure(q, r, rep, horsDelai = false) {
   box.hidden = false;
   annoncer(`${titre} ${brut(motif)} ${brut(bonne)}`.trim());
   $('#b-suivant').addEventListener('click', suivante);
-  setTimeout(() => { $('#b-suivant')?.focus({ preventScroll: true }); box.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' }); }, 90);
+  setTimeout(() => { if (!$('#modale').hidden) return; $('#b-suivant')?.focus({ preventScroll: true }); box.scrollIntoView({ behavior: reduit() ? 'auto' : 'smooth', block: 'nearest' }); }, 90);
 }
 function suivante() {
   const p = partie; if (!p || p.examen || !p.verrou) return;
