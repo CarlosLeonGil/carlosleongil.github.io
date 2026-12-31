@@ -60,6 +60,7 @@ body.theme-colombia {
 .theme-colombia .hud { border-bottom: 3px solid #F7C548; }
 .theme-colombia .hud-titre { font-size: 26px; font-weight: 400; }
 .theme-colombia .hud-retour { border-radius: 7px; font-weight: 700; }
+@media (max-width: 345px) { .theme-colombia .hud { gap: 5px; } .theme-colombia .hud-retour { gap: 2px; padding: 6px 7px 6px 3px; font-size: 14px; } }
 .theme-colombia .slot { opacity: .7; } .theme-colombia .slot.eu { opacity: 1; color: #14302B; }
 
 /* ---------- Accueil ---------- */
@@ -127,7 +128,7 @@ body.theme-colombia {
 .theme-colombia .carte-question { background: var(--papel); color: var(--encre); border-radius: 14px; box-shadow: var(--cantos), 0 20px 44px rgba(4,35,29,.4); }
 .theme-colombia .opt { background: var(--blanco); color: var(--encre); border: 1.5px solid var(--linea); border-radius: 10px; }
 .theme-colombia .opt .lettre { font-family: var(--texto); font-size: 18px; background: var(--sol); color: #14302B; border-radius: 50% 9px; } /* une feuille */
-.theme-colombia .opt:hover:not([disabled]) { border-color: var(--orquidea); background: #fff; }
+@media (hover: hover) { .theme-colombia .opt:hover:not([disabled]) { border-color: var(--orquidea); background: #fff; } }
 .theme-colombia .opt.choisie { border-color: var(--azul); background: #E4EEF8; box-shadow: inset 0 0 0 1px var(--azul); } .theme-colombia .opt.choisie .lettre { background: var(--azul); color: #fff; }
 .theme-colombia .q-retour, .theme-colombia .s-essai { background: var(--blanco); border-left: 5px solid var(--ok); border-radius: 4px 10px 10px 4px; }
 .theme-colombia .q-retour.faux, .theme-colombia .s-essai:not(.presque) { border-left-color: var(--ko); }

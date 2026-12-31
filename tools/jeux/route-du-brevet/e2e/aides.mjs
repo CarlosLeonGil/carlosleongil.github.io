@@ -48,7 +48,7 @@ export async function saisir(page, juste = true) {
   else if (s.type === 'vf') await z.locator(`.opt[data-v="${juste ? s.v : !s.v}"]`).click();
   else if (s.type === 'ordre') for (const i of juste ? s.ordre : s.ordre.reverse()) await z.locator(`.o-reserve .o-puce[data-i="${i}"]`).click();
   else if (s.type === 'gabarit') for (const [i, v] of s.t.entries()) { await z.locator(`.g-champ[data-i="${i}"]`).click(); await taper(page, juste ? v : v + '1'); }
-  else { await page.locator('#s-champ').click(); await taper(page, juste ? s.t : '7/3'); }
+  else { await page.locator('#s-champ').click(); await taper(page, juste ? s.t : s.t === '7/3' ? '5/3' : '7/3'); } // 7/3 est parfois la bonne réponse
   return s.type;
 }
 /* Répond à la question affichée et contrôle le verdict. */
