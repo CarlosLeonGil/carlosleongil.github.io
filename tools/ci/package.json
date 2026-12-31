@@ -3,6 +3,6 @@
   "private": true,
   "description": "Outils de vérification du site (validateur HTML W3C Nu), versions figées par package-lock.json. Voir verifier.sh.",
   "dependencies": {
-    "vnu-jar": "26.11.28"
+    "vnu-jar": "26.12.22"
   }
 }

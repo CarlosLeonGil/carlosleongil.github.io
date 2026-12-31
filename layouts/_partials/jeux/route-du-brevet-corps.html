@@ -1,4 +1,6 @@
 {{- /* Corps de la page du jeu, commun à toutes ses éditions. fiche : page « À propos » (facultative).
+       accroche, histoire (facultatifs) : textes d'accueil de l'univers par défaut, présents avant le script ; sans eux,
+       le panneau d'accueil s'agrandit au chargement et tout bouge.
        Une édition étrangère en traduit les textes par sa table (textes.json, « page »). */ -}}
 <div class="app" id="app">
   <canvas id="ciel" aria-hidden="true"></canvas>
@@ -29,8 +31,8 @@
           <h1 class="titre-jeu">La Route du Brevet</h1>
           <svg class="ornement" viewBox="0 0 320 26" aria-hidden="true"><path d="M0 12H130M190 12H320" stroke="currentColor" stroke-width="1.3"/><path d="M12 17H122M198 17H308" stroke="currentColor" stroke-width=".6"/><g transform="translate(160 13)"><circle r="12" fill="none" stroke="currentColor" stroke-width="1"/><path d="M0 -12L2.6 -2.6L12 0L2.6 2.6L0 12L-2.6 2.6L-12 0L-2.6 -2.6Z" fill="currentColor"/></g></svg>
           <noscript><p>Ce jeu a besoin de JavaScript : active-le dans ton navigateur pour jouer.</p></noscript>
-          <p class="accroche" id="acc-accroche"></p>
-          <p class="histoire" id="acc-histoire"></p>
+          <p class="accroche" id="acc-accroche">{{ .accroche }}</p>
+          <p class="histoire" id="acc-histoire">{{ .histoire }}</p>
           <fieldset class="choix-univers">
             <legend>Choisis ton univers</legend>
             <label class="univers-opt">
