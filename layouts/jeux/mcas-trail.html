@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+{{- /* Éditions des États-Unis de La Route du Brevet, une page par examen (paramètre « examen », dossier du même nom dans
+       assets/jeux/route-du-brevet/editions/us/). Même construction que ruta-saber.html : le moteur est celui du jeu français, traduit
+       ici par la table textes.json ; ce qui change de règle est récrit dans adaptations.js et ecrans.js (README, « Jeux »).
+       Socle commun aux États-Unis : editions/us/. Propre à un examen : son dossier. CSP : comme route-du-brevet.html. */}}
+{{- $d := "jeux/route-du-brevet/" }}{{ $us := printf "%seditions/us/" $d }}{{ $ex := printf "%s%s/" $us .Params.examen }}
+{{- $katex := "vendor/katex-0.19.1/" }}
+{{- $textes := transform.Unmarshal (resources.Get (printf "%stextes.json" $us)) }}
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+{{ with .Params.robots }}<meta name="robots" content="{{ . }}">
+{{ end -}}
+<title>{{ .Title }} · {{ site.Title }}</title>
+<meta name="description" content="{{ .Description }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<meta name="theme-color" content="#0B3B34">
+<link rel="icon" href="{{ "favicon.png" | relURL }}" type="image/png">
+<link rel="apple-touch-icon" href="{{ "apple-touch-icon.png" | relURL }}">
+{{- /* Polices du premier écran, chargées d'avance : sans cela, le texte se redessine et l'accueil bouge. */}}
+{{ range slice "atkinson-hyperlegible-next-latin-wght-normal" "cinzel-latin-700-normal" }}<link rel="preload" href="{{ printf "fonts/%s.woff2" . | relURL }}" as="font" type="font/woff2" crossorigin>
+{{ end -}}
+<link rel="stylesheet" href="{{ printf "%skatex.min.css" $katex | relURL }}">
+{{ $css := slice }}{{ range slice "polices.css" "style.css" "editions/us/edition.css" }}{{ $css = $css | append (resources.Get (printf "%s%s" $d .)) }}{{ end -}}
+{{ with $css | resources.Concat (printf "%smcas.css" $d) | minify | fingerprint }}<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">{{ end }}
+<script defer src="{{ printf "%skatex.min.js" $katex | relURL }}"></script>
+{{- $moteur := slice "m1-base" "m2-carte" "m3-jeu" "co:sans-raisonnement" "co:adaptations" "m4-interface" "co:ecrans" }}
+{{- if eq hugo.Environment "essais" }}{{ $moteur = $moteur | append "m5-essais" }}{{ end }}
+{{- /* source.html : « co: » désigne le dossier du pays, « ex: » celui de l'examen. */}}
+{{- $src := "(() => {\n'use strict';\n" }}
+{{- range slice "noyau" "co:generateurs" "ex:examen" "ex:mondes" "ex:univers" "etat" "debut" }}
+  {{- if eq . "debut" }}{{ $src = printf "%s(() => {\n" $src }}{{ else }}{{ $src = printf "%s%s\n" $src (partial "jeux/source.html" (dict "nom" . "d" $d "co" $us "ex" $ex "textes" $textes)) }}{{ end }}
+{{- end }}
+{{- range $moteur }}{{ $src = printf "%s%s\n" $src (partial "jeux/source.html" (dict "nom" . "d" $d "co" $us "ex" $ex "textes" $textes)) }}{{ end }}
+{{- $src = printf "%s})();\n})();\n" $src }}
+{{- with resources.FromString (printf "jeux/mcas-trail/%s.js" .Params.examen) $src | minify | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{- end }}
+</head>
+<body class="theme-archipel">
+{{- /* Textes d'accueil du premier univers, lus dans univers.js pour n'être écrits qu'une fois, et présents avant le script : sinon le
+       panneau d'accueil s'agrandit au chargement et tout bouge. */}}
+{{- $univers := (resources.Get (printf "%sunivers.js" $ex)).Content }}
+{{- $corps := string (partial "jeux/route-du-brevet-corps.html" dict) }}
+{{- $table := $textes.page | append (slice "La Route du Brevet" .Title) }}
+{{- range slice "accroche" "histoire" }}
+  {{- $id := printf `id="acc-%s"></p>` . }}
+  {{- with findRESubmatch (printf `%s: "([^"\n]+)"` .) $univers 1 }}{{ $table = $table | append (slice $id (replace $id "</p>" (printf "%s</p>" (index . 0 1)))) }}{{ else }}{{ errorf "MCAS : texte d'accueil « %s » introuvable dans univers.js" . }}{{ end }}
+{{- end }}
+{{ partial "jeux/traduire.html" (dict "source" $corps "table" $table "nom" "page") | safeHTML }}
+</body>
+</html>

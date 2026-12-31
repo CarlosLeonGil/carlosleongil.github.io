@@ -40,8 +40,10 @@ export async function lieu(page, id, action) {
   await page.locator(`#fiche [data-act="${action}"]`).click();
 }
 
-const TOUCHE = { '-': '−', '*': '×', '.': ',' };
-export async function taper(page, texte) { for (const c of texte.replace(/ /g, '')) await page.locator(`#q-zone .touche[data-cle="${TOUCHE[c] || c}"]`).click(); }
+const TOUCHE = { '-': '−', '*': '×' };
+/* La touche décimale du clavier est une virgule, ou un point dans l'édition des États-Unis. */
+const cle = c => (c === '.' || c === ',' ? '#q-zone .touche:is([data-cle=","], [data-cle="."])' : `#q-zone .touche[data-cle="${TOUCHE[c] || c}"]`);
+export async function taper(page, texte) { for (const c of texte.replace(/ /g, '')) await page.locator(cle(c)).click(); }
 export async function saisir(page, juste = true) {
   const s = await solution(page), z = page.locator('#q-zone');
   if (s.type === 'qcm') await z.locator(`.opt[data-k="${juste ? s.k : (s.k + 1) % 4}"]`).click();
