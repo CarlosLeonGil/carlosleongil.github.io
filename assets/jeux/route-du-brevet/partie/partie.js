@@ -9,7 +9,7 @@ const resumePartie = s => avecPartie(s, () => { const e = totalEtoiles(), r = nb
 const codeHTML = code => `<span class="p-code" translate="no">${code.match(/.{4}/g).map(x => `<span>${x}</span>`).join('<span class="p-tiret">-</span>')}</span>`;
 const lienPartie = () => location.origin + location.pathname + PARTIE_LIEN + codeLong(S, ORDRE, Date.now());
 function qrPartie() {
-  const [adresse, code] = lienPartie().split(/(?<==)/), g = qrCarres(adresse, code); if (!g) return '';
+  const lien = lienPartie(), coupe = lien.indexOf(PARTIE_LIEN) + PARTIE_LIEN.length, g = qrCarres(lien.slice(0, coupe), lien.slice(coupe)); if (!g) return '';
   const N = g.length + 8; let d = ''; g.forEach((ligne, y) => ligne.forEach((b, x) => { if (b) d += `M${x + 4} ${y + 4}h1v1h-1z`; }));
   return `<svg class="p-qr" viewBox="0 0 ${N} ${N}" role="img" aria-label="QR code de ta partie" shape-rendering="crispEdges"><path d="M0 0H${N}V${N}H0Z" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
