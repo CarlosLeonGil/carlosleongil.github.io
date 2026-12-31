@@ -1,10 +1,10 @@
 {{- /* Expérience antérieure (data/teaching.yaml, « experience »), dans la langue de la page.
-       Un intitulé d'origine ({ lang, text }) garde sa langue ; les cours aussi. Usage : {{< experience >}} */ -}}
+       Un intitulé d'origine ({ lang, text }) garde sa langue ; les cours aussi. « years » : années seules, quand les mois ne sont pas connus. Usage : {{< experience >}} */ -}}
 {{- $lang := .Page.Language.Lang }}
 {{- range hugo.Data.teaching.experience }}
 {{- $t := .title }}
 <h3{{ with $t.lang }}{{ if ne . $lang }} lang="{{ . }}"{{ end }}{{ end }}>{{ if $t.text }}{{ $t.text }}{{ else }}{{ partial "tr.html" (dict "v" $t "lang" $lang) }}{{ end }}</h3>
-<p>{{ partial "tr.html" (dict "v" .place "lang" $lang) }}, {{ partial "month-year.html" .from }} – {{ partial "month-year.html" .to }}.</p>
+<p>{{ partial "tr.html" (dict "v" .place "lang" $lang) }}, {{ with .years }}{{ . }}{{ else }}{{ partial "month-year.html" .from }} – {{ partial "month-year.html" .to }}{{ end }}.</p>
 {{- with .courses }}
 <ul{{ if ne .lang $lang }} lang="{{ .lang }}"{{ end }}>
   {{- range .items }}
