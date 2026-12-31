@@ -24,6 +24,19 @@ async function sansFrancais(page, ou) {
   expect(textes.filter(t => FRANCAIS.test(t)), ou).toEqual([]);
 }
 
+/* Le panneau d'accueil est écrit à la construction (layouts/jeux/ruta-saber.html), depuis les textes de l'édition : ajouté par le script, il
+   ferait tout bouger pendant le chargement. */
+test('Ruta Saber 9 : l’accueil est déjà écrit dans la page, et rien ne bouge au chargement', async ({ page }) => {
+  const html = await (await page.request.get(PAGE)).text(); await ouvrirCo(page);
+  const [avant, apres] = await page.evaluate(h => [new DOMParser().parseFromString(h, 'text/html'), document].map(d => [
+    ...[...d.querySelectorAll('#acc-accroche, #acc-histoire, #acc-nom-label, #b-demarrer, #acc-progres, .univers-opt span[class^="u-"]')].map(e => e.textContent),
+    d.querySelector('input[name="univers"]:checked')?.value, !!d.querySelector('.cartouche > .acc-paisaje:first-child')]), html);
+  expect(apres).toEqual(avant); expect(avant).toHaveLength(13); expect(avant[0]).toContain('Saber 9'); expect(avant.slice(-2)).toEqual(['colombia', true]);
+  // Seul Chromium mesure ce décalage ; les autres navigateurs répondent zéro.
+  const decalage = await page.evaluate(() => new Promise(r => { let s = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) s += e.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => r(s), 300); }));
+  expect(decalage).toBeLessThan(0.03);
+});
+
 /* Une partie par test : dans WebKit, une réponse tapée au clavier du jeu prend une à deux secondes sur GitHub. */
 test('Ruta Saber 9 : une étape, son résultat et les écrans en espagnol', async ({ page }) => {
   await ouvrirCo(page);

@@ -41,6 +41,21 @@
 {{- end }}
 </head>
 <body class="theme-colombia">
-{{ partial "jeux/traduire.html" (dict "source" (string (partial "jeux/route-du-brevet-corps.html" dict)) "table" $textes.page "nom" "page") | safeHTML }}
+{{- /* Panneau d'accueil de l'univers « Colombia », le premier proposé : écrit ici dès la construction, car ajouté par le script il
+       ferait tout bouger pendant le chargement. Chaque texte reste écrit une seule fois, dans les sources de l'édition. */}}
+{{- $sources := dict }}{{ range slice "univers" "ecrans" }}{{ $sources = merge $sources (dict . (resources.Get (printf "%s%s.js" $co .)).Content) }}{{ end }}
+{{- $examen := partial "jeux/extrait.html" (dict "nom" "examen.js" "source" (resources.Get (printf "%sexamen.js" $ex)).Content "motif" `const EXAMEN = \{[^\n]*?\bnom: '([^'\n]+)'`) }}
+{{- $u := dict "nota" (partial "jeux/extrait.html" (dict "nom" "ecrans.js" "source" $sources.ecrans "motif" `\$\('#acc-progres'\)[^\n]* : '([^'\n]+)'\)`)) }}
+{{- range slice "nom" "description" "accroche" "histoire" "demarrer" }}
+{{- $t := partial "jeux/extrait.html" (dict "nom" "univers.js" "source" $sources.univers "motif" (printf "(?s)\\bcolombia: \\{.*?\\b%s: ['`]([^'`\n]+)['`]" .)) }}
+{{- $u = merge $u (dict . (replace $t "${EXAMEN.nom}" $examen)) }}
+{{- end }}
+{{- $cuerpo := partial "jeux/traduire.html" (dict "source" (string (partial "jeux/route-du-brevet-corps.html" (dict "accroche" $u.accroche "histoire" $u.histoire))) "table" $textes.page "nom" "page") }}
+{{- $portada := slice
+  (slice `<div class="cartouche">` `<div class="cartouche"><div class="acc-paisaje" aria-hidden="true"></div>`)
+  (slice `Elige tu universo</legend>` (printf "Elige tu universo</legend>%s" (partial "jeux/ruta-saber-opcion.html" $u)))
+  (slice `id="b-demarrer">Desplegar el mapa<` (printf `id="b-demarrer">%s<` $u.demarrer))
+  (slice `id="acc-progres"><` (printf `id="acc-progres">%s<` $u.nota)) }}
+{{ partial "jeux/traduire.html" (dict "source" $cuerpo "table" $portada "nom" "portada") | safeHTML }}
 </body>
 </html>

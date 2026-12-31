@@ -1,0 +1,4 @@
+{{- /* Un texte lu dans une source du jeu : le premier groupe du motif. S'il est introuvable, la construction s'arrête. */ -}}
+{{- $r := "" }}
+{{- with findRESubmatch .motif .source 1 }}{{ $r = index . 0 1 }}{{ else }}{{ errorf "%s : texte d'accueil introuvable (%s)" .nom .motif }}{{ end -}}
+{{ return $r }}

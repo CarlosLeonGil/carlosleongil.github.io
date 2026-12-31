@@ -5,12 +5,9 @@
    ===================================================================== */
 const medallon = escena => `<svg class="medallon" viewBox="-64 -63 128 129" aria-hidden="true">${diorama(escena)}</svg>`;
 
-/* ---------- Accueil ---------- */
+/* ---------- Accueil ----------
+   Le choix « Colombia » et la place de l'affiche (.acc-paisaje) sont dans la page : layouts/jeux/ruta-saber.html. */
 document.body.insertAdjacentHTML('afterbegin', '<svg class="co-defs" width="0" height="0" aria-hidden="true"><defs><clipPath id="co-disco"><circle r="56"/></clipPath></defs></svg>');
-$('.choix-univers legend').insertAdjacentHTML('afterend', `<label class="univers-opt opcion-colombia"><input type="radio" name="univers" value="colombia"><span class="coche" aria-hidden="true">${ICONE.v}</span>
-  <svg class="vignette" viewBox="0 0 52 40" aria-hidden="true"><clipPath id="vg-co"><rect x="1" y="1" width="50" height="38" rx="2"/></clipPath><g clip-path="url(#vg-co)"><path d="M0 0H52V40H0Z" fill="#F5B27C"/><circle cx="37" cy="17" r="15" fill="#F9CE93"/><circle cx="37" cy="17" r="8" fill="#FFF3D0"/><path d="M-2 27L8 16L13 20L22 7L27 12L31 9L43 23L54 18V40H-2Z" fill="#6F7F9B"/><path d="M17 14.500L22 7L27 12L31 9L35 14L31.5 13L28.5 16.500L24.5 12.500L21 16.500Z" fill="#fff"/><path d="M-2 25Q9 19 20 26T54 23V40H-2Z" fill="#17704B"/><path d="M-2 31Q5 28 12 31T26 31T40 31T54 31V40H-2Z" fill="#3BA6B1"/><path d="M-2 36Q5 33 12 36T26 36T40 36T54 36V40H-2Z" fill="#1A6E88"/></g><rect x="1" y="1" width="50" height="38" rx="2" fill="none" stroke="#14302B" stroke-width="1.5"/></svg>
-  <span class="u-nom">${UNIVERS.colombia.nom}</span><span class="u-desc">${UNIVERS.colombia.description}</span></label>`);
-$('.cartouche').insertAdjacentHTML('afterbegin', '<div class="acc-paisaje" aria-hidden="true"></div>');
 for (const id of ['#ecran-journal', '#ecran-copie']) $(id).insertAdjacentHTML('afterbegin', '<div class="curvas" aria-hidden="true"></div>');
 /* Courbes de niveau réelles autour du golfe de Tribugá, de 100 à 4 500 m : le papier du cuaderno. */
 const curvas = () => { const C = RELIEVE.aleatorio.capas; return `<svg viewBox="1480 1120 1200 800" preserveAspectRatio="xMidYMid slice"><path d="${Object.keys(C).filter(k => k === 'colombia' || /^h\d/.test(k)).map(k => trazo(C[k])).join('')}"/></svg>`; };
