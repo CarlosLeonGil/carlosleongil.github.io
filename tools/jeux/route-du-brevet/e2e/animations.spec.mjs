@@ -35,7 +35,9 @@ test.describe('avec les animations', () => {
   test('réglage « Décor animé » : tout s’arrête, et le choix est gardé', async ({ page }) => {
     await ouvrir(page); await demarrer(page);
     await expect(page.locator('#carte-vivante')).toBeVisible();
-    await page.locator('#b-reglages').click(); await page.getByRole('switch', { name: /Décor animé/ }).focus(); await page.keyboard.press('Space');
+    // La fenêtre place le focus sur « Fermer » 40 ms après son ouverture : sans cette attente, Espace pouvait la fermer.
+    await page.locator('#b-reglages').click(); await expect(modale(page, 'fermer')).toBeFocused();
+    await page.getByRole('switch', { name: /Décor animé/ }).focus(); await page.keyboard.press('Space');
     await expect(page.locator('#carte-vivante')).toBeHidden(); expect((await lue(page)).anime).toBe(false);
     await expect.poll(() => page.evaluate(() => document.getAnimations().filter(a => a.playState === 'running' && a.effect.getTiming().iterations === Infinity).length)).toBe(0);
     await page.reload(); await expect(page.locator('body')).toHaveClass(/fige/);
