@@ -26,8 +26,10 @@ test.describe('avec les animations', () => {
     await expect(page.locator('.gain .gain-etat')).toHaveCount(3);
     await expect(page.locator('.gain .e1 > svg')).toHaveCSS('opacity', '0'); await expect(page.locator('.gain .e3')).toHaveCSS('opacity', '1');
     await expect(modale(page, 'carte')).toBeFocused();
-    // Même résultat une seconde fois : l'objet ne change pas, donc rien ne se rejoue.
-    await modale(page, 'carte').click(); await partie(page, CINQ);
+  });
+
+  test('étape rejouée avec le même résultat : l\'objet ne change pas, donc rien ne se rejoue', async ({ page }) => {
+    await ouvrir(page, { sauvegarde: { univers: 'archipel', vu: true, etapes: { relatifs: { etoiles: 3, meilleur: 5, essais: 1, faite: true } } } }); await partie(page, CINQ);
     for (let i = 0; i < 5; i++) { await repondre(page, true); await page.locator('#b-suivant').click(); }
     await expect(page.locator('.res-medaille .objet')).toHaveCount(1); await expect(page.locator('.gain')).toHaveCount(0);
   });

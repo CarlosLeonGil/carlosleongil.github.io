@@ -2,7 +2,7 @@
    Trois règles.
    1. Rien n'est porté par le mouvement seul : sans animation, l'élève voit les mêmes objets, les mêmes lampes et le même texte.
    2. body.anime commande tout. La classe est absente si l'appareil demande moins de mouvement, ou si l'élève coupe « Décor animé » dans les réglages.
-   3. Les mouvements continus passent derrière les textes ou restent très pâles, et ne changent que transform et opacity.
+   3. Les mouvements continus passent derrière les textes ou restent très pâles, et ne changent que transform et opacity, sur des éléments HTML ou de petites images : jamais sur un élément de la grande carte SVG.
    Comme pour les collections, les fonctions du moteur sont enveloppées, jamais récrites. Un univers absent de DECORS garde l'affichage du moteur. */
 const DECORS = {
   archipel: {
@@ -11,7 +11,7 @@ const DECORS = {
     question: n => `<div class="lampes">${Array.from({ length: n }, () => '<svg class="lampe" viewBox="-26 -44 52 64"><circle class="halo" cy="-12" r="24"/><g class="feu"><path d="M0 -36C9 -24 9 -14 0 -6C-9 -14 -9 -24 0 -36Z" fill="#F08A24"/><path d="M0 -26C5 -19 5 -12 0 -7C-5 -12 -5 -19 0 -26Z" fill="#FFD36B"/></g><path d="M-3 -8H3V0H-3Z" fill="#1A130D"/><path d="M-20 -2H20C18 9 9 13 0 13S-18 9 -20 -2Z" fill="#7A5230"/><path d="M-20 -2H20L19 2H-19Z" fill="#A9763F"/><path d="M-9 13H9L12 18H-12Z" fill="#5A3A20"/></svg>').join('')}</div>`
   },
   galaxie: {
-    carte: '<i class="filante f1"></i><i class="filante f2"></i>',
+    carte: '<i class="filante"></i>',
     question: () => '<div class="cap"><svg class="fusee" viewBox="-14 -20 28 44"><path class="flamme-moteur" d="M-4.5 8L0 21L4.5 8Z"/><path class="coque" d="M0 -17L11 11L0 5.5L-11 11Z"/><path class="cockpit" d="M0 -8L3.2 .5H-3.2Z"/></svg></div>'
   }
 };
@@ -22,12 +22,10 @@ function majAnime() { document.body.classList.toggle('anime', anime()); document
 const dessinerCarteFixe = dessinerCarte;
 dessinerCarte = () => {
   dessinerCarteFixe();
-  // Les vagues sont réparties en trois groupes : trois mouvements à calculer, et non quarante.
-  const vagues = $$('#carte .vague'), g = vagues.length && vagues[0].parentNode;
-  if (g) for (let k = 0; k < 3; k++) {
-    const houle = document.createElementNS('http://www.w3.org/2000/svg', 'g'); houle.setAttribute('class', 'houle h' + k);
-    vagues.forEach((v, i) => { if (i % 3 === k) houle.appendChild(v); }); g.appendChild(houle);
-  }
+  // Safari redessine toute la carte dès qu'un de ses éléments bouge. Les vagues animées vivent donc dans une image à part, derrière la carte, aux mêmes places.
+  $$('.mer').forEach(m => m.remove()); if (!DECORS[S.univers]) return;
+  const vagues = $$('#carte .vague'), cadre = $('#carte').getAttribute('viewBox');
+  if (vagues.length) $('#carte').insertAdjacentHTML('beforebegin', `<svg class="mer" viewBox="${cadre}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${vagues.map(v => `<path class="vague" d="${v.getAttribute('d')}"/>`).join('')}</svg>`);
 };
 const appliquerUniversFixe = appliquerUnivers;
 appliquerUnivers = () => {
@@ -35,6 +33,12 @@ appliquerUnivers = () => {
   $('#carte-vivante')?.remove(); const d = DECORS[S.univers];
   if (d) $('#carte').insertAdjacentHTML('afterend', `<div id="carte-vivante" aria-hidden="true">${d.carte}</div>`);
 };
+/* Une étoile filante toutes les neuf secondes ; entre deux passages, aucun calcul. */
+setInterval(() => {
+  const f = $('.filante'); if (!f || !anime() || document.hidden || ecranActif !== 'carte') return;
+  f.style.left = `${8 + Math.random() * 55}%`; f.style.top = `${4 + Math.random() * 14}%`;
+  f.animate([{ transform: 'rotate(24deg) translateX(-60px)', opacity: 0 }, { opacity: .9, offset: .25 }, { transform: 'rotate(24deg) translateX(420px)', opacity: 0 }], { duration: 950, easing: 'ease-in' });
+}, 9000);
 const cielDemarrer = Ciel.demarrer;
 Ciel.demarrer = () => { if (S.anime) cielDemarrer(); else Ciel.arreter(); };
 
