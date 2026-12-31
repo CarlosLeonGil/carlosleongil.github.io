@@ -173,11 +173,14 @@ test('Univers Colombia : pirogue sur l’Atrato, papillons après une bonne rép
 
 test('Univers Colombia : rien ne dépasse de l’écran, de 320 à 1366 points de large', async ({ page }) => {
   const deborde = () => page.evaluate(() => { const L = innerWidth, dibujo = '.relieve, .paisaje, .curvas, .carte-fond, #carte, .mariposas, .katex-mathml'; return [...document.querySelectorAll('.ecran.actif *, #accueil *, #modale *, #fiche.ouverte *, .hud *')].filter(e => !e.closest(dibujo) && e.checkVisibility({ visibilityProperty: true }) && (e.getBoundingClientRect().right > L + 1 || e.getBoundingClientRect().left < -1)).map(e => e.className.baseVal ?? (e.className || e.tagName)).slice(0, 4); });
-  await ouvrirCo(page);
+  await ouvrirCo(page, Object.fromEntries([...ETAPES, ...ANDES].map(e => [e, faite(3)])));
   for (const [w, h] of [[320, 640], [360, 740], [844, 390], [1366, 650]]) {
     await page.setViewportSize({ width: w, height: h }); await page.reload(); expect(await deborde(), `accueil ${w}`).toEqual([]);
     await page.locator('#b-reglages').click(); await expect(page.locator('#modale-boite')).toBeVisible(); expect(await deborde(), `réglages ${w}`).toEqual([]); await page.keyboard.press('Escape');
     await demarrer(page); expect(await deborde(), `carte ${w}`).toEqual([]);
+    // L'en-tête d'un territoire est le plus chargé : bouton de retour, étoiles à deux chiffres, trois boutons.
+    await lieu(page, 'numerico', 'explorer'); await expect(page.locator('#carte .lieu')).toHaveCount(9); expect(await deborde(), `territoire ${w}`).toEqual([]);
+    await page.locator('#b-retour').click(); await expect(page.locator('#carte .lieu[data-id="finale"]')).toHaveCount(1);
     await page.locator('#b-journal').click(); await expect(page.locator('#ecran-journal')).toHaveClass(/actif/); expect(await deborde(), `cuaderno ${w}`).toEqual([]);
     // Une feuille écrasée (hauteur presque nulle) ne dépasse pas : on contrôle aussi que le titre se lit.
     expect((await page.locator('#journal .j-tete h2').boundingBox()).height, `titre du cuaderno ${w}`).toBeGreaterThan(24);
