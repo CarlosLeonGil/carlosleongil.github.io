@@ -7,7 +7,7 @@
    ===================================================================== */
 @font-face { font-family: "EB Garamond"; font-weight: 600; font-display: swap; src: url("/fonts/eb-garamond-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Uncial Antiqua"; font-weight: 400; font-display: swap; src: url("/fonts/uncial-antiqua-latin-400-normal.woff2") format("woff2"); }
-@font-face { font-family: "GFS Didot"; font-weight: 400; font-display: swap; src: url("/fonts/gfs-didot-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Libre Bodoni"; font-weight: 400; font-display: swap; src: url("/fonts/libre-bodoni-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Amarante"; font-weight: 400; font-display: swap; src: url("/fonts/amarante-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Josefin Sans"; font-weight: 700; font-display: swap; src: url("/fonts/josefin-sans-latin-700-normal.woff2") format("woff2"); }
 body.theme-france {
@@ -27,7 +27,7 @@ body.theme-france {
 /* L'écriture de chaque époque. */
 .theme-france :is(.st-enluminure, [data-style="enluminure"]) { --titre: 'Uncial Antiqua', 'EB Garamond', serif; --corps: .9; --teinte: #9A6B0B; }
 .theme-france :is(.st-gravure, [data-style="gravure"], .st-general, [data-style="general"]) { --titre: 'EB Garamond', Georgia, serif; --teinte: #6B5A38; }
-.theme-france :is(.st-epinal, [data-style="epinal"]) { --titre: 'GFS Didot', 'EB Garamond', serif; --teinte: #2554A3; }
+.theme-france :is(.st-epinal, [data-style="epinal"]) { --titre: 'Libre Bodoni', 'EB Garamond', serif; --teinte: #2554A3; }
 .theme-france :is(.st-affiche, [data-style="affiche"]) { --titre: 'Amarante', 'EB Garamond', serif; --teinte: #A8452E; }
 .theme-france :is(.st-moderne, [data-style="moderne"]) { --titre: 'Josefin Sans', 'Atkinson Hyperlegible Next', sans-serif; --teinte: #1F6E60; }
 .theme-france.confort :is([class*="st-"], [data-style]) { --titre: var(--texto); }

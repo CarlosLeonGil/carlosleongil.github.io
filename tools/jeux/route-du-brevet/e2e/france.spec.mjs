@@ -42,8 +42,8 @@ for (const confort of [false, true]) test(`France : une frise lisible dans chaqu
     await lieu(page, id, 'explorer'); await expect(page.locator('#carte')).toHaveAttribute('data-vue', id);
     const dehors = await page.evaluate(() => { const l = innerWidth; return [...document.querySelectorAll('#carte .etiquette, #carte .plaque')].filter(e => { const r = e.getBoundingClientRect(); return r.left < -1 || r.right > l + 1; }).map(e => e.textContent); });
     expect(dehors).toEqual([]);
-    // Deux textes de la carte ne se recouvrent pas.
-    const chocs = await page.evaluate(() => { const B = [...document.querySelectorAll('#carte .etiquette text, #carte .plaque')].map(e => [e.textContent, e.getBoundingClientRect()]); const s = []; B.forEach(([a, p], i) => B.slice(i + 1).forEach(([b, q]) => { if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 6) s.push(`${a} / ${b}`); })); return s; });
+    // Deux textes de la carte ne se recouvrent pas (getBBox : Firefox compte le liseré blanc dans getBoundingClientRect).
+    const chocs = await page.evaluate(() => { const cadre = e => { const b = e.getBBox(), m = e.getScreenCTM(); return { left: b.x * m.a + m.e, right: (b.x + b.width) * m.a + m.e, top: b.y * m.d + m.f, bottom: (b.y + b.height) * m.d + m.f }; }, B = [...document.querySelectorAll('#carte .etiquette text, #carte .plaque')].map(e => [e.textContent, cadre(e)]); const s = []; B.forEach(([a, p], i) => B.slice(i + 1).forEach(([b, q]) => { if (Math.min(p.right, q.right) - Math.max(p.left, q.left) > 3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > 6) s.push(`${a} / ${b}`); })); return s; });
     expect(chocs).toEqual([]);
     await page.locator('#b-retour').click();
   }

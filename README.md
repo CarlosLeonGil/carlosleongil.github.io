@@ -38,7 +38,7 @@ Site personnel et académique de Carlos León, construit avec [Hugo](https://goh
   - *STIX Two Text* pour les titres, la typographie des publications scientifiques ;
   - *Atkinson Hyperlegible Next* pour le texte, conçue pour la lisibilité (zéro barré, lettres bien différenciées) ;
   - *Cinzel*, *Chakra Petch* et *Macondo* pour les titres des univers du jeu, chargées par la seule page du jeu ;
-  - *EB Garamond*, *GFS Didot*, *Uncial Antiqua*, *Amarante* et *Josefin Sans* pour les titres de l'univers « France », une par époque, chargées seulement quand cet univers est affiché.
+  - *EB Garamond*, *Libre Bodoni*, *Uncial Antiqua*, *Amarante* et *Josefin Sans* pour les titres de l'univers « France », une par époque, chargées seulement quand cet univers est affiché.
 - **Bandeau d'accueil** : quadrillage de 5 mm et marge rouge, en CSS uniquement (aucune image).
 - **Accueil bref** : nom, sous-titre, deux lignes de situation, liens CV et courriel, puis une « fiche bristol » par rubrique (toute la fiche est cliquable). Le détail des postes est sur la page Teaching.
 
