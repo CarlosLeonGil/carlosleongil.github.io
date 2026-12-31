@@ -314,7 +314,7 @@ function changerVue(nouvelle, focus) {
     svg.classList.remove('zoom-sortie'); if (!reduit()) { svg.classList.add('zoom-entree'); setTimeout(() => svg.classList.remove('zoom-entree'), 420); }
     if (vue !== 'route' && quelleDispo() === 'portrait') setTimeout(() => toast(U().indiceMonde, 3200, true), 380);
     const cible = focus ? $(`#carte .lieu[data-id="${focus}"]`) : $('#carte .lieu');
-    setTimeout(() => cible?.focus({ preventScroll: true }), 60);
+    setTimeout(() => { if (!ficheId) cible?.focus({ preventScroll: true }); }, 60);
   };
   if (reduit()) return apres();
   svg.classList.add('zoom-sortie'); setTimeout(apres, 260);
