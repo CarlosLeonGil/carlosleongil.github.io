@@ -104,8 +104,19 @@ for (const etape of ETAPES) test(`MCAS Trail : chaque question tient dans l’é
     await page.evaluate(g => window.__route.essai([g]), g);
     const deborde = () => page.evaluate(() => { const z = document.querySelector('#ecran-quiz'), L = innerWidth; return [...z.querySelectorAll('*')].filter(e => !e.closest('.katex-mathml') && e.checkVisibility() && e.getBoundingClientRect().right > L + 1).map(e => e.className || e.tagName); });
     expect(await deborde(), g).toEqual([]); await sansFrancais(page, g);
-    await repondre(page, false); expect(await deborde(), `${g}, corrigée`).toEqual([]); await sansFrancais(page, `${g}, corrigée`);
+    await repondre(page, false); await expect(page.locator('#annonce')).toHaveText(/\S/); // le texte lu à voix haute arrive un peu après l'écran
+    expect(await deborde(), `${g}, corrigée`).toEqual([]); await sansFrancais(page, `${g}, corrigée`);
   }
+});
+
+test('MCAS Trail : un prix est lu « $9 » par une synthèse vocale, jamais « &#36;9 »', async ({ page }) => {
+  await ouvrirUs(page); await demarrer(page);
+  // Une erreur reconnue dont l'explication cite un prix : tirée jusqu'à la trouver, puis donnée deux fois.
+  const faux = await page.evaluate(() => { for (let i = 0; i < 200; i++) { window.__route.essai(['models#1']); const e = (window.__route.partie.qs[0].pieges || []).find(([v, t]) => /&#36;/.test(t) && (typeof v === 'number' || String(v.d) === '1')); if (e) return String(e[0].n ?? e[0]); } return null; });
+  expect(faux).not.toBeNull();
+  await page.locator('#s-champ').fill(faux); await page.locator('#b-valider').click();
+  await expect(page.locator('#annonce')).toHaveText(/\S/); await page.locator('#s-essai [data-act="voir"]').click();
+  await expect(page.locator('#annonce')).toContainText('Correct answer'); await expect(page.locator('#annonce')).toContainText('$'); await expect(page.locator('#annonce')).not.toContainText('&#36;');
 });
 
 test('MCAS Trail : l’accueil ne bouge pas au chargement', async ({ page, browserName }) => {
