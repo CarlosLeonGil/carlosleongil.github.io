@@ -44,6 +44,8 @@ Can we understand the solutions of a problem coming from physics without knowing
 
 {{< publications >}}
 
+Work in progress: an article based on the thesis, on the algebraic integrability of the deformed 5-particle Bogoyavlenskij–Itoh systems.
+
 ## Education
 
 {{< education >}}

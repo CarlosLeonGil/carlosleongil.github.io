@@ -1,0 +1,32 @@
+/* Collections (collections.js) : fiche d'un lieu, fin d'une étape, journal. */
+.objet { display: block; width: 100%; height: auto; overflow: visible; }
+.pierre-brute { filter: saturate(.45) brightness(.9); }
+.segment-brut { filter: grayscale(1); opacity: .6; }
+body .fiche-sceau.avec-objet, body .res-ok .res-medaille.avec-objet { background: none !important; border: 0; border-radius: 0; box-shadow: none; transform: none; }
+.fiche-sceau.avec-objet .objet { width: 100%; height: 100%; }
+.res-medaille.avec-objet { width: 148px; height: 148px; }
+body .res-ok .res-medaille.avec-objet .objet { width: 148px; height: 148px; transform: none; }
+.theme-galaxie .res-ok .res-medaille.avec-objet { animation-name: eclat; }
+.res-objet { max-width: 46ch; margin: 0 auto 10px; }
+.res-objet p { margin: 0 0 6px; }
+.res-suite, .objet-suite { font-weight: 700; }
+.theme-archipel .res-suite, .theme-archipel .objet-suite { color: var(--vermillon-fonce); }
+.theme-galaxie .res-suite, .theme-galaxie .objet-suite { color: var(--sarcelle); }
+.j-collection { margin-top: 14px; }
+.collection-compte { font-weight: 700; }
+.collection-ensemble { margin: 14px auto 18px; max-width: 860px; }
+.collection-ensemble[data-univers="galaxie"] { max-width: 520px; }
+.collection-ensemble svg { display: block; width: 100%; height: auto; }
+.collection-liste { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(210px, 100%), 1fr)); gap: 10px; align-items: start; }
+.objet-carte { border: 1px solid var(--sc-cadre); border-radius: 6px; }
+.objet-carte summary, .objet-carte.cachee { display: grid; grid-template-columns: 76px minmax(0, 1fr); column-gap: 12px; align-items: center; padding: 10px; min-height: 96px; }
+.objet-carte summary { cursor: pointer; list-style: none; }
+.objet-carte summary::-webkit-details-marker { display: none; }
+.objet-carte .objet { grid-row: 1 / 3; }
+.objet-nom { align-self: end; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.objet-etat { align-self: start; font-size: 15px; color: var(--encre-2); }
+.objet-carte summary .objet-etat::after { content: ' · lire'; }
+.objet-carte details[open] .objet-etat::after { content: ' · replier'; }
+.objet-carte details > p { margin: 0 12px 8px; font-size: 16px; line-height: 1.45; }
+.objet-carte details > .objet-source { font-size: 14px; color: var(--encre-2); }
+.objet-carte.cachee { color: var(--encre-2); }
