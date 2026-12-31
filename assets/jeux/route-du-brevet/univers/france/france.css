@@ -1,0 +1,182 @@
+/* =====================================================================
+   Ambiance « France » : cahier d'écolier, frise à l'encre, une écriture par époque
+   ---------------------------------------------------------------------
+   Rôles des couleurs : encre bleue = agir ; rouge de la marge = repère, faux ; vert = juste ; or = acquis.
+   Les polices d'époque ne servent qu'aux titres, à partir de 20 px ; le mode confort les remplace. Le texte reste en Atkinson Hyperlegible.
+   Polices : licence SIL OFL, dans static/fonts/.
+   ===================================================================== */
+@font-face { font-family: "EB Garamond"; font-weight: 600; font-display: swap; src: url("/fonts/eb-garamond-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Uncial Antiqua"; font-weight: 400; font-display: swap; src: url("/fonts/uncial-antiqua-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "GFS Didot"; font-weight: 400; font-display: swap; src: url("/fonts/gfs-didot-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Amarante"; font-weight: 400; font-display: swap; src: url("/fonts/amarante-latin-400-normal.woff2") format("woff2"); }
+@font-face { font-family: "Josefin Sans"; font-weight: 700; font-display: swap; src: url("/fonts/josefin-sans-latin-700-normal.woff2") format("woff2"); }
+body.theme-france {
+  --page: #FFFDF7; --texte: #1B2440; --encre: #1B2440; --encre-2: #4A5470;
+  --papier: #FFFDF7; --papier-2: #F1F4FB; --bleu: #1D2F6F; --bleu-2: #101C48; --rouge: #C93A33; --or: #E2B13C; --trait: rgba(29,47,111,.34);
+  --affichage: 'EB Garamond', Georgia, serif; --texto: 'Atkinson Hyperlegible Next', 'Segoe UI', system-ui, sans-serif;
+  --carreaux: linear-gradient(rgba(94,132,196,.2) 1px, transparent 1px) 0 0 / 19px 19px, linear-gradient(90deg, rgba(94,132,196,.2) 1px, transparent 1px) 0 0 / 19px 19px;
+  --ombre-f: 0 1px 0 rgba(16,28,72,.12), 0 10px 28px rgba(16,28,72,.22);
+  --hud-fond: #1D2F6F; --hud-texte: #FFFDF7; --hud-acc: #F6D477; --hud-ligne: rgba(255,253,247,.26);
+  --fig-encre: #1B2440; --fig-acc: #C93A33; --fig-fond: #FFFDF7; --sc-cadre: rgba(29,47,111,.3);
+  --ok: #1F6B45; --ok-fond: #DFF1E3; --ko: #B22A22; --ko-fond: #FBE3DF; --focus: #0B62C4;
+  --m-auto: #1F6B45; --m-maitrise: #86BC97; --m-cours: #E2B13C; --m-revoir: #C93A33; --m-nouveau: rgba(29,47,111,.14);
+  --carte-fond: #FFFDF7;
+  --ra-page: #FFFFFF; --ra-ligne: #C9D6EE; --ra-bord: rgba(29,47,111,.38); --ra-neutre: #E8EDF8; --ra-acc: #1D2F6F; --ra-c1: #7F97C6; --ra-c2: #E2B13C; --ra-c3: #CC5F48;
+  font-synthesis: none;
+}
+/* L'écriture de chaque époque. */
+.theme-france :is(.st-enluminure, [data-style="enluminure"]) { --titre: 'Uncial Antiqua', 'EB Garamond', serif; --corps: .9; --teinte: #9A6B0B; }
+.theme-france :is(.st-gravure, [data-style="gravure"], .st-general, [data-style="general"]) { --titre: 'EB Garamond', Georgia, serif; --teinte: #6B5A38; }
+.theme-france :is(.st-epinal, [data-style="epinal"]) { --titre: 'GFS Didot', 'EB Garamond', serif; --teinte: #2554A3; }
+.theme-france :is(.st-affiche, [data-style="affiche"]) { --titre: 'Amarante', 'EB Garamond', serif; --teinte: #A8452E; }
+.theme-france :is(.st-moderne, [data-style="moderne"]) { --titre: 'Josefin Sans', 'Atkinson Hyperlegible Next', sans-serif; --teinte: #1F6E60; }
+.theme-france.confort :is([class*="st-"], [data-style]) { --titre: var(--texto); }
+/* Sur la frise, les noms sont serrés : l'espacement du mode confort les ferait se toucher. */
+.theme-france.confort #carte .etiquette { letter-spacing: 0; word-spacing: 0; }
+.theme-france.confort #carte .lieu .nom { font-weight: 700; font-size: 18px; } .theme-france.confort #carte[data-dispo="portrait"] .lieu .nom { font-size: 21px; }
+.fr-defs { position: absolute; }
+.acc-frise { display: none; }
+
+/* ---------- Frise ---------- */
+.theme-france .carte-fond { background: linear-gradient(90deg, transparent 2.6%, rgba(201,58,51,.5) 2.6%, rgba(201,58,51,.5) calc(2.6% + 2px), transparent calc(2.6% + 2px)), linear-gradient(rgba(94,132,196,.34) 1px, transparent 1px) 0 0 / 100% 38px, var(--carreaux), #FFFDF7; background-size: auto, 100% 38px, 19px 19px, 19px 19px; }
+.theme-france .lieu .nom { font-family: var(--titre); font-weight: 400; fill: var(--bleu); stroke: #FFFDF7; stroke-width: 6px; }
+.theme-france .st-gravure .nom { font-weight: 600; } .theme-france .st-moderne .nom { font-weight: 700; font-size: 18px; }
+.theme-france .st-enluminure .nom { font-size: 18px; } .theme-france [data-dispo="portrait"] :is(.st-enluminure, .st-moderne) .nom { font-size: 21px; }
+.theme-france .lieu .sous { fill: #3A4666; stroke: #FFFDF7; stroke-width: 5px; }
+.theme-france .lieu .anneau { stroke: var(--rouge); stroke-width: 3.5; stroke-dasharray: none; }
+.fr-bord { fill: #FFFDF7; stroke: #1D2F6F; stroke-width: 3; } .fr-filet { fill: none; stroke: #1D2F6F; stroke-width: 3; }
+.theme-france .lieu.fait .fr-bord { fill: var(--or); }
+.theme-france .lieu.verrou .fr-pose, .theme-france .lieu.bientot .fr-pose { opacity: .42; filter: grayscale(.75); }
+.fr-verrou circle { fill: #FFFDF7; stroke: #1D2F6F; stroke-width: 2; } .theme-france .cadenas { color: #1D2F6F; }
+.plaque rect { fill: #FFFDF7; stroke: #1D2F6F; stroke-width: 1.8; } .plaque text { font-weight: 700; fill: var(--bleu); text-anchor: middle; font-variant-numeric: tabular-nums; }
+.fait .plaque rect { fill: #FBE9BC; }
+.fr-tampon circle { fill: var(--ok); stroke: #FFFDF7; stroke-width: 2; } .fr-tampon path { fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.fr-axe .cadre { fill: none; stroke: #101C48; stroke-width: 2.2; } .periode { stroke: #FFFDF7; stroke-width: 1; }
+.periode-nom { fill: #fff; font-size: 13.5px; font-weight: 700; text-anchor: middle; } .graduation { stroke: #1D2F6F; stroke-width: 1.4; fill: none; }
+.fr-axe .an { fill: #3A4666; font-size: 13.5px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: #FFFDF7; stroke-width: 5px; } [data-dispo="portrait"] .fr-axe .an { font-size: 15.5px; text-anchor: start; }
+.loupe { fill-opacity: .15; stroke-opacity: .5; stroke-width: 1.2; } .fil { fill: none; stroke: #5A6A95; stroke-width: 1.8; stroke-dasharray: 5 4; } .fil.fait { stroke: var(--rouge); stroke-width: 2.6; stroke-dasharray: none; }
+.noeud { fill: #FFFDF7; stroke: #C93A33; stroke-width: 2.6; }
+.curseur path { fill: var(--rouge); } .curseur .aiguille { stroke: var(--rouge); stroke-width: 2.6; fill: none; }
+.fr-pays .contour { fill: #E6ECF8; stroke: #1D2F6F; stroke-width: 9; stroke-linejoin: round; } .fr-pays circle { fill: #5A6A95; } .fr-pays .fleche { fill: #5A6A95; }
+.fr-pays .ici { fill: var(--rouge); } .fr-pays circle.ici { stroke: #FFFDF7; stroke-width: 12; r: 40px; }
+.fr-legende text { font-size: 13.5px; fill: #3A4666; }
+.theme-france .titre-carte { font-family: var(--titre); font-weight: 400; fill: var(--bleu); letter-spacing: 0; } .theme-france .st-gravure .titre-carte, .theme-france .st-general .titre-carte { font-weight: 600; } .theme-france .st-moderne .titre-carte { font-weight: 700; }
+.theme-france .sous-titre-carte { fill: #3A4666; font-style: normal; stroke: #FFFDF7; stroke-width: 4px; }
+.theme-france .etoile { fill: #FFFDF7; stroke: #7A5310; stroke-width: 1.2; } .theme-france .etoile.pleine { fill: var(--or); }
+.theme-france .progres-pt { fill: #FFFDF7; stroke: #1D2F6F; } .theme-france .progres-pt.plein { fill: #1D2F6F; }
+.compteur rect { fill: #1D2F6F; } .compteur text { fill: #FFFDF7; font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; } .compteur { opacity: 0; transition: opacity .3s; } .voyage .compteur { opacity: 1; }
+
+/* ---------- Barre du haut, accueil ---------- */
+.theme-france .hud { border-bottom: 3px solid var(--rouge); } .theme-france .hud-titre { font-size: 25px; font-weight: 600; } .theme-france .hud-retour { border-radius: 6px; font-weight: 700; }
+.theme-france .slot { opacity: .7; } .theme-france .slot.eu { opacity: 1; color: var(--bleu-2); }
+.theme-france .accueil { background: rgba(16,28,72,.42); }
+.theme-france .cartouche { background: linear-gradient(90deg, transparent 0), var(--carreaux), var(--papier); background-size: auto, 19px 19px, 19px 19px; color: var(--encre); border-radius: 8px; box-shadow: 0 0 0 2px var(--bleu), 0 24px 54px rgba(16,28,72,.5); padding-top: 0; }
+.theme-france .acc-frise { display: block; height: clamp(92px, 15vh, 150px); margin: 0 calc(-1 * clamp(18px, 4.5vw, 44px)) 10px; overflow: hidden; border-radius: 8px 8px 0 0; }
+.acc-frise svg { display: block; width: 100%; height: 100%; }
+@media (min-width: 900px) {
+  .theme-france .cartouche { width: min(1060px, 100%); display: grid; grid-template-columns: 356px minmax(0, 1fr); column-gap: 32px; padding: 0 34px 0 0; }
+  .theme-france .cartouche > * { grid-column: 2; min-width: 0; } .theme-france .cartouche > .acc-frise { grid-column: 1; grid-row: 1 / span 10; height: 100%; min-height: 0; margin: 0; position: relative; border-radius: 8px 0 0 8px; }
+  .acc-frise svg { position: absolute; inset: 0; } .theme-france .cartouche > .titre-jeu { margin-top: 22px; text-align: left; } .theme-france .cartouche > :is(.accroche, .histoire) { text-align: left; margin-inline: 0; } .theme-france .cartouche > .acc-progres { margin-bottom: 20px; text-align: left; } .theme-france .cartouche > .acc-liens { text-align: left; margin-left: -10px; }
+}
+.theme-france .titre-jeu { color: var(--bleu); font-weight: 600; font-size: clamp(38px, 6.6vw, 58px); letter-spacing: -.01em; } .theme-france .ornement { display: none; }
+.theme-france .accroche { font-style: normal; font-weight: 700; }
+.theme-france .univers-opt { border: 1.5px solid var(--trait); background: #fff; border-radius: 6px; } .theme-france .univers-opt:has(input:checked) { border: 2px solid var(--bleu); background: #E8EDF8; }
+.theme-france .univers-opt .u-nom { font-weight: 600; } .theme-france .coche { background: var(--bleu); color: #fff; }
+.theme-france .champ-nom input { background: #fff; border: 1.5px solid var(--encre); color: var(--encre); border-radius: 5px; }
+/* Trois univers : le dernier prend toute la largeur. */
+.choix-univers .opt-france { grid-column: 1 / -1; }
+@media (max-width: 560px) { .univers-opt.opt-france { grid-template-columns: auto 1fr; grid-template-areas: 'v nom' 'v desc'; gap: 1px 12px; } }
+
+/* ---------- Boutons, fiche, fenêtres ---------- */
+.theme-france .btn { border-radius: 6px; }
+.theme-france .btn.primaire { font-family: var(--texto); background: var(--bleu); color: #fff; border-color: var(--bleu-2); box-shadow: 0 3px 0 var(--bleu-2); } .theme-france .btn.primaire:hover { background: #2A429A; } .theme-france .btn.primaire:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--bleu-2); }
+.theme-france .btn.primaire.grand { font-family: var(--affichage); font-weight: 600; font-size: 24px; line-height: 1.1; }
+.theme-france :is(.fiche, .modale-boite) { background: linear-gradient(90deg, var(--rouge) 0 2px, transparent 2px) 13px 0 / 100% 100% no-repeat, var(--papier); color: var(--encre); padding-left: 30px; }
+.theme-france .fiche { border-radius: 12px 12px 0 0; box-shadow: 0 0 0 2px var(--bleu), 0 -14px 34px rgba(16,28,72,.34); } .theme-france .fiche:not(.ouverte) { box-shadow: none; }
+@media (min-width: 900px) { .theme-france .fiche { border-radius: 8px; box-shadow: 0 0 0 2px var(--bleu), 0 20px 44px rgba(16,28,72,.36); } }
+.theme-france .fiche-sceau { flex: 0 0 104px; height: 104px; } .theme-france .fiche-sceau svg { width: 104px; height: 104px; }
+.theme-france .fiche h2 { font-family: var(--titre, var(--affichage)); font-weight: 400; color: var(--bleu); font-size: 27px; line-height: 1.1; } .theme-france .fiche[data-style="gravure"] h2 { font-weight: 600; } .theme-france .fiche[data-style="moderne"] h2 { font-weight: 700; font-size: 24px; }
+.fiche-date { margin: 4px 0 0; font-size: 15px; line-height: 1.35; } .fiche-date strong { color: var(--teinte, var(--bleu)); font-size: 17px; margin-right: 4px; } .fiche-date span { display: block; color: var(--encre-2); }
+.theme-france .etoiles-html svg { color: #A87415; }
+.theme-france .modale { background: rgba(16,28,72,.6); } .theme-france .modale-boite { border-radius: 8px; box-shadow: 0 0 0 2px var(--bleu), 0 24px 54px rgba(16,28,72,.5); } .theme-france .modale-boite h2 { color: var(--bleu); font-weight: 600; font-size: 29px; }
+.theme-france .res-medaille { width: 156px; height: 156px; } .theme-france .res-medaille svg { width: 100%; height: 100%; } .theme-france .res-ok .fr-bord { fill: var(--or); }
+.theme-france .res-ok .res-medaille { animation: eclat .9s cubic-bezier(.2,1.4,.4,1) both; } .theme-france .res-ok.sobre .res-medaille { animation: none; } .theme-france .res-ok.sobre .fr-bord { fill: #DDE3E8; }
+.theme-france .res-ko .res-medaille { border: 0; opacity: 1; filter: grayscale(.7); }
+.theme-france .res-jour .res-medaille { width: 116px; height: 116px; background: var(--or); color: var(--bleu-2); box-shadow: inset 0 0 0 5px var(--papier), 0 0 0 2px var(--bleu); } .theme-france .res-jour .res-medaille svg { width: 58px; height: 58px; }
+.theme-france .res-etoiles .et { color: #D79B1E; } .theme-france .res-etoiles.et svg { overflow: visible; }
+.res-page { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 430px; margin: 4px auto 12px; padding: 8px 14px; border: 1.5px solid var(--trait); border-radius: 8px; background: #E8EDF8; color: var(--bleu); font: inherit; font-weight: 700; text-align: start; line-height: 1.3; cursor: pointer; } .res-page svg { flex: none; width: 58px; height: 58px; } .res-page:hover { background: #DAE2F4; }
+.theme-france .segment { border-radius: 6px; flex-wrap: wrap; } .theme-france .segment button[aria-pressed="true"] { background: var(--bleu); color: #fff; }
+.theme-france .toast { background: var(--bleu); color: #fff; border-radius: 6px; box-shadow: 0 10px 24px rgba(16,28,72,.4); }
+
+/* ---------- Questions ---------- */
+.paysage-fr { position: absolute; inset: 0; width: 100%; height: 100%; } .paysage-fr .monte { transition: transform 1.4s cubic-bezier(.3,0,.2,1); }
+/* Écran en hauteur : le paysage entier est posé en bas ; au-dessus, le papier. */
+@media (max-aspect-ratio: 9/10) { .theme-france .quiz-fond { background: var(--carreaux), #E8EDF8; background-size: 19px 19px; } .theme-france .paysage-fr { inset: auto -3% 0; width: 106%; height: auto; aspect-ratio: 1.6; } .theme-france .quiz { padding-bottom: 170px; } }
+.theme-france .quiz-tete { position: relative; z-index: 1; background: var(--papier); border-radius: 8px 8px 0 0; padding: 10px 16px 6px; }
+.theme-france .quiz-lieu { font-family: var(--titre, var(--affichage)); color: var(--bleu); font-weight: 400; font-size: clamp(21px, 3vw, 27px); line-height: 1.12; } .theme-france [data-style="gravure"] .quiz-lieu { font-weight: 600; } .theme-france [data-style="moderne"] .quiz-lieu { font-weight: 700; }
+.quiz-an { font: 700 16px var(--texto); color: var(--teinte, var(--rouge)); white-space: nowrap; }
+.theme-france :is(.pips, .nav-ep) { background: var(--papier); border-radius: 0 0 8px 8px; margin: 0 0 14px; padding: 5px 16px 13px; box-shadow: var(--ombre-f); }
+.theme-france .vie { width: 34px; height: 34px; } .vie .corps { transition: fill .4s; } .theme-france .vie .corps { fill: #F6C445; } .theme-france .vie .halo { fill: #F6C445; opacity: .3; transition: opacity .4s; } .theme-france .vie.off .corps { fill: #DDE3EE; } .theme-france .vie.off .halo { opacity: 0; } .theme-france .vie.off { opacity: .75; }
+.theme-france .sobre .vie .corps { fill: #5E6D78; } .theme-france .sobre .vie.off .corps { fill: transparent; }
+.theme-france .pip { background: rgba(29,47,111,.17); border-radius: 99px; height: 9px; } .theme-france .pip.actuel { background: var(--bleu); }
+.theme-france .chrono { background: rgba(255,253,247,.8); height: 8px; border-radius: 99px; margin-top: -4px; }
+.theme-france .carte-question { background: linear-gradient(90deg, var(--rouge) 0 2px, transparent 2px) 13px 0 / 100% 100% no-repeat, var(--papier); color: var(--encre); border-radius: 8px; box-shadow: 0 0 0 1.5px var(--bleu), 0 20px 44px rgba(16,28,72,.34); padding-left: 32px; }
+.theme-france .opt { background: #fff; color: var(--encre); border: 1.5px solid var(--trait); border-radius: 6px; } .theme-france .opt .lettre { font-family: var(--texto); font-size: 18px; background: #E8EDF8; color: var(--bleu); border-radius: 4px; }
+.theme-france .opt:hover:not([disabled]) { border-color: var(--bleu); } .theme-france .opt.choisie { border-color: var(--focus); background: #E4EEFB; box-shadow: inset 0 0 0 1px var(--focus); } .theme-france .opt.choisie .lettre { background: var(--focus); color: #fff; }
+.theme-france :is(.q-retour, .s-essai) { background: #F5F8FE; border-left: 5px solid var(--ok); border-radius: 3px 6px 6px 3px; } .theme-france .q-retour.faux, .theme-france .s-essai:not(.presque) { border-left-color: var(--ko); } .theme-france .r-titre { font-family: var(--texto); }
+.theme-france :is(.s-champ, .g-champ) { background: #fff; border: 2px solid var(--encre); color: var(--encre); caret-color: var(--rouge); border-radius: 6px; } .theme-france .s-apercu { border: 1.5px dashed var(--trait); background: rgba(255,255,255,.7); border-radius: 6px; }
+.theme-france .touche { background: #fff; color: var(--encre); border: 1.5px solid var(--trait); border-radius: 6px; box-shadow: 0 2px 0 rgba(29,47,111,.32); } .theme-france .touche.op { background: #E8EDF8; } .theme-france .touche.var { background: #FBEFD0; color: #7A4A05; } .theme-france .touche.act { background: var(--bleu); color: #fff; border-color: var(--bleu); } .theme-france .touche:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+@media (hover: hover) { .theme-france .touche:hover:not(:disabled) { border-color: var(--bleu); } }
+.theme-france .o-rangee { background: rgba(255,255,255,.7); border: 1.5px dashed var(--trait); border-radius: 6px; } .theme-france .o-puce { background: #fff; color: var(--encre); border: 1.5px solid var(--trait); border-radius: 6px; box-shadow: 0 2px 0 rgba(29,47,111,.32); } .theme-france .o-puce.placee { background: #FBEFD0; }
+.theme-france .programme { background: #F1F4FB; border-left: 3px solid var(--bleu); }
+.theme-france .minuterie { color: var(--encre); border: 1.5px solid var(--trait); border-radius: 6px; } .theme-france .minuterie.alerte { color: var(--ko); }
+.theme-france .n-q { background: #fff; color: var(--encre); border: 1.5px solid var(--trait); border-radius: 6px; } .theme-france .n-q.rempli { background: #F6D477; border-color: #A87415; } .theme-france .n-q.actuel { box-shadow: 0 0 0 3px var(--bleu); }
+.theme-france .ep-nav { background: var(--papier); border-radius: 8px; padding: 12px 16px; margin-top: 24px; box-shadow: var(--ombre-f); }
+
+/* ---------- Copie, raisonnement, carnet ---------- */
+.theme-france :is(#ecran-copie, #ecran-journal, #ecran-raison) { background: var(--carreaux), #DDE5F4; background-size: 19px 19px; }
+.theme-france :is(.copie, .journal) { color: var(--encre); }
+.theme-france :is(.c-tete, .j-carte, .j-monde, .c-item, .j-tete, .j-question, .ra-carte) { background: var(--papier); color: var(--encre); border-radius: 8px; box-shadow: 0 0 0 1.5px var(--trait), var(--ombre-f); }
+.theme-france :is(.c-tete h2, .j-carte h3, .j-tete h2, .j-progres > h3, .j-raison > h3, .c-note) { font-weight: 600; color: var(--bleu); } .theme-france .j-raison { color: var(--encre); } .theme-france .j-monde h4 { font-family: var(--texto); }
+.theme-france .c-score.recu .c-note { color: var(--ok); } .theme-france .c-num { font-family: var(--texto); background: var(--bleu); color: #fff; } .theme-france .ra-pied { color: var(--encre); }
+.theme-france .j-tete { margin-top: 0; padding: 16px 20px; } .theme-france :is(.j-jour h3 svg, .j-gl) { color: var(--bleu); } .theme-france .j-bande { fill: rgba(29,47,111,.24); stroke: var(--bleu); stroke-width: 1.5; } .theme-france .j-repere { fill: var(--rouge); }
+.theme-france .barre-maitrise { outline: 1px solid rgba(29,47,111,.5); }
+.carnet { margin: 30px 0 38px; scroll-margin-top: 14px; } .carnet > h3 { font-family: var(--affichage); font-weight: 600; font-size: 30px; line-height: 1.1; margin: 0 0 6px; color: var(--bleu); } .c-intro { max-width: 68ch; margin: 0 0 14px; }
+.c-index { display: flex; flex-wrap: wrap; gap: 10px 18px; margin-bottom: 16px; } .c-groupe p { margin: 0 0 5px; font-size: 14.5px; font-weight: 700; color: var(--teinte); } .c-groupe ul { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; }
+.c-index button { min-width: 50px; min-height: 44px; padding: 0 7px; border: 1.5px solid var(--teinte, var(--bleu)); border-radius: 5px; background: var(--papier); color: var(--encre); font: 700 15.5px var(--texto); font-variant-numeric: tabular-nums; cursor: pointer; } .c-index button.close { border-style: dashed; background: rgba(255,253,247,.5); color: var(--encre-2); font-weight: 400; } .c-index button:hover { background: #fff; box-shadow: 0 0 0 1.5px var(--teinte, var(--bleu)); } .c-index button[aria-current] { background: var(--bleu); border-color: var(--bleu); border-style: solid; color: #fff; }
+.double-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); filter: drop-shadow(0 12px 22px rgba(16,28,72,.24)); }
+.feuille { display: flex; flex-direction: column; padding: 24px 30px 22px; color: var(--encre); min-height: 520px; } .feuille > * { margin: 0; }
+.feuille.gauche { background: linear-gradient(to left, rgba(16,28,72,.17), transparent 34px), #FBF6E9; border-radius: 8px 2px 2px 8px; }
+.feuille.droite { background: linear-gradient(to right, rgba(16,28,72,.2), transparent 34px), linear-gradient(90deg, var(--rouge) 0 2px, transparent 2px) 44px 0 / 100% 100% no-repeat, linear-gradient(rgba(94,132,196,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(94,132,196,.22) 1px, transparent 1px), #fff; background-size: auto, 100% 100%, 19px 19px, 19px 19px, auto; border-radius: 2px 8px 8px 2px; padding-left: 62px; }
+.f-date { font-weight: 700; color: var(--teinte, var(--rouge)); } .feuille.droite .f-date { color: var(--rouge); }
+.f-image { display: flex; gap: 12px; justify-content: center; margin: 12px 0 !important; } .f-image svg { width: min(170px, 46%); height: auto; } .close .f-image svg { filter: grayscale(1); opacity: .45; }
+.feuille h4 { font-family: var(--titre, var(--affichage)); font-weight: 400; font-size: 24px; line-height: 1.16; color: var(--bleu); } .feuille[data-style="gravure"] h4, .feuille.droite h4 { font-weight: 600; font-size: 26px; } .feuille[data-style="moderne"] h4 { font-weight: 700; font-size: 22px; }
+.f-regne { font-size: 15px; color: var(--encre-2); margin-top: 3px !important; } .f-texte { margin-top: 10px !important; line-height: 1.5; }
+.f-figure { display: block; width: 100%; max-width: 400px; height: auto; margin: 8px auto 0 !important; }
+.f-figure text { font: 13px var(--texto); fill: #1B2440; text-anchor: middle; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; } .f-figure .fort { font-weight: 700; } .f-figure .rouge { fill: #C93A33; }
+.f-figure .t { fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } .t.encre { stroke: #1B2440; } .t.bleu { stroke: #2B4C9B; } .t.rouge { stroke: #C93A33; } .t.gris { stroke: #8C98B4; stroke-width: 1.2; } .f-figure .t.gras { stroke-width: 3.4; }
+.f-figure .aplat-b { fill: #C9D6EE; } .f-figure .aplat-o { fill: #F8E0A0; } .f-figure .aplat-r { fill: #F3BDB5; } .f-figure .aplat-n { fill: #5A6480; } .f-figure .blanc { fill: #fff; } .f-figure .pt { fill: #C93A33; }
+.f-source { margin-top: auto !important; padding-top: 14px; font-size: 14px; line-height: 1.35; color: var(--encre-2); }
+.c-pas { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 16px; font-weight: 700; } .c-pas button { display: grid; place-items: center; width: 48px; height: 48px; border: 1.5px solid var(--bleu); border-radius: 50%; background: var(--papier); color: var(--bleu); cursor: pointer; } .c-pas svg { width: 24px; height: 24px; } .c-pas button:disabled { opacity: .35; cursor: default; }
+@media (max-width: 760px) { .double-page { grid-template-columns: minmax(0, 1fr); } .feuille { min-height: 0; padding: 20px 20px 18px; } .feuille.gauche { border-radius: 8px 8px 0 0; background: #FBF6E9; } .feuille.droite { border-radius: 0 0 8px 8px; padding-left: 40px; background: linear-gradient(90deg, var(--rouge) 0 2px, transparent 2px) 24px 0 / 100% 100% no-repeat, linear-gradient(rgba(94,132,196,.22) 1px, transparent 1px), linear-gradient(90deg, rgba(94,132,196,.22) 1px, transparent 1px), #fff; background-size: 100% 100%, 19px 19px, 19px 19px, auto; } .f-image svg { width: 128px; } }
+
+/* ---------- Fin du voyage ---------- */
+.theme-france #ecran-tresor { background: var(--carreaux), linear-gradient(#DDE5F4, #FFFDF7); background-size: 19px 19px, 19px 19px, auto; } .theme-france .tresor-titre { color: var(--bleu); font-weight: 600; } .theme-france .tresor-texte { color: var(--encre); }
+.theme-france .pendule { width: min(330px, 76vw); }
+.fil-pendule { transform-box: view-box; transform-origin: 0 -200px; }
+.theme-france .diplome { background: var(--papier); color: var(--encre); box-shadow: inset 0 0 0 7px var(--papier), inset 0 0 0 10px var(--bleu), inset 0 0 0 14px var(--papier), inset 0 0 0 15.5px var(--or), 0 18px 40px rgba(16,28,72,.3); }
+.theme-france :is(.d-embleme, .d-titre, .d-signature) { color: var(--bleu); } .theme-france .d-titre { font-weight: 600; } .theme-france :is(.d-note-val, .d-felic) { color: var(--rouge); }
+@media print { .theme-france #diplome { box-shadow: inset 0 0 0 7px #fff, inset 0 0 0 10px #1D2F6F, inset 0 0 0 14px #fff, inset 0 0 0 15.5px #E2B13C !important; } }
+
+@keyframes fr-balance { from { transform: rotate(13deg); } to { transform: rotate(-13deg); } }
+@keyframes fr-flotte { from { transform: translateY(-3px); } to { transform: translateY(3px); } }
+@keyframes fr-entre { from { opacity: 0; transform: translateY(12px); } }
+@keyframes fr-tombe { to { opacity: .25; transform: translateY(5px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .fil-pendule { animation: fr-balance 2.6s ease-in-out infinite alternate; }
+  .ouvert .quille { animation: fr-tombe .4s calc(1s + var(--i) * .5s) both; }
+  .theme-france #navire:not(.voyage) .ballon, .paysage-fr .monte .ballon { animation: fr-flotte 2.8s ease-in-out infinite alternate; }
+  .double-page.entre { animation: fr-entre .34s ease-out both; }
+  .theme-france .lieu.apparition .fr-pose { animation: fondu 1.4s ease-out both; }
+}
+@media (prefers-reduced-motion: reduce) { .fil-pendule { transform: rotate(9deg); } }
