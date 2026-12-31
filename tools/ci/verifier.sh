@@ -36,3 +36,4 @@ node tools/jeux/route-du-brevet/t_mondes.mjs
 node tools/jeux/route-du-brevet/t_situations.mjs
 node tools/jeux/route-du-brevet/t_saber9.mjs 300
 node tools/jeux/route-du-brevet/t_etat.mjs
+node tools/jeux/route-du-brevet/t_partie.mjs
