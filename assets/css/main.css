@@ -320,6 +320,9 @@ ul.box, ol.box,
 .card p.res-meta { margin: 0 0 0.35rem; color: var(--c-ink); font-size: 0.9rem; }
 .res-empty { color: var(--c-muted); font-style: italic; }
 
+/* Une adresse en <code> passe à la ligne : sinon elle élargit la page sur un téléphone étroit. */
+.prose code { overflow-wrap: anywhere; }
+
 /* Fiche d'une ressource : texte à gauche, aperçu de la première page à droite */
 .crumbs ol { list-style: none; margin: 1.5rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.2rem 0.5rem; font-size: 0.92rem; }
 .crumbs li + li::before { content: "›"; content: "›" / ""; margin-right: 0.5rem; color: var(--c-muted); }

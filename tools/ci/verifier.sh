@@ -34,6 +34,7 @@ node tools/jeux/route-du-brevet/t_noyau.mjs
 node tools/jeux/route-du-brevet/t_gen.mjs 300
 node tools/jeux/route-du-brevet/t_mondes.mjs
 node tools/jeux/route-du-brevet/t_situations.mjs
+node tools/jeux/route-du-brevet/t_collections.mjs
 node tools/jeux/route-du-brevet/t_saber9.mjs 300
 node tools/jeux/route-du-brevet/t_mcas8.mjs 300
 node tools/jeux/route-du-brevet/t_etat.mjs

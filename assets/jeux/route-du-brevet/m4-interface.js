@@ -341,7 +341,8 @@ function init() {
   $('#b-demarrer').addEventListener('click', () => {
     Son.clic(); const annonce = fermerAccueil();
     if (!annonce && quelleDispo() === 'portrait') setTimeout(() => toast(vue === 'route' ? U().indice : U().indiceMonde, 3800, vue !== 'route'), 500);
-    setTimeout(() => $('#carte .lieu')?.focus({ preventScroll: true }), 520);
+    // Une fiche ouverte entre-temps garde le focus : sinon, la touche Entrée agirait sur la carte.
+    setTimeout(() => { if (!ficheId) $('#carte .lieu')?.focus({ preventScroll: true }); }, 520);
   });
   $('#b-aide').addEventListener('click', modaleAide);
   $('#b-reglages').addEventListener('click', modaleReglages);

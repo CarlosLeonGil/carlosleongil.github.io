@@ -19,8 +19,8 @@ concurrency:
 
 env:
   # À garder identiques à ceux de deploy.yml.
-  HUGO_VERSION: "0.173.0"
-  HUGO_SHA256: "9fbb26f0856f77526827852818a34afd336b7739cbb48a9780177741dd596f22"
+  HUGO_VERSION: "0.174.0"
+  HUGO_SHA256: "c3367adda12042c316a01adcb5da05ad2bc1780bc8d0edb75ee825123e66146d"
 
 jobs:
   check:

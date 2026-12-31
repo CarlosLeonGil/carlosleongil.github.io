@@ -30,7 +30,6 @@
     ["Teste avec un nombre : pour $x = ${texQ(x)}$, ton expression vaut $${texQ(v)}$ alors qu'on doit trouver $${texQ(w)}$.", "Test it with a number: for $x = ${texQ(x)}$, your expression is $${texQ(v)}$, but it should be $${texQ(w)}$."]
   ],
   "m1-base": [
-    ["(m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\\s+/g, ' ')", "(m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\\s+/g, ' ').replaceAll('&#36;', '$')"],
     ["'route-du-brevet:v1'", "EXAMEN.cle + ':v1'"],
     ["const DUREE_EPREUVE = 20 * 60;", "const DUREE_EPREUVE = EXAMEN.secondes;"],
     ["['zéro', 'une', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix']", "['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten']"],
@@ -218,6 +217,7 @@
     ["Bonne réponse :", "Correct answer:"]
   ],
   "m4-interface": [
+    ["a.textContent = msg;", "a.textContent = msg.replaceAll('&#36;', '$');"],
     ["'Quitter' : 'Carte'", "'Quit' : 'Map'"],
     ["else txt = 'Carte'", "else txt = 'Map'"],
     ["'Quitter l’épreuve ?' : 'Retour à la carte ?'", "'Leave the practice test?' : 'Back to the map?'"],
