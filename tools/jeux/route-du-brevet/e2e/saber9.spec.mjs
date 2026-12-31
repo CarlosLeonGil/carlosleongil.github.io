@@ -32,8 +32,8 @@ test('Ruta Saber 9 : l’accueil est déjà écrit dans la page, et rien ne boug
     ...[...d.querySelectorAll('#acc-accroche, #acc-histoire, #acc-nom-label, #b-demarrer, #acc-progres, .univers-opt span[class^="u-"]')].map(e => e.textContent),
     d.querySelector('input[name="univers"]:checked')?.value, !!d.querySelector('.cartouche > .acc-paisaje:first-child')]), html);
   expect(apres).toEqual(avant); expect(avant).toHaveLength(13); expect(avant[0]).toContain('Saber 9'); expect(avant.slice(-2)).toEqual(['colombia', true]);
-  // Seul Chromium mesure ce décalage ; les autres navigateurs répondent zéro.
-  const decalage = await page.evaluate(() => new Promise(r => { let s = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) s += e.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => r(s), 300); }));
+  // Seul Chromium mesure ce décalage. Ailleurs, on ne le demande pas : Firefox le signalerait dans la console.
+  const decalage = await page.evaluate(() => new Promise(r => { let s = 0; if (!PerformanceObserver.supportedEntryTypes.includes('layout-shift')) return r(0); new PerformanceObserver(l => { for (const e of l.getEntries()) s += e.value; }).observe({ type: 'layout-shift', buffered: true }); setTimeout(() => r(s), 300); }));
   expect(decalage).toBeLessThan(0.03);
 });
 
