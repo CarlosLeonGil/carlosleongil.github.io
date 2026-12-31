@@ -60,7 +60,7 @@ function lireSaisie() {
   fermerModale(); proposerPartie(r);
 }
 
-const VIDE = () => { const z = ETAT0(); for (const k of ['univers', 'nom', 'son', 'chrono', 'confort', 'tiers', 'clavierAppareil']) z[k] = S[k]; return z; };
+const VIDE = () => { const z = ETAT0(); for (const k of ['univers', 'nom', 'son', 'chrono', 'confort', 'tiers', 'clavierAppareil', 'anime']) if (k in S) z[k] = S[k]; return z; };
 const saine = s => validerEtat(s, { univers: Object.keys(UNIVERS), mondes: MONDES.map(m => m.id) });
 /* Un appareil peut servir à deux élèves : on montre les deux parties avant de les réunir ou d'en remplacer une. */
 function proposerPartie(r) {
