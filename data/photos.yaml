@@ -6,7 +6,8 @@
 # Droit à l'image (décision de Carlos, 7 décembre 2026) : visages des jeunes participants floutés
 # (Festival de los Números, Concurso de Integrales) ; filigrane sur toutes les photos. Carlos, en t-shirt
 # blanc, visage visible avec son accord (7 décembre 2026) : Fest_Event.jpg (Envigado, face à la religieuse)
-# et Fest_Event2.jpg (Medellín, au centre).
+# et Fest_Event2.jpg (Medellín, au centre). Sceau « identité privée » (décision de Carlos, 1er janvier 2027) sur les
+# visages de BSc_Math.jpg (sauf Carlos, 6e depuis la gauche), MSc_Sustent2.jpg (sauf Carlos, au centre) et de la religieuse de Fest_Event.jpg.
 filters:
   - { key: "talks", label: { en: "Talks", es: "Ponencias", fr: "Exposés" } }
   - { key: "events", label: { en: "Events", es: "Eventos", fr: "Événements" } }

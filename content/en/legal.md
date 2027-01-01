@@ -10,7 +10,7 @@ sitemap: { disable: true }
 This website is a personal, non-commercial website published by Carlos León.
 
 - Publication director: Carlos León
-- Contact: {{< email >}}
+- Contact: [LinkedIn](https://www.linkedin.com/in/carlos-leon-gil/)
 
 ## Hosting
 
@@ -24,4 +24,4 @@ This website uses **no cookies, no analytics and no third-party trackers**, and 
 
 Unless otherwise stated on their page, the documents in the French [Ressources]({{< relref path="/ressources" lang="fr" >}}) section are licensed under the [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/).
 
-Unless otherwise stated, the other texts and the photos on this website are © Carlos León, all rights reserved. Photos are published at reduced resolution and watermarked; the faces of young participants in outreach events are blurred.
+Unless otherwise stated, the other texts and the photos on this website are © Carlos León, all rights reserved. Photos are published at reduced resolution and watermarked; the faces of young participants in outreach events are blurred, and a “private identity” seal hides those of several other people.

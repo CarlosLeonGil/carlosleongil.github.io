@@ -25,6 +25,6 @@ explore:
   - { title: "Resources", url: "/fr/ressources/", lang: "fr", text: "Documents for mathematics classes and an exam revision game, reusable for non-commercial purposes." }
   - { title: "Notes & outreach", page: "/notes", text: "Lecture notes, popularization talks and outreach activities." }
   - { title: "Photos", page: "/photos", text: "Talks, thesis defenses and outreach events." }
-  - { title: "Contact", page: "/contact", text: "Email, LinkedIn and ORCID." }
+  - { title: "Contact", page: "/contact", text: "LinkedIn and ORCID." }
 lastmodFrom: ["assets/images/site/profile-img.jpg", "assets/formulas"]
 ---

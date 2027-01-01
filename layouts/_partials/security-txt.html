@@ -3,7 +3,7 @@
        Appelé une seule fois, par l'accueil de la langue par défaut (layouts/home.html).
        Le workflow de publication inclut les fichiers cachés (include-hidden-files) pour que ce dossier soit publié. */ -}}
 {{- $lignes := slice
-  (printf "Contact: mailto:%s" site.Params.email)
+  (printf "Contact: %s" (cond (ne (site.Params.email | default "") "") (printf "mailto:%s" site.Params.email) site.Params.contactURL))
   (printf "Expires: %s" ((now.AddDate 0 11 0).UTC.Format "2006-01-02T15:04:05Z"))
   "Preferred-Languages: en, fr, es"
   (printf "Canonical: %s" (".well-known/security.txt" | absURL))
