@@ -3,13 +3,15 @@
 <head>
   {{ partial "head.html" . }}
 </head>
-<body>
+<body id="top">
   <a class="skip-link" href="#main">{{ i18n "skip" }}</a>
   {{ partial "header.html" . }}
   <main id="main" tabindex="-1">
     {{ block "main" . }}{{ end }}
   </main>
   {{ partial "footer.html" . }}
+  {{- /* Retour en haut : affiché par main.js après un écran et demi ; l'anneau suit l'avancée dans la page. */}}
+  <a class="to-top" href="#top" aria-label="{{ i18n "back_to_top" }}" hidden><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle class="to-top-ring" cx="22" cy="22" r="20" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M22 30V15M15.5 21.5 22 15l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
   {{ with resources.Get "js/main.js" | js.Build (dict "minify" true) | fingerprint }}
   <script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
   {{ end }}
