@@ -2,7 +2,7 @@ import { test, expect, ouvrir, demarrer, partie, repondre, epreuve, taper, modal
 
 // Un générateur par type de réponse : nombre, expression, décomposition, cases, rangement, choix, vrai ou faux ; puis deux figures calculées.
 const TYPES = ['thales.longueur', 'lit.double', 'ari.decomp', 'pui.sci', 'frac.ordre', 'ari.premier', 'pyth.reciproque', 'tra.image', 'tra.rotation'];
-for (const univers of ['archipel', 'galaxie']) test(`chaque type de réponse, juste puis fausse (${univers})`, async ({ page }) => {
+for (const univers of ['archipel', 'galaxie', 'france']) test(`chaque type de réponse, juste puis fausse (${univers})`, async ({ page }) => {
   await ouvrir(page, { query: `?univers=${univers}` });
   for (const g of TYPES) for (const juste of [true, false]) { await partie(page, [g, g]); await repondre(page, juste); }
 });
@@ -29,7 +29,7 @@ test('droite graduée et tableau : affichés dans la question et dans la copie',
 
 /* Une question par famille de la lecture graphique, et les trois questions de cours qui ont une figure (rangs 14 à 16 de l'étape). */
 const LECTURE = ['coordonnees', 'placer', 'image', 'antecedent', 'droite', 'croisement', 'tarifs', 'trajet', 'grandeur', 'recit', 'barres', 'secteurs'].map(g => 'lec.' + g).concat(['graphiques#14', 'graphiques#15', 'graphiques#16']);
-for (const univers of ['archipel', 'galaxie']) test(`lecture graphique : figures complètes, dans la carte et décrites (${univers})`, async ({ page }) => {
+for (const univers of ['archipel', 'galaxie', 'france']) test(`lecture graphique : figures complètes, dans la carte et décrites (${univers})`, async ({ page }) => {
   await ouvrir(page, { query: `?univers=${univers}` });
   for (const g of LECTURE) {
     // Vingt-cinq tirages par famille : une étiquette ne doit sortir du cadre pour aucune position des points.
@@ -53,7 +53,7 @@ for (const univers of ['archipel', 'galaxie']) test(`lecture graphique : figures
 
 /* Une question par famille de Scratch, et les cinq questions de cours qui ont un script. */
 const SCRATCH = ['polygone', 'figure', 'deplacement', 'affectation', 'boucle', 'jusqua', 'si', 'calcul', 'hasard', 'motif', 'compteur', 'echange'].map(g => 'scr.' + g).concat(['scratch#13', 'scratch#14', 'scratch#17', 'scratch#18', 'scratch#19']);
-for (const univers of ['archipel', 'galaxie']) test(`scripts : tous les blocs, dans la carte, même sur un petit écran (${univers})`, async ({ page }) => {
+for (const univers of ['archipel', 'galaxie', 'france']) test(`scripts : tous les blocs, dans la carte, même sur un petit écran (${univers})`, async ({ page }) => {
   await ouvrir(page, { query: `?univers=${univers}` });
   for (const large of [null, 320]) {
     if (large) { await page.setViewportSize({ width: large, height: 640 }); await page.evaluate(() => document.body.classList.add('confort')); }
