@@ -59,6 +59,12 @@ test('son propre code : rien à reprendre', async ({ page }) => {
   await saisirCode(page, c); await expect(page.locator('#modale-titre')).toHaveText('Tu as déjà tout'); await expect(modale(page, 'remplacer')).toHaveCount(0);
 });
 
+test('le champ du code reçoit le focus d’emblée et ne le perd pas : la touche Entrée arrive toujours au bon endroit', async ({ page }) => {
+  await ouvrir(page); await page.evaluate(() => { window.focus_ = []; document.addEventListener('focusin', e => window.focus_.push(e.target.id || e.target.dataset.act)); });
+  await page.locator('#b-reprise').click(); await expect(page.locator('#p-saisie')).toBeFocused(); await page.waitForTimeout(150);
+  expect((await page.evaluate(() => window.focus_)).filter(x => x !== 'b-reprise')).toEqual(['p-saisie']);
+});
+
 test('codes mal recopiés : le jeu dit ce qui ne va pas et garde la saisie', async ({ page }) => {
   await ouvrir(page, { sauvegarde: JOUEUR() }); await garder(page); const c = (await code(page)).replace(/[^A-Z2-9]/g, ''); await modale(page, 'fermer').click();
   await saisirCode(page, 'O' + c.slice(1)); await expect(page.locator('#p-erreur')).toContainText('ni 0, ni 1');

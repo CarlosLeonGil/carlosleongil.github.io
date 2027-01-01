@@ -45,14 +45,13 @@ const MOTIFS_CODE = {
 const motifCode = e => MOTIFS_CODE[e.motif] || MOTIFS_CODE.faute;
 function modaleReprise(texte = '', erreur = '') {
   ouvrirModale(`<h2 id="modale-titre">Reprendre avec un code</h2><p>${fmt('Écris le code noté la dernière fois. Majuscules et tirets sont facultatifs.')}</p>
-    <label class="champ-nom"><span>Ton code</span><input id="p-saisie" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="p-erreur" value="${echap(texte)}"></label>
+    <label class="champ-nom"><span>Ton code</span><input id="p-saisie" type="text" data-focus autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="p-erreur" value="${echap(texte)}"></label>
     <p class="p-erreur" id="p-erreur" role="alert"></p>
     <div class="actions"><button class="btn primaire" data-act="lire">Continuer</button><button class="btn" data-act="non">Annuler</button></div>`, act => {
     if (act === 'lire') return lireSaisie(); fermerModale();
   });
   const i = $('#p-saisie'); i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); lireSaisie(); } });
   if (erreur) direErreur(erreur);
-  setTimeout(() => { if (document.contains(i)) i.focus({ preventScroll: true }); }, 60);
 }
 function direErreur(texte) { $('#p-erreur').innerHTML = fmt(texte); $('#p-saisie').setAttribute('aria-invalid', 'true'); }
 function lireSaisie() {
