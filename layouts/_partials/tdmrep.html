@@ -1,0 +1,6 @@
+{{- /* Publie /.well-known/tdmrep.json (TDM Reservation Protocol, rapport final d'un groupe communautaire du W3C, 2024) :
+       réserve, sous une forme lisible par les machines, les droits sur la fouille de textes et de données (article
+       L. 122-5-3 du code de la propriété intellectuelle). Complète robots.txt et les mentions légales.
+       Appelé une seule fois, par l'accueil de la langue par défaut (layouts/home.html). */ -}}
+{{- $regles := slice (dict "location" "/" "tdm-reservation" 1) -}}
+{{- (resources.FromString ".well-known/tdmrep.json" (printf "%s\n" ($regles | jsonify))).Publish -}}

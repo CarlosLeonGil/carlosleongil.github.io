@@ -1,5 +1,6 @@
 // Amélioration progressive : sans JavaScript, les liens ouvrent l'image et toutes les photos restent visibles.
-const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import './menu.js';
+import './effets.js';
 
 // Filtres de la galerie (boutons accessibles au clavier, état annoncé par aria-pressed)
 const filters = document.querySelector('.filters');
@@ -46,5 +47,3 @@ if (langMenu) {
     if (e.key === 'Escape' && langMenu.open) { langMenu.open = false; langMenu.querySelector('summary').focus(); }
   });
 }
-
-if (reduceMotion) document.documentElement.classList.add('reduce-motion');

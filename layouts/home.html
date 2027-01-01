@@ -15,7 +15,7 @@
       <ul class="quicklinks">
         {{ with .Params.cv }}
         <li><span class="ql-label">{{ i18n "cv" }}</span>
-          {{- range $i, $c := . }}{{ if $i }} <span class="ql-sep" aria-hidden="true">·</span>{{ end }} <a href="{{ $c.url }}" hreflang="{{ $c.lang }}"{{ if ne $c.lang site.Language.Lang }} lang="{{ $c.lang }}"{{ end }} type="application/pdf">{{ $c.label }}</a>{{ end }}</li>
+          {{- range $i, $c := . }}<a class="cv-link" href="{{ $c.url }}" hreflang="{{ $c.lang }}"{{ if ne $c.lang site.Language.Lang }} lang="{{ $c.lang }}"{{ end }} type="application/pdf">{{ $c.label }}</a>{{ end }}</li>
         {{ end }}
         {{ with site.Params.email }}
         <li><span class="ql-label">{{ i18n "email" }}</span> <a href="mailto:{{ . }}">{{ . }}</a></li>
@@ -37,6 +37,12 @@
     </ul>
     {{ end }}
   </div>
+  {{- /* Deux solitons de KdV (solution exacte à deux solitons). L'image fixe est dessinée par tools/formulas/solitons.mjs ;
+         main.js joue la rencontre une fois (moins de 5 s, WCAG 2.2.2), puis à la demande. */}}
+  <figure class="wrap solitons">
+    {{ (resources.Get "formulas/solitons.svg").Content | safeHTML }}
+    <figcaption>{{ i18n "solitons" }} <button type="button" class="solitons-replay" hidden>{{ i18n "replay" }}</button></figcaption>
+  </figure>
 </section>
 {{ with .Params.explore }}
 <div class="wrap">
@@ -59,5 +65,5 @@
 {{ end }}
 {{ with .Content }}<div class="wrap prose">{{ . }}</div>{{ end }}
 {{- /* Une seule fois pour tout le site : /.well-known/security.txt. */ -}}
-{{- if eq .Language.Lang "en" }}{{ partial "security-txt.html" . }}{{ end }}
+{{- if eq .Language.Lang "en" }}{{ partial "security-txt.html" . }}{{ partial "tdmrep.html" . }}{{ end }}
 {{ end }}

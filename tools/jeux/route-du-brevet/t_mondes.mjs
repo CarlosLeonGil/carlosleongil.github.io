@@ -3,7 +3,7 @@ import fs from 'node:fs'; import vm from 'node:vm'; import { createRequire } fro
 import { verifieConstat } from './scripts.mjs'; import { verifieValeurs } from './trigo.mjs';
 const katex = createRequire(import.meta.url)('../../../static/vendor/katex-0.19.1/katex.min.js');
 const ctx = { console }; vm.createContext(ctx);
-vm.runInContext(['noyau', 'generateurs', 'mondes'].map(f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8')).join('\n') +
+vm.runInContext(['noyau', 'generateurs', 'mondes', 'univers/france/textes'].map(f => fs.readFileSync(new URL(`../../../assets/jeux/route-du-brevet/${f}.js`, import.meta.url), 'utf8')).join('\n') +
   ';Object.assign(globalThis,{Q,GEN,GENS_VF,NOMS_GEN,MONDES,PLAN_BREVET,UNIVERS,OUVERTURE,analyser,evaluer,corrigerNombre,corrigerExpr,txtQ,diagnostic});', ctx);
 const { GEN, GENS_VF, NOMS_GEN, MONDES, PLAN_BREVET, UNIVERS, analyser, evaluer, corrigerNombre, corrigerExpr, txtQ, diagnostic } = ctx;
 let err = 0; const E = (...a) => { err++; console.log('ERREUR', ...a); };
@@ -16,10 +16,10 @@ function tex(s, ou) {
 }
 const ids = new Set(); let nbValeurs = 0, nbFixes = 0, nbGen = 0, nbPlus = 0; const parType = {};
 for (const m of MONDES) {
-  for (const k of ['archipel', 'galaxie']) { if (!m.lieux[k] || !m.defi[k]) E(m.id, 'lieux/défi', k); }
+  for (const k of ['archipel', 'galaxie', 'france']) { if (!m.lieux[k] || !m.defi[k]) E(m.id, 'lieux/défi', k); }
   for (const e of m.etapes) {
     if (ids.has(e.id)) E('id en double', e.id); ids.add(e.id);
-    for (const k of ['archipel', 'galaxie']) if (!e.lieux[k] || !e.lieux[k].nom) E(e.id, 'nom de lieu', k);
+    for (const k of ['archipel', 'galaxie', 'france']) if (!e.lieux[k] || !e.lieux[k].nom) E(e.id, 'nom de lieu', k);
     if (e.bientot) continue;
     if (!e.items || !e.items.length) E(e.id, 'aucun item');
     if (e.items.filter(it => it.horsPlan).length < 2) E(e.id, 'chaque étape doit avoir au moins deux questions « Pour aller plus loin »');
@@ -47,6 +47,6 @@ for (const g of Object.keys(GEN)) if (!MONDES.some(m => m.etapes.some(e => (e.it
 for (const s of PLAN_BREVET.flatMap(s => (s.ou ? [s, s.ou] : [s]))) { for (const e of s.etapes || []) if (!ids.has(e)) E('plan', s.nom, 'étape inconnue', e); for (const g of (s.gens || []).flat()) if (!GEN[g] || GENS_VF.includes(g)) E('plan', s.nom, 'générateur inconnu, ou qui pose un vrai ou faux', g); }
 if (PLAN_BREVET.length !== 9) E('le plan doit compter 9 questions');
 const cles = o => Object.keys(o).sort().join(',');
-if (cles(UNIVERS.archipel) !== cles(UNIVERS.galaxie)) E('UNIVERS : clés différentes', cles(UNIVERS.archipel), '|', cles(UNIVERS.galaxie));
+for (const k of ['galaxie', 'france']) if (cles(UNIVERS.archipel) !== cles(UNIVERS[k])) E('UNIVERS : clés différentes', k, cles(UNIVERS.archipel), '|', cles(UNIVERS[k]));
 console.log(`${MONDES.length} mondes, ${ids.size} étapes, ${nbGen} entrées de générateurs, ${nbFixes} questions fixes, dont ${nbPlus} « Pour aller plus loin », ${nbValeurs} valeurs de cosinus, sinus ou tangente contrôlées`, JSON.stringify(parType), `: ${err} erreur(s).`);
 process.exit(err ? 1 : 0);
