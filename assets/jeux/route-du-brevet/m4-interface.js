@@ -176,7 +176,8 @@ function ouvrirModale(html, surAction, fermable = true) {
   modaleAvant = document.activeElement; modaleFermable = fermable; modaleRetour = surAction;
   const m = $('#modale'), b = $('#modale-boite'); b.innerHTML = html; m.hidden = false;
   b.onclick = e => { const t = e.target.closest('[data-act]'); if (t && modaleRetour) modaleRetour(t.dataset.act, t); };
-  setTimeout(() => (b.querySelector('.btn.primaire') || b.querySelector('button, input'))?.focus({ preventScroll: true }), 40);
+  // Le focus va au champ marqué data-focus, sinon au bouton principal ; jamais si l'élève est déjà dans la fenêtre.
+  setTimeout(() => { if (!b.contains(document.activeElement)) (b.querySelector('[data-focus]') || b.querySelector('.btn.primaire') || b.querySelector('button, input'))?.focus({ preventScroll: true }); }, 40);
 }
 function fermerModale() {
   const m = $('#modale'); if (m.hidden) return;

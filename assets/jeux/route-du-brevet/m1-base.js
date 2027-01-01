@@ -85,7 +85,17 @@ const fmt = s => {
   const p = String(s).split(/(\$[^$]+\$)/g).map((x, i) => (i % 2 ? x.slice(1, -1) : typo(i && UNITE.test(x) ? '\u00A0' + x.slice(1) : x)));
   return p.map((x, i) => (i % 2 ? tex(x, (p[i + 1].match(SUITE) || [''])[0]) : i ? x.replace(SUITE, '') : x)).join('');
 };
-const brut = s => String(s).replace(/<[^>]+>/g, ' ').replace(/\$([^$]+)\$/g, (m, t) => texRepli(t).replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+/* Texte à dire ou à copier, sans balise. KaTeX garde chaque formule en trois exemplaires (MathML, source LaTeX, dessin) : une seule écriture
+   en ligne les remplace, tirée de la source ; les exposants y restent des exposants (x², 10⁻³). */
+const EXPOSANTS = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '-': '⁻', '+': '⁺', n: 'ⁿ' };
+const enLigne = t => texRepli(t).replace(/<sup>(.*?)<\/sup>/g, (m, e) => ([...e].every(c => EXPOSANTS[c]) ? [...e].map(c => EXPOSANTS[c]).join('') : `^(${e})`)).replace(/<[^>]+>/g, '');
+const brut = s => {
+  const t = document.createElement('template'); t.innerHTML = String(s).replace(/\$([^$]+)\$/g, (m, x) => echap(enLigne(x)));
+  t.content.querySelectorAll('.katex').forEach(k => { const source = k.querySelector('annotation'); k.replaceWith(source ? enLigne(source.textContent) : ''); });
+  t.content.querySelectorAll('[aria-hidden="true"]').forEach(e => e.remove());
+  t.content.querySelectorAll('p, li, div, h3, h4, br, button').forEach(e => e.after(' '));
+  return t.content.textContent.replace(/\s+/g, ' ').trim();
+};
 
 /* ---------- État et sauvegarde ---------- */
 /* Forme et contrôle de la sauvegarde : etat.js.

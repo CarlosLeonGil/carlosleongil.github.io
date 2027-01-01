@@ -36,7 +36,7 @@ Rien de ce que l’élève écrit n’est enregistré ni envoyé : le texte res
 
 ## À savoir
 
-- **Progression.** Elle est enregistrée dans le navigateur de l’appareil, sans compte et sans envoi de données. Changer d’appareil ou de navigateur, c’est donc repartir de zéro ; sur un ordinateur partagé, l’élève suivant retrouve la partie en cours, sauf si l’on choisit « Tout effacer, nom compris » dans les réglages (« Recommencer à zéro »).
+- **Progression.** Elle est enregistrée dans le navigateur de l’appareil, sans compte et sans envoi de données. Pour changer d’appareil, ou si le navigateur efface la partie, un code de vingt caractères au plus, à noter dans le cahier, rend les étoiles, les reliques et la série de jours ; un QR code transmet aussi le suivi des révisions. Ni l’un ni l’autre ne contient le nom de l’élève, et le site ne les reçoit pas. Un code perdu ne se retrouve pas. Sur un ordinateur partagé, l’élève suivant retrouve la partie en cours, sauf si l’on choisit « Tout effacer, nom compris » dans les réglages (« Recommencer à zéro »).
 - **Révision espacée.** Une question ratée revient dès le lendemain dans les énigmes du jour, une question réussie de plus en plus tard. Une question sur cinq est nouvelle, tant qu’il en reste.
 - **Lecture confortable.** Les réglages proposent un texte plus grand et plus espacé.
 - **Trigonométrie.** L’étape travaille le cosinus, mais aussi le sinus, la tangente et la recherche d’un angle, qui relèvent de la seconde partie de l’épreuve. Les brevets blancs, eux, ne posent que des questions sur le cosinus, comme la liste officielle des automatismes. Aucune calculatrice n’est nécessaire : les valeurs utiles sont données.

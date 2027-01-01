@@ -12,7 +12,9 @@ disableKinds = ["taxonomy", "term", "rss"]
   author = "Carlos León"
   # Autres formes du nom, pour les données structurées (JSON-LD) : celles de la thèse et des publications.
   alternateName = ["Carlos Augusto León Gil", "Carlos León Gil"]
-  email = "caleong@unal.edu.co"
+  # Adresse électronique masquée partout à la demande de Carlos (1er janvier 2027), en attendant une solution durable.
+  # Pour l'afficher de nouveau : ajouter ici la ligne  email = "…"  (accueil et security.txt), et voir le README.
+  contactURL = "https://www.linkedin.com/in/carlos-leon-gil/"   # contact public tant qu'aucune adresse n'est affichée
   # Politique de signalement des failles, citée par /.well-known/security.txt.
   securityPolicy = "https://github.com/CarlosLeonGil/carlosleongil.github.io/blob/main/SECURITY.md"
   # Identifiants académiques publics (repris du site actuel)

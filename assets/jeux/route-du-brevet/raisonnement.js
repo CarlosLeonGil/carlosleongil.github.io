@@ -75,7 +75,7 @@ function rendreR(nouvelle) {
 }
 /* Un retour qui vient de s'afficher : dit aux lecteurs d'écran, et ramené dans l'écran s'il est tombé sous le bord. */
 function direR(el) {
-  if (!el) return; annoncer(el.textContent.replace(/\s+/g, ' ').trim());
+  if (!el) return; annoncer(brut(el.innerHTML));
   const b = $('#raison'), bas = el.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom + 16;
   if (bas > 0) b.scrollBy({ top: bas, behavior: reduit() ? 'auto' : 'smooth' });
 }

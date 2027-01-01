@@ -1,14 +1,20 @@
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="site-name" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
-    <nav aria-label="{{ i18n "menu" }}">
+    {{- /* Petit écran : le bouton ouvre le menu (attribut popover : Échap et clic extérieur gérés par le navigateur,
+           sans JavaScript). Dès 48rem, et dans un navigateur sans popover, le menu reste affiché (main.css). */}}
+    <button type="button" class="nav-toggle" popovertarget="site-nav"><svg viewBox="0 0 18 18" width="18" height="18" aria-hidden="true"><path d="M2 4.5h14M2 9h14M2 13.5h14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>{{ i18n "menu_short" }}</button>
+    <nav id="site-nav" aria-label="{{ i18n "menu" }}" popover>
       <ul class="nav">
         {{ $current := . }}
         {{- /* Les espaces de classe se rejoignent depuis Ressources : sur leurs pages, cette entrée est marquée. */}}
         {{ $parent := "" }}{{ if eq .Section "classes" }}{{ with site.GetPage "/ressources" }}{{ $parent = .RelPermalink }}{{ end }}{{ end }}
         {{ range site.Menus.main }}
         {{- /* « page » : la page elle-même ; « true » : une page de cette rubrique (une fiche de Ressources). */}}
-        <li{{ if eq .URL site.Home.RelPermalink }} class="nav-home"{{ end }}><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (and $current.IsHome (eq .URL site.Home.RelPermalink)) }} aria-current="page"{{ else if and (ne .URL site.Home.RelPermalink) (or ($current.HasMenuCurrent "main" .) (eq .URL $parent)) }} aria-current="true"{{ end }}>{{ .Name }}</a></li>
+        {{- $name := .Name }}{{ $sub := partial "sous-menu.html" . }}{{ $subId := printf "sub-%s" (.Name | anchorize) }}
+        <li{{ if eq .URL site.Home.RelPermalink }} class="nav-home"{{ else if $sub }} class="has-sub"{{ end }}><a href="{{ .URL }}"{{ if or ($current.IsMenuCurrent "main" .) (and $current.IsHome (eq .URL site.Home.RelPermalink)) }} aria-current="page"{{ else if and (ne .URL site.Home.RelPermalink) (or ($current.HasMenuCurrent "main" .) (eq .URL $parent)) }} aria-current="true"{{ end }}>{{ .Name }}</a>
+          {{- with $sub }}<button type="button" class="sub-toggle" aria-expanded="false" aria-controls="{{ $subId }}"><span class="visually-hidden">{{ i18n "submenu" (dict "Name" $name) }}</span><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <ul class="sub" id="{{ $subId }}">{{ range . }}<li{{ if .rubrique }} class="sub-rubrique"{{ end }}><a href="{{ .url }}"{{ if eq .url $current.RelPermalink }} aria-current="page"{{ end }}>{{ .name | safeHTML }}</a></li>{{ end }}</ul>{{ end }}</li>
         {{ end }}
       </ul>
     </nav>
