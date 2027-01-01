@@ -3,7 +3,7 @@
 
 Étapes, dans l'ordre :
   1. réduction à 1600 px de côté au plus (la plus grande taille affichée par le site) ;
-  2. floutage des visages (--flou) et des zones (--zone) indiqués ;
+  2. floutage des visages (--flou) et des zones (--zone) indiqués, puis sceaux « identité privée » (--sceau) ;
   3. filigrane « © Carlos León · carlosleongil.github.io » en bas à droite (sauf --sans-filigrane) ;
   4. enregistrement en JPEG sRGB **sans aucune métadonnée** (ni EXIF, ni GPS, ni XMP).
 
@@ -11,6 +11,7 @@ Les coordonnées sont des fractions de la largeur et de la hauteur de l'image (d
 pour rester valables quelle que soit la résolution de l'original :
   --flou x,y,l,h        rectangle (coin haut gauche, largeur, hauteur) : visage flouté dans une ellipse
   --zone x1,y1:x2,y2:…  polygone flouté en entier (foule d'arrière-plan, par exemple)
+  --sceau x,y,d         sceau opaque : centre du visage, diamètre en fraction de la largeur (dessin : tools/photos/sceau/)
 
 Usage (depuis la racine du dépôt, Pillow requis : pip install pillow) :
   python3 tools/photos/preparer.py ORIGINAL.jpg assets/images/gallery/Nom.jpg [--flou …] [--zone …]
@@ -74,6 +75,17 @@ def flouter_zone(im, points):
     return flouter(im, masque, max(5.0, 0.009 * max(W, H)))
 
 
+def sceller(im, x, y, d):
+    """Cache un visage sous un sceau opaque ; sous 130 px, la version sans texte, plus lisible."""
+    W, H = im.size
+    cote = round(d * W)
+    fichier = "grand" if cote >= 130 else "petit"
+    sceau = Image.open(RACINE / f"tools/photos/sceau/{fichier}.png").resize((cote, cote), Image.Resampling.LANCZOS)
+    im = im.copy()
+    im.paste(sceau, (round(x * W - cote / 2), round(y * H - cote / 2)), sceau)
+    return im
+
+
 def filigrane(im):
     """Deux lignes alignées à droite, blanches, avec une ombre douce pour rester lisibles sur fond clair."""
     W, H = im.size
@@ -107,6 +119,7 @@ def main():
     p.add_argument("--flou", action="append", default=[], type=lambda t: fractions(t, 4))
     p.add_argument("--zone", action="append", default=[],
                    type=lambda t: [fractions(pt, 2) for pt in t.split(":")])
+    p.add_argument("--sceau", action="append", default=[], type=lambda t: fractions(t, 3))
     p.add_argument("--sans-filigrane", action="store_true", help="portrait, par exemple")
     p.add_argument("--cote-max", type=int, default=COTE_MAX)
     a = p.parse_args()
@@ -119,13 +132,15 @@ def main():
         im = flouter_zone(im, zone)
     for visage in a.flou:
         im = flouter_visage(im, *visage)
+    for sceau in a.sceau:
+        im = sceller(im, *sceau)
     if not a.sans_filigrane:
         im = filigrane(im)
     # Image neuve : aucune métadonnée de l'original n'est recopiée.
     propre = Image.new("RGB", im.size)
     propre.paste(im)
     propre.save(a.sortie, "JPEG", quality=88, optimize=True, progressive=True, subsampling="4:2:0")
-    print(f"{a.sortie} : {propre.width} × {propre.height}, {len(a.flou)} visage(s) et {len(a.zone)} zone(s) floutés")
+    print(f"{a.sortie} : {propre.width} × {propre.height}, {len(a.flou)} visage(s) et {len(a.zone)} zone(s) floutés, {len(a.sceau)} sceau(x)")
 
 
 if __name__ == "__main__":

@@ -13,7 +13,16 @@ src=${1:?"Usage : $0 DOSSIER_DES_ORIGINAUX (contenant portfolio/ et profile-img.
 p="python3 tools/photos/preparer.py"
 g=assets/images/gallery
 
-$p "$src/portfolio/BSc_Math.png" $g/BSc_Math.jpg
+# Dîner privé : tous les visages sont sous un sceau « identité privée » (décision de Carlos, 1er janvier 2027).
+$p "$src/portfolio/BSc_Math.png" $g/BSc_Math.jpg \
+  --sceau 0.0641,0.3688,0.0938 \
+  --sceau 0.1969,0.3583,0.0906 \
+  --sceau 0.2984,0.3563,0.0938 \
+  --sceau 0.3828,0.4021,0.1000 \
+  --sceau 0.4938,0.3333,0.1031 \
+  --sceau 0.6125,0.4042,0.0969 \
+  --sceau 0.7188,0.4250,0.1000 \
+  --sceau 0.8938,0.3583,0.1281
 $p "$src/portfolio/Cours_IUT.jpg" $g/Cours_IUT.jpg
 $p "$src/portfolio/Exp_LaRochelle.png" $g/Exp_LaRochelle.jpg
 $p "$src/portfolio/Exp_Maniz.png" $g/Exp_Maniz.jpg
@@ -28,7 +37,8 @@ $p "$src/portfolio/Fest_Event.jpg" $g/Fest_Event.jpg \
   --flou 0.5957,0.0812,0.0508,0.0864 \
   --flou 0.6602,0,0.0469,0.0628 \
   --flou 0.8184,0.0393,0.0273,0.0419 \
-  --flou 0.832,0.0681,0.0703,0.1126
+  --flou 0.832,0.0681,0.0703,0.1126 \
+  --sceau 0.3760,0.1767,0.1562
 # Au centre, en t-shirt blanc : Carlos, visage laissé visible avec son accord (7 décembre 2026).
 $p "$src/portfolio/Fest_Event2.jpg" $g/Fest_Event2.jpg \
   --flou 0.751,0,0.1172,0.1611 \
@@ -39,7 +49,12 @@ $p "$src/portfolio/Fest_Event2.jpg" $g/Fest_Event2.jpg \
   --flou 0,0.12,0.1,0.17
 $p "$src/portfolio/Fleurs.png" $g/Fleurs.jpg
 $p "$src/portfolio/MSc_Sustent.png" $g/MSc_Sustent.jpg
-$p "$src/portfolio/MSc_Sustent2.png" $g/MSc_Sustent2.jpg
+# Au centre, en chemise noire : Carlos ; les quatre autres personnes sont sous un sceau (1er janvier 2027).
+$p "$src/portfolio/MSc_Sustent2.png" $g/MSc_Sustent2.jpg \
+  --sceau 0.1096,0.4897,0.1288 \
+  --sceau 0.2750,0.3846,0.1327 \
+  --sceau 0.5827,0.4436,0.1365 \
+  --sceau 0.8433,0.3564,0.1538
 $p "$src/portfolio/PhD_Sustent.jpg" $g/PhD_Sustent.jpg
 $p "$src/portfolio/Sciences.jpg" $g/Sciences.jpg
 $p "$src/portfolio/VI_Concurso.jpg" $g/VI_Concurso.jpg \
