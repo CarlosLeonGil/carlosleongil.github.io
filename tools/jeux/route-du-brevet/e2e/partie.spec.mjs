@@ -50,8 +50,8 @@ test('un lien ouvert dans un onglet où le jeu tourne déjà attend la fin de la
 for (const [act, attendu] of [['reunir', { nom: 'Ada', etapes: { thales: { etoiles: 3 }, fractions: { etoiles: 2 } } }], ['remplacer', { nom: '', etapes: { thales: { etoiles: 2 }, fractions: { etoiles: 2 } } }], ['non', PETIT]])
   test(`appareil déjà utilisé : ${act}`, async ({ page }, info) => {
     await ouvrir(page, { sauvegarde: JOUEUR() }); await garder(page); const c = await code(page);
-    const p = await autreAppareil(page, info, PETIT); await saisirCode(p, c);
-    await expect(p.locator('.p-parties li')).toHaveCount(2); await modale(p, act).click(); expect(await lue(p)).toMatchObject(attendu); await p.context().close();
+    const p = await autreAppareil(page, info, { ...PETIT, anime: false }); await saisirCode(p, c);
+    await expect(p.locator('.p-parties li')).toHaveCount(2); await modale(p, act).click(); expect(await lue(p)).toMatchObject({ ...attendu, anime: false }); await p.context().close();
   });
 
 test('son propre code : rien à reprendre', async ({ page }) => {

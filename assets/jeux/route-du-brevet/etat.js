@@ -7,7 +7,7 @@
    Champ ajouté à ETAT0 = champ à ajouter ici, sinon il ne survit pas au rechargement (t_etat.mjs le vérifie). */
 const NOM_MAX = 28;                     // caractères du nom du joueur
 const ETAT0 = () => ({
-  univers: 'archipel', nom: '', son: true, chrono: false, confort: false, tiers: false, clavierAppareil: false,
+  univers: 'archipel', nom: '', son: true, chrono: false, confort: false, tiers: false, clavierAppareil: false, anime: true,
   etapes: {}, mondes: {}, comp: {}, raison: {},
   finale: { essais: 0, meilleure: 0, faite: false, annoncee: false, date: 0 },
   blancs: [], jour: { date: '', bonnes: 0, n: 0 }, serie: { n: 0, dernier: '' },
@@ -32,7 +32,7 @@ function validerEtat(brut, { univers, mondes, t = Date.now() }) {
   return {
     univers: parmi(s.univers, univers, z.univers),
     nom: typeof s.nom === 'string' ? s.nom.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, NOM_MAX) : '',
-    son: bool(s.son, true), chrono: bool(s.chrono), confort: bool(s.confort), tiers: bool(s.tiers), clavierAppareil: bool(s.clavierAppareil),
+    son: bool(s.son, true), chrono: bool(s.chrono), confort: bool(s.confort), tiers: bool(s.tiers), clavierAppareil: bool(s.clavierAppareil), anime: bool(s.anime, true),
     etapes: table(s.etapes, v => ({ ...resultat(v), faite: bool(v.faite) })),
     mondes: table(s.mondes, v => ({ ...resultat(v), relique: bool(v.relique) })),
     comp: table(s.comp, v => {
