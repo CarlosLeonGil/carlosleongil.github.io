@@ -65,5 +65,5 @@
 {{ end }}
 {{ with .Content }}<div class="wrap prose">{{ . }}</div>{{ end }}
 {{- /* Une seule fois pour tout le site : /.well-known/security.txt. */ -}}
-{{- if eq .Language.Lang "en" }}{{ partial "security-txt.html" . }}{{ end }}
+{{- if eq .Language.Lang "en" }}{{ partial "security-txt.html" . }}{{ partial "tdmrep.html" . }}{{ end }}
 {{ end }}
