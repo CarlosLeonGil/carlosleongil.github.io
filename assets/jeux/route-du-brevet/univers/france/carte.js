@@ -179,7 +179,7 @@ const voyagerMoteur = voyager;
 voyager = (id, fin) => {
   if (!enFrance()) return voyagerMoteur(id, fin);
   const g = $('#navire'), nomD = quelleDispo(), F = FRISE[nomD], L = lieuxVue(DISPOS[nomD]), depart = positionCourante();
-  if (!g || reduit() || depart === id) { fixerPosition(id); sauver(); return fin(); }
+  if (!g || reduit() || !S.anime || depart === id) { fixerPosition(id); sauver(); return fin(); }
   const a = posBallon(depart, F, L), b = posBallon(id, F, L), y0 = anLieu(depart), y1 = anLieu(id), t0 = performance.now(), duree = 1150, vol = Math.min(70, 24 + Math.hypot(b[0] - a[0], b[1] - a[1]) * .12);
   const pas = t => {
     const x = Math.max(0, Math.min(1, (t - t0) / duree)), e = x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;

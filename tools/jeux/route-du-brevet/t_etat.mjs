@@ -10,7 +10,7 @@ const egal = (nom, a, b) => { const x = JSON.stringify(a), y = JSON.stringify(b)
 
 // Une sauvegarde saine, avec toutes les étapes, tous les mondes et toutes les compétences, ne perd rien.
 const etapes = MONDES.flatMap(m => m.etapes);
-const plein = { ...ETAT0(), univers: 'galaxie', nom: 'Zoé d’Île-de-Ré', son: false, chrono: true, confort: true, tiers: true, clavierAppareil: true,
+const plein = { ...ETAT0(), univers: 'galaxie', nom: 'Zoé d’Île-de-Ré', son: false, chrono: true, confort: true, tiers: true, clavierAppareil: true, anime: false,
   etapes: Object.fromEntries(etapes.map(e => [e.id, { etoiles: 3, meilleur: 5, essais: 4, faite: true }])),
   mondes: Object.fromEntries(MONDES.map(m => [m.id, { etoiles: 2, meilleur: 5, essais: 1, relique: true }])),
   comp: Object.fromEntries([...Object.keys(GEN), ...etapes.flatMap(e => ['fixe:' + e.id, ...(e.items || []).filter(it => !it.gen).map(it => `${it.horsPlan ? 'plus' : 'fixe'}:${e.id}:${it.id}`)])].map(c => [c, { b: 5, due: t + 30 * JOUR, n: 7, ok: 6, der: t - 5, dr: 0, ew: .8125 }])),

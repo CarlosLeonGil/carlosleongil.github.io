@@ -175,7 +175,8 @@ body.theme-france {
 @media (prefers-reduced-motion: no-preference) {
   .fil-pendule { animation: fr-balance 2.6s ease-in-out infinite alternate; }
   .ouvert .quille { animation: fr-tombe .4s calc(1s + var(--i) * .5s) both; }
-  .theme-france #navire:not(.voyage) .ballon, .paysage-fr .monte .ballon { animation: fr-flotte 2.8s ease-in-out infinite alternate; }
+  /* Quelques oscillations, puis le repos : Safari redessine tout le paysage à chaque image. Rien ne flotte sur la frise. */
+  .paysage-fr .monte .ballon { animation: fr-flotte 2.8s ease-in-out 4 alternate; }
   .double-page.entre { animation: fr-entre .34s ease-out both; }
   .theme-france .lieu.apparition .fr-pose { animation: fondu 1.4s ease-out both; }
 }
