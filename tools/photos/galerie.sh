@@ -13,14 +13,13 @@ src=${1:?"Usage : $0 DOSSIER_DES_ORIGINAUX (contenant portfolio/ et profile-img.
 p="python3 tools/photos/preparer.py"
 g=assets/images/gallery
 
-# Dîner privé : tous les visages sont sous un sceau « identité privée » (décision de Carlos, 1er janvier 2027).
+# Dîner privé : visages sous un sceau « identité privée », sauf Carlos, 6e en partant de la gauche (1er janvier 2027).
 $p "$src/portfolio/BSc_Math.png" $g/BSc_Math.jpg \
   --sceau 0.0641,0.3688,0.0938 \
   --sceau 0.1969,0.3583,0.0906 \
   --sceau 0.2984,0.3563,0.0938 \
   --sceau 0.3828,0.4021,0.1000 \
   --sceau 0.4938,0.3333,0.1031 \
-  --sceau 0.6125,0.4042,0.0969 \
   --sceau 0.7188,0.4250,0.1000 \
   --sceau 0.8938,0.3583,0.1281
 $p "$src/portfolio/Cours_IUT.jpg" $g/Cours_IUT.jpg
