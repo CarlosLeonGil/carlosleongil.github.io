@@ -23,6 +23,6 @@ explore:
   - { title: "Recherche", page: "/research", text: "Systèmes intégrables, géométrie de Poisson, équations d’évolution non linéaires : thèse, publication, exposés." }
   - { title: "Notes et vulgarisation", page: "/notes", text: "Notes de cours, exposés de vulgarisation et actions de médiation scientifique." }
   - { title: "Photos", page: "/photos", text: "Exposés, soutenances de thèse et événements de vulgarisation." }
-  - { title: "Contact", page: "/contact", text: "Courriel, LinkedIn et ORCID." }
+  - { title: "Contact", page: "/contact", text: "LinkedIn et ORCID." }
 lastmodFrom: ["assets/images/site/profile-img.jpg", "assets/formulas"]
 ---

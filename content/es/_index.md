@@ -23,6 +23,6 @@ explore:
   - { title: "Recursos", url: "/fr/ressources/", lang: "fr", text: "Documentos para las clases de matemáticas y un juego de repaso, reutilizables con fines no comerciales." }
   - { title: "Notas y divulgación", page: "/notes", text: "Notas de clase, charlas de divulgación y actividades de difusión de las matemáticas." }
   - { title: "Fotos", page: "/photos", text: "Ponencias, sustentaciones de tesis y eventos de divulgación." }
-  - { title: "Contacto", page: "/contact", text: "Correo electrónico, LinkedIn y ORCID." }
+  - { title: "Contacto", page: "/contact", text: "LinkedIn y ORCID." }
 lastmodFrom: ["assets/images/site/profile-img.jpg", "assets/formulas"]
 ---

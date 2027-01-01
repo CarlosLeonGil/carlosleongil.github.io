@@ -11,7 +11,7 @@ sitemap: { disable: true }
 Ce site est un site personnel et non commercial, édité par Carlos León.
 
 - Directeur de la publication : Carlos León
-- Contact : {{< email >}}
+- Contact : [LinkedIn](https://www.linkedin.com/in/carlos-leon-gil/)
 
 ## Hébergement
 
@@ -25,4 +25,4 @@ Ce site n’utilise **ni cookies, ni outil de mesure d’audience, ni traceurs t
 
 Sauf mention contraire sur leur fiche, les documents de la rubrique [Ressources]({{< relref "/ressources" >}}) sont mis à disposition selon les termes de la licence [Creative Commons Attribution – Utilisation non commerciale – Partage dans les mêmes conditions 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr).
 
-Sauf mention contraire, les autres textes et les photos de ce site sont © Carlos León, tous droits réservés. Les photos sont publiées en résolution réduite, avec un filigrane ; les visages des jeunes participants aux événements de vulgarisation sont floutés.
+Sauf mention contraire, les autres textes et les photos de ce site sont © Carlos León, tous droits réservés. Les photos sont publiées en résolution réduite, avec un filigrane ; les visages des jeunes participants aux événements de vulgarisation sont floutés et un sceau « identité privée » cache ceux de plusieurs autres personnes.

@@ -11,7 +11,7 @@ sitemap: { disable: true }
 Este sitio web es un sitio personal y sin fines comerciales, editado por Carlos León.
 
 - Director de la publicación: Carlos León
-- Contacto: {{< email >}}
+- Contacto: [LinkedIn](https://www.linkedin.com/in/carlos-leon-gil/)
 
 ## Alojamiento
 
@@ -25,4 +25,4 @@ Este sitio **no utiliza cookies, ni herramientas de medición de audiencia, ni r
 
 Salvo indicación contraria en su ficha, los documentos de la sección [Ressources]({{< relref path="/ressources" lang="fr" >}}) (en francés) se distribuyen bajo la licencia [Creative Commons Atribución/Reconocimiento-NoComercial-CompartirIgual 4.0 Internacional (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es).
 
-Salvo indicación contraria, los demás textos y las fotos de este sitio son © Carlos León, todos los derechos reservados. Las fotos se publican en resolución reducida y con marca de agua; los rostros de los jóvenes participantes en los eventos de divulgación están difuminados.
+Salvo indicación contraria, los demás textos y las fotos de este sitio son © Carlos León, todos los derechos reservados. Las fotos se publican en resolución reducida y con marca de agua; los rostros de los jóvenes participantes en los eventos de divulgación están difuminados y un sello de «identidad privada» oculta los de varias otras personas.
