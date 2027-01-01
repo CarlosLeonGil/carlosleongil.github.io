@@ -240,7 +240,7 @@ function confirmerRaz() {
   });
 }
 function effacerProgression() {
-  const garde = { univers: S.univers, son: S.son, chrono: S.chrono, confort: S.confort, tiers: S.tiers, clavierAppareil: S.clavierAppareil, nom: S.nom };
+  const garde = { univers: S.univers, son: S.son, chrono: S.chrono, confort: S.confort, tiers: S.tiers, clavierAppareil: S.clavierAppareil, anime: S.anime, nom: S.nom };
   S = Object.assign(ETAT0(), garde, { vu: true }); sauver(); vue = 'route'; oublierR(); oublierCopie();
   afficherCarte(); majAccueil(); majHUD(); toast('Progression effacée.');
 }
