@@ -1,0 +1,17 @@
+/* ===================== Garder sa partie : code et QR code ===================== */
+.p-code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace; font-weight: 700; letter-spacing: .06em; font-variant-ligatures: none; white-space: nowrap; }
+.p-tiret { opacity: .55; margin: 0 .12em; }
+.p-boite { padding: 12px 10px; text-align: center; font-size: clamp(15px, 4.3vw, 22px); line-height: 1.5; border: 1.5px dashed currentColor; border-radius: 3px; }
+.p-qr-bloc { margin: 0 0 12px; }
+.p-qr-bloc summary { cursor: pointer; min-height: 44px; display: list-item; padding: 10px 0; font-weight: 700; }
+.p-qr { display: block; width: min(100%, 380px); height: auto; margin: 0 auto 12px; }
+.p-copie:empty, .p-erreur:empty { display: none; }
+.p-copie { font-weight: 700; }
+.p-erreur { margin: 10px 0 0 !important; color: var(--ko); font-weight: 700; }
+#p-saisie { font-family: ui-monospace, "SF Mono", Menlo, Consolas, "Roboto Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+.p-parties { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 8px; }
+.p-parties li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 14px; padding-bottom: 8px; border-bottom: 1px solid currentColor; }
+.res-code { font-size: 16px; }
+.j-partie { margin-top: 22px; }
+.j-partie .p-boite { width: fit-content; max-width: 100%; padding-inline: 18px; }
+.res-code .p-code, .modale-boite p:not(.p-boite) > .p-code { display: block; font-size: clamp(15px, 4.3vw, 18px); }

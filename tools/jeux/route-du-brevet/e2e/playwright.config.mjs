@@ -2,6 +2,9 @@ import { defineConfig, devices } from '@playwright/test';
 const PORT = Number(process.env.PORT || 4180), ESSAIS = `http://localhost:${PORT}`, PUBLIE = `http://localhost:${PORT + 1}`;
 // CHROME : chemin d'un Chromium déjà installé (facultatif, en local).
 const chrome = process.env.CHROME ? { launchOptions: { executablePath: process.env.CHROME } } : {};
+// Firefox prend parfois localhost, quitté sans clic, pour un site de pistage, et l'écrit dans la console (que chaque
+// test surveille) : protection coupée pour les essais seulement.
+const firefox = { launchOptions: { firefoxUserPrefs: { 'privacy.bounceTrackingProtection.mode': 0 } } };
 const bureau = { viewport: { width: 1280, height: 800 } }, PUB = 'publie.spec.mjs';
 export default defineConfig({
   testDir: '.', fullyParallel: true, forbidOnly: !!process.env.CI,
@@ -12,7 +15,7 @@ export default defineConfig({
   webServer: { command: 'node servir.mjs', url: ESSAIS, env: { PORT: String(PORT) }, timeout: 120_000, gracefulShutdown: { signal: 'SIGTERM', timeout: 2000 } },
   projects: [
     { name: 'chromium', testIgnore: PUB, use: { ...devices['Desktop Chrome'], ...bureau, ...chrome } },
-    { name: 'firefox', testIgnore: PUB, use: { ...devices['Desktop Firefox'], ...bureau } },
+    { name: 'firefox', testIgnore: PUB, use: { ...devices['Desktop Firefox'], ...bureau, ...firefox } },
     { name: 'webkit', testIgnore: PUB, use: { ...devices['Desktop Safari'], ...bureau } },
     { name: 'android', testIgnore: PUB, use: { ...devices['Pixel 7'], ...chrome } },
     { name: 'iphone', testIgnore: PUB, use: { ...devices['iPhone 13'] } },
